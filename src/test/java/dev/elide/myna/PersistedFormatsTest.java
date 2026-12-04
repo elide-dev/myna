@@ -121,6 +121,54 @@ class PersistedFormatsTest {
   }
 
   @Test
+  void wideEnumValueTablesCompile() throws Exception {
+    // 8-byte enum carriers with the high bit set must render as two's-complement long literals
+    // (the same form the encode path uses), not the unsigned decimal form: otherwise the generated
+    // Nodes value table fails javac with "integer number too large" for any u64 value >= 2^63 or
+    // any masked i64 (e.g. -1 -> 2^64-1).
+    var outputs =
+        Generator.generate(
+            parse(
+                """
+                enum BigU type=u64
+                  value zero = 0
+                  value high = 0x8000000000000000
+                end
+                enum NegI type=i64
+                  value zero = 0
+                  value none = -1
+                end
+                family Wide
+                format Wf family=Wide version=1 magic=0x1 draft=true
+                  limit max_bytes=1024
+                  limit max_nodes=16
+                  limit max_strings=16
+                  limit max_depth=8
+                  limit max_work=64
+                  root N
+                end
+                node N family=Wide tag=1 sharing=unique
+                  field u type=u64 enum=BigU
+                  field i type=i64 enum=NegI
+                end
+                """),
+            true);
+    var nodes = outputs.get("WideNodes.java");
+    assertNotNull(nodes, outputs.keySet().toString());
+    // u64 0x8000000000000000 masks to 2^63; longValue() rolls to Long.MIN_VALUE.
+    assertTrue(nodes.contains("new long[] {0L, -9223372036854775808L}"), nodes);
+    // i64 -1 masks to 2^64-1; longValue() rolls to -1.
+    assertTrue(nodes.contains("new long[] {0L, -1L}"), nodes);
+    var writer = outputs.get("WideWriter.java");
+    assertNotNull(writer);
+    // The encode path uses the same two's-complement form the validator compares against.
+    assertTrue(writer.contains("u != 0L && u != -9223372036854775808L"), writer);
+    assertTrue(writer.contains("i != 0L && i != -1L"), writer);
+    OwnershipTest.compileJava(
+        outputs, "WideNodes.java", "WideWriter.java", "WideException.java", "WfReader.java");
+  }
+
+  @Test
   void declarationsAreEmptyOnlyWithoutAnyDeclaration() {
     var family = List.of(new Persisted.Family("F"));
     var format =

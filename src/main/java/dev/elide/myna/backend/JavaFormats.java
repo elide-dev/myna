@@ -174,7 +174,7 @@ public final class JavaFormats {
               "new long[] {"
                   + String.join(
                       ", ",
-                      RustFormats.enumValues(l, m).stream().map(v -> v.toString() + "L").toList())
+                      RustFormats.enumValues(l, m).stream().map(v -> v.longValue() + "L").toList())
                   + "}";
         } else if (m.group() != null) {
           check = 3;
