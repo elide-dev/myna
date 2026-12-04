@@ -137,20 +137,26 @@ public final class NativeStruct {
    * Copies the struct to the guest's buffer, so the guest reads its fields as a C caller would.
    *
    * @throws NativeCellException if the buffer no longer takes the bytes: guest code shrank or
-   *     detached it during the call
+   *     detached it during the call, its arena closed, or it is a confined arena accessed off its
+   *     owner thread
    */
   @TruffleBoundary
   public void copyTo(Object guest) {
     if (guest instanceof NativeBytes bytes) {
       // Its size was checked when the struct was allocated, and a NativeBytes does not change
-      // size; its memory must still be alive, as for any lent NativeBytes.
+      // size. Its memory must still be alive, and a confined arena's owner must be this thread,
+      // as for any lent NativeBytes: the copy goes through the segment, a scope-checked access in
+      // both runtimes, so a closed or foreign scope fails as a guest error before any byte lands.
+      // The image branch of the address-based writes ignores the segment, so it is not used here;
+      // a Native Image otherwise silently wrote into a live arena confined to another thread.
       MemorySegment target = bytes.segment();
-      if (!target.scope().isAlive())
-        throw NativeCellException.of(null, "buffer stopped taking the struct a create wrote");
-      long to = bytes.address();
-      long i = 0;
-      for (; i + 8 <= size; i += 8) Memory.putLong(to, target, i, word(i));
-      for (; i < size; i++) Memory.putByte(to, target, i, byteAt(i));
+      try {
+        long i = 0;
+        for (; i + 8 <= size; i += 8) target.set(WORD, i, word(i));
+        for (; i < size; i++) target.set(ValueLayout.JAVA_BYTE, i, byteAt(i));
+      } catch (IllegalStateException | WrongThreadException e) {
+        throw NativeCellException.memory("buffer stopped taking the struct a create wrote", e);
+      }
       return;
     }
     InteropLibrary interop = InteropLibrary.getUncached(guest);

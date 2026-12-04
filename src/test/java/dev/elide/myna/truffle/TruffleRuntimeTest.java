@@ -1580,6 +1580,115 @@ class TruffleRuntimeTest {
     struct.free();
   }
 
+  /**
+   * The create's struct copy-back refuses a buffer confined to another thread before any byte
+   * lands, as every other guest-memory touch does, and a closed arena keeps its write-back message
+   * with the segment's own exception as cause. The copy goes through the segment, a scope-checked
+   * access in both runtimes, so a Native Image cannot silently write into foreign live memory.
+   */
+  @Test
+  void copyToChecksTheArenaScopeLikeAnyLentNativeBytes() throws Exception {
+    // A confined buffer owned by this thread: a create whose out-struct copy-back runs on another
+    // thread must fail before any byte lands, with the segment's WrongThreadException as cause. A
+    // cell runs on the guest's thread, so the struct is allocated, read, and freed there; only the
+    // buffer is the foreign confined memory, lent by the embedder's thread.
+    Arena confined = Arena.ofConfined();
+    NativeBytes buffer = NativeBytes.of(confined.allocate(16), true);
+    buffer.segment().fill((byte) 0x7f);
+    onFreshThread(() -> {
+      NativeStruct out = NativeStruct.allocate(16, buffer, "compile", "result", null);
+      MemorySegment.ofAddress(out.address()).reinterpret(16).fill((byte) 1);
+      NativeCellException refused =
+          assertThrows(NativeCellException.class, () -> out.copyTo(buffer));
+      assertInstanceOf(WrongThreadException.class, refused.getCause());
+      assertTrue(INTEROP.isException(refused));
+      out.free();
+    });
+    // No byte landed: the segment accessor refused the foreign thread before writing.
+    for (int i = 0; i < 16; i++) assertEquals(0x7f, buffer.segment().get(ValueLayout.JAVA_BYTE, i));
+    confined.close();
+
+    // The owner thread still takes the copy: the refusal is thread confinement, not liveness.
+    try (Arena owned = Arena.ofConfined()) {
+      NativeBytes mine = NativeBytes.of(owned.allocate(16), true);
+      NativeStruct controlled = NativeStruct.allocate(16, mine, "compile", "result", null);
+      MemorySegment.ofAddress(controlled.address()).reinterpret(16).fill((byte) 2);
+      controlled.copyTo(mine);
+      assertEquals(2, mine.segment().get(ValueLayout.JAVA_BYTE, 0));
+      controlled.free();
+    }
+
+    // A shared arena's buffer takes the copy from any thread: it is not confined to one.
+    Arena shared = Arena.ofShared();
+    NativeBytes sharedBuffer = NativeBytes.of(shared.allocate(16), true);
+    sharedBuffer.segment().fill((byte) 0x7f);
+    onFreshThread(() -> {
+      NativeStruct sharedStruct =
+          NativeStruct.allocate(16, sharedBuffer, "compile", "result", null);
+      MemorySegment.ofAddress(sharedStruct.address()).reinterpret(16).fill((byte) 3);
+      sharedStruct.copyTo(sharedBuffer);
+      assertEquals(3, sharedBuffer.segment().get(ValueLayout.JAVA_BYTE, 0));
+      sharedStruct.free();
+    });
+    assertEquals(3, sharedBuffer.segment().get(ValueLayout.JAVA_BYTE, 0));
+    shared.close();
+
+    // A copy-back that fails on another thread closes a resource the create already made, as a
+    // write-back failure through the interop path does, and keeps the same write-back message.
+    Arena foreign = Arena.ofConfined();
+    NativeBytes foreignBuffer = NativeBytes.of(foreign.allocate(16), true);
+    foreignBuffer.segment().fill((byte) 0x7f);
+    List<String> freed = new ArrayList<>();
+    NativeResource created = new NativeResource("Layout", 0x10, a -> freed.add("layout"), null);
+    onFreshThread(() -> {
+      NativeStruct made = NativeStruct.allocate(16, foreignBuffer, "compile", "result", null);
+      MemorySegment.ofAddress(made.address()).reinterpret(16).fill((byte) 4);
+      NativeCellException refused =
+          assertThrows(NativeCellException.class, () -> made.copyTo(foreignBuffer, created));
+      assertEquals("buffer stopped taking the struct a create wrote", refused.getMessage());
+      assertInstanceOf(WrongThreadException.class, refused.getCause());
+      made.free();
+    });
+    assertTrue(created.isClosed());
+    assertEquals(List.of("layout"), freed);
+    for (int i = 0; i < 16; i++)
+      assertEquals(0x7f, foreignBuffer.segment().get(ValueLayout.JAVA_BYTE, i));
+    foreign.close();
+
+    // A closed arena is still reported with the write-back message, now carrying the segment's
+    // IllegalStateException as cause, like the borrow write-back path.
+    Arena closedArena = Arena.ofConfined();
+    NativeBytes closedBuffer = NativeBytes.of(closedArena.allocate(16), true);
+    NativeStruct closedStruct = NativeStruct.allocate(16, closedBuffer, "compile", "result", null);
+    closedArena.close();
+    NativeCellException closed =
+        assertThrows(NativeCellException.class, () -> closedStruct.copyTo(closedBuffer));
+    assertEquals("buffer stopped taking the struct a create wrote", closed.getMessage());
+    assertInstanceOf(IllegalStateException.class, closed.getCause());
+    closedStruct.free();
+
+    // A failed create's own status rides along when the cross-thread copy-back fails: the
+    // copy-back's NativeCellException is added as suppressed, with its WrongThreadException cause.
+    Arena racing = Arena.ofConfined();
+    NativeBytes racingBuffer = NativeBytes.of(racing.allocate(16), true);
+    AtomicReference<NativeStatusException> statusRef = new AtomicReference<>();
+    onFreshThread(() -> {
+      NativeStruct raced = NativeStruct.allocate(16, racingBuffer, "compile", "result", null);
+      statusRef.set(
+          (NativeStatusException)
+              raced.copyToAfterFailure(
+                  racingBuffer, NativeCellException.status("compile", 7, null)));
+      raced.free();
+    });
+    NativeStatusException status = statusRef.get();
+    assertNotNull(status);
+    assertEquals(7, status.status());
+    assertEquals(1, status.getSuppressed().length);
+    assertInstanceOf(NativeCellException.class, status.getSuppressed()[0]);
+    assertInstanceOf(WrongThreadException.class, status.getSuppressed()[0].getCause());
+    racing.close();
+  }
+
   /** A resource initialized in place keeps the struct it lives in until it is released. */
   @Test
   void inPlaceResourcesKeepTheirMemoryReachableUntilReleased() throws Exception {
