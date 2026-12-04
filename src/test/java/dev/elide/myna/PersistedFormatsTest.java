@@ -64,6 +64,14 @@ class PersistedFormatsTest {
       end
       """;
 
+  /**
+   * The private reader/writer helper types {@code RustFormats.CORE} emits beside a family's own
+   * declarations; a user node/element/kind/union/format of the same name is rustc error E0428.
+   */
+  private static final String[] CORE_HELPER_NAMES = {
+    "Check", "M", "N", "E", "F", "Ctx", "Rec", "Enc", "Core",
+  };
+
   private static Module parse(String body) {
     return Dsl.parse(HEAD + body);
   }
@@ -145,9 +153,9 @@ class PersistedFormatsTest {
                   limit max_strings=16
                   limit max_depth=8
                   limit max_work=64
-                  root N
+                  root WideNode
                 end
-                node N family=Wide tag=1 sharing=unique
+                node WideNode family=Wide tag=1 sharing=unique
                   field u type=u64 enum=BigU
                   field i type=i64 enum=NegI
                 end
@@ -525,6 +533,60 @@ class PersistedFormatsTest {
             end
             """;
     assertTrue(reject(twoFormats).contains("writer method collides: finish_fmt"), twoFormats);
+  }
+
+  @Test
+  void coreHelperNamesAreReservedForInModuleDeclarations() {
+    // RustFormats.CORE emits the CORE_HELPER_NAMES beside a family's own node/element/kind/union/
+    // format declarations; any one of them as such a name is rustc error E0428, so it is rejected.
+    // declareType is the shared gate for all five declaration kinds.
+    String[][] decls = {
+      {"node", "Leaf", " family"},
+      {"kind", "K", " family=F nodes=Leaf"},
+      {"element", "El", " family=F"},
+      {"union", "U", " family=F"},
+      {"format", "Fmt", " family"},
+    };
+    for (String reserved : CORE_HELPER_NAMES) {
+      for (String[] d : decls) {
+        String from = d[0] + " " + d[1] + d[2];
+        String to = d[0] + " " + reserved + d[2];
+        String message = reject(base(from, to));
+        assertTrue(
+            message.contains("invalid or reserved " + d[0] + " name: " + reserved),
+            reserved + " as " + d[0] + " -> " + message);
+      }
+    }
+  }
+
+  @Test
+  void coreHelperNamesAreNotReservedForFamilies() {
+    // A family name becomes the snake-cased Rust module, never an in-module type, so it does not
+    // collide with RustFormats.CORE's helpers and is not reserved for families (a family named F
+    // is the regression-critical case used throughout BASE).
+    String template =
+        """
+        flags G type=u32
+          bit x = 0
+        end
+        family %s
+        format Fmt family=%s version=1 magic=0x1 draft=true
+          limit max_bytes=1024
+          limit max_nodes=16
+          limit max_strings=16
+          limit max_depth=8
+          limit max_work=64
+          header cap
+          root Leaf
+        end
+        node Leaf family=%s tag=1 sharing=interned
+          field f type=u32 flags=G
+        end
+        """;
+    for (String reserved : CORE_HELPER_NAMES) {
+      String body = template.formatted(reserved, reserved, reserved);
+      assertDoesNotThrow(() -> Validator.validate(parse(body), true), reserved);
+    }
   }
 
   @Test

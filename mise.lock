@@ -111,45 +111,45 @@ url = "https://github.com/elide-dev/elide/releases/download/v1.6.3/elide.macos-a
 url_api = "https://github.com/elide-dev/elide/releases/download/v1.6.3/elide.macos-arm64.txz"
 
 [[tools."github:elide-dev/toolchain"]]
-version = "2026.11.7"
+version = "2026.12.1"
 backend = "github:elide-dev/toolchain"
-specifiers = ["2026.11.7"]
+specifiers = ["2026.12.1"]
 
 [tools."github:elide-dev/toolchain".options]
-asset_pattern = "elide-toolchain-2026.11.7-linux-arm64.tar.xz"
+asset_pattern = "elide-toolchain-2026.12.1-linux-arm64.tar.xz"
 
 [tools."github:elide-dev/toolchain"."platforms.linux-arm64"]
-checksum = "sha256:ed353fbc779d2179de2c0631c6e1de56fe9ebda3a981460d01d34239da4058a8"
-url = "https://github.com/elide-dev/toolchain/releases/download/v2026.11.7/elide-toolchain-2026.11.7-linux-arm64.tar.xz"
-url_api = "https://api.github.com/repos/elide-dev/toolchain/releases/assets/752419319"
+checksum = "sha256:83eafc58205a144e3ec92ff8f0a09f044db34f7043fd44072779d46f76e64be6"
+url = "https://github.com/elide-dev/toolchain/releases/download/v2026.12.1/elide-toolchain-2026.12.1-linux-arm64.tar.xz"
+url_api = "https://api.github.com/repos/elide-dev/toolchain/releases/assets/830452912"
 provenance = "github-attestations"
 
 [[tools."github:elide-dev/toolchain"]]
-version = "2026.11.7"
+version = "2026.12.1"
 backend = "github:elide-dev/toolchain"
-specifiers = ["2026.11.7"]
+specifiers = ["2026.12.1"]
 
 [tools."github:elide-dev/toolchain".options]
-asset_pattern = "elide-toolchain-2026.11.7-linux-amd64.tar.xz"
+asset_pattern = "elide-toolchain-2026.12.1-linux-amd64.tar.xz"
 
 [tools."github:elide-dev/toolchain"."platforms.linux-x64"]
-checksum = "sha256:697cb494450d47630629e5ac905bca8400611030361305e32b86eb818ae407a5"
-url = "https://github.com/elide-dev/toolchain/releases/download/v2026.11.7/elide-toolchain-2026.11.7-linux-amd64.tar.xz"
-url_api = "https://api.github.com/repos/elide-dev/toolchain/releases/assets/752419265"
+checksum = "sha256:f3fa4c84ed3eefe2cd4e59e9bc048211fdc4a3013651bf701fc4aeec468c8d65"
+url = "https://github.com/elide-dev/toolchain/releases/download/v2026.12.1/elide-toolchain-2026.12.1-linux-amd64.tar.xz"
+url_api = "https://api.github.com/repos/elide-dev/toolchain/releases/assets/830452855"
 provenance = "github-attestations"
 
 [[tools."github:elide-dev/toolchain"]]
-version = "2026.11.7"
+version = "2026.12.1"
 backend = "github:elide-dev/toolchain"
-specifiers = ["2026.11.7"]
+specifiers = ["2026.12.1"]
 
 [tools."github:elide-dev/toolchain".options]
-asset_pattern = "elide-toolchain-2026.11.7-darwin-arm64.tar.xz"
+asset_pattern = "elide-toolchain-2026.12.1-darwin-arm64.tar.xz"
 
 [tools."github:elide-dev/toolchain"."platforms.macos-arm64"]
-checksum = "sha256:69d312ff9d0bf7158942e9d7220278930c4106d5b246482485e2f7da1a6db4c7"
-url = "https://github.com/elide-dev/toolchain/releases/download/v2026.11.7/elide-toolchain-2026.11.7-darwin-arm64.tar.xz"
-url_api = "https://api.github.com/repos/elide-dev/toolchain/releases/assets/752419161"
+checksum = "sha256:fc979e4ca34a4d119d2863ffaf60686994670aa028ff734c1256eca7aa2b4be3"
+url = "https://github.com/elide-dev/toolchain/releases/download/v2026.12.1/elide-toolchain-2026.12.1-darwin-arm64.tar.xz"
+url_api = "https://api.github.com/repos/elide-dev/toolchain/releases/assets/830452730"
 provenance = "github-attestations"
 
 [[tools."github:taiki-e/cargo-llvm-cov"]]
@@ -176,9 +176,9 @@ url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/5
 provenance = "github-attestations"
 
 [[tools.rust]]
-version = "nightly-2026-10-09"
+version = "beta-2026-11-28"
 backend = "core:rust"
-specifiers = ["nightly-2026-10-09"]
+specifiers = ["beta-2026-11-28"]
 
 [[tools.shellcheck]]
 version = "0.11.0"

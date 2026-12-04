@@ -252,13 +252,18 @@ public abstract class Bodies extends NativeCell {
       super(name);
     }
 
-    @Override
-    long run(int count, long x, Object extra) {
+    @CompilerDirectives.TruffleBoundary
+    private static long call(long x) {
       try {
-        for (int i = 0; i < count; i++) x = FfmCellsFFM.leaf(x);
+        return FfmCellsFFM.leaf(x);
       } catch (Throwable t) {
         throw failure(t);
       }
+    }
+
+    @Override
+    long run(int count, long x, Object extra) {
+      for (int i = 0; i < count; i++) x = call(x);
       return x;
     }
   }
@@ -268,13 +273,18 @@ public abstract class Bodies extends NativeCell {
       super(name);
     }
 
-    @Override
-    long run(int count, long x, Object extra) {
+    @CompilerDirectives.TruffleBoundary
+    private static long call(long x) {
       try {
-        for (int i = 0; i < count; i++) x = FfmCellsFFM.step(x);
+        return FfmCellsFFM.step(x);
       } catch (Throwable t) {
         throw failure(t);
       }
+    }
+
+    @Override
+    long run(int count, long x, Object extra) {
+      for (int i = 0; i < count; i++) x = call(x);
       return x;
     }
   }
@@ -362,13 +372,18 @@ public abstract class Bodies extends NativeCell {
       this.size = segment.byteSize();
     }
 
-    @Override
-    long run(int count, long x, Object extra) {
+    @CompilerDirectives.TruffleBoundary
+    private static long call(MemorySegment segment, long size, long x) {
       try {
-        for (int i = 0; i < count; i++) x = FfmCellsFFM.sum(segment, size, x);
+        return FfmCellsFFM.sum(segment, size, x);
       } catch (Throwable t) {
         throw failure(t);
       }
+    }
+
+    @Override
+    long run(int count, long x, Object extra) {
+      for (int i = 0; i < count; i++) x = call(segment, size, x);
       return x;
     }
   }
@@ -795,13 +810,18 @@ public abstract class Bodies extends NativeCell {
       this(name, buffers[0], buffers[1]);
     }
 
-    @Override
-    long run(int count, long x, Object extra) {
+    @CompilerDirectives.TruffleBoundary
+    private static long call(MemorySegment data, MemorySegment aux, long x) {
       try {
-        for (int i = 0; i < count; i++) x = FfmCellsFFM.slab(data, SLAB_SIZE, aux, aux, data, 3, -1, 7, 11, x);
+        return FfmCellsFFM.slab(data, SLAB_SIZE, aux, aux, data, 3, -1, 7, 11, x);
       } catch (Throwable t) {
         throw failure(t);
       }
+    }
+
+    @Override
+    long run(int count, long x, Object extra) {
+      for (int i = 0; i < count; i++) x = call(data, aux, x);
       return x;
     }
   }

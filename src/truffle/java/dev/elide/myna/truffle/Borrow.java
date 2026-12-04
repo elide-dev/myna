@@ -62,6 +62,7 @@ public final class Borrow {
    * at build time and stays inlineable by partial evaluation. Reading it is a call out of compiled
    * code for that reason; {@link BytesCoercion} reads it once per call site.
    */
+  @TruffleBoundary
   public static int pinThreshold() {
     return Threshold.VALUE;
   }

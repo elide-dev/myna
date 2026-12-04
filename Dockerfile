@@ -2,16 +2,16 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 # syntax=docker/dockerfile:1
 # Build only the requested target: generator (default) or llvm23 (object rewriting).
-FROM ubuntu:26.04@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c AS native-toolchain
+FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db AS native-toolchain
 ARG TARGETARCH
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl cmake make xz-utils python3 zlib1g-dev libzstd-dev libxml2-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN case "$TARGETARCH" in \
-      amd64) digest=697cb494450d47630629e5ac905bca8400611030361305e32b86eb818ae407a5; triple=x86_64-unknown-linux-gnu ;; \
-      arm64) digest=ed353fbc779d2179de2c0631c6e1de56fe9ebda3a981460d01d34239da4058a8; triple=aarch64-unknown-linux-gnu ;; \
+      amd64) digest=f3fa4c84ed3eefe2cd4e59e9bc048211fdc4a3013651bf701fc4aeec468c8d65; triple=x86_64-unknown-linux-gnu ;; \
+      arm64) digest=83eafc58205a144e3ec92ff8f0a09f044db34f7043fd44072779d46f76e64be6; triple=aarch64-unknown-linux-gnu ;; \
       *) exit 1 ;; esac \
-    && curl -fSL "https://github.com/elide-dev/toolchain/releases/download/v2026.11.7/elide-toolchain-2026.11.7-linux-${TARGETARCH}.tar.xz" -o /tmp/toolchain.tar.xz \
+    && curl -fSL "https://github.com/elide-dev/toolchain/releases/download/v2026.12.1/elide-toolchain-2026.12.1-linux-${TARGETARCH}.tar.xz" -o /tmp/toolchain.tar.xz \
     && echo "$digest  /tmp/toolchain.tar.xz" | sha256sum -c - \
     && tar -xJf /tmp/toolchain.tar.xz -C /opt && rm /tmp/toolchain.tar.xz \
     && printf '#!/bin/sh\nexec /opt/elide-toolchain/bin/%s-clang "$@"\n' "$triple" > /opt/myna-cc \
@@ -63,7 +63,7 @@ WORKDIR /work
 ENTRYPOINT ["/usr/local/bin/myna"]
 CMD ["--help"]
 
-FROM ubuntu:26.04@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c AS generator
+FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db AS generator
 COPY LICENSE LICENSE-APACHE LICENSE-MIT /usr/share/licenses/myna/
 RUN apt-get update && apt-get install -y --no-install-recommends zlib1g \
     && rm -rf /var/lib/apt/lists/*

@@ -422,10 +422,12 @@ code can pass a `BufferArray.of(..)`.
   place, heap arrays pinned or copied by the pin threshold, strings and other interop buffers
   copied, a present empty buffer at a non-null address. An element may be interop `null` (the null
   pointer with length zero) only under `elements_nullable=true`.
-- The array's size is read once and checked (a negative size, or more than 134217727 elements,
-  is a guest error before anything is lent), and each element is read once, as it is lent; what
-  the call lends and its release undoes is what was read, never re-read, whatever the guest stores
-  into the array meanwhile.
+- The array's size is read once and checked (a negative size, or more than 65,536 elements,
+  is a guest error before anything is lent): `16 * count` still fits an `int`, but the bound that
+  is enforced is a memory and CPU budget (1 MiB of arrays) independent of `int` fit, since a sparse
+  `Array(N)` or `range(N)` reports a huge `N` at no cost to itself. Each element is read once, as it
+  is lent; what the call lends and its release undoes is what was read, never re-read, whatever the
+  guest stores into the array meanwhile.
 - The pointer and length arrays take `16 * count` bytes of the thread's scratch stack, and the
   elements' copies stack above them, so the whole batch pops in one step. Arrays too large for the
   stack (above 1024 elements, or not fitting beside outstanding copies) take a confined arena of

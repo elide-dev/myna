@@ -9,6 +9,11 @@
 #   scripts/rust-fuzz.sh [seconds per target, default 60]
 set -eu
 cd "$(dirname "$0")/.."
+# Miri and sanitizer instrumentation require nightly independently of production bitcode.
+export RUSTUP_TOOLCHAIN=nightly-2026-10-09
+rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+PATH="$(dirname "$(command -v rustup)"):$PATH"
+export PATH
 seconds=${1:-60}
 fuzz=crates/myna-values/fuzz
 tools=build/tools/cargo-fuzz
@@ -19,7 +24,7 @@ if [ "$("$tools/bin/cargo-fuzz" --version 2>/dev/null || true)" != "cargo-fuzz 0
   # current nightlies. Build the tool itself with a pinned stable Rust; the fuzz
   # targets still compile with the project's nightly (RUSTUP_TOOLCHAIN).
   rustup toolchain install 1.99.1 --profile minimal
-  cargo +1.99.1 install cargo-fuzz --version 0.13.1 --locked --root "$tools"
+  rustup run 1.99.1 cargo install cargo-fuzz --version 0.13.1 --locked --root "$tools"
 fi
 cargo fetch --locked --manifest-path "$fuzz/Cargo.toml"
 rm -rf "$work"

@@ -71,6 +71,16 @@ final class PersistedValidator {
           "MethodHandles",
           "ByteOrder");
 
+  /**
+   * Private reader/writer core types {@code RustFormats.CORE} emits beside the family's own node,
+   * element, kind, union and format declarations. A user type of the same name is rustc error E0428
+   * (duplicate definition), so these are reserved for those declarations. A family name becomes the
+   * snake-cased Rust module, never an in-module type, so it does not collide and is not listed
+   * here.
+   */
+  private static final Set<String> RESERVED_CORE_TYPES =
+      Set.of("Check", "M", "N", "E", "F", "Ctx", "Rec", "Enc", "Core");
+
   /** Member names a generated view, element or writer already uses. */
   private static final Set<String> RESERVED_MEMBERS =
       Set.of("index", "tag", "at", "raw", "from_raw", "payloads", "bytes", "next", "size");
@@ -500,6 +510,7 @@ final class PersistedValidator {
 
   private static void declareType(Set<String> types, String name, String what) {
     typeName(name, what);
+    require(!RESERVED_CORE_TYPES.contains(name), "invalid or reserved " + what + " name: " + name);
     require(types.add(name), "duplicate name in family: " + name);
   }
 

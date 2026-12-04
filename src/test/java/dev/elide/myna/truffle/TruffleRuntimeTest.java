@@ -1580,6 +1580,137 @@ class TruffleRuntimeTest {
     struct.free();
   }
 
+  /**
+   * A create's out-parameter may be backed by a confined arena owned by another thread: the cell is
+   * an interop executable callable from any thread, and {@link NativeBytes} is thread-agnostic. The
+   * copy must fail as a guest-catchable {@link NativeCellException} with the runtime's {@link
+   * WrongThreadException} as its cause — as every buffer message and the write-back path do — not
+   * as a raw {@link WrongThreadException} that escapes the cell. The struct lives in a shared
+   * arena, as {@link NativeStruct#allocateInPlace} makes it, so only the guest's buffer is
+   * confined, and the copy stores nothing before it fails.
+   */
+  @Test
+  void copyToAConfinedBufferOnAnotherThreadIsAGuestError() throws Exception {
+    try (Arena owner = Arena.ofConfined()) {
+      MemorySegment guest = owner.allocate(24);
+      guest.fill((byte) 0x7f);
+      NativeBytes buffer = NativeBytes.of(guest, true);
+      NativeStruct out = NativeStruct.allocateInPlace(24, buffer, "compile", "result", null);
+      MemorySegment.ofAddress(out.address()).reinterpret(24).set(ValueLayout.JAVA_LONG, 8, 99);
+      onFreshThread(() -> {
+        NativeCellException failure =
+            assertThrows(NativeCellException.class, () -> out.copyTo(buffer));
+        assertEquals("buffer stopped taking the struct a create wrote", failure.getMessage());
+        assertInstanceOf(WrongThreadException.class, failure.getCause());
+      });
+      // The copy failed before any byte was stored: the guest's buffer is untouched.
+      for (long i = 0; i < 24; i++)
+        assertEquals((byte) 0x7f, guest.get(ValueLayout.JAVA_BYTE, i), "byte " + i + " stored");
+      out.free();
+    }
+  }
+
+  /**
+   * Guest code can close a shared out-parameter arena — from a callback or another thread — before
+   * the create's copy runs. The copy goes through the guest segment, a scope-checked access, so a
+   * closed arena fails as a guest-catchable {@link NativeCellException} with the runtime's {@link
+   * IllegalStateException} as its cause, never a raw {@link IllegalStateException} that escapes the
+   * cell (HotSpot) or a silent store into freed memory (Native Image). Closing a shared arena
+   * handshakes every thread, so the copy stores nothing before it fails.
+   */
+  @Test
+  void copyToABufferWhoseSharedArenaAnotherThreadClosedIsAGuestError() throws Exception {
+    Arena guest = Arena.ofShared();
+    MemorySegment buffer = guest.allocate(24);
+    NativeBytes taken = NativeBytes.of(buffer, true);
+    NativeStruct out = NativeStruct.allocate(24, taken, "compile", "result", null);
+    MemorySegment.ofAddress(out.address()).reinterpret(24).set(ValueLayout.JAVA_LONG, 8, 99);
+    // Another thread closes the shared arena, exercising the cross-thread handshake, then the
+    // cell copies into memory that is no longer alive.
+    var closed = new java.util.concurrent.CountDownLatch(1);
+    Thread closer =
+        new Thread(() -> {
+          guest.close();
+          closed.countDown();
+        });
+    closer.start();
+    closed.await();
+    closer.join();
+    NativeCellException failure = assertThrows(NativeCellException.class, () -> out.copyTo(taken));
+    assertEquals("buffer stopped taking the struct a create wrote", failure.getMessage());
+    assertInstanceOf(IllegalStateException.class, failure.getCause());
+    out.free();
+  }
+
+  /**
+   * A shared out-parameter arena is a supported configuration: a buffer backed by one is reachable
+   * from any thread, so a create run on another thread copies the struct into it as it would on the
+   * owning thread. The scope-checked copy succeeds across threads where a confined buffer would
+   * fail, so the supported configurations are not narrowed by the fix.
+   */
+  @Test
+  void copyToASharedBufferOnAnotherThreadCopiesTheStruct() throws Exception {
+    try (Arena guest = Arena.ofShared()) {
+      MemorySegment buffer = guest.allocate(24);
+      buffer.fill((byte) 0);
+      NativeBytes taken = NativeBytes.of(buffer, true);
+      NativeStruct out = NativeStruct.allocateInPlace(24, taken, "compile", "result", null);
+      MemorySegment.ofAddress(out.address()).reinterpret(24).set(ValueLayout.JAVA_LONG, 8, 0x1234L);
+      onFreshThread(() -> out.copyTo(taken));
+      assertEquals(0x1234L, buffer.get(ValueLayout.JAVA_LONG, 8));
+      out.free();
+    }
+  }
+
+  /**
+   * When the copy fails, a create that succeeded releases the resource it made before the error
+   * surfaces — for a {@link NativeBytes} out-parameter confined to another thread as for any other
+   * failure, so nothing is left that the guest holds no owner for.
+   */
+  @Test
+  void copyToFailureOnAnotherThreadReleasesTheCreatedResource() throws Exception {
+    try (Arena owner = Arena.ofConfined()) {
+      MemorySegment guest = owner.allocate(24);
+      NativeBytes buffer = NativeBytes.of(guest, true);
+      NativeStruct out = NativeStruct.allocateInPlace(24, buffer, "compile", "result", null);
+      List<String> freed = new ArrayList<>();
+      NativeResource created = new NativeResource("Layout", 0x20, a -> freed.add("layout"), null);
+      onFreshThread(() -> {
+        NativeCellException failure =
+            assertThrows(NativeCellException.class, () -> out.copyTo(buffer, created));
+        assertEquals("buffer stopped taking the struct a create wrote", failure.getMessage());
+        assertInstanceOf(WrongThreadException.class, failure.getCause());
+      });
+      assertTrue(created.isClosed());
+      assertEquals(List.of("layout"), freed);
+      out.free();
+    }
+  }
+
+  @Test
+  void wrongThreadCopyKeepsTheOriginalCreateFailure() throws Exception {
+    // A failed create's own status rides along when the cross-thread copy-back fails: the
+    // copy-back's NativeCellException is added as suppressed, with its WrongThreadException cause.
+    Arena racing = Arena.ofConfined();
+    NativeBytes racingBuffer = NativeBytes.of(racing.allocate(16), true);
+    AtomicReference<NativeStatusException> statusRef = new AtomicReference<>();
+    onFreshThread(() -> {
+      NativeStruct raced = NativeStruct.allocate(16, racingBuffer, "compile", "result", null);
+      statusRef.set(
+          (NativeStatusException)
+              raced.copyToAfterFailure(
+                  racingBuffer, NativeCellException.status("compile", 7, null)));
+      raced.free();
+    });
+    NativeStatusException status = statusRef.get();
+    assertNotNull(status);
+    assertEquals(7, status.status());
+    assertEquals(1, status.getSuppressed().length);
+    assertInstanceOf(NativeCellException.class, status.getSuppressed()[0]);
+    assertInstanceOf(WrongThreadException.class, status.getSuppressed()[0].getCause());
+    racing.close();
+  }
+
   /** A resource initialized in place keeps the struct it lives in until it is released. */
   @Test
   void inPlaceResourcesKeepTheirMemoryReachableUntilReleased() throws Exception {

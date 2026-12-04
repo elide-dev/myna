@@ -22,8 +22,8 @@ the baseline requires a real optimization available under the same contract.
 
 ## Toolchain and execution modes
 
-Pin Elide 1.6.3, the native toolchain 2026.11.7, and GraalVM
-25.5.5-elide.33. The latter is an explicit external distribution: native builds
+Pin Elide 1.6.3, the native toolchain 2026.12.1, and GraalVM
+25.6.0-elide.6. The latter is an explicit external distribution: native builds
 use it directly independently of the driver bundled with Elide. Retain archive checksums,
 compiler versions, edition, target, JVM flags and native link flags with results.
 Rust and LLVM must pass bitcode compatibility tests, beyond a version-major check.
@@ -173,7 +173,7 @@ result schema. Hooks alone provide profiles, not wall-time result statistics. Cr
 ## Sanitizer and coverage boundaries
 
 The sanitizer wrappers and Linux amd64 instrumented-library add-ons come from
-`elide-dev/toolchain` 2026.11.7. ASan and TSan each must detect a deliberate bug in
+`elide-dev/toolchain` 2026.12.1. ASan and TSan each must detect a deliberate bug in
 a separate process before a clean workload can pass. The ASan lane also requires
 undefined-behavior and leak canaries and enforces fail-fast UBSan and LSan without
 leak suppressions. UBSan includes `-fsanitize=integer,implicit-conversion`, with
@@ -211,7 +211,7 @@ model; `cargo test` runs it as proptests. `mise run test:rust-fuzz` runs the sam
 harness under cargo-fuzz with libFuzzer and ASan (`scripts/rust-fuzz.sh [seconds]`,
 60 per target by default, five minutes in CI) after an expected-failure ASan canary,
 and `mise run test:miri` runs the value tests under Miri. Both use the project's
-pinned nightly Rust from `mise.toml`; their binaries never enter Myna's LLVM
+test nightly `nightly-2026-10-09`; their binaries never enter Myna's LLVM
 bitcode. `mise run test` runs both lanes: the first run adds the `miri` and
 `rust-src` components and builds cargo-fuzz into `build/tools`, and together they
 take a few minutes. Set `MYNA_SKIP_MIRI_FUZZ=1` to skip them locally; CI always

@@ -322,28 +322,11 @@ per digest and signer. Pass `--skip-rust` for the Java checks alone.
 trufflecheck is a pinned download rather than a git submodule. Myna needs only the Error Prone JAR and the profiles
 tarball. Both are release assets with build provenance, and the sha256 pins in `tools/trufflecheck.json` make the
 inputs exact without a submodule checkout. Nothing is vendored into the repository. The agent skill's marketplace entry is pinned to the same
-release (`"ref": "v0.1.1"`); bump that `ref` together with the version and sha256s in `tools/trufflecheck.json`.
+release (`"ref": "v0.2.0"`); bump that `ref` together with the version and sha256s in `tools/trufflecheck.json`.
 
-### As a CI job
+### Default-branch reporting
 
-The check isn't in CI yet. A non-blocking job on Linux x64 would run:
-
-```yaml
-trufflecheck:
-  runs-on: ubuntu-latest
-  continue-on-error: true            # report-only until the baseline is cleared
-  permissions: { contents: read, attestations: read }
-  steps:
-    - uses: actions/checkout@<pinned sha>
-    - uses: jdx/mise-action@<pinned sha>
-    - run: mise run setup
-    - run: mise run check:trufflecheck
-      env:
-        GH_TOKEN: ${{ github.token }}   # gh attestation verify
-        TRUFFLECHECK_CACHE: ${{ runner.temp }}/trufflecheck
-    - uses: actions/upload-artifact@<pinned sha>
-      with: { name: trufflecheck, path: build/trufflecheck/*.{md,json,log} }
-```
-
-Cache `TRUFFLECHECK_CACHE`, keyed on `hashFiles('tools/trufflecheck.json', 'tools/truffle.json')`. To make the job
-gate merges later, the step would compare `findings.json` against a checked-in allowlist, then fail on new errors.
+Pushes to `main` run the [Trufflecheck workflow](../.github/workflows/trufflecheck.yml).
+A completed analysis writes `build/trufflecheck/findings.sarif` and uploads it under the
+`trufflecheck` category in [GitHub code scanning](https://github.com/elide-dev/myna/security/code-scanning).
+Findings are advisory. An analyzer or provenance failure stops the upload.

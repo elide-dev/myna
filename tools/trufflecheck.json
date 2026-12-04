@@ -1,19 +1,19 @@
 {
-  "version": "0.1.1",
+  "version": "0.2.0",
   "repository": "elide-dev/trufflecheck",
   "attestation": {
     "signer_workflow": "elide-dev/trufflecheck/.github/workflows/release.yml",
     "predicate_type": "https://slsa.dev/provenance/v1"
   },
   "profiles": {
-    "url": "https://github.com/elide-dev/trufflecheck/releases/download/v0.1.1/trufflecheck-profiles-0.1.1.tar.gz",
-    "sha256": "c815ce50b4930e97a6e5678387d62aa6f6705032222b923489a907f5519a3882",
+    "url": "https://github.com/elide-dev/trufflecheck/releases/download/v0.2.0/trufflecheck-profiles-0.2.0.tar.gz",
+    "sha256": "17ae7704862f1860fe402f5db6cf7d4b3b369e86229666032830fb0b67ca3b71",
     "attested": true
   },
   "analyzers": {
     "trufflecheck-errorprone": {
-      "url": "https://maven.elide.dev/dev/elide/trufflecheck-errorprone/0.1.1/trufflecheck-errorprone-0.1.1.jar",
-      "sha256": "d2c57d8ba701f81ff07383ce4bbeed0905b653f256a6f860da10ecb608d21dde",
+      "url": "https://maven.elide.dev/dev/elide/trufflecheck-errorprone/0.2.0/trufflecheck-errorprone-0.2.0.jar",
+      "sha256": "5a2296d8cdad363e1f19991e3805feafc4d55930696e8680218b129fa10f4787",
       "attested": true
     },
     "error_prone_core": {

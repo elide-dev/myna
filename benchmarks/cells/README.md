@@ -24,7 +24,7 @@ the shared comparison kernel, each call depending on the previous result:
 - `control`: the recurrence in Java inside the compiled root.
 - `direct-leaf`, `direct-step`: plain Java calls to the generated Native Image bindings, the floor
   a cell should match.
-- `direct-ffm-leaf`, `direct-ffm-step`: plain Java calls to the generated AOT FFM bindings.
+- `direct-ffm-leaf`, `direct-ffm-step`: one AOT call per iteration to the generated static FFM binding. The loop is runtime-compiled. The call crosses a Truffle boundary because the binding resolves a process-local symbol. The direct FFM buffer and slab cases use the same boundary.
 - `glue-*`: language-specific glue, a consumer node that adopts the generated cell as a child and
   calls `execute` directly, for the Native Image and FFM backends.
 - `typed-*`: the same glue holding the concrete generated cell type and calling its primitive
