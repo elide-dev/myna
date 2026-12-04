@@ -56,6 +56,7 @@ public final class PointerCoercion extends Coercion {
       if (owner.isClosed()) throw closed(owner);
       owner.checkThread();
     }
+    if (value instanceof NativeBytes bytes && bytes.scoped != null) bytes.checkScope();
     InteropLibrary interop = interop();
     try {
       if (interop.isPointer(value)) return checked(interop.asPointer(value), value);
