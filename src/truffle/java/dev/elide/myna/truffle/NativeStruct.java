@@ -137,20 +137,27 @@ public final class NativeStruct {
    * Copies the struct to the guest's buffer, so the guest reads its fields as a C caller would.
    *
    * @throws NativeCellException if the buffer no longer takes the bytes: guest code shrank or
-   *     detached it during the call
+   *     detached it during the call, or its arena is closed or confined to another thread
    */
   @TruffleBoundary
   public void copyTo(Object guest) {
     if (guest instanceof NativeBytes bytes) {
       // Its size was checked when the struct was allocated, and a NativeBytes does not change
-      // size; its memory must still be alive, as for any lent NativeBytes.
-      MemorySegment target = bytes.segment();
-      if (!target.scope().isAlive())
-        throw NativeCellException.of(null, "buffer stopped taking the struct a create wrote");
-      long to = bytes.address();
-      long i = 0;
-      for (; i + 8 <= size; i += 8) Memory.putLong(to, target, i, word(i));
-      for (; i < size; i++) Memory.putByte(to, target, i, byteAt(i));
+      // size; its memory must still be alive, as for any lent NativeBytes. The copy goes through
+      // the guest segment — a scope-checked access in both runtimes, never the raw word stores
+      // the old loop used (ImageMemory in a Native Image checks nothing) — so a closed or
+      // foreign scope fails as a guest-catchable NativeCellException, not a raw
+      // RuntimeException (HotSpot) or a silent store into freed memory (Native Image). Guest
+      // code can close a shared arena while the copy runs, from a callback or another thread;
+      // closing a shared arena handshakes every thread, so no thread is left inside the scoped
+      // copy when its memory is freed, and a confined arena is closed only by its owner, so a
+      // wrong-thread copy fails before any byte is stored.
+      MemorySegment source = IMAGE ? MemorySegment.ofAddress(address).reinterpret(size) : segment;
+      try {
+        MemorySegment.copy(source, 0, bytes.segment(), 0, size);
+      } catch (IllegalStateException | WrongThreadException e) {
+        throw NativeCellException.memory("buffer stopped taking the struct a create wrote", e);
+      }
       return;
     }
     InteropLibrary interop = InteropLibrary.getUncached(guest);
