@@ -34,8 +34,18 @@ import java.lang.foreign.MemorySegment;
  * scope-checked read, straight onto the scratch stack.
  */
 public final class BatchCoercion extends Coercion {
-  /** The most elements a batch takes: {@code 16 * count} bytes of arrays fit an {@code int}. */
-  static final int MAX_COUNT = (Integer.MAX_VALUE - 8) / 16;
+  /**
+   * The most elements a batch takes, a realistic memory and CPU budget on the {@code 16 * count}
+   * bytes its pointer and length arrays reserve up front ({@link Batch#reserve}). A guest's claimed
+   * array size is untrusted — a sparse {@code Array(N)} or {@code range(N)} reports {@code N} at no
+   * cost to itself — so anything above this is a guest error ({@link #badSize}) before any native
+   * memory is reserved or an element read. {@code 16 * count} still fits an {@code int}, but that
+   * overflow bound ({@code (Integer.MAX_VALUE - 8) / 16}) is far above this and non-binding; the
+   * budget, independent of {@code int} fit, is what is enforced, and {@code (int) size} is safe by
+   * it.
+   */
+  static final int MAX_COUNT =
+      1 << 16; // 65,536 elements: 16 * count bytes (1 MiB) of arrays at most
 
   @Child private BytesCoercion element;
   private final boolean wide;
@@ -89,8 +99,8 @@ public final class BatchCoercion extends Coercion {
       throw mismatch("array of buffers or strings, or null", value);
     }
     if (count == 0) return batch;
-    batch.reserve(count);
     try {
+      batch.reserve(count);
       for (int i = 0; i < count; i++) {
         Object item;
         try {

@@ -75,13 +75,19 @@ public final class Batch {
     return count == 0 ? 0 : address + 8L * count;
   }
 
-  /** Reserves the arrays of {@code count} elements; see the class comment. */
+  /**
+   * Reserves the arrays of {@code count} elements; see the class comment. The {@code int} fit and
+   * budget bound ({@link BatchCoercion#MAX_COUNT}) are checked before this is called. The only
+   * throwing step is the native allocation, so {@code count} (and every field) is set only after it
+   * completes: a failed {@code reserve} leaves the batch empty, and {@link #release} is then a safe
+   * no-op, which is why {@code execute} calls this inside its release-guarded {@code try}.
+   */
   void reserve(int count) {
     long size = 16L * count;
     Borrow.Scratch scratch = Borrow.Scratch.region(size);
-    this.count = count;
     if (scratch != null) {
       long start = scratch.top - Borrow.Scratch.reservation(size);
+      this.count = count;
       this.scratch = scratch;
       this.block = scratch.block;
       this.offset = start;
@@ -90,6 +96,7 @@ public final class Batch {
     } else {
       scratch = Borrow.Scratch.current();
       Borrow.Copy arrays = Borrow.Copy.region(size);
+      this.count = count;
       this.scratch = scratch;
       this.arrays = arrays;
       this.block = arrays.segment;
