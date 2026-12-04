@@ -24,7 +24,7 @@ if [ "$("$tools/bin/cargo-fuzz" --version 2>/dev/null || true)" != "cargo-fuzz 0
   # current nightlies. Build the tool itself with a pinned stable Rust; the fuzz
   # targets still compile with the project's nightly (RUSTUP_TOOLCHAIN).
   rustup toolchain install 1.99.1 --profile minimal
-  cargo +1.99.1 install cargo-fuzz --version 0.13.1 --locked --root "$tools"
+  rustup run 1.99.1 cargo install cargo-fuzz --version 0.13.1 --locked --root "$tools"
 fi
 cargo fetch --locked --manifest-path "$fuzz/Cargo.toml"
 rm -rf "$work"

@@ -211,7 +211,7 @@ model; `cargo test` runs it as proptests. `mise run test:rust-fuzz` runs the sam
 harness under cargo-fuzz with libFuzzer and ASan (`scripts/rust-fuzz.sh [seconds]`,
 60 per target by default, five minutes in CI) after an expected-failure ASan canary,
 and `mise run test:miri` runs the value tests under Miri. Both use the project's
-pinned nightly Rust from `mise.toml`; their binaries never enter Myna's LLVM
+test nightly `nightly-2026-10-09`; their binaries never enter Myna's LLVM
 bitcode. `mise run test` runs both lanes: the first run adds the `miri` and
 `rust-src` components and builds cargo-fuzz into `build/tools`, and together they
 take a few minutes. Set `MYNA_SKIP_MIRI_FUZZ=1` to skip them locally; CI always
