@@ -55,6 +55,11 @@ public final class NativeImageProperties implements Backend {
         + type
         + "$MynaSymbols"
         + (hasLiterals ? "," + type + "$Literals" : "")
+        // Function-pointer interfaces declare only the invocation signature. Their runtime
+        // implementations can be compiled by Truffle without initializing an address holder.
+        + leaves.stream()
+            .map(f -> "," + type + "$" + f.name() + "_Leaf")
+            .collect(Collectors.joining())
         + " --initialize-at-run-time="
         + leaves.stream()
             .map(f -> type + "$" + f.name() + "_Binding")
