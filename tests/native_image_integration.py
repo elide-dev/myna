@@ -248,7 +248,7 @@ class NativeImageIntegrationTests(unittest.TestCase):
             return disassembly(app, "RecordsMain", method, evidence)
         # Each @CField accessor against the raw offset access it replaced: one access at the
         # descriptor's offset (x86-64 and AArch64 spellings) and otherwise the same code.
-        narrow = re.compile(r"(movs[bw]l %a[lx], %eax|sxt[bh] w\d+, w\d+)$")
+        narrow = re.compile(r"sxt[bh] w\d+, w\d+$")
         offsets = {"U64": 8, "F64": 32, "Next": 40, "U32": 60, "F32": 64, "I16": 68, "U16": 70,
                    "Char": 73, "I8": 74, "U8": 75, "Bool": 72}
         for access in ("read", "write"):
@@ -260,15 +260,10 @@ class NativeImageIntegrationTests(unittest.TestCase):
                 at = [i for i in field if f"{offset:#x}(%rdi)" in i or f"[x0, #{offset:#x}]" in i or f"[x0, #{offset}]" in i]
                 self.assertEqual(len(at), 1, field)
                 if access == "read" and kind in ("I16", "U16", "Char", "I8", "U8"):
-                    # Known SVM gap: a narrow C-interface read is a CInterfaceReadNode, which the
-                    # backend's sign-extending-load match rule does not fold, so one register
-                    # extension follows the (already extending) load on x86-64. Fold it there and
-                    # this fails. AArch64 (macOS CI) folds at least ldrsh with no extension.
+                    # AArch64 can retain one register extension. On AMD64 the pinned GraalVM
+                    # folds all five narrow loads, and the full instruction sequences must match.
                     extra = [i for i in field if narrow.match(i)]
-                    if any("%" in i for i in field):
-                        self.assertEqual(len(extra), 1, field)
-                    else:
-                        self.assertLessEqual(len(extra), 1, field)
+                    self.assertLessEqual(len(extra), 1, field)
                     field = [i for i in field if not extra or i is not extra[0]]
                 if name == "writeBool":
                     # Better than before: a Java boolean is already 0 or 1, so the store needs no

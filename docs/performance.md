@@ -77,7 +77,7 @@ Constants cost nothing at run time, and the generator keeps it that way. The mea
 | Rust enums | A `#[repr(transparent)]` newtype with associated consts compiles to the same code as raw integers. A `#[repr(int)]` enum is UB for undeclared values. |
 | Native Image image heap | The constants classes never load; their literals are in the consumer's bytecode. Name strings exist only when a name function is reachable and are interned once per image. |
 | Java `enum` instead | Costs a lookup, `ordinal()` and a switch map per read and keeps the class, `$VALUES` and name strings reachable. `<Class>Constants` has none. |
-| `@CStruct`/`@CField` vs offset reads | Identical machine code for wide fields. Narrow integer fields (`i8`, `u8`, `char`, `i16`, `u16`) carry one extra register sign-extension today; tracked as [elide-dev/graal#239](https://github.com/elide-dev/graal/issues/239). `@CField` stays, and a test pins the extra instruction so it fails when the fold lands. |
+| `@CStruct`/`@CField` vs offset reads | On Linux x86-64 with GraalVM 25.6.0-elide.6, all five narrow integer loads and the wide loads compile to the same instructions as raw offset reads. The Native Image record fixture compares each method body. |
 | `@CConstant` | Byte-identical code to a `static final` literal; it only adds an image-build header query. |
 | `@CBitfield` | One extra shift and a narrower load against a mask test, so it is opt-in (`c_bitfields=true`). |
 | `@CEnum` | On this fork a `@CEnum` return does not build on a leaf call and costs two calls on a transition. The plain import stays raw and `<name>Enum` is a separate method; enum arguments through the literal value are free. |
