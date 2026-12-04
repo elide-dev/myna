@@ -241,8 +241,9 @@ class TrufflecheckRunTest(unittest.TestCase):
         self.assertEqual(meta['failures'], [])
         self.assertFalse(meta['attestation_skipped'])
         attested = {p['file']: p['verified'] for p in meta['provenance']}
-        self.assertTrue(attested['trufflecheck-errorprone-0.1.1.jar'])
-        self.assertTrue(attested['trufflecheck-profiles-0.1.1.tar.gz'])
+        version = trufflecheck.PINS['version']
+        self.assertTrue(attested[f'trufflecheck-errorprone-{version}.jar'])
+        self.assertTrue(attested[f'trufflecheck-profiles-{version}.tar.gz'])
         self.assertEqual(len(checkout.calls('gh')), 2)
         self.assertEqual(len(checkout.calls('javac')), 6)  # five compilations and -version
         self.assertEqual(checkout.report()['findings'], [])
@@ -259,6 +260,16 @@ class TrufflecheckRunTest(unittest.TestCase):
         rules = sorted(f['rule'] for f in checkout.report()['findings'])
         self.assertEqual(rules, ['DefaultCharset', 'TruffleGenericCatch', 'clippy::unwrap_used', 'unsafe_code'])
         self.assertEqual(checkout.report()['meta']['failures'], [])
+
+        sarif = json.loads((checkout.root / 'build/trufflecheck/findings.sarif').read_text())
+        self.assertEqual(sarif['version'], '2.1.0')
+        run, = sarif['runs']
+        self.assertEqual(run['tool']['driver']['name'], 'trufflecheck')
+        self.assertEqual(sorted(r['ruleId'].split('/', 1)[1] for r in run['results']), rules)
+        for result in run['results']:
+            loc = result['locations'][0]['physicalLocation']
+            self.assertGreater(loc['region']['startLine'], 0)
+            self.assertFalse(loc['artifactLocation']['uri'].startswith('/'))
 
     # Fail-closed path.
 

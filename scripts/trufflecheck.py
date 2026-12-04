@@ -411,6 +411,27 @@ def area(finding):
     return 'java'
 
 
+def sarif(findings):
+    """GitHub code scanning accepts repository-relative URIs and one-based source lines."""
+    from urllib.parse import quote
+    results = []
+    for finding in findings:
+        location = {'artifactLocation': {'uri': quote(finding['file'])}}
+        if finding['line'] > 0:
+            location['region'] = {'startLine': finding['line']}
+        results.append({
+            'ruleId': f"{finding['tool']}/{finding['rule']}",
+            'level': finding['severity'] if finding['severity'] in ('error', 'warning') else 'note',
+            'message': {'text': finding['message']},
+            'locations': [{'physicalLocation': location}],
+        })
+    return {'version': '2.1.0', 'runs': [{
+        'tool': {'driver': {'name': 'trufflecheck', 'version': PINS['version'],
+                            'informationUri': 'https://github.com/elide-dev/trufflecheck'}},
+        'results': results,
+    }]}
+
+
 def summary(out, findings, meta):
     lines = ['# trufflecheck run', '', f'Commit `{meta["commit"]}`; trufflecheck {meta["version"]}.', '']
     if meta['failures']:
@@ -513,6 +534,7 @@ def main():
         print(f'trufflecheck FAILED: {", ".join(f["analysis"] for f in failures)} did not complete; the report is incomplete',
               file=sys.stderr)
         return 1
+    (out / 'findings.sarif').write_text(json.dumps(sarif(findings)) + '\n')
     return 0
 
 

@@ -1,6 +1,6 @@
 {
   "extraKnownMarketplaces": {
-    "trufflecheck": { "source": { "source": "github", "repo": "elide-dev/trufflecheck", "ref": "v0.1.1" } }
+    "trufflecheck": { "source": { "source": "github", "repo": "elide-dev/trufflecheck", "ref": "v0.2.0" } }
   },
   "enabledPlugins": {
     "elide-dev@trufflecheck": true,
