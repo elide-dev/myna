@@ -153,9 +153,9 @@ class PersistedFormatsTest {
                   limit max_strings=16
                   limit max_depth=8
                   limit max_work=64
-                  root N
+                  root WideNode
                 end
-                node N family=Wide tag=1 sharing=unique
+                node WideNode family=Wide tag=1 sharing=unique
                   field u type=u64 enum=BigU
                   field i type=i64 enum=NegI
                 end

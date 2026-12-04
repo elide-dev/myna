@@ -1687,6 +1687,30 @@ class TruffleRuntimeTest {
     }
   }
 
+  @Test
+  void wrongThreadCopyKeepsTheOriginalCreateFailure() throws Exception {
+    // A failed create's own status rides along when the cross-thread copy-back fails: the
+    // copy-back's NativeCellException is added as suppressed, with its WrongThreadException cause.
+    Arena racing = Arena.ofConfined();
+    NativeBytes racingBuffer = NativeBytes.of(racing.allocate(16), true);
+    AtomicReference<NativeStatusException> statusRef = new AtomicReference<>();
+    onFreshThread(() -> {
+      NativeStruct raced = NativeStruct.allocate(16, racingBuffer, "compile", "result", null);
+      statusRef.set(
+          (NativeStatusException)
+              raced.copyToAfterFailure(
+                  racingBuffer, NativeCellException.status("compile", 7, null)));
+      raced.free();
+    });
+    NativeStatusException status = statusRef.get();
+    assertNotNull(status);
+    assertEquals(7, status.status());
+    assertEquals(1, status.getSuppressed().length);
+    assertInstanceOf(NativeCellException.class, status.getSuppressed()[0]);
+    assertInstanceOf(WrongThreadException.class, status.getSuppressed()[0].getCause());
+    racing.close();
+  }
+
   /** A resource initialized in place keeps the struct it lives in until it is released. */
   @Test
   void inPlaceResourcesKeepTheirMemoryReachableUntilReleased() throws Exception {
