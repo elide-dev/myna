@@ -6,7 +6,7 @@ import java.lang.invoke.MethodHandle;
 
 public final class ConstsFFM {
     private ConstsFFM() {}
-    public static final String ABI_FINGERPRINT = "191a4a2bfde2610618a4e5696d60bca8626f9759d536c00fcb14df5646c1cf33";
+    public static final String ABI_FINGERPRINT = "db3bd202f1661bb4f2aac6969bbb82a68bfa117a517b91d2559457bd9e0c8278";
     static {
         if (ValueLayout.ADDRESS.byteSize() != 8) throw new ExceptionInInitializerError("64-bit seam target required");
     }
@@ -196,12 +196,22 @@ public final class ConstsFFM {
         int invoke(MemorySegment arg0) throws Throwable;
     }
     public static final class ListenerUpcalls {
-        private ListenerUpcalls() {}
+        private final ListenerCallback target;
+        private final int sentinel;
+        private ListenerUpcalls(ListenerCallback target, int sentinel) {
+            this.target = target;
+            this.sentinel = sentinel;
+        }
         private static final MethodHandle HANDLE;
+        static final MethodHandle DIRECT_HANDLE;
         static {
             try {
                 HANDLE = java.lang.invoke.MethodHandles.lookup().findStatic(ListenerUpcalls.class, "invoke", java.lang.invoke.MethodType.methodType(int.class, ListenerCallback.class, int.class, MemorySegment.class));
+                DIRECT_HANDLE = java.lang.invoke.MethodHandles.lookup().findVirtual(ListenerUpcalls.class, "invoke", java.lang.invoke.MethodType.methodType(int.class, MemorySegment.class));
             } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
+        private int invoke(MemorySegment arg0) {
+            return invoke(target, sentinel, arg0);
         }
         private static int invoke(ListenerCallback target, int sentinel, MemorySegment arg0) {
             try { return target.invoke(arg0); }
@@ -213,6 +223,11 @@ public final class ConstsFFM {
         public static MemorySegment create(ListenerCallback target, int sentinel, Arena arena) {
             java.util.Objects.requireNonNull(target);
             return Linker.nativeLinker().upcallStub(java.lang.invoke.MethodHandles.insertArguments(HANDLE, 0, target, sentinel), Listener_CALLBACK_DESCRIPTOR, arena);
+        }
+        /** Specializes repeated Native Image calls to this receiver. Uses the same arena and exception policy as create. */
+        public static MemorySegment createDirect(ListenerCallback target, int sentinel, Arena arena) {
+            java.util.Objects.requireNonNull(target);
+            return Linker.nativeLinker().upcallStub(DIRECT_HANDLE.bindTo(new ListenerUpcalls(target, sentinel)), Listener_CALLBACK_DESCRIPTOR, arena);
         }
     }
 }

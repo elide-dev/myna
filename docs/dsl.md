@@ -91,7 +91,7 @@ end
 The pair is a contract on the record: a non-null pointer addresses `count` consecutive elements that stay valid for as long as the record does, and a null pointer has a zero count. The carrier, layout, C ABI, `seam.h` and `seam.ll` do not change; `seam.json` records `"count"` on the pointer field, so the relation is part of the fingerprint. `T` is a declared struct, a non-`bool` scalar, or a pointer to a struct or opaque type (`ptr<ptr<Node>>`, an array of element pointers such as a tree's child list; the views read the element pointers as stored, so a null element comes back null and is the caller's to check); the count is a plain `u8`, `u16`, `u32`, `u64` or `usize` field (no `enum=`/`flags=`) that counts at most one pointer. A count is never negative, so signed carriers, `isize` included, are rejected: declare a C `int` count as `u32` (the layout is identical) and a `size_t` count as `usize`. A view that should share another view's count is not expressible yet. Generated accessors (see `examples/views.seam`):
 
 - **Rust**: `unsafe fn functions(&self) -> &[Function]` on the record (the field's name; Rust keeps methods and fields apart). It is `unsafe` because records are `Copy` with public raw fields, so safe code can build one whose pointer and count disagree. Its `# Safety` contract: the record came from the producer, or a non-null pointer addresses `count` initialized, aligned elements that stay valid and unmodified while the record is borrowed, and a null one has a zero count. Null is the empty slice; `debug_assert!` checks a null pointer's zero count, the `isize` size limit and alignment. Indexing past the count panics as any slice does. A pointer array is `&[*mut T]`, the field's own pointer spelling, with the same rules.
-- **Java FFM**: every view is **read-only**: the elements are the producer's memory, as Rust's shared `&[T]` is. Beside the `_OFFSET` constants, each view gets:
+- **Java FFM**: every view is **read-only**: the elements are the producer's memory, so a view’s `asByteBuffer()` is read-only too. Rust projects it as a shared `&[T]`. Beside the `_OFFSET` constants, each view gets:
   - `long <Struct>_<field>_count(record)`: the count widened unsigned. A `u64` above `Long.MAX_VALUE` reads negative, which every view rejects, so take the view before looping on a `u64` count: a loop bounded by a negative count silently runs zero times.
   - `<Struct>_<field>(record)`: the elements as one segment of `count * sizeof(T)` bytes (`count * ADDRESS.byteSize()` for a pointer array) in the global scope, for callers that manage the lifetime themselves.
   - `<Struct>_<field>(record, Arena owner)`: the same view bound to `owner`, so a read after the owner closes throws `IllegalStateException` instead of reading freed memory. A confined owner makes the view confined to its thread (`WrongThreadException` elsewhere).
@@ -236,10 +236,10 @@ end
 - `enum=ENUM` is optional. The enum's carrier must hold every value of the width (an unsigned carrier of at
   least that many bits, a signed one of more), and each declared value must be non-negative and fit the width.
 - Range names follow the bit-name rule and share a namespace with the set's bits, including each range's
-  derived `<name>_shift` and `<name>_mask`. `all` and `none` are reserved, and a range may not be named after a
+  derived `<name>_shift`, `<name>_width` and `<name>_mask`. `all` and `none` are reserved, and a range may not be named after a
   Rust flag or derived trait method (`contains`, `intersects`, `union`, `when`, `clone`, `clone_from`, `eq`, `ne`, `hash`, `hash_slice`, `fmt`, `bitor`, `bitand`, `assert_receiver_is_total_eq`) or take another member's Java getter or `with`
   setter name.
-- Every backend that emits bit constants also emits `<GROUP>_<NAME>_SHIFT` (`LOW`) and `<GROUP>_<NAME>_MASK`
+- Every backend that emits bit constants also emits `<GROUP>_<NAME>_SHIFT` (`LOW`), `<GROUP>_<NAME>_WIDTH` (number of bits) and `<GROUP>_<NAME>_MASK`
   (the range in place), typed with the carrier. `<GROUP>_ALL` includes every range, so `hasUnknown` means a bit
   outside every declared bit and range.
 - C: `static inline` getter `<module>_<group>_<name>(flags)` and setter
@@ -337,7 +337,7 @@ Imports default to the binding ABI 2 leaf contract: short, bounded, nonblocking 
 
 ## Native Image C context, library linkage, and handwritten callbacks
 
-The generated Native Image class is always annotated `@CContext(<Class>Directives.class)`. The generated `<Class>Directives` embeds this generation's `seam.h`, which `@CStruct` records and `@CConstant` accessors need at image build, and writes it once per image-builder JVM to a temporary `myna-seam*` directory that is removed when the builder exits. Every image that compiles the Native Image class must therefore also compile `<Class>Directives.java`, because it is that class's `@CContext`. If a `c_context` is named, compile that class too. FFM-only, JNI-only and Truffle-FFM-only images need nothing new.
+The generated Native Image class is always annotated `@CContext(<Class>Directives.class)`. The generated `<Class>Directives` embeds this generation's `seam.h`, which `@CStruct` records and `@CConstant` accessors need at image build, and writes it once per image-builder JVM to a temporary `myna-seam*` directory that is removed when the builder exits. Every image that compiles the Native Image class must therefore also compile `<Class>Directives.java`, because it is that class's `@CContext`. If a `c_context` is named, compile that class too. Its headers arrive first. The embedded query header supplies the generated types, layout checks, declared constants and fingerprint. The standalone `seam.h` also publishes the function prototypes and module ABI version, which the consumer can declare independently in its context. FFM-only, JNI-only and Truffle-FFM-only images need nothing new.
 
 The header check is automatic and needs no flag: there is no `--features` option and nothing in `native-image.properties`. The Native Image class declares `@CConstant("<MODULE>_SEAM_ABI_<fingerprint>") static native int seamHeaderCheck()`, where `<fingerprint>` is its `ABI_FINGERPRINT`, and only the `seam.h` of the same generation defines `#define <MODULE>_SEAM_ABI_<fingerprint> 1` (beside the `<MODULE>_SEAM_ABI` string macro). The image builder resolves every C element of the Native Image class in one C query against its `@CContext`, so when the Java and the embedded header come from different generations the query fails to compile and the build stops with `Error compiling query code`, naming `<MODULE>_SEAM_ABI_<fingerprint>` as undeclared. The check runs in exactly the image builds whose class path holds the Native Image class, the builds that need `seam.h` already; FFM-only, JNI-only and Truffle-FFM-only images never compile or load `<Class>Directives`. Nothing calls `seamHeaderCheck()`, so no binding changes: leaf status, transitions and machine code are those of a build without the check, and the macro value never reaches the image. The builder needs a C compiler for the query, as it already does for linking; otherwise prepare a CAP cache with `-H:+UseCAPCache` from the same generation.
 
@@ -368,11 +368,13 @@ Both linkage configuration and handwritten type mappings are serialized and fing
 
 `truffle_cells=true` on the module generates `<NativeClass>Truffle.java`: one Truffle cell per import, calling the module's existing bindings with language-neutral coercions from `myna-truffle`. `truffle_backend=native|ffm`, `truffle_coercion=strict|wrap` and `truffle_transitions=direct|boundary` refine it and require the option. Per import, `truffle_cell=false@explicit_contract` opts out (required for by-value records and callback parameters) and `truffle_raw_pointers=true@explicit_contract` accepts guest numbers as pointers. Per byte-pointer parameter, `truffle_buffer=true@explicit_contract` lends raw bytes (no terminator, heap arrays pinned when large) where the parameter would otherwise be treated as a C string; it is a provider fact, not an LLVM attribute. The configuration is serialized under `"truffle"` and fingerprinted; descriptors without it keep their fingerprints. See [Truffle native cells](truffle-cells.md).
 
+A callback with signed `i64` inputs and result can set `truffle_upcall=true` in a module with `truffle_cells=true`. This emits a receiver-bound native callback factory for a guest call target. See [native callbacks into a guest](truffle-cells.md#native-callbacks-into-a-guest) for context and lifetime requirements.
+
 ## FFM callback targets and static JNI
 
-Callbacks may additionally declare `ffm_java=qualified.Class.method ffm_sentinel=INTEGER`. Both fields are required together, and the signature must return `i32` or `i64`. The generated FFM upcall invokes the public static target with FFM carriers, catches Java exceptions and returns the reserved sentinel. The hosted Feature registers this static target for AOT upcalls. These fields are independent of the SVM `java_type` interface mapping and are included in the ABI fingerprint.
+Callbacks may additionally declare `ffm_java=qualified.Class.method ffm_sentinel=INTEGER`. For an `i32` or `i64` status both fields are required. A `void` callback may declare `ffm_java` alone and must omit the sentinel. Its adapter discards exceptions; the target must record any failure the caller needs to observe. The generated FFM upcall invokes the public static target with FFM carriers, catches Java exceptions and, for status returns, returns the reserved sentinel. The hosted Feature registers this static target for AOT upcalls. These fields are independent of the SVM `java_type` interface mapping and are included in the ABI fingerprint.
 
-Callbacks without a static FFM target still provide scoped factories accepting a Java callback and an explicit failure sentinel. Stub lifetime and thread access follow the supplied arena. Imports that call back must opt out of native leaves. See the [adapter guide](jvm-roadmap.md) for callback ownership and library lifetimes.
+Callbacks without a static FFM target still provide scoped factories accepting a Java callback and, for non-void returns, an explicit failure sentinel. Stub lifetime and thread access follow the supplied arena. Imports that call back must opt out of native leaves. See the [adapter guide](jvm-roadmap.md) for callback ownership and library lifetimes.
 
 The CLI's optional `--jni` flag projects imports into static SVM JNI methods. It does not change the canonical C signature or introduce JNI handles into seam types. Declared `borrow` relationships additionally generate a direct `ByteBuffer` overload per function, taking one buffer for each borrow (`null` for a nullable buffer that is absent); raw pointers remain explicit unsafe `long` addresses. The adapter emits its own concrete JNI signatures and library lifecycle metadata.
 
@@ -402,3 +404,27 @@ contract generation for variadic imports is unsupported.
 Variadic imports expose an unsafe Rust call. Resource lifecycle and buffer
 borrow directives cannot name these imports, and automatic C string wrappers
 are omitted for them. Rust implementation traits require fixed-arity imports.
+
+### Standalone Java constants
+
+Run `myna generate INPUT.seam --out DIR --constants-only shared.tape` to generate
+the constants source under `DIR/shared/tape/` in package `shared.tape`. Compile it into a separate jar using a plain JDK.
+Its literals, enum helpers and flag operations depend only on the Java standard library.
+The package choice applies to this output and leaves the descriptor fingerprint intact.
+Use `--check` with the same arguments to verify the generated source.
+
+### Reusing a live in-place resource
+
+A confined resource with a struct handle may declare `reuse=FUNCTION` alongside
+`handle=PARAMETER` and `success=...`. Use this for a returning, non-unwinding import
+that takes the current contents of the struct, consumes them even on failure, and
+reinitializes the same storage. Its handle is a non-null borrowed `read_write` pointer.
+The provider must leave nothing requiring destruction on failure and must not retain
+new input pointers beyond the call. The success codes have the same meaning as on create.
+
+The Truffle cell takes an open owner of that resource and returns the native status.
+Success keeps the same owner live. Failure closes the owner and releases the backing
+struct without calling the destructor on the consumed value. A coercion or linkage
+error before native entry leaves the original owner live. Close dependent owners before
+reuse and discard borrowed views into the old contents. The low-level static binding
+and cell `invoke` use raw carriers and leave those ownership obligations to their caller.

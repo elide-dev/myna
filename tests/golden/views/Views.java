@@ -23,14 +23,14 @@ import org.graalvm.word.WordFactory;
 @CContext(ViewsDirectives.class)
 public final class Views {
     private Views() {}
-    public static final String ABI_FINGERPRINT = "8e47fa4d0325d807bb91b28fd0cea20a9b855c804e5878a70d5842722c739677";
+    public static final String ABI_FINGERPRINT = "977f2d66b8592e27ae3275aeacb737573517e6667e7d83dc4fe8569cc21474eb";
     public static final int BINDING_ABI_VERSION = 2;
     /**
      * The seam.h check. Only this generation's header defines the macro, and the image build's
      * C query resolves every @CConstant of this class, so mixing generations fails the build.
      * Never called; it costs the image nothing.
      */
-    @CConstant("VIEWS_SEAM_ABI_8e47fa4d0325d807bb91b28fd0cea20a9b855c804e5878a70d5842722c739677") static native int seamHeaderCheck();
+    @CConstant("VIEWS_SEAM_ABI_977f2d66b8592e27ae3275aeacb737573517e6667e7d83dc4fe8569cc21474eb") static native int seamHeaderCheck();
     public interface empty_Leaf extends CFunctionPointer {
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
@@ -86,13 +86,13 @@ public final class Views {
         int ALIGNMENT = 8;
         @CField("functions") Function functions();
         @CField("functions") void functions(Function value);
-        @CFieldAddress("functions") PointerBase addressOfFunctions();
+        @CFieldAddress("functions") WordPointer addressOfFunctions();
         @CField("functionCount") long functionCount();
         @CField("functionCount") void functionCount(long value);
         @CFieldAddress("functionCount") CLongPointer addressOfFunctionCount();
         @CField("text") CShortPointer text();
         @CField("text") void text(CShortPointer value);
-        @CFieldAddress("text") PointerBase addressOfText();
+        @CFieldAddress("text") WordPointer addressOfText();
         @CField("textLength") int textLength();
         @CField("textLength") void textLength(int value);
         @CFieldAddress("textLength") CIntPointer addressOfTextLength();
@@ -101,7 +101,7 @@ public final class Views {
         @CFieldAddress("version") CIntPointer addressOfVersion();
         @CField("roots") PointerBase roots();
         @CField("roots") void roots(PointerBase value);
-        @CFieldAddress("roots") PointerBase addressOfRoots();
+        @CFieldAddress("roots") WordPointer addressOfRoots();
         @CField("rootCount") long rootCount();
         @CField("rootCount") void rootCount(long value);
         @CFieldAddress("rootCount") WordPointer addressOfRootCount();

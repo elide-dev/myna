@@ -9,7 +9,7 @@ import java.util.*;
 public final class Seam {
   private Seam() {}
 
-  public static final String VERSION = "0.20.0";
+  public static final String VERSION = "0.23.0";
   public static final int BINDING_ABI_VERSION = 2;
 
   /**
@@ -324,7 +324,8 @@ public final class Seam {
       String javaType,
       String ffmTarget,
       String ffmSentinel,
-      GroupRef returnsGroup) {
+      GroupRef returnsGroup,
+      boolean truffleUpcall) {
     public Signature(String name, Type returns, List<Parameter> parameters) {
       this(name, returns, parameters, null, null, null, null);
     }
@@ -341,6 +342,17 @@ public final class Seam {
         String ffmTarget,
         String ffmSentinel) {
       this(name, returns, parameters, javaType, ffmTarget, ffmSentinel, null);
+    }
+
+    public Signature(
+        String name,
+        Type returns,
+        List<Parameter> parameters,
+        String javaType,
+        String ffmTarget,
+        String ffmSentinel,
+        GroupRef returnsGroup) {
+      this(name, returns, parameters, javaType, ffmTarget, ffmSentinel, returnsGroup, false);
     }
 
     public Signature {
@@ -524,7 +536,18 @@ public final class Seam {
       String destroy,
       boolean shared,
       String handle,
-      List<Long> success) {
+      List<Long> success,
+      String reuse) {
+    public Resource(
+        String name,
+        List<String> creates,
+        String destroy,
+        boolean shared,
+        String handle,
+        List<Long> success) {
+      this(name, creates, destroy, shared, handle, success, null);
+    }
+
     public Resource {
       creates = List.copyOf(creates);
       success = List.copyOf(success);
@@ -1080,6 +1103,29 @@ public final class Seam {
           for (FieldCase c : f.cases()) if (narrowed(c.group(), f.type()) == e) return true;
         }
       return false;
+    }
+
+    public List<Signature> callbacksInDependencyOrder() {
+      var remaining = new ArrayList<>(callbacks);
+      var ordered = new ArrayList<Signature>();
+      var declared = new HashSet<String>();
+      while (!remaining.isEmpty()) {
+        int before = remaining.size();
+        remaining.removeIf(callback -> {
+          if (callback.returns() instanceof FunctionPointer ref
+              && !declared.contains(ref.signature())) return false;
+          for (Parameter parameter : callback.parameters())
+            if (parameter.type() instanceof FunctionPointer ref
+                && !declared.contains(ref.signature())) return false;
+          declared.add(callback.name());
+          ordered.add(callback);
+          return true;
+        });
+        if (remaining.size() == before)
+          throw new IllegalArgumentException(
+              "cyclic callback dependency involving " + remaining.getFirst().name());
+      }
+      return ordered;
     }
 
     public String javaPackageName() {

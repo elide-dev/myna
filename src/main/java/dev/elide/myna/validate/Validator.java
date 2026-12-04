@@ -167,11 +167,22 @@ public final class Validator {
     for (Signature signature : module.callbacks()) {
       identifier(signature.name());
       if (signature.javaType() != null) qualifiedType(signature.javaType());
+      if (signature.truffleUpcall()) {
+        require(
+            module.truffleConfig() != null, "truffle_upcall requires module truffle_cells=true");
+        require(
+            signature.returns() == Scalar.I64
+                && signature.parameters().stream().allMatch(p -> p.type() == Scalar.I64),
+            "truffle_upcall requires i64 parameters and an i64 return on " + signature.name());
+      }
       require(
-          (signature.ffmTarget() == null) == (signature.ffmSentinel() == null),
-          "FFM callback target and sentinel must be declared together");
+          (signature.ffmTarget() != null && signature.returns() != Scalar.VOID)
+              == (signature.ffmSentinel() != null),
+          "a static non-void FFM callback requires a sentinel; other callbacks omit it");
       if (signature.ffmTarget() != null) {
         qualifiedType(signature.ffmTarget());
+      }
+      if (signature.ffmSentinel() != null) {
         require(
             signature.returns() == Scalar.I32 || signature.returns() == Scalar.I64,
             "static FFM callbacks require an i32/i64 status return");
@@ -291,6 +302,9 @@ public final class Validator {
             "unsigned sub-32-bit callback parameters are not supported; use u32");
       }
     }
+    Set<String> ffmOwners = new HashSet<>();
+    for (Resource resource : module.ownedResources()) ffmOwners.add(resource.name());
+    module.callbacksInDependencyOrder();
     Map<String, Function> symbols = new HashMap<>();
     Set<String> logicalNames = new HashSet<>(), rustAliases = new HashSet<>();
     for (Function function : module.functions()) {
@@ -369,6 +383,10 @@ public final class Validator {
             !types.contains(generated),
             "type collides with generated FFM adapter for " + function.name());
       }
+      if (function.direction() == Direction.IMPORT)
+        require(
+            !ffmOwners.contains(function.name() + "_Binding"),
+            "resource collides with generated FFM adapter for " + function.name());
       if (Seam.nativeLeaf(function)) {
         require(
             !enabled(function.facts(), "noreturn"),

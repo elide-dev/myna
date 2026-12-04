@@ -75,17 +75,16 @@ public final class SeamJson {
                     "{\"name\":"
                         + quote(c.name())
                         + (c.javaType() == null ? "" : ",\"javaType\":" + quote(c.javaType()))
-                        + (c.ffmTarget() == null
+                        + (c.ffmTarget() == null ? "" : ",\"ffmTarget\":" + quote(c.ffmTarget()))
+                        + (c.ffmSentinel() == null
                             ? ""
-                            : ",\"ffmTarget\":"
-                                + quote(c.ffmTarget())
-                                + ",\"ffmSentinel\":"
-                                + quote(c.ffmSentinel()))
+                            : ",\"ffmSentinel\":" + quote(c.ffmSentinel()))
                         + ",\"returnType\":"
                         + quote(c.returns().text())
                         + ",\"parameters\":"
                         + array(c.parameters().stream().map(SeamJson::parameter).toList())
                         + reference(c.returnsGroup(), "return")
+                        + (c.truffleUpcall() ? ",\"truffleUpcall\":true" : "")
                         + "}")
                 .toList())
         + ",\n  \"functions\": "
@@ -148,6 +147,7 @@ public final class SeamJson {
                                       + "]")
                               + ",\"destroy\":"
                               + quote(r.destroy())
+                              + (r.reuse() == null ? "" : ",\"reuse\":" + quote(r.reuse()))
                               + (r.handle() == null
                                   ? ""
                                   : ",\"handle\":"

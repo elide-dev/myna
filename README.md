@@ -135,9 +135,48 @@ Every measured sample ran in compiled code. Buffer, text and borrow cases are in
 
 </details>
 
+### Native upcalls into Java and Truffle
+
+Five fresh SVM processes per case on a Ryzen 9 9950X3D2 (Linux x86-64, logical CPU 9) using GraalVM 25.5.5-elide.32. The table reports the median of the five process medians. Each worker serves a full round on one native thread. The explicit isolate-thread case uses the calling thread only.
+
+<!-- upcall-results:start -->
+
+| Upcall path | Calling thread (ns/call) | Native worker (ns/call) |
+|---|---:|---:|
+| Native C control | 1.15 | 1.15 |
+| Static FFM reducer | 12.42 | 13.26 |
+| Generic dynamic FFM reducer | 2,723.59 | 2,454.29 |
+| Receiver-bound FFM reducer | 12.81 | 13.09 |
+| Explicit isolate-thread reducer | 10.26 | — |
+| Static void hook | 16.35 | 16.13 |
+| Generic dynamic void hook | 862.69 | 909.27 |
+| Receiver-bound void hook | 16.88 | 17.16 |
+| Static Truffle callback, enter per call | 78.78 | 73.96 |
+| Receiver-bound Truffle callback, enter per call | 77.33 | 80.98 |
+| Static Truffle callback, enter per batch | 35.97 | 31.60 |
+| Receiver-bound Truffle callback, enter per batch | 35.93 | 35.88 |
+| Receiver-bound Truffle i64 reducer | 30.19 | 30.35 |
+| Generated Truffle i64 upcall cell | 33.78 | 33.34 |
+| Truffle NFI i64 closure | 47.44 | 44.89 |
+
+Creating stubs and closing their arena cost 7,982 ns per static registration, 6,139 ns per generic dynamic registration, and 10,633 ns per receiver-bound registration.
+
+<!-- upcall-results:end -->
+
+Static and receiver-bound Truffle callbacks invoke the same compiled call target. The receiver-bound callbacks carry their context and call target in the registration. Each case checks the guest result and verifies that every measured callback ran in compiled code. Batch entry holds the context on the delivery thread for the round and excludes its one entry and exit from timing. Each Truffle notification crosses the native boundary once. The three Truffle i64 reducer rows use the same compiled guest and return a result to C on every call. The generated cell binds a guest target to the native callback. The NFI control uses a libffi closure and runs in the uninstrumented comparison. See [upcall cell registration and context ownership](docs/truffle-cells.md#native-callbacks-into-a-guest).
+
+[Raw samples and build hashes](benchmarks/upcalls/baselines/readme.json) · [Rerun and refresh](docs/benchmarking.md#upcall-benchmark-cycle)
+
+For a borrowed TruffleData JSON tape on the owning thread, native delivery of 32 records per
+upcall took **28.85 ns/record**, compared with **27.97 ns/record** for one compiled guest
+walk over the whole tape. Delivering a single record per callback took **64.49 ns/record**.
+Both paths projected the same two fields and checked their order-sensitive checksum. Parsing
+and registration were outside the timer. [Borrowed-record benchmark and raw samples](benchmarks/upcall-records/README.md)
+
+
 ## Build and use
 
-Requirements: mise 2026.10.25+ and the platform SDK. mise installs pinned Elide 1.6.3, elide-dev/toolchain 2026.11.7 (including LLVM/LLD), Rust, CMake, and workflow linters. Setup installs the checksum-pinned elide-dev/graal 25.5.5-elide.31 distribution. Elide supplies Java compilation and Python; native builds use the pinned external GraalVM driver.
+Requirements: mise 2026.10.25+ and the platform SDK. mise installs pinned Elide 1.6.3, elide-dev/toolchain 2026.11.7 (including LLVM/LLD), Rust, CMake, and workflow linters. Setup installs the checksum-pinned elide-dev/graal 25.5.5-elide.33 distribution. Elide supplies Java compilation and Python; native builds use the pinned external GraalVM driver.
 
 ```sh
 mise trust
@@ -270,10 +309,10 @@ Java 25 FFM supports explicit library arenas, typed buffer borrows, consumer-own
 
 The tested subset is C calling convention, `bool`, `char`, 8- to 64-bit and pointer-sized integers with per-target extension, floats, typed pointers, callbacks in both directions, isolate threads as values, opaque handles, naturally aligned records with explicit offsets passed by pointer or by value, and isolate-thread exports with include predicates and abort/integer/null exception translation.
 
-Fixed-size C array fields, nested by-value records, enums, general allocator optimizer attributes, automatic ownership inference, additional address spaces, and YAML remain future work. The original [architecture briefing](myna-architecture-briefing.md) describes the broader design; the [current roadmap](docs/jvm-roadmap.md) distinguishes implemented features from planned work.
+Fixed-size C array fields, nested by-value records, general allocator optimizer attributes, automatic ownership inference, additional address spaces, and YAML remain future work. The original [architecture briefing](myna-architecture-briefing.md) describes the broader design; the [current roadmap](docs/jvm-roadmap.md) distinguishes implemented features from planned work.
 
 Performance maintenance uses pinned Elide 1.6.3, native toolchain 2026.11.7,
-and Elide GraalVM 25.5.5-elide.31. See [benchmarking and native validation](docs/benchmarking.md)
+and Elide GraalVM 25.5.5-elide.33. See [benchmarking and native validation](docs/benchmarking.md)
 for rerunnable comparisons, CodSpeed workloads, coverage, fuzzing and sanitizer commands.
 
 Build repeatability can be checked with `mise run check:repeatable`, which rebuilds distributables twice and retains per-artifact hashes and logs under `build/repeatability/`.

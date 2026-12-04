@@ -41,6 +41,8 @@ try (var library = Arena.ofConfined(); var memory = Arena.ofConfined()) {
 
 Each callback signature emits `NameCallback`, `Name_CALLBACK_DESCRIPTOR` and `NameUpcalls`. `NameUpcalls.create(callback, sentinel, arena)` catches Java exceptions and returns the supplied sentinel. Void callbacks omit the sentinel and discard exceptions; callers needing diagnostics must catch and report inside their callback. Pointer sentinels must remain valid and satisfy the callback ABI. By-value record callback parameters and returns are rejected by the canonical seam validator; use explicit pointers to caller-owned storage. The arena owns the stub and retains its target. Native code must stop using the stub before that arena closes. Use a shared arena when native threads may invoke the callback; confined arenas impose the owning-thread restriction.
 
+For a callback selected at runtime, `create(callback, sentinel, arena)` uses a shared ABI stub and has lower registration overhead. Use `createDirect(callback, sentinel, arena)` when native code invokes the same callback repeatedly. The direct factory binds the callback and sentinel to a receiver. The generated Native Image feature registers its invocation method when analysis reaches that callback’s `createDirect` factory. Direct calls require receiver-bound virtual upcall support, as provided by the pinned Elide GraalVM 25.5.5-elide.33. Images that use only `create` need the shared stub and any declared static targets. Each registration owns its receiver for the arena's lifetime. Both factories use the original C signature, including callbacks without a user-data parameter. Void callbacks use `create(callback, arena)` or `createDirect(callback, arena)`.
+
 A known static callback target can declare an integer status policy:
 
 ```text
@@ -50,7 +52,7 @@ callback Reducer return=i64 ffm_java=fixture.CallbackOps.reduce ffm_sentinel=-1
 end
 ```
 
-This emits `ReducerUpcalls.create(arena)` and registers its static exception-translating method handle with `RuntimeForeignAccess.registerForDirectUpcall`. Static targets currently require `i32` or `i64` returns. Adapter method handles initialize at image build time; library addresses and upcall segments are created at runtime. No process address enters the image heap.
+This emits `ReducerUpcalls.create(arena)` and registers its static exception-translating method handle with `RuntimeForeignAccess.registerForDirectUpcall`. Static targets support `i32` and `i64` status returns, or `void` with no sentinel. For a fixed notification hook, declare `ffm_java` and use `create(arena)` to select the direct stub. Adapter method handles initialize at image build time; library addresses and upcall segments are created at runtime. No process address enters the image heap.
 
 An ordinary JVM downcall uses the raw C ABI. Calling a Native Image export still requires that export's isolate-thread argument. FFM does not create or erase isolate setup requirements. See the [JDK FFM upcall guide](https://docs.oracle.com/en/java/javase/25/core/upcalls-passing-java-code-function-pointer-foreign-function.html) and [Native Image FFM registration requirements](https://docs.oracle.com/en/graalvm/jdk/25/docs/reference-manual/native-image/native-code-interoperability/ffm-api/).
 

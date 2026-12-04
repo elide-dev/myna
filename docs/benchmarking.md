@@ -23,8 +23,8 @@ the baseline requires a real optimization available under the same contract.
 ## Toolchain and execution modes
 
 Pin Elide 1.6.3, the native toolchain 2026.11.7, and GraalVM
-25.5.5-elide.31. The latter is an explicit external distribution: native builds
-use it directly even though Elide 1.6.3 bundles the same version. Retain archive checksums,
+25.5.5-elide.33. The latter is an explicit external distribution: native builds
+use it directly independently of the driver bundled with Elide. Retain archive checksums,
 compiler versions, edition, target, JVM flags and native link flags with results.
 Rust and LLVM must pass bitcode compatibility tests, beyond a version-major check.
 
@@ -373,3 +373,113 @@ python3 scripts/check-hygiene.py
 ```
 
 `benchmarks/comparison/inspect-floor.py ARTIFACT_DIRECTORY OUTPUT_PREFIX` extracts the ordinary leaf stubs, native baselines and SVM loops from the full workflow assembly, preserving hashes and build metadata. It fails if a standalone custom pointer adapter remains or a binding ABI 2 build retains generated leaf wrappers/invoke stubs. Historical prototype data and its `floor-chart.py` renderer remain separate. All chart renderers are covered by input/output manifests and rerendered in the hygiene workflow. Do not silently replace an identity result with an arithmetic result or subtract independently timed controls to claim pure crossing cost.
+
+### SVM upcalls
+
+Run `mise run build:jvm`, then `mise exec -- python3 benchmarks/upcalls/run.py build` and
+`mise exec -- python3 benchmarks/upcalls/run.py run --forks 5 --include-nfi`. Each process warms up three
+rounds and records twelve. The native control, declared static target, generic dynamic target
+and receiver-bound direct target perform the same dependent integer reduction. Matching void
+hooks increment a volatile counter through each of the three generated FFM callback paths. Each worker round creates one native thread
+and uses it for every callback in the round. Its timer excludes thread creation and joining
+and includes any VM entry or attachment triggered by the callbacks. The explicit isolate-thread
+entry point uses the current thread only. Both Komodo and TruffleData use this explicit-thread
+shape for their benchmark hooks. These cases measure native-to-Java entry, while the Truffle
+context entry in Komodo issue 125 is a separate operation.
+
+Setup cases time creating a batch of stubs and closing the owning arena. Registration is outside
+the timed loops in the invocation cases. CI publishes wall time to CodSpeed and retains the raw
+elapsed times and binary hashes in the svm-upcall-samples artifact.
+
+In the [x86-64 baseline](../benchmarks/upcalls/baselines/linux-x86_64-before.json) and
+[direct void callback run](../benchmarks/upcalls/baselines/linux-x86_64-after.json), measurements
+used five processes per case on logical CPU 7. Within the latter executable, the median of process
+medians for the no-argument notification was 799.49 ns/call with a dynamic target and 15.98 ns/call
+with a declared static target on the calling thread. The corresponding native worker measurements
+were 769.95 and 15.82 ns/call. Both target the same Java method, increment the same volatile counter,
+and return through the same C loop. The direct x86-64 SVM high-level upcall stub inlined the
+counter increment; the generic stub issued an indirect call. These measurements exclude registration
+and guest context entry.
+
+#### Direct upcalls for a runtime-selected receiver
+
+The `createDirect` factory binds a callback and its sentinel to one receiver. A matched
+GraalVM `25.5.5-elide.32` experiment measured the existing dynamic adapter and the
+receiver-bound adapter in separate Native Images. The benchmark sources, C executable
+code, compiler options and logical CPU were identical. Each variant ran five fresh
+processes per case, with alternating build order, on a shared Linux x86-64 host.
+
+| Workload | Existing adapter | Receiver-bound adapter |
+|---|---:|---:|
+| Reducer, caller | 5,428.82 ns/call | 16.05 ns/call |
+| Reducer, native worker | 5,973.10 ns/call | 17.05 ns/call |
+| Void hook, caller | 1,645.97 ns/call | 18.99 ns/call |
+| Void hook, native worker | 1,595.98 ns/call | 19.19 ns/call |
+| Reducer registration and arena teardown | 8.63 µs/registration | 16.39 µs/registration |
+
+The runtime-selected reducer spent 16% of baseline CPU samples in `LambdaForm.interpretName`.
+In the receiver-bound build, 61% landed in the low-level direct upcall stub. The optimized
+high-level stub loaded the receiver and target, checked their types, and reduced with one
+integer add on the success path. The static reducer control measured 15.39 and 16.17 ns/call
+on the caller, with overlapping ranges across processes. The factory is opt-in because
+registration and arena teardown were more expensive in all five paired forks.
+
+The [raw samples, revisions, binary hashes and profile summaries](../benchmarks/upcalls/baselines/linux-x86_64-receiver-bound.json)
+identify the two experimental generator revisions. To reproduce, run `mise run bench:upcalls-build`
+at each revision and alternate runs of `taskset -c 7 build/upcalls/measure build/upcalls/libbench.so CASE COUNT`.
+Use 16,384 invocations or 256 registrations per round. Report the median of the five
+process medians per case. The `after` revision routed its dynamic factory through the
+receiver-bound adapter. The public API exposes that adapter separately as `createDirect`.
+
+### Native callbacks into compiled Truffle code
+
+The eight `guest-*` cases in the SVM upcall suite use a registered benchmark language.
+The original `guest-each-*` and `guest-batch-*` cases load the context and call target
+from static fields in their declared callback. Each `guest-bound-*` callback reads the
+context and call target from its own registration. Both paths invoke the same guest AST
+through a cached call target. A child node rotates a context-owned
+integer and branches on its low bit. Each measured round checks the final value against
+an independent recurrence and verifies that all 262,144 root executions observed
+`CompilerDirectives.inCompiledCode()`. The volatile counters and state accesses are
+included in the timings.
+
+The [x86-64 debugger trace and instructions](../benchmarks/upcalls/baselines/linux-x86_64-truffle-receiver-paths.json)
+show which direct stub the native loop entered for each target. The receiver-bound stub injects
+the registration receiver. Both high-level stubs call the same Truffle compiled-target adapter.
+
+In both `*-each-*` modes the callback enters its context and leaves it in a finally block on
+every call. In both `*-batch-*` modes the native producer calls an entry hook once on the
+delivery thread, delivers the entire round on that thread, and calls the exit hook before it
+returns. The batch timer measures notifications between those hooks. Both modes still
+cross the native boundary once per notification. A producer using batch entry must
+own the delivery interval and balance entry and exit on the same thread, including
+on errors. Independent notifications from framework-owned threads use per-call entry.
+
+The `reducer-{bound,cell,nfi}-{caller,worker}` workloads return a signed 64-bit value on each
+callback. One native loop feeds the previous result and a varying increment into the same
+guest reducer. Its accumulator starts above 32 bits. The timer covers the C loop including
+the return to C and excludes context entry and exit, thread creation and registration.
+Each round verifies the final native result, guest result and event count. Each timed
+round also checks that every guest invocation observed compiled execution. The NFI case
+uses the native pointer from a libffi closure of signature `(SINT64,SINT64):SINT64`.
+An untimed image smoke test exercises single-call context entry, restoration, signed results,
+and return of the declared sentinel on guest exceptions and invalid result types.
+
+On Linux x86-64, build the .32 benchmark and run
+`mise exec -- python3 benchmarks/upcalls/stock.py --cpu 7 --blocks 12` on an available CPU.
+This builds the same sources against stock GraalVM CE 25i5 GA using the pinned distribution
+and Truffle jars. Each fresh process uses the identical native kernel. In the
+[paired scalar results and machine traces](../benchmarks/upcalls/baselines/stock-25i5-scalar-upcalls-linux-x86_64.json),
+the generated cell beat the NFI closure in all 12 blocks on each runtime. Both the Myna cell
+entry and the NFI closure specialized a call in their Tier 2 compilations. The .32 cell and
+handwritten receiver-bound bridge split their pairs six each way.
+
+### Upcall benchmark cycle
+
+CodSpeed runs a single process per Myna case on pull requests and pushes to main. The full uninstrumented run adds the NFI closure control using `run.py run --forks 5 --include-nfi`. The full
+[upcall workflow](../.github/workflows/benchmark.upcalls.yml) runs weekly and on demand.
+Run `mise run bench:upcalls` locally for the same build, five processes per case,
+raw JSON and Markdown summary. To publish a reviewed run, copy its `baseline.json` to
+`benchmarks/upcalls/baselines/readme.json`, update
+the README host description from the artifact metadata, then run
+`python3 benchmarks/upcalls/report.py update-readme`.

@@ -63,7 +63,8 @@ public final class TruffleCells implements Backend {
    * The guest-facing shape of one cell. Every borrowed length drops out of the guest signature: the
    * guest passes each buffer and the cell derives its byte count.
    */
-  private record Cell(Function function, CallBorrows borrows, Resource creates, Resource destroys) {
+  private record Cell(
+      Function function, CallBorrows borrows, Resource creates, Resource destroys, Resource reuse) {
     boolean isLength(Parameter p) {
       // A batch's lengths array and count drop out too: the cell derives both from its elements.
       return borrows.derived(p);
@@ -90,7 +91,8 @@ public final class TruffleCells implements Backend {
         f,
         CallBorrows.of(m, f),
         m.resources().stream().filter(r -> r.createdBy(f.name())).findFirst().orElse(null),
-        m.resources().stream().filter(r -> r.destroy().equals(f.name())).findFirst().orElse(null));
+        m.resources().stream().filter(r -> r.destroy().equals(f.name())).findFirst().orElse(null),
+        m.resources().stream().filter(r -> f.name().equals(r.reuse())).findFirst().orElse(null));
   }
 
   public String generate(Module m) {
@@ -110,6 +112,8 @@ public final class TruffleCells implements Backend {
     imports.add(RUNTIME + "NativeFunction");
     var body = new StringBuilder();
     for (Cell cell : cells) emit(m, cell, config, ffm, bindings, charUnsigned, imports, body);
+    for (Signature callback : m.callbacks())
+      if (callback.truffleUpcall()) upcall(m, callback, imports, body);
     if (ffm && !cells.isEmpty()) helpers(imports, body);
     if (declaresConstants(m)) imports.add(RUNTIME + "NativeConstants");
     if (!m.enums().isEmpty()) imports.add("com.oracle.truffle.api.strings.TruffleString");
@@ -169,6 +173,33 @@ public final class TruffleCells implements Backend {
     return out.append(body).append("}\n").toString();
   }
 
+  /** A registration wraps an existing direct FFM upcall and inherits its exception policy. */
+  private static void upcall(Module m, Signature callback, Set<String> imports, StringBuilder out) {
+    imports.add(RUNTIME + "UpcallTarget");
+    imports.add("com.oracle.truffle.api.CallTarget");
+    imports.add("com.oracle.truffle.api.TruffleContext");
+    imports.add("java.lang.foreign.Arena");
+    imports.add("java.lang.foreign.MemorySegment");
+    out.append(
+        """
+            public static final class %1$sUpcall {
+                private %1$sUpcall() {}
+                /** Enter this context on the calling thread for each delivery. */
+                public static MemorySegment bind(TruffleContext context, CallTarget target, long sentinel, Arena arena) {
+                    return register(UpcallTarget.entering(context, target), sentinel, arena);
+                }
+                /** Register and invoke only with the target's context already entered. */
+                public static MemorySegment bindEntered(CallTarget target, long sentinel, Arena arena) {
+                    return register(UpcallTarget.entered(target), sentinel, arena);
+                }
+                private static MemorySegment register(UpcallTarget target, long sentinel, Arena arena) {
+                    return %2$s.%1$sUpcalls.createDirect(target::callLong, sentinel, arena);
+                }
+            }
+        """
+            .formatted(callback.name(), m.ffmClass()));
+  }
+
   /** Whether the module declares anything {@link #constants} emits. */
   static boolean declaresConstants(Module m) {
     return !m.constants().isEmpty() || !m.enums().isEmpty() || !m.flagSets().isEmpty();
@@ -205,6 +236,8 @@ public final class TruffleCells implements Backend {
       }
       // A range is its shift and its in-place mask, as the other backends name them.
       for (FlagRange r : f.ranges()) {
+        members.add(r.name() + "_width");
+        masks.add(guestLiteral(f.type(), BigInteger.valueOf(r.width())));
         members.add(r.name() + "_shift");
         masks.add(guestLiteral(f.type(), BigInteger.valueOf(r.low())));
         members.add(r.name() + "_mask");
@@ -551,6 +584,28 @@ public final class TruffleCells implements Backend {
                             + align(p)
                         : rawBytes(p) ? ", false" : "")
                 .append(");\n");
+          } else if (cell.reuse() != null && p.name().equals(cell.reuse().handleParameter())) {
+            imports.add(RUNTIME + "NativeResource");
+            imports.add(RUNTIME + "NativeCellException");
+            locals
+                .append("            if (!(")
+                .append(argument)
+                .append(" instanceof NativeResource reuse$) || !reuse$.type().equals(")
+                .append(SeamJson.quote(cell.reuse().name()))
+                .append("))\n")
+                .append("                throw NativeCellException.type(")
+                .append(quotedName)
+                .append(", ")
+                .append(declared)
+                .append(", ")
+                .append(SeamJson.quote(cell.reuse().name() + " resource"))
+                .append(", ")
+                .append(argument)
+                .append(", this);\n")
+                .append("            long address_")
+                .append(p.name())
+                .append(" = reuse$.address();\n");
+            arguments.add(address(ffm, imports, "address_" + p.name()));
           } else {
             imports.add(RUNTIME + "PointerCoercion");
             fields
@@ -869,6 +924,24 @@ public final class TruffleCells implements Backend {
           .append(", arguments[0], this);\n")
           .append("            resource.close();\n")
           .append("            return Carriers.none();\n");
+    } else if (cell.reuse() != null) {
+      String succeeded =
+          String.join(
+              " || ", cell.reuse().success().stream().map(s -> "status$ == " + s + "L").toList());
+      result
+          .append("            reuse$.beginReuse();\n")
+          .append("            boolean live$ = true;\n")
+          .append("            try {\n                ")
+          .append(typed((Scalar) f.returns())[0])
+          .append(" status$ = ")
+          .append(call)
+          .append(";\n")
+          .append("                live$ = ")
+          .append(succeeded)
+          .append(";\n")
+          .append("                return status$;\n")
+          .append(
+              "            } finally {\n                reuse$.endReuse(live$);\n            }\n");
     } else if (cell.creates() != null) {
       imports.add(RUNTIME + "NativeResource");
       String type = SeamJson.quote(cell.creates().name());
