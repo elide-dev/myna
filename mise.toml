@@ -1,7 +1,7 @@
 min_version = "2026.10.25"
 
 [tools]
-rust = "nightly-2026-10-09"
+rust = "beta-2026-11-28"
 cmake = "4.4.5"
 actionlint = "1.7.12"
 shellcheck = "0.11.0"

@@ -9,6 +9,11 @@
 #   scripts/rust-fuzz.sh [seconds per target, default 60]
 set -eu
 cd "$(dirname "$0")/.."
+# Miri and sanitizer instrumentation require nightly independently of production bitcode.
+export RUSTUP_TOOLCHAIN=nightly-2026-10-09
+rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+PATH="$(dirname "$(rustup which rustc)"):$PATH"
+export PATH
 seconds=${1:-60}
 fuzz=crates/myna-values/fuzz
 tools=build/tools/cargo-fuzz

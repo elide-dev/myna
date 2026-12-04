@@ -176,9 +176,9 @@ url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/5
 provenance = "github-attestations"
 
 [[tools.rust]]
-version = "nightly-2026-10-09"
+version = "beta-2026-11-28"
 backend = "core:rust"
-specifiers = ["nightly-2026-10-09"]
+specifiers = ["beta-2026-11-28"]
 
 [[tools.shellcheck]]
 version = "0.11.0"
