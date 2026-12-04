@@ -152,7 +152,7 @@ public final class NativeStruct {
       // closing a shared arena handshakes every thread, so no thread is left inside the scoped
       // copy when its memory is freed, and a confined arena is closed only by its owner, so a
       // wrong-thread copy fails before any byte is stored.
-      MemorySegment source = IMAGE ? MemorySegment.ofAddress(address).reinterpret(size) : segment;
+      MemorySegment source = MemorySegment.ofAddress(address).reinterpret(size);
       try {
         MemorySegment.copy(source, 0, bytes.segment(), 0, size);
       } catch (IllegalStateException | WrongThreadException e) {
