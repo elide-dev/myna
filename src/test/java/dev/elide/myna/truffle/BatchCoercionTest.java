@@ -167,7 +167,8 @@ class BatchCoercionTest {
         assertThrows(NativeCellException.class, () -> coercion.execute(new Shrinking()));
     assertTrue(shrank.getMessage().contains("element 1 cannot be read"), shrank.getMessage());
     assertEquals(top, top());
-    // An untrusted size outside 0 to MAX_COUNT is refused before anything is lent.
+    // An untrusted size outside 0 to MAX_COUNT (now a memory budget, not just an int fit) is
+    // refused before anything is lent.
     for (long size : new long[] {Integer.MAX_VALUE, -1, Long.MIN_VALUE}) {
       NativeCellException bad =
           assertThrows(NativeCellException.class, () -> coercion.execute(new Sized(size)));
@@ -188,6 +189,53 @@ class BatchCoercionTest {
       top = top();
     }
     assertEquals(previous, top);
+  }
+
+  /**
+   * A guest value may claim an array size far larger than any real batch at no cost to itself (a
+   * sparse {@code Array(N)} or {@code range(N)}), so the only bound on the claimed size cannot be
+   * the {@code int} fit that {@code 16 * count} once was: that lets one argument reserve up to ~2
+   * GiB of native memory before a single element is read. The enforced bound is now a memory and
+   * CPU budget ({@link BatchCoercion#MAX_COUNT}); a claim above it is a guest error before any
+   * native memory is reserved or an element read, and a claim at the boundary is still lent, so the
+   * memory a guest forces is bounded by what it actually has, not what it says.
+   */
+  @Test
+  void aClaimedSizeAboveTheBudgetIsRefusedBeforeAnyAllocationOrRead() {
+    long top = top();
+    var coercion = new BatchCoercion("f", "sources", false, true, Long.MAX_VALUE, false, false);
+    // A size that fits an int and once passed the int-fit bound (1,000,000 < ~134M) but now
+    // exceeds the budget: refused before reserve, before any element read, stack untouched.
+    Counting huge = new Counting(1_000_000);
+    NativeCellException bad = assertThrows(NativeCellException.class, () -> coercion.execute(huge));
+    assertTrue(bad.getMessage().contains("got an array of size 1000000"), bad.getMessage());
+    assertEquals(0, huge.reads);
+    assertEquals(top, top());
+    // Just above the budget boundary is refused the same way.
+    Counting over = new Counting((long) BatchCoercion.MAX_COUNT + 1);
+    NativeCellException boundary =
+        assertThrows(NativeCellException.class, () -> coercion.execute(over));
+    assertTrue(
+        boundary.getMessage().contains("got an array of size " + over.size), boundary.getMessage());
+    assertEquals(0, over.reads);
+    assertEquals(top, top());
+    // At the boundary exactly the claim is accepted, so the first element is read, and when that
+    // read fails the arena reservation is released and the stack is balanced again.
+    Counting atMax = new Counting(BatchCoercion.MAX_COUNT);
+    NativeCellException read =
+        assertThrows(NativeCellException.class, () -> coercion.execute(atMax));
+    assertTrue(read.getMessage().contains("element 0 cannot be read"), read.getMessage());
+    assertEquals(1, atMax.reads);
+    assertEquals(top, top());
+    // The same huge-but-int-fittable claim reaches the same refusal through an FFM leaf cell too,
+    // so the bound holds regardless of the cell's scoped-element path.
+    var leaf = new BatchCoercion("f", "sources", false, true, Long.MAX_VALUE, true, true);
+    Counting hugeLeaf = new Counting(1_000_000);
+    NativeCellException leafBad =
+        assertThrows(NativeCellException.class, () -> leaf.execute(hugeLeaf));
+    assertTrue(leafBad.getMessage().contains("got an array of size 1000000"), leafBad.getMessage());
+    assertEquals(0, hugeLeaf.reads);
+    assertEquals(top, top());
   }
 
   /**
@@ -609,6 +657,42 @@ class BatchCoercionTest {
 
     @ExportMessage
     Object readArrayElement(long index) throws InvalidArrayIndexException {
+      throw InvalidArrayIndexException.create(index);
+    }
+  }
+
+  /**
+   * An array that claims a given size and counts how many elements are read, throwing on the first
+   * read: a test can prove a batch was refused before any element was lent, or that exactly the
+   * first element was read before a failure released the rest.
+   */
+  @ExportLibrary(InteropLibrary.class)
+  static final class Counting implements TruffleObject {
+    final long size;
+    int reads;
+
+    Counting(long size) {
+      this.size = size;
+    }
+
+    @ExportMessage
+    boolean hasArrayElements() {
+      return true;
+    }
+
+    @ExportMessage
+    long getArraySize() {
+      return size;
+    }
+
+    @ExportMessage
+    boolean isArrayElementReadable(long index) {
+      return false;
+    }
+
+    @ExportMessage
+    Object readArrayElement(long index) throws InvalidArrayIndexException {
+      reads++;
       throw InvalidArrayIndexException.create(index);
     }
   }
