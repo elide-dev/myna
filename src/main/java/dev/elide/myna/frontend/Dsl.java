@@ -69,9 +69,15 @@ public final class Dsl {
             String requireStatic = take(opts, "c_library_static", null);
             require(
                 requireStatic == null || library != null, "c_library_static requires c_library");
-            if (context != null || library != null)
+            var stackValues =
+                option(
+                    NativeStackValues.class,
+                    "native_stack_values",
+                    take(opts, "native_stack_values", "checked"));
+            if (context != null || library != null || stackValues != NativeStackValues.CHECKED)
               nativeConfig =
-                  new NativeConfig(context, library, requireStatic != null && bool(requireStatic));
+                  new NativeConfig(
+                      context, library, requireStatic != null && bool(requireStatic), stackValues);
             String implementation = take(opts, "rust_implementation", null);
             require(
                 implementation == null || implementation.equals("trait"),

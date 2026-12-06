@@ -623,8 +623,39 @@ public final class Seam {
     }
   }
 
-  /** Optional Native Image build integration, without dependencies on hosted SDK classes. */
-  public record NativeConfig(String cContext, String cLibrary, boolean requireStatic) {}
+  /**
+   * Optional Native Image build integration, without dependencies on hosted SDK classes. {@code
+   * stackValues} selects the stack allocation of the ownership wrappers.
+   */
+  public record NativeConfig(
+      String cContext, String cLibrary, boolean requireStatic, NativeStackValues stackValues) {
+    public NativeConfig {
+      stackValues = stackValues == null ? NativeStackValues.CHECKED : stackValues;
+    }
+  }
+
+  /**
+   * How the Native Image ownership wrappers ({@code native_stack_values}) allocate the out slots,
+   * empty-buffer dummies and batch arrays they lend to a native call.
+   */
+  public enum NativeStackValues {
+    /**
+     * {@code org.graalvm.nativeimage.StackValue}, which throws on a virtual thread outside
+     * {@code @Uninterruptible} code.
+     */
+    CHECKED,
+    /**
+     * The Elide fork's {@code UnsafeStackValue}, which skips that check. Each stack address is
+     * taken immediately before the one native call that uses it, and is dead before any consumer
+     * code, callback or blocking call runs, so a virtual thread cannot migrate while it is live.
+     */
+    UNSAFE
+  }
+
+  /** Whether the module's Native Image ownership wrappers use {@link NativeStackValues#UNSAFE}. */
+  public static boolean unsafeStackValues(Module m) {
+    return m.nativeConfig() != null && m.nativeConfig().stackValues() == NativeStackValues.UNSAFE;
+  }
 
   /** Which generated binding a Truffle cell calls. */
   public enum TruffleBackend {

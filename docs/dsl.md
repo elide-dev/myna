@@ -345,6 +345,8 @@ Only the image builder uses `<Class>Directives`, and only because it is the Nati
 
 Module options `c_context=qualified.DirectivesClass` and `c_library=library_name` add a consumer C context and `@CLibrary`. They can be used independently. `c_context` is no longer the annotation value. Each instance of the generated context creates its own instance of the named class through its public no-argument constructor. The generated context delegates `isInConfiguration`, `getMacroDefinitions`, `getOptions`, `getLibraries` and `getLibraryPaths` to it. Its `getHeaderFiles()` returns the consumer's headers first, then `seam.h`, so a consumer context must not include `seam.h` itself. `c_context` may not name the generated `<Class>Directives`. `c_library_static=true` requests static linkage and requires `c_library`; its default is false. These options require at least one native import.
 
+Module option `native_stack_values=checked|unsafe` (default `checked`) selects the stack allocation of the Native Image ownership wrappers. `unsafe` emits the Elide fork's `UnsafeStackValue` in place of `StackValue`, so the wrappers run on virtual threads, and arranges each wrapper so that no consumer code runs while stack memory it lent is live. It is serialized as `"stackValues":"UNSAFE"` under `"nativeConfig"` and fingerprinted, also requires a native import, and changes no other output. See [stack values on virtual threads](ownership.md#stack-values-on-virtual-threads).
+
 ```text
 module bemo target=aarch64-apple-darwin java_package=my.bemo java_class=BemoImports c_context=my.bemo.BemoDirectives c_library=bemo c_library_static=true
 callback Completion return=i64 java_type=my.bemo.HandwrittenCompletion
