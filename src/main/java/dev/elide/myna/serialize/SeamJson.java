@@ -104,6 +104,10 @@ public final class SeamJson {
         + quote(c.cLibrary())
         + ",\"requireStatic\":"
         + c.requireStatic()
+        // Omitted unless unsafe, so existing descriptors keep their fingerprints.
+        + (c.stackValues() == NativeStackValues.CHECKED
+            ? ""
+            : ",\"stackValues\":" + quote(c.stackValues().name()))
         + "}";
   }
 

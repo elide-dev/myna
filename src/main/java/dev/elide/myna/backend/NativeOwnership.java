@@ -152,9 +152,34 @@ public final class NativeOwnership implements Backend {
         }
 
 """);
-    if (m.callBorrows().stream().anyMatch(BufferBorrow::batch)) out.append(BATCH_HELPERS);
+    if (m.callBorrows().stream().anyMatch(BufferBorrow::batch))
+      out.append(
+          Seam.unsafeStackValues(m)
+              ? LEND_STAGED + RELEASE_BATCH + PIN_STAGED + UNPIN_BATCH + FILL_BATCH
+              : LEND_BATCH + RELEASE_BATCH + PIN_BATCH + UNPIN_BATCH);
     for (CallBorrows call : CallBorrows.of(m)) buffers(m, call, out);
-    return out.append("}\n").toString();
+    out.append("}\n");
+    if (out.indexOf(UNSAFE_STACK_VALUE) >= 0)
+      out.insert(out.indexOf("\n") + 1, UNSAFE_STACK_VALUE_RULE);
+    return out.toString();
+  }
+
+  private static final String UNSAFE_STACK_VALUE =
+      "com.oracle.svm.guest.staging.core.graal.stackvalue.UnsafeStackValue";
+
+  /** Stated once per file that uses {@code UnsafeStackValue} ({@code native_stack_values}). */
+  private static final String UNSAFE_STACK_VALUE_RULE =
+      "// native_stack_values=unsafe: UnsafeStackValue skips StackValue's virtual-thread check."
+          + " Each\n"
+          + "// stack address is taken immediately before the one native call that uses it and is"
+          + " dead\n"
+          + "// before any consumer hook, callback, lock or other blocking code runs, so a virtual"
+          + " thread\n"
+          + "// cannot migrate to another carrier while the memory is live. Keep it that way.\n";
+
+  /** The stack allocation class of the module's wrappers. */
+  private static String stackValue(Module m) {
+    return Seam.unsafeStackValues(m) ? UNSAFE_STACK_VALUE : "org.graalvm.nativeimage.StackValue";
   }
 
   /**
@@ -209,8 +234,12 @@ public final class NativeOwnership implements Backend {
           .append(params.isEmpty() ? "" : ", " + String.join(", ", params))
           .append(") {\n")
           .append("            java.util.Objects.requireNonNull(factory);\n")
-          .append("            java.util.Objects.requireNonNull(onFailure);\n")
-          .append(
+          .append("            java.util.Objects.requireNonNull(onFailure);\n");
+      if (Seam.unsafeStackValues(m)) {
+        unsafeSlot(m, target, status, args, succeeded, out);
+        return;
+      }
+      out.append(
               "            org.graalvm.word.Pointer slot ="
                   + " org.graalvm.nativeimage.StackValue.get(8);\n")
           .append("            slot.writeLong(0, 0L);\n")
@@ -247,6 +276,62 @@ public final class NativeOwnership implements Backend {
   }
 
   /**
+   * The out slot of a constructor under {@code native_stack_values=unsafe}. Over the raw binding it
+   * is a stack word, read straight after the native call and before onFailure or the factory runs.
+   * A buffer or C-string wrapper runs consumer {@code NativeBuffer} hooks around its call, so there
+   * the slot is a word of unmanaged memory instead, freed before either callback.
+   */
+  private static void unsafeSlot(
+      Module m,
+      String target,
+      String status,
+      List<String> args,
+      List<String> succeeded,
+      StringBuilder out) {
+    String call = target + "(" + String.join(", ", args) + ")";
+    if (target.startsWith(m.nativeClass() + "."))
+      out.append(
+              "            // Read before any callback runs: the slot is dead once address is"
+                  + " set.\n")
+          .append("            org.graalvm.word.Pointer slot = ")
+          .append(UNSAFE_STACK_VALUE)
+          .append(".get(8);\n")
+          .append("            slot.writeLong(0, 0L);\n")
+          .append("            ")
+          .append(status)
+          .append(" status = ")
+          .append(call)
+          .append(";\n")
+          .append("            long address = slot.readLong(0);\n");
+    else
+      out.append(
+              "            // The wrapper acquires or pins its buffers around the call, so the slot"
+                  + " is not on the stack.\n")
+          .append(
+              "            org.graalvm.word.Pointer slot ="
+                  + " org.graalvm.nativeimage.UnmanagedMemory.malloc("
+                  + "org.graalvm.word.WordFactory.unsigned(8));\n")
+          .append("            ")
+          .append(status)
+          .append(" status;\n")
+          .append("            long address;\n")
+          .append("            try {\n")
+          .append("                slot.writeLong(0, 0L);\n")
+          .append("                status = ")
+          .append(call)
+          .append(";\n")
+          .append("                address = slot.readLong(0);\n")
+          .append("            } finally {\n")
+          .append("                org.graalvm.nativeimage.UnmanagedMemory.free(slot);\n")
+          .append("            }\n");
+    out.append("            if (!(")
+        .append(String.join(" || ", succeeded))
+        .append(")) return onFailure.failed(status);\n")
+        .append("            if (address == 0) return onFailure.failed(status);\n")
+        .append("            return adoptUnsafe(address, factory);\n        }\n");
+  }
+
+  /**
    * The lending of a batch's elements, shared by every batch wrapper of the class. The pointer and
    * length arrays share one region: {@code count} words of pointers, then {@code count} lengths of
    * 8 bytes ({@code wide}) or 4. A present empty element is lent the region's own address, which is
@@ -254,7 +339,7 @@ public final class NativeOwnership implements Backend {
    * releases or unpins exactly the elements already held, in reverse, and the call never reaches
    * native code.
    */
-  private static final String BATCH_HELPERS =
+  private static final String LEND_BATCH =
 """
     private static void lendBatch(NativeBuffer[] buffers, org.graalvm.word.Pointer arrays, int count, boolean wide, long maxLength, boolean elementsNullable) {
         int held = 0;
@@ -286,10 +371,18 @@ public final class NativeOwnership implements Backend {
         }
     }
 
+""";
+
+  private static final String RELEASE_BATCH =
+"""
     private static void releaseBatch(NativeBuffer[] buffers, int held) {
         for (int i = held - 1; i >= 0; i--) if (buffers[i] != null) buffers[i].release(false);
     }
 
+""";
+
+  private static final String PIN_BATCH =
+"""
     private static void pinBatch(byte[][] buffers, org.graalvm.nativeimage.PinnedObject[] pins, org.graalvm.word.Pointer arrays, int count, boolean wide, boolean elementsNullable) {
         try {
             org.graalvm.word.Pointer lengths = arrays.add(org.graalvm.word.WordFactory.unsigned(8L * count));
@@ -316,8 +409,91 @@ public final class NativeOwnership implements Backend {
         }
     }
 
+""";
+
+  private static final String UNPIN_BATCH =
+"""
     private static void unpinBatch(org.graalvm.nativeimage.PinnedObject[] pins, int count) {
         for (int i = count - 1; i >= 0; i--) if (pins[i] != null) pins[i].close();
+    }
+
+""";
+
+  /**
+   * The batch helpers under {@code native_stack_values=unsafe}: every element is acquired or pinned
+   * into {@code staged} on the heap ({@code count} addresses, then {@code count} lengths) before
+   * any stack memory exists, and {@code fillBatch} copies them into the stack region immediately
+   * before the native call. A staged address of 0 for a present element is the empty element, lent
+   * the region's own address.
+   */
+  private static final String LEND_STAGED =
+"""
+    private static void lendStaged(NativeBuffer[] buffers, long[] staged, int count, long maxLength, boolean elementsNullable) {
+        int held = 0;
+        try {
+            for (int i = 0; i < count; i++) {
+                NativeBuffer buffer = buffers[i];
+                long length = 0;
+                long address = 0;
+                if (buffer == null) {
+                    if (!elementsNullable) throw new NullPointerException("absent batch element");
+                } else {
+                    buffer.acquire(false);
+                    held = i + 1;
+                    length = buffer.byteSize();
+                    address = buffer.address();
+                    if (length < 0 || length > maxLength || (address == 0 && length != 0))
+                        throw new IllegalArgumentException("invalid buffer extent");
+                }
+                held = i + 1;
+                staged[i] = address;
+                staged[count + i] = length;
+            }
+        } catch (RuntimeException | Error failure) {
+            releaseBatch(buffers, held);
+            throw failure;
+        }
+    }
+
+""";
+
+  private static final String PIN_STAGED =
+"""
+    private static void pinStaged(byte[][] buffers, org.graalvm.nativeimage.PinnedObject[] pins, long[] staged, int count, boolean elementsNullable) {
+        try {
+            for (int i = 0; i < count; i++) {
+                byte[] buffer = buffers[i];
+                long address = 0;
+                int length = 0;
+                if (buffer == null) {
+                    if (!elementsNullable) throw new NullPointerException("absent batch element");
+                } else if (buffer.length != 0) {
+                    pins[i] = org.graalvm.nativeimage.PinnedObject.create(buffer);
+                    address = pins[i].addressOfArrayElement(0).rawValue();
+                    length = buffer.length;
+                }
+                staged[i] = address;
+                staged[count + i] = length;
+            }
+        } catch (RuntimeException | Error failure) {
+            unpinBatch(pins, count);
+            throw failure;
+        }
+    }
+
+""";
+
+  private static final String FILL_BATCH =
+"""
+    private static void fillBatch(Object[] buffers, long[] staged, org.graalvm.word.Pointer arrays, int count, boolean wide) {
+        org.graalvm.word.Pointer lengths = arrays.add(org.graalvm.word.WordFactory.unsigned(8L * count));
+        for (int i = 0; i < count; i++) {
+            long address = staged[i];
+            if (address == 0 && buffers[i] != null) address = arrays.rawValue();
+            arrays.writeLong(org.graalvm.word.WordFactory.signed(8L * i), address);
+            if (wide) lengths.writeLong(org.graalvm.word.WordFactory.signed(8L * i), staged[count + i]);
+            else lengths.writeInt(org.graalvm.word.WordFactory.signed(4L * i), (int) staged[count + i]);
+        }
     }
 
 """;
@@ -462,7 +638,9 @@ public final class NativeOwnership implements Backend {
         succeeded.add(
             Types.statusMatches((Scalar) create.returns(), charUnsigned, "status", value));
       out.append(pad)
-          .append("org.graalvm.word.Pointer slot = org.graalvm.nativeimage.StackValue.get(8);\n")
+          .append("org.graalvm.word.Pointer slot = ")
+          .append(stackValue(m))
+          .append(".get(8);\n")
           .append(pad)
           .append("slot.writeLong(0, 0L);\n")
           .append(pad)
@@ -542,10 +720,11 @@ public final class NativeOwnership implements Backend {
    * What a present empty buffer lends: a stack byte for a buffer without an align fact, otherwise
    * one rounded up to the fact, since LLVM's {@code align} attribute does not depend on the extent.
    */
-  private static String dummy(CallBorrows call, BufferBorrow b) {
+  private static String dummy(Module m, CallBorrows call, BufferBorrow b) {
     long align = call.align(b);
-    if (align <= 1) return "org.graalvm.nativeimage.StackValue.get(1)";
-    return "org.graalvm.word.WordFactory.pointer((org.graalvm.nativeimage.StackValue"
+    if (align <= 1) return stackValue(m) + ".get(1)";
+    return "org.graalvm.word.WordFactory.pointer(("
+        + stackValue(m)
         + ".<org.graalvm.word.PointerBase>get("
         + 2 * align
         + ").rawValue() + "
@@ -671,6 +850,11 @@ public final class NativeOwnership implements Backend {
         .append(") {\n")
         .append(textOpen);
     String pad = "        ";
+    // Under native_stack_values=unsafe, each lent pointer (a stack dummy for a present empty
+    // buffer)
+    // is declared just before the call, after every consumer acquire and batch lend.
+    boolean unsafe = Seam.unsafeStackValues(m);
+    var deferred = new ArrayList<Buffer>();
     for (Buffer b : buffers) {
       String s = b.suffix();
       boolean writable = call.writable(b.borrow());
@@ -714,34 +898,22 @@ public final class NativeOwnership implements Backend {
           .append(" == 0 && length")
           .append(s)
           .append(" != 0)) throw new IllegalArgumentException(\"invalid buffer extent\");\n")
-          .append(call.alignmentAssertion(b.borrow(), "address" + s, "length" + s, pad + "    "))
-          .append(pad)
-          .append("    org.graalvm.nativeimage.c.type.CCharPointer pointer")
-          .append(s)
-          .append(" = ")
-          .append(nullable ? b.name() + " == null ? " + NULL_POINTER + " : " : "")
-          // A present empty buffer is lent the dummy, whatever address it reports: under an align
-          // fact that address may be misaligned, which LLVM's attribute does not excuse.
-          .append(call.align(b.borrow()) > 1 ? "length" : "address")
-          .append(s)
-          .append(" == 0\n")
-          .append(pad)
-          .append(
-              "        ? "
-                  + dummy(call, b.borrow())
-                  + " : org.graalvm.word.WordFactory.pointer(address")
-          .append(s)
-          .append(");\n");
+          .append(call.alignmentAssertion(b.borrow(), "address" + s, "length" + s, pad + "    "));
+      if (unsafe) deferred.add(b);
+      else lentPointer(m, call, b, pad + "    ", out);
       pad += "    ";
     }
     for (Buffer b : batches) {
-      batchOpen(call, b, false, pad, out);
+      batchOpen(m, call, b, false, pad, out);
       pad += "        ";
     }
+    for (Buffer b : deferred) lentPointer(m, call, b, pad, out);
+    pad = stagedRegions(m, call, batches, false, pad, out);
     out.append(pad).append(invoke).append('\n');
+    pad = stagedRegionsClose(m, batches, pad, out);
     for (Buffer b : batches.reversed()) {
       pad = pad.substring(8);
-      batchClose(b, false, pad, out);
+      batchClose(m, b, false, pad, out);
     }
     for (Buffer b : buffers.reversed()) {
       pad = pad.substring(4);
@@ -801,7 +973,7 @@ public final class NativeOwnership implements Backend {
               "        if (length == 0) {\n"
                   + "            org.graalvm.nativeimage.c.type.CCharPointer pointer ="
                   + " "
-                  + dummy(call, buffers.getFirst().borrow())
+                  + dummy(m, call, buffers.getFirst().borrow())
                   + ";\n"
                   + "            ")
           .append(invoke)
@@ -836,12 +1008,113 @@ public final class NativeOwnership implements Backend {
           .append(b.name())
           .append(".length;\n");
     pad = "        ";
+    // Under native_stack_values=unsafe, each lent pointer is declared just before the call, after
+    // every pin; the copied ones fill and write back through copy<suffix> instead.
+    var lent = new StringBuilder();
     for (Buffer b : buffers) {
       String s = b.suffix();
       long align = call.align(b.borrow());
       String absent =
           call.nullable(b.borrow()) ? b.name() + " == null ? " + NULL_POINTER + " : " : "";
-      if (align > PINNED_ALIGNMENT) {
+      if (unsafe && align > PINNED_ALIGNMENT) {
+        out.append(pad)
+            .append("org.graalvm.word.Pointer raw")
+            .append(s)
+            .append(" = length")
+            .append(s)
+            .append(" == 0 ? org.graalvm.word.WordFactory.nullPointer()\n")
+            .append(pad)
+            .append(
+                "    : org.graalvm.nativeimage.UnmanagedMemory.malloc("
+                    + "org.graalvm.word.WordFactory.unsigned(length")
+            .append(s)
+            .append(" + ")
+            .append(align)
+            .append("));\n")
+            .append(pad)
+            .append("org.graalvm.nativeimage.c.type.CCharPointer copy")
+            .append(s)
+            .append(" = raw")
+            .append(s)
+            .append(".isNull() ? ")
+            .append(NULL_POINTER)
+            .append("\n")
+            .append(pad)
+            .append("    : org.graalvm.word.WordFactory.pointer((raw")
+            .append(s)
+            .append(".rawValue() + ")
+            .append(align - 1)
+            .append(") & -")
+            .append(align)
+            .append("L);\n")
+            .append(pad)
+            .append("try {\n")
+            .append(pad)
+            .append("    for (int i")
+            .append(s)
+            .append(" = 0; i")
+            .append(s)
+            .append(" < length")
+            .append(s)
+            .append("; i")
+            .append(s)
+            .append("++) copy")
+            .append(s)
+            .append(".write(i")
+            .append(s)
+            .append(", ")
+            .append(b.name())
+            .append("[i")
+            .append(s)
+            .append("]);\n");
+        lent.append("org.graalvm.nativeimage.c.type.CCharPointer pointer")
+            .append(s)
+            .append(" = ")
+            .append(absent)
+            .append("raw")
+            .append(s)
+            .append(".isNull() ? ")
+            .append(dummy(m, call, b.borrow()))
+            .append(" : copy")
+            .append(s)
+            .append(";\n")
+            .append(
+                call.alignmentAssertion(
+                    b.borrow(), "pointer" + s + ".rawValue()", "length" + s, ""));
+      } else if (unsafe) {
+        out.append(pad)
+            .append("org.graalvm.nativeimage.PinnedObject pin")
+            .append(s)
+            .append(" = length")
+            .append(s)
+            .append(" == 0 ? null : org.graalvm.nativeimage.PinnedObject.create(")
+            .append(b.name())
+            .append(");\n")
+            .append(pad)
+            .append("try {\n")
+            .append(pad)
+            .append("    long address")
+            .append(s)
+            .append(" = pin")
+            .append(s)
+            .append(" == null ? 0 : pin")
+            .append(s)
+            .append(".addressOfArrayElement(0).rawValue();\n");
+        lent.append("org.graalvm.nativeimage.c.type.CCharPointer pointer")
+            .append(s)
+            .append(" = ")
+            .append(absent)
+            .append("pin")
+            .append(s)
+            .append(" == null ? ")
+            .append(dummy(m, call, b.borrow()))
+            .append(" : org.graalvm.word.WordFactory.pointer(address")
+            .append(s)
+            .append(");\n")
+            .append(
+                call.alignmentAssertion(
+                    b.borrow(), "pointer" + s + ".rawValue()", "length" + s, ""));
+      } else if (align > PINNED_ALIGNMENT) {
         // Copied: native memory rounded up to the fact, filled from the array, and written back
         // (the callee may write a writable buffer) before it is freed.
         out.append(pad)
@@ -868,7 +1141,7 @@ public final class NativeOwnership implements Backend {
             .append(".isNull()\n")
             .append(pad)
             .append("    ? ")
-            .append(dummy(call, b.borrow()))
+            .append(dummy(m, call, b.borrow()))
             .append(" : org.graalvm.word.WordFactory.pointer((raw")
             .append(s)
             .append(".rawValue() + ")
@@ -920,7 +1193,7 @@ public final class NativeOwnership implements Backend {
             .append(" == null\n")
             .append(pad)
             .append("        ? ")
-            .append(dummy(call, b.borrow()))
+            .append(dummy(m, call, b.borrow()))
             .append(" : pin")
             .append(s)
             .append(".addressOfArrayElement(0);\n")
@@ -931,13 +1204,17 @@ public final class NativeOwnership implements Backend {
       pad += "    ";
     }
     for (Buffer b : batches) {
-      batchOpen(call, b, true, pad, out);
+      batchOpen(m, call, b, true, pad, out);
       pad += "        ";
     }
+    for (String line : lent.toString().split("\n", -1))
+      if (!line.isEmpty()) out.append(pad).append(line.strip()).append('\n');
+    pad = stagedRegions(m, call, batches, true, pad, out);
     out.append(pad).append(invoke).append('\n');
+    pad = stagedRegionsClose(m, batches, pad, out);
     for (Buffer b : batches.reversed()) {
       pad = pad.substring(8);
-      batchClose(b, true, pad, out);
+      batchClose(m, b, true, pad, out);
     }
     for (Buffer b : buffers.reversed()) {
       pad = pad.substring(4);
@@ -959,7 +1236,7 @@ public final class NativeOwnership implements Backend {
               .append(b.name())
               .append("[i")
               .append(s)
-              .append("] = pointer")
+              .append(unsafe ? "] = copy" : "] = pointer")
               .append(s)
               .append(".read(i")
               .append(s)
@@ -983,13 +1260,111 @@ public final class NativeOwnership implements Backend {
   }
 
   /**
+   * The pointer a wrapper lends for one off-heap buffer: the null pointer for an absent buffer, the
+   * dummy for a present empty one, and the buffer's own address otherwise.
+   */
+  private static void lentPointer(
+      Module m, CallBorrows call, Buffer b, String pad, StringBuilder out) {
+    String s = b.suffix();
+    out.append(pad)
+        .append("org.graalvm.nativeimage.c.type.CCharPointer pointer")
+        .append(s)
+        .append(" = ")
+        .append(call.nullable(b.borrow()) ? b.name() + " == null ? " + NULL_POINTER + " : " : "")
+        // A present empty buffer is lent the dummy, whatever address it reports: under an align
+        // fact that address may be misaligned, which LLVM's attribute does not excuse.
+        .append(call.align(b.borrow()) > 1 ? "length" : "address")
+        .append(s)
+        .append(" == 0\n")
+        .append(pad)
+        .append(
+            "    ? "
+                + dummy(m, call, b.borrow())
+                + " : org.graalvm.word.WordFactory.pointer(address")
+        .append(s)
+        .append(");\n");
+  }
+
+  /**
+   * Under {@code native_stack_values=unsafe}, opens the region of each batch immediately before the
+   * call, once every element is staged: up to eight elements on the stack, more in unmanaged
+   * memory, filled from the staged addresses and lengths. Returns the pad of the call.
+   */
+  private static String stagedRegions(
+      Module m,
+      CallBorrows call,
+      List<Buffer> batches,
+      boolean arrays,
+      String pad,
+      StringBuilder out) {
+    if (!Seam.unsafeStackValues(m)) return pad;
+    for (Buffer b : batches) {
+      String s = b.suffix();
+      out.append(pad)
+          .append("org.graalvm.word.Pointer arrays")
+          .append(s)
+          .append(" = count")
+          .append(s)
+          .append(
+              " > 8\n"
+                  + pad
+                  + "    ?"
+                  + " org.graalvm.nativeimage.UnmanagedMemory.malloc(org.graalvm.word.WordFactory.unsigned(16L"
+                  + " * count")
+          .append(s)
+          .append("))\n")
+          .append(pad)
+          .append("    : ")
+          .append(UNSAFE_STACK_VALUE)
+          .append(".get(128);\n")
+          .append(pad)
+          .append("try {\n")
+          .append(pad)
+          .append("    fillBatch(")
+          .append(arrays ? b.name() : "held" + s)
+          .append(", staged")
+          .append(s)
+          .append(", arrays")
+          .append(s)
+          .append(", count")
+          .append(s)
+          .append(", ")
+          .append(call.lengthElement(b.borrow()).bytes == 8)
+          .append(");\n");
+      pad += "    ";
+    }
+    return pad;
+  }
+
+  /** Closes what {@link #stagedRegions} opened, innermost first; returns the pad of the batches. */
+  private static String stagedRegionsClose(
+      Module m, List<Buffer> batches, String pad, StringBuilder out) {
+    if (!Seam.unsafeStackValues(m)) return pad;
+    for (Buffer b : batches.reversed()) {
+      String s = b.suffix();
+      pad = pad.substring(4);
+      out.append(pad)
+          .append("} finally {\n")
+          .append(pad)
+          .append("    if (count")
+          .append(s)
+          .append(" > 8) org.graalvm.nativeimage.UnmanagedMemory.free(arrays")
+          .append(s)
+          .append(");\n")
+          .append(pad)
+          .append("}\n");
+    }
+    return pad;
+  }
+
+  /**
    * Opens one batch: its two arrays share a region on the stack for up to eight elements and in
    * unmanaged memory otherwise, and every element is acquired (or pinned, for {@code byte[][]}) in
    * order before the call. A {@code null} batch array is rejected; an empty one is the empty batch,
    * which passes null arrays with count zero.
    */
   private static void batchOpen(
-      CallBorrows call, Buffer b, boolean arrays, String pad, StringBuilder out) {
+      Module m, CallBorrows call, Buffer b, boolean arrays, String pad, StringBuilder out) {
     String s = b.suffix();
     boolean wide = call.lengthElement(b.borrow()).bytes == 8;
     Scalar element = call.lengthElement(b.borrow());
@@ -1025,6 +1400,33 @@ public final class NativeOwnership implements Backend {
           .append(" == 0 ? null : new org.graalvm.nativeimage.PinnedObject[count")
           .append(s)
           .append("];\n");
+    if (Seam.unsafeStackValues(m)) {
+      // Staged on the heap: no stack memory exists while consumer acquires run.
+      out.append(pad)
+          .append("long[] staged")
+          .append(s)
+          .append(" = count")
+          .append(s)
+          .append(" == 0 ? null : new long[Math.multiplyExact(2, count")
+          .append(s)
+          .append(")];\n")
+          .append(pad)
+          .append("try {\n")
+          .append(pad)
+          .append("    ")
+          .append(arrays ? "pinStaged(" + b.name() + ", pins" + s : "lendStaged(" + source)
+          .append(", staged")
+          .append(s)
+          .append(", count")
+          .append(s)
+          .append(arrays ? "" : ", " + max)
+          .append(", ")
+          .append(b.borrow().elementsNullable())
+          .append(");\n")
+          .append(pad)
+          .append("    try {\n");
+      return;
+    }
     out.append(pad)
         .append("org.graalvm.word.Pointer arrays")
         .append(s)
@@ -1094,7 +1496,8 @@ public final class NativeOwnership implements Backend {
         + ": batch count exceeds ABI range\");\n";
   }
 
-  private static void batchClose(Buffer b, boolean arrays, String pad, StringBuilder out) {
+  private static void batchClose(
+      Module m, Buffer b, boolean arrays, String pad, StringBuilder out) {
     String s = b.suffix();
     out.append(pad)
         .append("    } finally {\n")
@@ -1108,12 +1511,15 @@ public final class NativeOwnership implements Backend {
         .append("    }\n")
         .append(pad)
         .append("} finally {\n")
-        .append(pad)
-        .append("    if (count")
-        .append(s)
-        .append(" > 8) org.graalvm.nativeimage.UnmanagedMemory.free(arrays")
-        .append(s)
-        .append(");\n")
+        .append(
+            Seam.unsafeStackValues(m)
+                ? ""
+                : pad
+                    + "    if (count"
+                    + s
+                    + " > 8) org.graalvm.nativeimage.UnmanagedMemory.free(arrays"
+                    + s
+                    + ");\n")
         .append(pad)
         .append("    java.lang.ref.Reference.reachabilityFence(")
         .append(arrays ? b.name() : "held" + s)

@@ -161,6 +161,16 @@ The consumer owns access guards, exactly-once release, aliases, synchronization,
 
 GC registration belongs above this API: your resource factory can register cleanup with supported Native Image facilities and preserve any isolate/thread requirements. A cleanup action must not strongly retain its referent. A confined destructor must be dispatched to its required thread rather than run on a GC worker. The integration fixture demonstrates a consumer using a `Cleaner` with a separate cleanup state and atomic exactly-once release; the generator has no dependency on that choice. The test invokes the registered action deterministically rather than relying on GC timing.
 
+#### Stack values on virtual threads
+
+The ownership wrappers lend native calls a few words of stack: the out slot of a [status plus out-pointer](#status-plus-out-pointer) constructor, the dummy a present empty buffer is lent, and the 128-byte region of a [batch](#batches-of-buffers) of up to eight elements. They allocate it with `org.graalvm.nativeimage.StackValue`, which throws `IllegalThreadStateException` on a virtual thread outside `@Uninterruptible` code. The module option `native_stack_values=unsafe` (default `checked`) uses the Elide fork's `com.oracle.svm.guest.staging.core.graal.stackvalue.UnsafeStackValue` instead, which skips that check. It is safe only while no code that could make the virtual thread park and resume on another carrier runs between taking a stack address and the native call that uses it, so in this mode the wrappers are arranged so that:
+
+- an out slot over the raw binding is read into a local straight after the call, before `onFailure` or the factory runs; over a buffer or C-string wrapper, whose `NativeBuffer` hooks and pins run around the call, the slot is 8 bytes of unmanaged memory, freed before either callback;
+- each lent pointer, and so each empty-buffer dummy, is declared after every buffer has been acquired or pinned;
+- batch elements are acquired or pinned into a heap array first, and copied into their stack region just before the call (`lendStaged`, `pinStaged`, `fillBatch`); a region of more than eight elements stays in unmanaged memory.
+
+The generated file states the rule once, at the top. The option is recorded as `"stackValues":"UNSAFE"` under `nativeConfig` in the descriptor and fingerprint; modules without it are unchanged. It needs the Elide fork of GraalVM, which supplies `UnsafeStackValue` in `svm-guest-staging.jar`.
+
 ## Call-scoped buffers, including off-heap storage
 
 ```text
