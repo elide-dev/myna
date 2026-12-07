@@ -6,7 +6,7 @@ import java.lang.invoke.MethodHandle;
 
 public final class OwnedFFM {
     private OwnedFFM() {}
-    public static final String ABI_FINGERPRINT = "9da512cba62c2dc5b4dae89a6b7f3c324a789de2182b9876dedc963cdbf7b521";
+    public static final String ABI_FINGERPRINT = "ec0c92caf868a4baf102d61c452573a885fc2af0ce5499829e79faed19dec713";
     static {
         if (ValueLayout.ADDRESS.byteSize() != 8) throw new ExceptionInInitializerError("64-bit seam target required");
     }

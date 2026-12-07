@@ -26,14 +26,14 @@ import org.graalvm.word.PointerBase;
 @CContext(ConstsDirectives.class)
 public final class Consts {
     private Consts() {}
-    public static final String ABI_FINGERPRINT = "d15299685baf6cb9ea369bacf9b7f2b3f0431fd34cb87c16c95ef29f6f89dcdc";
+    public static final String ABI_FINGERPRINT = "0dd322f5c7ec004e46be8fbf078141df95a590b579655222eb9b06cbfb404db8";
     public static final int BINDING_ABI_VERSION = 2;
     /**
      * The seam.h check. Only this generation's header defines the macro, and the image build's
      * C query resolves every @CConstant of this class, so mixing generations fails the build.
      * Never called; it costs the image nothing.
      */
-    @CConstant("CONSTANTS_SEAM_ABI_d15299685baf6cb9ea369bacf9b7f2b3f0431fd34cb87c16c95ef29f6f89dcdc") static native int seamHeaderCheck();
+    @CConstant("CONSTANTS_SEAM_ABI_0dd322f5c7ec004e46be8fbf078141df95a590b579655222eb9b06cbfb404db8") static native int seamHeaderCheck();
     /** const FLOOR: i64, from seam.h. */
     @CConstant("CONSTANTS_FLOOR") public static native long floor();
     /** const LIMIT: u64, from seam.h. */
