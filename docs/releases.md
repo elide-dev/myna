@@ -4,7 +4,7 @@ Myna's own code is available under **Apache-2.0 OR MIT**, at the recipient's opt
 
 ## Release process
 
-1. Release Please opens a release PR as `roboelide[bot]`. On that PR, update the Elide, Maven and generator versions, regenerate versioned golden outputs, and refresh the workspace and fuzz lockfiles. CI checks the release manifest against the package versions. Merge after the required checks and review.
+1. Release Please opens a release PR as `roboelide[bot]`. The workflow synchronizes the Elide, Maven and generator versions, regenerates versioned golden outputs, and refreshes the workspace and fuzz lockfiles on that branch. If GitHub requests approval to run checks on the automation commit, select **Approve workflows to run**. CI checks the release manifest against the package versions. Merge after the required checks and review.
 2. The shared workflow signs an annotated `v<version>` tag as `elidebot <elidebot@elide.dev>` using the approved release signing fingerprint. It verifies the tag locally and with GitHub, then creates a draft release. Version tags are immutable.
 3. The release run packages the same commit, generates checksums and a source SBOM, and attests the archives. A separate OIDC signer produces an OpenPGP signature for every download. The workflow attaches the originals, detached signatures and public key to the draft. Manual artifact builds retain their outputs in Actions.
 4. Check Linux/macOS validation, container publication and Linux symbol receipts. Verify each signature against the independently trusted release fingerprint and publish the qualified draft. Historical releases keep their existing signers and verification instructions.
