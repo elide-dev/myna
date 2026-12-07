@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.backend;
 
+import dev.elide.myna.model.Seam;
 import dev.elide.myna.model.Seam.*;
 import dev.elide.myna.model.Seam.Module;
 import java.util.*;
@@ -32,7 +33,7 @@ record Views(
       long size =
           record != null
               ? record.size()
-              : element instanceof Scalar e ? e.bytes : 8; // a ptr<T> element is one word
+              : Seam.targetAbi(m.targetTriple()).bytes(element); // a ptr<T> element is one word
       long alignment = record != null ? record.alignment() : size;
       // A pointer array's pointee: a struct's size, or 0 for an opaque type.
       Struct pointee = element instanceof Pointer p ? struct(m, p.pointee()) : null;

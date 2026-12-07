@@ -735,8 +735,10 @@ class GeneratorTest {
   @Test
   void sameAbiClassTargetsShareFingerprintsAndPlatformNeutralOutputs() throws Exception {
     Map<TargetAbi, List<String>> byClass = new LinkedHashMap<>();
+    // A 32-bit class has Rust outputs only (wasm32IsARustOnlyThirtyTwoBitTarget).
     for (String t : Validator.TARGETS)
-      byClass.computeIfAbsent(Seam.targetAbi(t), k -> new ArrayList<>()).add(t);
+      if (!Seam.targetAbi(t).rustOnly())
+        byClass.computeIfAbsent(Seam.targetAbi(t), k -> new ArrayList<>()).add(t);
     assertEquals(2, byClass.size(), "signed-char and unsigned-char LP64-little ABI classes");
     for (String example :
         List.of("examples/buffer.seam", "examples/ownership.seam", "examples/truffle.seam")) {
@@ -791,6 +793,121 @@ class GeneratorTest {
     assertEquals(
         "LP64, little-endian, unsigned char",
         Seam.targetAbi("aarch64-unknown-linux-gnu").toString());
+  }
+
+  /**
+   * {@code wasm32-unknown-unknown} is a 32-bit ABI class: pointers, {@code usize} and {@code isize}
+   * are 4 bytes. Record offsets stay explicit, so a record declared with 64-bit offsets keeps them
+   * and its Rust form gains padding after each pointer. Only the Rust outputs exist for the target.
+   */
+  @Test
+  void wasm32IsARustOnlyThirtyTwoBitTarget() {
+    String wasm = "wasm32-unknown-unknown";
+    TargetAbi abi = Seam.targetAbi(wasm);
+    assertEquals("ILP32, little-endian", abi.toString());
+    assertEquals(4, abi.pointerBytes());
+    assertEquals(4, abi.bytes(Seam.Scalar.USIZE));
+    assertEquals(4, abi.bytes(Seam.Scalar.ISIZE));
+    assertEquals(8, abi.bytes(Seam.Scalar.U64));
+    assertTrue(abi.rustOnly());
+    TargetAbi wideAbi = Seam.targetAbi("x86_64-unknown-linux-gnu");
+    assertEquals(8, wideAbi.pointerBytes());
+    assertEquals(8, wideAbi.bytes(Seam.Scalar.USIZE));
+    assertFalse(wideAbi.rustOnly());
+
+    String span =
+        "struct Span size=32 align=8\n"
+            + "  field data type=ptr<u8> offset=0\n"
+            + "  field length type=u64 offset=8\n"
+            + "  field next type=ptr<u8> offset=16\n"
+            + "  field flags type=u32 offset=24\n"
+            + "end\n";
+    var wide = Dsl.parse(VALID + span);
+    var narrow = wide.withTarget(wasm);
+    var lp64 = Generator.generate(wide, true, new Fingerprint(wide), true);
+    var ilp32 = Generator.generate(narrow, true, new Fingerprint(narrow), true);
+    assertEquals(lp64.keySet(), ilp32.keySet());
+    for (String name : ilp32.keySet())
+      assertTrue(name.endsWith(".rs") || name.equals("seam.json") || name.equals("seam.abi"), name);
+    assertTrue(
+        ilp32
+            .get("seam.json")
+            .contains("\"targetAbi\": {\"dataModel\":\"ILP32\",\"byteOrder\":\"little\"}"),
+        ilp32.get("seam.json"));
+    assertNotEquals(lp64.get("seam.abi"), ilp32.get("seam.abi"));
+    String rust = ilp32.get("seam.rs");
+    assertTrue(rust.contains("assert!(core::mem::size_of::<*const ()>() == 4);"), rust);
+    assertTrue(
+        lp64.get("seam.rs").contains("assert!(core::mem::size_of::<*const ()>() == 8);"),
+        lp64.get("seam.rs"));
+    assertTrue(
+        rust.contains(
+            "    pub data: *mut u8,\n"
+                + "    pub seamPadding0: [u8; 4],\n"
+                + "    pub length: u64,\n"
+                + "    pub next: *mut u8,\n"
+                + "    pub seamPadding1: [u8; 4],\n"
+                + "    pub flags: u32,\n"
+                + "    pub seamPadding2: [u8; 4],\n"
+                + "}"),
+        rust);
+    assertTrue(
+        lp64.get("seam.rs")
+            .contains(
+                "    pub data: *mut u8,\n"
+                    + "    pub length: u64,\n"
+                    + "    pub next: *mut u8,\n"
+                    + "    pub flags: u32,\n"
+                    + "    pub seamPadding0: [u8; 4],\n"
+                    + "}"),
+        lp64.get("seam.rs"));
+    for (var output : List.of(rust, lp64.get("seam.rs"))) {
+      assertTrue(output.contains("assert!(core::mem::size_of::<Span>() == 32);"), output);
+      assertTrue(output.contains("assert!(core::mem::offset_of!(Span, next) == 16);"), output);
+      assertTrue(output.contains("assert!(core::mem::offset_of!(Span, flags) == 24);"), output);
+    }
+
+    var refused =
+        assertThrows(IllegalArgumentException.class, () -> Generator.generate(narrow, true));
+    assertEquals(
+        "target wasm32-unknown-unknown requires generate --rust-only: the C header, Java, Native"
+            + " Image and LLVM outputs support 64-bit targets only",
+        refused.getMessage());
+
+    // The natural 32-bit layout of a pointer and a usize is 8 bytes; a 64-bit target rejects it.
+    String pair =
+        "struct Pair size=8 align=4\n"
+            + "  field data type=ptr<u8> offset=0\n"
+            + "  field count type=usize offset=4\n"
+            + "end\n";
+    Validator.validate(Dsl.parse(VALID + pair).withTarget(wasm), true);
+    assertThrows(
+        IllegalArgumentException.class, () -> Validator.validate(Dsl.parse(VALID + pair), true));
+    // Alignment stays natural: a record of pointers alone aligns to 4 on the target.
+    String link = "struct Link size=8 align=8\n  field next type=ptr<u8> offset=0\nend\n";
+    Validator.validate(Dsl.parse(VALID + link), true);
+    var misaligned =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> Validator.validate(Dsl.parse(VALID + link).withTarget(wasm), true));
+    assertEquals("v1 requires natural struct alignment: Link", misaligned.getMessage());
+
+    // usize and isize hold 32 bits on the target: values and flag bits must fit.
+    String big = "const BIG type=usize value=4294967296\n";
+    Validator.validate(Dsl.parse(VALID + big), true);
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> Validator.validate(Dsl.parse(VALID + big).withTarget(wasm), true));
+    String highBit = "flags Mask type=usize\n bit high = 32\nend\n";
+    Validator.validate(Dsl.parse(VALID + highBit), true);
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> Validator.validate(Dsl.parse(VALID + highBit).withTarget(wasm), true));
+    var signBit = Dsl.parse(VALID + "flags Mask type=isize\n bit top = 31\nend\n").withTarget(wasm);
+    assertTrue(
+        Generator.generate(signBit, true, new Fingerprint(signBit), true)
+            .get("seam.rs")
+            .contains("pub const TOP: Self = Self(-2147483648);"));
   }
 
   /**

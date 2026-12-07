@@ -27,6 +27,12 @@ public final class Generator {
   public static SortedMap<String, String> generate(
       Module module, boolean strict, Fingerprint abi, boolean rustOnly) {
     Validator.validate(module, strict, abi);
+    if (!rustOnly && Seam.targetAbi(module.targetTriple()).rustOnly())
+      throw new IllegalArgumentException(
+          "target "
+              + module.targetTriple()
+              + " requires generate --rust-only: the C header, Java, Native Image and LLVM"
+              + " outputs support 64-bit targets only");
     var outputs = new TreeMap<String, String>();
     outputs.put("seam.json", abi.json());
     outputs.put("seam.abi", abi.value() + "\n");

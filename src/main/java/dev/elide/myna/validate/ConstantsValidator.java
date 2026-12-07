@@ -92,7 +92,7 @@ final class ConstantsValidator {
     if (declaresValues(m)) rustValues(m);
     accessors(m);
     for (EnumGroup e : m.enums()) enumValues(m, e, abi);
-    for (FlagSet f : m.flagSets()) flagBits(f);
+    for (FlagSet f : m.flagSets()) flagBits(f, abi);
     for (FlagSet f : m.flagSets()) flagRanges(m, f);
 
     references(m);
@@ -297,9 +297,9 @@ final class ConstantsValidator {
       }
   }
 
-  private static void flagBits(FlagSet f) {
+  private static void flagBits(FlagSet f, TargetAbi abi) {
     String where = "flags " + f.name() + ": ";
-    int width = f.type().bytes * 8;
+    int width = abi.bytes(f.type()) * 8;
     var names = new HashSet<String>();
     var byBit = new HashMap<Integer, String>();
     for (FlagBit b : f.bits()) {
@@ -370,7 +370,7 @@ final class ConstantsValidator {
   private static void flagRanges(Module m, FlagSet f) {
     if (f.ranges().isEmpty()) return;
     String where = "flags " + f.name() + ": ";
-    int width = f.type().bytes * 8;
+    int width = Seam.targetAbi(m.targetTriple()).bytes(f.type()) * 8;
     // Owner of each member name: bits, ranges, and the ranges' derived constants.
     var members = new HashMap<String, String>();
     for (FlagBit b : f.bits()) members.put(b.name(), "bit " + b.name());
@@ -461,7 +461,8 @@ final class ConstantsValidator {
                   : "undeclared enum: " + r.enumName()));
     }
     // The getter returns the enum's carrier: it must hold every value of the range's width.
-    int carrierBits = e.type().bytes * 8 - (unsigned(e.type()) ? 0 : 1);
+    int carrierBits =
+        Seam.targetAbi(m.targetTriple()).bytes(e.type()) * 8 - (unsigned(e.type()) ? 0 : 1);
     require(
         carrierBits >= r.width(),
         where
@@ -623,11 +624,11 @@ final class ConstantsValidator {
    */
   private static void fieldReference(Module m, String where, GroupRef ref, Type type) {
     EnumGroup e = ref == null || ref.kind() != GroupKind.ENUM ? null : m.enumGroup(ref.name());
+    TargetAbi abi = Seam.targetAbi(m.targetTriple());
     if (e != null
         && type instanceof Scalar field
         && integer(field)
-        && e.type().bytes < field.bytes) {
-      TargetAbi abi = Seam.targetAbi(m.targetTriple());
+        && abi.bytes(e.type()) < abi.bytes(field)) {
       for (EnumValue v : e.values())
         require(
             Ranges.fits(field, v.value(), abi),

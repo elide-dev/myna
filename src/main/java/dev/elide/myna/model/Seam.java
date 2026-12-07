@@ -27,6 +27,25 @@ public final class Seam {
       this(dataModel, byteOrder, false);
     }
 
+    /** The size of a pointer, a function pointer, {@code usize} and {@code isize}, in bytes. */
+    public int pointerBytes() {
+      return dataModel.equals("ILP32") ? 4 : 8;
+    }
+
+    /** The size of a value of {@code type} on this target, in bytes. */
+    public int bytes(Type type) {
+      if (type == Scalar.USIZE || type == Scalar.ISIZE) return pointerBytes();
+      return type instanceof Scalar s ? s.bytes : pointerBytes();
+    }
+
+    /**
+     * Whether the Java, Native Image, LLVM and C header backends support this class. They model
+     * 64-bit targets only; a 32-bit target takes {@code generate --rust-only}.
+     */
+    public boolean rustOnly() {
+      return pointerBytes() != 8;
+    }
+
     @Override
     public String toString() {
       return dataModel + ", " + byteOrder + "-endian" + (charUnsigned ? ", unsigned char" : "");
@@ -38,13 +57,20 @@ public final class Seam {
   /** AAPCS64 Linux: LP64, little-endian, {@code char} is unsigned. */
   private static final TargetAbi LP64_LITTLE_AAPCS64 = new TargetAbi("LP64", "little", true);
 
+  /**
+   * 32-bit WebAssembly: pointers, {@code usize} and {@code isize} are 4 bytes, 64-bit scalars keep
+   * 8-byte alignment, and {@code char} is signed.
+   */
+  private static final TargetAbi ILP32_LITTLE = new TargetAbi("ILP32", "little");
+
   /** Supported triples and their resolved ABI class. Equal classes share fingerprints. */
   public static final Map<String, TargetAbi> TARGETS =
       Map.of(
           "aarch64-apple-darwin", LP64_LITTLE,
           "x86_64-apple-darwin", LP64_LITTLE,
           "aarch64-unknown-linux-gnu", LP64_LITTLE_AAPCS64,
-          "x86_64-unknown-linux-gnu", LP64_LITTLE);
+          "x86_64-unknown-linux-gnu", LP64_LITTLE,
+          "wasm32-unknown-unknown", ILP32_LITTLE);
 
   public static TargetAbi targetAbi(String triple) {
     TargetAbi abi = triple == null ? null : TARGETS.get(triple);
@@ -125,7 +151,7 @@ public final class Seam {
     U32("u32", 4),
     I64("i64", 8),
     U64("u64", 8),
-    /** Pointer-sized; every supported target is 64-bit. */
+    /** Pointer-sized: 8 bytes here, and {@link TargetAbi#bytes} gives the target's size. */
     USIZE("usize", 8),
     ISIZE("isize", 8),
     F32("f32", 4),

@@ -131,6 +131,7 @@ public final class Validator {
     require(
         module.targetTriple() != null && TARGETS.contains(module.targetTriple()),
         "unsupported or missing target; supported: " + new TreeSet<>(TARGETS));
+    TargetAbi abi = Seam.targetAbi(module.targetTriple());
     Set<String> types = new HashSet<>();
     for (String opaque : module.opaqueTypes()) {
       identifier(opaque);
@@ -247,7 +248,7 @@ public final class Validator {
             "field collides with a Native Image word method: " + field.name());
         type(field.type(), pointable, signatures, false);
         require(field.type() != Isolate.THREAD, "isolate_thread is a parameter type");
-        int size = size(field.type());
+        int size = size(field.type(), abi);
         int align = size;
         naturalAlignment = Math.max(naturalAlignment, align);
         require(
@@ -282,7 +283,7 @@ public final class Validator {
           struct.size() >= end && struct.size() % struct.alignment() == 0,
           "incomplete struct layout: " + struct.name());
       require(
-          !byValueImportStructs.contains(struct.name()) || canonical(struct),
+          !byValueImportStructs.contains(struct.name()) || canonical(struct, abi),
           "by-value import struct must match the natural C layout (the FFM linker rejects reserved"
               + " gaps and over-declared sizes): "
               + struct.name());
@@ -673,8 +674,9 @@ public final class Validator {
     return fact != null && fact.enabled();
   }
 
-  public static int size(Type type) {
-    return type instanceof Scalar s ? s.bytes : 8;
+  /** The size of a field of {@code type} on a target of class {@code abi}, in bytes. */
+  public static int size(Type type, TargetAbi abi) {
+    return abi.bytes(type);
   }
 
   /**
@@ -682,10 +684,10 @@ public final class Validator {
    * and the struct size is the minimal multiple of alignment covering the fields (no trailing
    * slack). The JDK FFM linker requires this shape for by-value struct layouts.
    */
-  private static boolean canonical(Struct struct) {
+  private static boolean canonical(Struct struct, TargetAbi abi) {
     long offset = 0;
     for (Field field : struct.fields()) {
-      int size = size(field.type());
+      int size = size(field.type(), abi);
       long expected = alignUp(offset, size);
       if (field.offset() != expected) return false;
       offset = expected + size;

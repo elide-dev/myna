@@ -126,7 +126,10 @@ public final class RustFfi implements Backend {
     out.append("pub const BINDING_ABI_VERSION: u32 = ")
         .append(Seam.BINDING_ABI_VERSION)
         .append(";\n");
-    out.append("const _: () = assert!(core::mem::size_of::<*const ()>() == 8);\n");
+    TargetAbi target = Seam.targetAbi(m.targetTriple());
+    out.append("const _: () = assert!(core::mem::size_of::<*const ()>() == ")
+        .append(target.pointerBytes())
+        .append(");\n");
     constants(m, out);
     for (String name : m.opaqueTypes())
       out.append("#[repr(C)]\npub struct ").append(name).append(" { _private: [u8; 0] }\n");
@@ -156,7 +159,7 @@ public final class RustFfi implements Backend {
             .append(": ")
             .append(Types.rust(f.type(), m.fieldTypeGroup(f)))
             .append(",\n");
-        offset = f.offset() + Validator.size(f.type());
+        offset = f.offset() + Validator.size(f.type(), target);
       }
       if (s.size() > offset)
         out.append("    pub seamPadding")
@@ -308,7 +311,7 @@ public final class RustFfi implements Backend {
           .append(": ")
           .append(Types.rust(c.type()))
           .append(" = ")
-          .append(literal(c.type(), c.value(), c.type().text().startsWith("u")))
+          .append(literal(m, c.type(), c.value(), c.type().text().startsWith("u")))
           .append(";\n");
     for (EnumGroup e : m.enums()) {
       String carrier = Types.rust(e.type());
@@ -325,11 +328,12 @@ public final class RustFfi implements Backend {
               + " is a valid `"
               + e.name()
               + "`; undeclared values equal no constant.");
-      for (EnumValue v : e.values()) constant(out, v.name(), literal(e.type(), v.value(), false));
+      for (EnumValue v : e.values())
+        constant(out, v.name(), literal(m, e.type(), v.value(), false));
       out.append("    #[inline]\n    pub const fn name(self) -> Option<&'static str> {\n")
           .append("        match self.0 { ");
       for (EnumValue v : e.values())
-        out.append(literal(e.type(), v.value(), false))
+        out.append(literal(m, e.type(), v.value(), false))
             .append(" => Some(")
             .append(SeamJson.quote(v.name()))
             .append("), ");
@@ -341,13 +345,13 @@ public final class RustFfi implements Backend {
       newtype(out, n, carrier, "flags " + n + ": " + carrier + ".");
       constant(out, "NONE", "0");
       for (FlagBit b : f.bits())
-        constant(out, b.name(), literal(f.type(), BigInteger.ONE.shiftLeft(b.bit()), true));
+        constant(out, b.name(), literal(m, f.type(), BigInteger.ONE.shiftLeft(b.bit()), true));
       for (FlagRange r : f.ranges()) {
         rawConstant(out, r.name() + "_width", carrier, Integer.toString(r.width()));
         rawConstant(out, r.name() + "_shift", carrier, Integer.toString(r.low()));
-        rawConstant(out, r.name() + "_mask", carrier, literal(f.type(), r.mask(), true));
+        rawConstant(out, r.name() + "_mask", carrier, literal(m, f.type(), r.mask(), true));
       }
-      constant(out, "ALL", literal(f.type(), f.all(), true));
+      constant(out, "ALL", literal(m, f.type(), f.all(), true));
       for (FlagRange r : f.ranges()) rangeMethods(m, f, r, out);
       out.append(
               "    #[inline(always)] pub const fn contains(self, other: Self) -> bool { self.0 &"
@@ -465,9 +469,12 @@ public final class RustFfi implements Backend {
     String carrier = Types.rust(f.type());
     String upper = r.name().toUpperCase(Locale.ROOT);
     String raw =
-        r.width() == f.type().bytes * 8
+        r.width() == Seam.targetAbi(m.targetTriple()).bytes(f.type()) * 8
             ? "self.0"
-            : "(self.0 >> Self::" + upper + "_SHIFT) & " + literal(f.type(), r.valueMask(), true);
+            : "(self.0 >> Self::"
+                + upper
+                + "_SHIFT) & "
+                + literal(m, f.type(), r.valueMask(), true);
     String valueType = carrier, read = raw, write = "value";
     if (r.enumName() != null) {
       EnumGroup e =
@@ -551,8 +558,8 @@ public final class RustFfi implements Backend {
   }
 
   /** A literal in hex when {@code hex} (unsigned constants, flag masks), else decimal. */
-  static String literal(Scalar type, BigInteger value, boolean hex) {
-    int bits = type == Scalar.USIZE || type == Scalar.ISIZE ? 64 : type.bytes * 8;
+  static String literal(Module m, Scalar type, BigInteger value, boolean hex) {
+    int bits = Seam.targetAbi(m.targetTriple()).bytes(type) * 8;
     boolean unsigned = type.text().startsWith("u");
     // A signed mask with the sign bit set is that bit pattern's negative value; a hex literal
     // would not fit the type.
