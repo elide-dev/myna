@@ -29,20 +29,30 @@ gh attestation verify oci://ghcr.io/elide-dev/myna@sha256:DIGEST --repo elide-de
 ```
 
 For releases produced by the OpenPGP asset signer, each download has a matching
-`.asc` file. The Myna asset certificate has primary fingerprint
-`845BCD244A801A5FA99C32FB5A72BC0015E25292` and signing subkey fingerprint
-`5506C1F153B92F45CCA9465F4E139185B4DF9B52`. From a trusted checkout, import
-the [public asset certificate](releases/keys/myna-asset.asc) and verify a download:
+`.asc` file. The default Elide asset certificate has primary fingerprint
+`12B8007E85461C7EA428671B0FE294584DFBBB97` and signing subkey fingerprint
+`82F3BA0161EDF78363D1536221359F95B8A56EE3`. From a trusted checkout, import
+the [public asset certificate](releases/keys/default-asset.asc) and verify a download:
 
 ```sh
-gpg --import docs/releases/keys/myna-asset.asc
+gpg --import docs/releases/keys/default-asset.asc
 gpg --verify myna-values-VERSION.tar.gz.asc myna-values-VERSION.tar.gz
+```
+
+Each signed download also has a keyless Sigstore bundle. To verify the SDK
+from this pilot, use the released filename and pinned signing workflow:
+
+```sh
+cosign verify-blob --bundle myna-values-VERSION.tar.gz.sigstore.json \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity https://github.com/elide-dev/build-infra/.github/workflows/sign-release-assets.yml@b92090c2407487ab5571c1bf8a6e4993fa4efb12 \
+  --certificate-github-workflow-repository elide-dev/myna myna-values-VERSION.tar.gz
 ```
 
 Verify the attestation's source revision, workflow identity, and artifact digest against the intended release. A signature alone is not an assertion that a build was audited or vulnerability-free. Do not substitute a similarly named manual-run artifact for the published release asset.
 
 The OpenPGP pilot tagger is `elidebot <elidebot@elide.dev>`.
-Its [public tag certificate](releases/keys/myna-tag.asc) has primary fingerprint
+Its [public tag certificate](releases/keys/default-tag.asc) has primary fingerprint
 `5963F3ABF31F7D61328722C08BF9C806D60A9F2D` and signing subkey fingerprint
 `E033D4CB269A8E8D523DC35D0F9E8E3EC7BA7C53`. Import the certificate from
 a trusted checkout and run `git verify-tag vVERSION`. GitHub must also verify

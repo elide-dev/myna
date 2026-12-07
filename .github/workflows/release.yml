@@ -5,21 +5,11 @@ on:
   workflow_dispatch:
 permissions: {}
 jobs:
-  signer:
-    runs-on: ubuntu-24.04
-    environment: release
-    steps:
-      - name: Require the elidebot OpenPGP signer before creating immutable tags
-        env:
-          FORMAT: ${{ vars.RELEASE_TAG_SIGNING_FORMAT }}
-          FINGERPRINT: ${{ vars.RELEASE_TAG_FINGERPRINT }}
-        run: '[[ "$FORMAT" == openpgp && "$FINGERPRINT" =~ ^[A-F0-9]{40}$ ]]'
   release:
-    needs: signer
     permissions:
       contents: read
       id-token: write
-    uses: elide-dev/build-infra/.github/workflows/release-please.yml@39241fb76891179f6034840fcbda29fbdb794654
+    uses: elide-dev/build-infra/.github/workflows/release-please.yml@b92090c2407487ab5571c1bf8a6e4993fa4efb12
   artifacts:
     needs: release
     if: needs.release.outputs.release_created == 'true'
@@ -37,7 +27,7 @@ jobs:
       actions: read
       contents: read
       id-token: write
-    uses: elide-dev/build-infra/.github/workflows/sign-release-assets.yml@39241fb76891179f6034840fcbda29fbdb794654
+    uses: elide-dev/build-infra/.github/workflows/sign-release-assets.yml@b92090c2407487ab5571c1bf8a6e4993fa4efb12
     with:
       artifact: release-artifacts
   attach:
@@ -65,10 +55,13 @@ jobs:
           test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
           test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
           (cd assets && sha256sum --check SHA256SUMS)
-          for file in assets/*; do test -s "signed/signatures/${file#assets/}.asc"; done
+          for file in assets/*; do
+            test -s "signed/signatures/${file#assets/}.asc"
+            test -s "signed/signatures/${file#assets/}.sigstore.json"
+          done
           # Resume a partial upload only when the existing bytes match.
           gh release view "$TAG" --json assets > "$RUNNER_TEMP/attached.json"
-          for file in assets/* signed/signatures/*.asc signed/release-key.asc; do
+          for file in assets/* signed/signatures/*.asc signed/signatures/*.sigstore.json signed/release-key.asc; do
             name=${file##*/}
             remote=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .digest' "$RUNNER_TEMP/attached.json")
             if [[ -n $remote ]]; then
