@@ -19,6 +19,11 @@ assert 'Apache-2.0 OR MIT' in (ROOT / 'LICENSE').read_text()
 assert (ROOT / 'LICENSE').read_text().startswith((ROOT / 'LICENSE-APACHE').read_text())
 workspace = tomllib.loads((ROOT / 'Cargo.toml').read_text())
 assert workspace['workspace']['package']['license'] == 'Apache-2.0 OR MIT'
+release_version = json.loads((ROOT / '.release-please-manifest.json').read_text())['.']
+assert workspace['workspace']['package']['version'] == release_version, 'Release manifest and Cargo version differ'
+assert ET.parse(ROOT / 'pom.xml').getroot().findtext('{*}version') == release_version, 'Release POM version differs'
+assert f'version = "{release_version}"' in (ROOT / 'elide.pkl').read_text(), 'Release Elide version differs'
+assert f'VERSION = "{release_version}";' in (ROOT / 'src/main/java/dev/elide/myna/model/Seam.java').read_text(), 'Generator version differs'
 for name in ('LICENSE-APACHE', 'LICENSE-MIT'):
     assert (ROOT / name).read_bytes() == (ROOT / 'crates/myna-values' / name).read_bytes(), name
 for name in ('pom.xml', 'benchmarks/pom.xml'):
