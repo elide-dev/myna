@@ -51,7 +51,7 @@ from LLVM **FatLTO objects**. The latter contain native code plus an embedded
 `.llvm.lto` section and currently require ELF. Myna 0.9.1 rewrites that section
 both standalone and inside regular archives, preserving ThinLTO/full-LTO mode
 and the native fallback. Link with `-flto=thin` or `-flto=full`; the pinned
-2026.11.2 toolchain selects FatLTO archive bitcode by default on Linux. With
+toolchain selects FatLTO archive bitcode by default on Linux. With
 other LLVM drivers, also pass `-Wl,--fat-lto-objects`. A non-LTO link uses the
 unchanged machine code, where the added optimizer contracts have no effect.
 Malformed or duplicate `.llvm.lto` sections fail before any output is replaced. See
