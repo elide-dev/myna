@@ -23,9 +23,16 @@ export GIT_INDEX_FILE="$RUNNER_TEMP/release-index"
 git read-tree "$head"
 git add --pathspec-from-file="$paths" --pathspec-file-nul
 tree=$(git write-tree)
-if [[ $tree == "$(git rev-parse "$head^{tree}")" ]]; then exit 0; fi
-git config user.name 'github-actions[bot]'
-git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-commit=$(git commit-tree "$tree" -p "$head" -m "chore: prepare release $version" \
-  -m "Signed-off-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>")
-git push origin "$commit:refs/heads/$branch"
+if [[ $tree == "$(git rev-parse "$head^{tree}")" ]]; then
+  gh api "repos/$GITHUB_REPOSITORY/commits/$head" --jq '.commit.verification.verified' | grep -qx true
+  exit 0
+fi
+
+# GitHub signs commits created by this mutation for the authenticated bot.
+# expectedHeadOid also prevents replacing a concurrent release PR update.
+python3 scripts/release-commit-input.py "$branch" "$head" "$version" |
+  gh api graphql --input - |
+  jq -e --arg tree "$tree" '
+    .data.createCommitOnBranch.commit |
+    select(.tree.oid == $tree and .signature.isValid == true and .signature.state == "VALID") |
+    .url'
