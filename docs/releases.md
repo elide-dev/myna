@@ -28,6 +28,17 @@ gh attestation verify myna-values-VERSION.tar.gz --repo elide-dev/myna --bundle 
 gh attestation verify oci://ghcr.io/elide-dev/myna@sha256:DIGEST --repo elide-dev/myna
 ```
 
+For releases produced by the OpenPGP asset signer, each download has a matching
+`.asc` file. The Myna asset certificate has primary fingerprint
+`845BCD244A801A5FA99C32FB5A72BC0015E25292` and signing subkey fingerprint
+`5506C1F153B92F45CCA9465F4E139185B4DF9B52`. From a trusted checkout, import
+the [public asset certificate](releases/keys/myna-asset.asc) and verify a download:
+
+```sh
+gpg --import docs/releases/keys/myna-asset.asc
+gpg --verify myna-values-VERSION.tar.gz.asc myna-values-VERSION.tar.gz
+```
+
 Verify the attestation's source revision, workflow identity, and artifact digest against the intended release. A signature alone is not an assertion that a build was audited or vulnerability-free. Do not substitute a similarly named manual-run artifact for the published release asset.
 
 The current release tags use X.509 signatures. The public certificate and chain travel with the signed tag; verify them with a trusted S/MIME verifier such as [smimesign](https://github.com/github/smimesign):
