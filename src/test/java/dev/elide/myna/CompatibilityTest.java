@@ -44,6 +44,36 @@ class CompatibilityTest {
     assertEquals(SeamJson.canonical(parsed), SeamJson.canonical(legacy));
     assertEquals(parsed, callbacks);
     assertEquals(parsed, ownership);
+    // The Rust implementer items were once a flag: set, it names the trait.
+    for (boolean implemented : new boolean[] {false, true}) {
+      var module =
+          Dsl.parse(
+              "module sample target=aarch64-apple-darwin"
+                  + (implemented ? " rust_implementation=trait\n" : "\n"));
+      assertEquals(implemented, module.rustImplementation());
+      assertEquals(
+          module,
+          new Seam.Module(
+              module.name(),
+              module.abiVersion(),
+              module.targetTriple(),
+              module.javaPackage(),
+              module.javaClass(),
+              module.opaqueTypes(),
+              module.structs(),
+              module.callbacks(),
+              module.functions(),
+              module.resources(),
+              module.borrows(),
+              module.nativeConfig(),
+              module.truffleConfig(),
+              module.constants(),
+              module.enums(),
+              module.flagSets(),
+              module.abiDeclared(),
+              implemented,
+              module.persisted()));
+    }
     assertEquals(
         new Seam.Signature("callback", Seam.Scalar.I64, List.of(), null),
         new Seam.Signature("callback", Seam.Scalar.I64, List.of()));

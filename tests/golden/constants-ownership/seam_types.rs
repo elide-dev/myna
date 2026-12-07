@@ -64,6 +64,9 @@ pub type TicketDestroyFn = unsafe extern "C" fn(*mut Ticket);
 
 /// Ownership APIs. Native implementations must uphold the descriptor's lifecycle contracts.
 pub mod ownership {
+    // A slice's length or a batch's count always fits a u64: the wrappers pass one as a cast, decided
+    // here once. Only a narrower or signed carrier is checked at each call.
+    const _: () = assert!(usize::BITS <= u64::BITS);
     pub struct Ticket {
         pointer: core::ptr::NonNull<super::Ticket>,
         _thread: core::marker::PhantomData<*mut ()>,
@@ -78,12 +81,16 @@ pub mod ownership {
         /// # Safety
         /// Transfer sole ownership of a live allocation from this resource's allocator.
         /// No outstanding borrows; obey the descriptor's thread and destruction contracts.
-        pub unsafe fn from_raw(pointer: *mut super::Ticket) -> Option<Self> {
-            core::ptr::NonNull::new(pointer).map(|pointer| Self { pointer, _thread: core::marker::PhantomData })
+        pub const unsafe fn from_raw(pointer: *mut super::Ticket) -> Option<Self> {
+            match core::ptr::NonNull::new(pointer) {
+                Some(pointer) => Some(Self { pointer, _thread: core::marker::PhantomData }),
+                None => None,
+            }
         }
-        pub fn into_raw(self) -> *mut super::Ticket {
-            let owned = core::mem::ManuallyDrop::new(self);
-            owned.pointer.as_ptr()
+        pub const fn into_raw(self) -> *mut super::Ticket {
+            let pointer = self.pointer.as_ptr();
+            core::mem::forget(self);
+            pointer
         }
         pub const fn borrow(&self) -> TicketBorrow<'_> {
             TicketBorrow { owner: self }
@@ -98,9 +105,9 @@ pub mod ownership {
         pub const fn as_ptr(&self) -> *mut super::Ticket { self.owner.pointer.as_ptr() }
     }
     pub fn check(bytes: &[u8], mode: super::Status) -> super::Status {
-        unsafe { super::check(bytes.as_ptr(), bytes.len().try_into().expect("buffer length exceeds ABI range"), mode) }
+        unsafe { super::check(bytes.as_ptr(), bytes.len() as u64, mode) }
     }
     pub fn permissions(bytes: &[u8], wanted: super::Perms) -> super::Perms {
-        unsafe { super::permissions(bytes.as_ptr(), bytes.len().try_into().expect("buffer length exceeds ABI range"), wanted) }
+        unsafe { super::permissions(bytes.as_ptr(), bytes.len() as u64, wanted) }
     }
 }

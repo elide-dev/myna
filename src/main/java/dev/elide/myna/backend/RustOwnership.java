@@ -19,6 +19,12 @@ final class RustOwnership {
             + "/// Ownership APIs. Native implementations must uphold the descriptor's"
             + " lifecycle contracts.\n"
             + "pub mod ownership {\n");
+    if (castsLengths(m))
+      out.append(
+          "    // A slice's length or a batch's count always fits a u64: the wrappers pass one as a"
+              + " cast, decided\n"
+              + "    // here once. Only a narrower or signed carrier is checked at each call.\n"
+              + "    const _: () = assert!(usize::BITS <= u64::BITS);\n");
     if (batches) out.append(LEND_BATCH);
     for (Resource r : m.ownedResources()) {
       String n = r.name();
@@ -70,21 +76,27 @@ final class RustOwnership {
                           + " `'held`, and the\n"
                           + "        /// owner is dropped, never leaked, before `'held` ends.\n"
                       : ""))
-          .append("        pub unsafe fn from_raw(pointer: *mut super::")
+          .append("        pub const unsafe fn from_raw(pointer: *mut super::")
           .append(n)
+          // A match, not Option::map: a const fn cannot call a closure.
           .append(
               ") -> Option<Self> {\n"
-                  + "            core::ptr::NonNull::new(pointer).map(|pointer| Self { pointer,"
-                  + " _thread: core::marker::PhantomData"
+                  + "            match core::ptr::NonNull::new(pointer) {\n"
+                  + "                Some(pointer) => Some(Self { pointer, _thread:"
+                  + " core::marker::PhantomData"
                   + (holds ? ", _held: core::marker::PhantomData" : "")
-                  + " })\n"
+                  + " }),\n"
+                  + "                None => None,\n"
+                  + "            }\n"
                   + "        }\n")
-          .append("        pub fn into_raw(self) -> *mut super::")
+          .append("        pub const fn into_raw(self) -> *mut super::")
           .append(n)
+          // The owner is forgotten whole: a const fn cannot read through ManuallyDrop's Deref.
           .append(
               " {\n"
-                  + "            let owned = core::mem::ManuallyDrop::new(self);\n"
-                  + "            owned.pointer.as_ptr()\n"
+                  + "            let pointer = self.pointer.as_ptr();\n"
+                  + "            core::mem::forget(self);\n"
+                  + "            pointer\n"
                   + "        }\n")
           .append("        pub const fn borrow(&self) -> ")
           .append(n)
@@ -198,8 +210,8 @@ final class RustOwnership {
               .append(": ")
               .append(Types.rust(p.type()))
               .append(" = ")
-              .append(count.parameter())
-              .append(".len().try_into().expect(\"batch count exceeds ABI range\");\n");
+              .append(carried(count.parameter() + ".len()", p.type(), "batch count"))
+              .append(";\n");
           args.add(p.name());
           continue;
         }
@@ -249,9 +261,10 @@ final class RustOwnership {
           }
         } else if (length != null)
           args.add(
-              length.parameter()
-                  + (call.nullable(length) ? ".1" : ".len()")
-                  + ".try_into().expect(\"buffer length exceeds ABI range\")");
+              carried(
+                  length.parameter() + (call.nullable(length) ? ".1" : ".len()"),
+                  p.type(),
+                  "buffer length"));
         else if (CallBorrows.cstring(p)) {
           // A C string is its own terminator: the CStr vouches for it.
           if (p.nullable()) {
@@ -335,6 +348,29 @@ final class RustOwnership {
       }
     }
     return out.append("}\n").toString();
+  }
+
+  /**
+   * {@code length}, a {@code usize}, as the ABI's {@code carrier}. A {@code usize} is passed as it
+   * is and a {@code u64} as a cast, which the module's constant assertion decides for every call; a
+   * narrower or signed carrier is checked at the call, and panics on a value outside it.
+   */
+  private static String carried(String length, Type carrier, String what) {
+    if (carrier == Scalar.USIZE) return length;
+    if (carrier == Scalar.U64) return length + " as u64";
+    return length + ".try_into().expect(\"" + what + " exceeds ABI range\")";
+  }
+
+  /** Whether some borrow's length or count is a {@code u64}, which the wrappers pass as a cast. */
+  private static boolean castsLengths(Module m) {
+    for (BufferBorrow b : m.borrows()) {
+      String carrier = b.batch() ? b.count() : b.length();
+      for (Function f : m.functions())
+        if (f.name().equals(b.function())
+            && f.parameters().stream()
+                .anyMatch(p -> p.name().equals(carrier) && p.type() == Scalar.U64)) return true;
+    }
+    return false;
   }
 
   /**
@@ -554,9 +590,10 @@ final class RustOwnership {
         }
       } else if (length != null) {
         arguments.add(
-            length.parameter()
-                + (call.nullable(length) ? ".1" : ".len()")
-                + ".try_into().expect(\"buffer length exceeds ABI range\")");
+            carried(
+                length.parameter() + (call.nullable(length) ? ".1" : ".len()"),
+                p.type(),
+                "buffer length"));
       } else if (CallBorrows.cstring(p)) {
         names.add(p.name());
         parameters.add(
@@ -691,12 +728,14 @@ pub struct BatchScratch<'s, L = u64> {
 }
 impl<'s, L> BatchScratch<'s, L> {
     #[inline(always)]
-    pub fn new(pointers: &'s mut [core::mem::MaybeUninit<*mut u8>], lengths: &'s mut [core::mem::MaybeUninit<L>]) -> Self {
+    pub const fn new(pointers: &'s mut [core::mem::MaybeUninit<*mut u8>], lengths: &'s mut [core::mem::MaybeUninit<L>]) -> Self {
         Self { pointers, lengths }
     }
     /// The most elements the scratch holds.
     #[inline(always)]
-    pub fn capacity(&self) -> usize { core::cmp::min(self.pointers.len(), self.lengths.len()) }
+    pub const fn capacity(&self) -> usize {
+        if self.pointers.len() < self.lengths.len() { self.pointers.len() } else { self.lengths.len() }
+    }
 }
 
 /// The buffers of a borrowed batch, as an implementation receives them: `sources[i]` holds
@@ -861,10 +900,13 @@ impl<L: BatchLength> core::iter::FusedIterator for OptionalBufferBatchIter<'_, L
             pub trait Sealed {}
         }
         #[inline(always)]
-        pub fn present(buffer: &&[u8]) -> (*mut u8, usize) { (buffer.as_ptr().cast_mut(), buffer.len()) }
+        pub const fn present(buffer: &&[u8]) -> (*mut u8, usize) { (buffer.as_ptr().cast_mut(), buffer.len()) }
         #[inline(always)]
-        pub fn optional(buffer: &Option<&[u8]>) -> (*mut u8, usize) {
-            buffer.map_or((core::ptr::null_mut(), 0), |buffer| (buffer.as_ptr().cast_mut(), buffer.len()))
+        pub const fn optional(buffer: &Option<&[u8]>) -> (*mut u8, usize) {
+            match *buffer {
+                Some(buffer) => (buffer.as_ptr().cast_mut(), buffer.len()),
+                None => (core::ptr::null_mut(), 0),
+            }
         }
         /// The pointer and length arrays of one batch, alive for exactly the closure that makes the
         /// call: on the stack for up to eight buffers, otherwise in the caller's scratch. An empty

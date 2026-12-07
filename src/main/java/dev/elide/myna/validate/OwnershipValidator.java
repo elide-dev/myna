@@ -635,9 +635,13 @@ final class OwnershipValidator {
 
   /**
    * The Rust implementer trait and its support module are items of the module {@code seam.rs} is
-   * included in, beside the declared types and the raw functions.
+   * included in, beside the declared types and the raw functions. So are the binding, its table of
+   * entry points and each constructor failure type that {@code rust_implementation=const} adds; the
+   * binding's own constants share a namespace with its entry points, which are named after the
+   * imports.
    */
   private static void rustImplementation(Module m) {
+    String option = "rust_implementation=" + m.rustBinding().text();
     var names = new HashSet<String>(m.opaqueTypes());
     m.structs().forEach(s -> names.add(s.name()));
     m.callbacks().forEach(c -> names.add(c.name()));
@@ -645,10 +649,28 @@ final class OwnershipValidator {
     m.flagSets().forEach(f -> names.add(f.name()));
     m.functions().forEach(f -> names.add(f.name()));
     // Box is named unqualified, so that a no_std crate can bring alloc's into scope.
-    for (String generated : List.of(m.rustImplementationTrait(), "myna_implementation", "Box"))
-      require(
-          !names.contains(generated),
-          "rust_implementation=trait names " + generated + ", which a declaration shadows");
+    var generated =
+        new ArrayList<>(List.of(m.rustImplementationTrait(), "myna_implementation", "Box"));
+    boolean bound = m.rustBinding() == RustBinding.CONST;
+    if (bound) {
+      generated.add(m.rustBindingType());
+      generated.add(m.rustEntriesType());
+      // The failure type of each resource whose constructors report a status beside the handle.
+      for (Resource r : m.resources()) if (m.outPointer(r)) generated.add(r.rustFailureType());
+    }
+    for (String name : generated)
+      require(!names.contains(name), option + " names " + name + ", which a declaration shadows");
+    if (bound)
+      for (Function f : m.functions())
+        require(
+            f.direction() != Direction.IMPORT
+                || (!f.name().equals("CONTRACT") && !f.name().equals("ENTRIES")),
+            option
+                + " names "
+                + f.name()
+                + " on the binding, which import "
+                + f.name()
+                + " shadows");
   }
 
   /** Whether {@code f} is the constructor of a resource it returns a pointer to. */

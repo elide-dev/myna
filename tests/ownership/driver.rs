@@ -1,6 +1,17 @@
 // Copyright the Myna contributors.
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 #[allow(dead_code, non_snake_case)] mod seam { include!(concat!(env!("SEAM_GENERATED"), "/seam.rs")); }
+// An owner's raw conversions and a scratch's constructor are const fns, so a consumer's own const
+// fns can pass both through.
+const unsafe fn adopt(raw: *mut seam::Ticket) -> Option<seam::ownership::Ticket> {
+    unsafe { seam::ownership::Ticket::from_raw(raw) }
+}
+const fn disown(owner: seam::ownership::Ticket) -> *mut seam::Ticket {
+    owner.into_raw()
+}
+const fn room(pointers: &mut [core::mem::MaybeUninit<*mut u8>], lengths: &mut [core::mem::MaybeUninit<u64>]) -> usize {
+    seam::BatchScratch::new(pointers, lengths).capacity()
+}
 fn main() {
     use seam::ownership::*;
     assert_eq!(unsafe { seam::liveCount() }, 0);
@@ -10,6 +21,12 @@ fn main() {
     let raw = owner.into_raw();
     assert_eq!(unsafe { seam::liveCount() }, 1);
     let owner = unsafe { Ticket::from_raw(raw) }.unwrap();
+    let owner = unsafe { adopt(disown(owner)) }.unwrap();
+    assert_eq!(unsafe { seam::liveCount() }, 1);
+    assert!(unsafe { adopt(core::ptr::null_mut()) }.is_none());
+    // A scratch holds as many elements as the shorter of its two slices.
+    assert_eq!(room(&mut [core::mem::MaybeUninit::uninit(); 3], &mut [core::mem::MaybeUninit::uninit(); 2]), 2);
+    assert_eq!(room(&mut [core::mem::MaybeUninit::uninit(); 1], &mut [core::mem::MaybeUninit::uninit(); 4]), 1);
     std::thread::spawn(move || drop(owner)).join().unwrap();
     assert_eq!(unsafe { seam::liveCount() }, 0);
     unsafe { seam::failNext(); }

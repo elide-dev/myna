@@ -49,6 +49,23 @@ fn empty() -> Program {
     }
 }
 
+// The accessors are const fns: a record in a constant reads its views at compile time.
+const PROGRAM: Program = Program {
+    functions: FUNCTIONS.as_ptr().cast_mut(),
+    functionCount: 2,
+    text: TEXT.as_ptr().cast_mut(),
+    textLength: 3,
+    version: 1,
+    roots: core::ptr::null_mut(),
+    rootCount: 0,
+};
+// SAFETY: the record's pointers address static arrays of the counted lengths.
+const TEXT_VIEW: &[u16] = unsafe { PROGRAM.text() };
+const _: () = assert!(TEXT_VIEW.len() == 3 && TEXT_VIEW[2] == 0xffff);
+const _: () = assert!(unsafe { PROGRAM.functions() }.len() == 2);
+const _: () = assert!(unsafe { PROGRAM.functions() }[1].entry == 0x2000);
+const _: () = assert!(unsafe { PROGRAM.roots() }.is_empty());
+
 #[unsafe(no_mangle)]
 pub extern "C" fn views_program() -> *mut Program {
     core::ptr::null_mut()
@@ -132,4 +149,26 @@ fn null_with_a_count_panics_in_debug() {
     p.textLength = 1;
     // SAFETY: deliberately breaks the contract; the debug assertion stops it before any read.
     let _ = unsafe { p.text() };
+}
+
+/// Breaks the alignment rule. Run only by `a_misaligned_view_aborts_in_debug`, in a child
+/// process: the check is `core::slice::from_raw_parts`'s own, which does not unwind.
+#[test]
+#[ignore = "aborts the process; a_misaligned_view_aborts_in_debug runs it"]
+fn misaligned_view_probe() {
+    let mut p = program();
+    p.text = TEXT.as_ptr().cast::<u8>().wrapping_add(1).cast::<u16>().cast_mut();
+    // SAFETY: deliberately breaks the contract; the debug check stops it before any read.
+    let _ = std::hint::black_box(unsafe { p.text() }.len());
+}
+
+#[test]
+fn a_misaligned_view_aborts_in_debug() {
+    let probe = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "misaligned_view_probe", "--ignored", "--nocapture"])
+        .output()
+        .unwrap();
+    assert!(!probe.status.success());
+    let stderr = String::from_utf8_lossy(&probe.stderr);
+    assert!(stderr.contains("slice::from_raw_parts requires the pointer to be aligned"), "{stderr}");
 }

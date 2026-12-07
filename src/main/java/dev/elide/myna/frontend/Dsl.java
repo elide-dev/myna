@@ -17,7 +17,7 @@ public final class Dsl {
     String name = null, target = null, javaPackage = null, javaClass = null;
     int abi = 1;
     boolean abiDeclared = false;
-    boolean rustImplementation = false;
+    RustBinding rustBinding = RustBinding.NONE;
     NativeConfig nativeConfig = null;
     TruffleConfig truffleConfig = null;
     var opaque = new ArrayList<String>();
@@ -80,9 +80,12 @@ public final class Dsl {
                       context, library, requireStatic != null && bool(requireStatic), stackValues);
             String implementation = take(opts, "rust_implementation", null);
             require(
-                implementation == null || implementation.equals("trait"),
-                "rust_implementation is trait: " + implementation);
-            rustImplementation = implementation != null;
+                implementation == null
+                    || implementation.equals("trait")
+                    || implementation.equals("const"),
+                "rust_implementation is trait or const: " + implementation);
+            if (implementation != null)
+              rustBinding = implementation.equals("const") ? RustBinding.CONST : RustBinding.TRAIT;
             String cells = take(opts, "truffle_cells", null);
             String backend = take(opts, "truffle_backend", "native");
             String coercion = take(opts, "truffle_coercion", "strict");
@@ -393,7 +396,7 @@ public final class Dsl {
         enums,
         flagSets,
         abiDeclared,
-        rustImplementation,
+        rustBinding,
         persisted == null ? Persisted.Declarations.EMPTY : persisted.declarations());
   }
 

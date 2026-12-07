@@ -124,9 +124,13 @@ public final class SeamJson {
         + "}";
   }
 
-  /** The opt-in Rust implementer trait; omitted unless requested, as cells are. */
+  /**
+   * The opt-in Rust implementer items and their binding; omitted unless requested, as cells are.
+   */
   private static String rustImplementation(Module m) {
-    return m.rustImplementation() ? ",\n  \"rustImplementation\": \"trait\"" : "";
+    return m.rustImplementation()
+        ? ",\n  \"rustImplementation\": " + quote(m.rustBinding().text())
+        : "";
   }
 
   private static String ownership(Module m) {

@@ -2,6 +2,7 @@
 pub const ABI_FINGERPRINT: &str = "79f5675ba36b5f36f216e97e57cb7797f56dff629a885a1a4e87269c7df3c346";
 pub const BINDING_ABI_VERSION: u32 = 2;
 const _: () = assert!(core::mem::size_of::<*const ()>() == 8);
+const _: () = assert!(usize::BITS == 64, "this ABI declares usize and isize as 64-bit carriers");
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Function {
@@ -47,15 +48,15 @@ impl Program {
     /// addresses `functionCount` initialized, aligned elements that stay valid and unmodified while the
     /// record is borrowed, and a null one has a zero count. Debug builds assert both rules.
     #[inline]
-    pub unsafe fn functions(&self) -> &[Function] {
+    pub const unsafe fn functions(&self) -> &[Function] {
         let count = self.functionCount as usize;
         if self.functions.is_null() {
             debug_assert!(count == 0, "Program.functions: null with a nonzero count");
             return &[];
         }
         debug_assert!(count <= isize::MAX as usize / core::mem::size_of::<Function>(), "Program.functions: count overflows isize");
-        debug_assert!(self.functions.is_aligned(), "Program.functions: misaligned");
-        // SAFETY: the caller's contract above; null was handled.
+        // SAFETY: the caller's contract above; null was handled. Debug builds check the alignment
+        // in from_raw_parts, which a const fn cannot.
         unsafe { core::slice::from_raw_parts(self.functions, count) }
     }
     /// The `textLength` elements at `text`, empty when it is null.
@@ -65,15 +66,15 @@ impl Program {
     /// addresses `textLength` initialized, aligned elements that stay valid and unmodified while the
     /// record is borrowed, and a null one has a zero count. Debug builds assert both rules.
     #[inline]
-    pub unsafe fn text(&self) -> &[u16] {
+    pub const unsafe fn text(&self) -> &[u16] {
         let count = self.textLength as usize;
         if self.text.is_null() {
             debug_assert!(count == 0, "Program.text: null with a nonzero count");
             return &[];
         }
         debug_assert!(count <= isize::MAX as usize / core::mem::size_of::<u16>(), "Program.text: count overflows isize");
-        debug_assert!(self.text.is_aligned(), "Program.text: misaligned");
-        // SAFETY: the caller's contract above; null was handled.
+        // SAFETY: the caller's contract above; null was handled. Debug builds check the alignment
+        // in from_raw_parts, which a const fn cannot.
         unsafe { core::slice::from_raw_parts(self.text, count) }
     }
     /// The `rootCount` elements at `roots`, empty when it is null.
@@ -83,15 +84,15 @@ impl Program {
     /// addresses `rootCount` initialized, aligned elements that stay valid and unmodified while the
     /// record is borrowed, and a null one has a zero count. Debug builds assert both rules.
     #[inline]
-    pub unsafe fn roots(&self) -> &[*mut Function] {
+    pub const unsafe fn roots(&self) -> &[*mut Function] {
         let count = self.rootCount;
         if self.roots.is_null() {
             debug_assert!(count == 0, "Program.roots: null with a nonzero count");
             return &[];
         }
         debug_assert!(count <= isize::MAX as usize / core::mem::size_of::<*mut Function>(), "Program.roots: count overflows isize");
-        debug_assert!(self.roots.is_aligned(), "Program.roots: misaligned");
-        // SAFETY: the caller's contract above; null was handled.
+        // SAFETY: the caller's contract above; null was handled. Debug builds check the alignment
+        // in from_raw_parts, which a const fn cannot.
         unsafe { core::slice::from_raw_parts(self.roots, count) }
     }
 }

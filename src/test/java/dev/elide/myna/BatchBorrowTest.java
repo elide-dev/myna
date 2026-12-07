@@ -107,7 +107,7 @@ class BatchBorrowTest {
         rust.contains(
             """
                 pub fn digest(sources: &[&[u8]]) -> u64 {
-                    let count: u64 = sources.len().try_into().expect("batch count exceeds ABI range");
+                    let count: u64 = sources.len() as u64;
                     batch::lend::<_, u64, _>(sources, batch::present, None, |sources, lengths| unsafe { super::digest(sources, lengths, count) })
                 }
             """),

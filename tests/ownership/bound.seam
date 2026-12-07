@@ -1,0 +1,46 @@
+# Imports bound to their Rust implementation at compile time (rust_implementation=const). The
+# trait is the one rust_implementation=trait generates, except where a contract the implementation
+# could break has a type of its own; the entry points are functions generic over the implementing
+# type, which define_implementations! exports and tests/ownership/bound.rs also calls unexported.
+module bound_demo target=aarch64-apple-darwin java_package=fixture.bound java_class=BoundApi rust_implementation=const
+enum Status type=i32
+  value ok = 0
+  value again = 1
+  value invalid = 7
+  value exhausted = 9
+end
+# Constructors that report a status and write the handle through an out-pointer. Two statuses mean
+# the counter exists, so a constructor's failure is any other: CounterFailure in the trait.
+opaque Counter
+resource Counter representation=native threading=shared create=counterOpen,counterFrom destroy=counterClose handle=out success=0,1
+import counterOpen symbol=counter_open return=i32 enum=Status error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
+  param start type=i64
+  param out type=ptr<ptr<Counter>> nullable=true ownership=borrowed access=write
+end
+borrow counterFrom seed length=length lifetime=call
+import counterFrom symbol=counter_from return=i32 enum=Status error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
+  param seed type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
+  param length type=usize
+  param out type=ptr<ptr<Counter>> nullable=true ownership=borrowed access=write
+end
+import counterClose symbol=counter_close return=void error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
+  param counter type=ptr<Counter> nullable=false ownership=transferred_to_callee access=read_write
+end
+# The layout a caller may assume behind a counter handle. A handle is the implementation's Box, so
+# its type must be at least this aligned and this large: the binding asserts both at compile time.
+import counterAdd symbol=counter_add return=i64 error=no_failure nounwind=true@explicit_contract
+  param counter type=ptr<Counter> nullable=false ownership=borrowed access=read_write align=16@explicit_contract dereferenceable=32@explicit_contract
+  param amount type=i64
+end
+import counterLive symbol=counter_live return=i64 error=no_failure nounwind=true@explicit_contract
+end
+borrow checksum bytes length=count lifetime=call
+import checksum symbol=bound_checksum return=u64 error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
+  param bytes type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
+  param count type=u64
+end
+# Never returns: the trait's method returns `!`, so an implementation that could return does not
+# compile.
+import fail symbol=bound_fail return=void error=no_failure nounwind=true@explicit_contract noreturn=true@explicit_contract native_leaf=false@explicit_contract
+  param code type=i32
+end

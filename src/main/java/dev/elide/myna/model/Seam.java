@@ -592,6 +592,14 @@ public final class Seam {
       return creates.size() == 1 ? "create" : create;
     }
 
+    /**
+     * The Rust type of a failed constructor's status, with {@code rust_implementation=const} and a
+     * handle written through an out-pointer: the resource's name, then {@code Failure}.
+     */
+    public String rustFailureType() {
+      return name + "Failure";
+    }
+
     /** The parameter the create function writes through, or null for a returned pointer. */
     public String handleParameter() {
       if (handle == null) return null;
@@ -705,6 +713,27 @@ public final class Seam {
     BOUNDARY
   }
 
+  /** How Rust code that implements a module's imports is bound to them. */
+  public enum RustBinding {
+    /** No implementer items. */
+    NONE,
+    /**
+     * {@code rust_implementation=trait}: a safe trait, and a macro that defines the entry points.
+     */
+    TRAIT,
+    /**
+     * {@code rust_implementation=const}: the trait bound at compile time. Each entry point is a
+     * function generic over the implementation, the contracts an implementation's types can break
+     * are constant assertions, and the macro only exports the symbols.
+     */
+    CONST;
+
+    /** The option's value, as the DSL and {@code seam.json} spell it. */
+    public String text() {
+      return name().toLowerCase(Locale.ROOT);
+    }
+  }
+
   /** Opt-in Truffle cell generation for a module's imports. */
   public record TruffleConfig(
       TruffleBackend backend, TruffleCoercion coercion, TruffleTransitions transitions) {}
@@ -755,8 +784,51 @@ public final class Seam {
       List<EnumGroup> enums,
       List<FlagSet> flagSets,
       boolean abiDeclared,
-      boolean rustImplementation,
+      RustBinding rustBinding,
       Persisted.Declarations persisted) {
+    /** A module whose Rust implementer items are the trait's, or none. */
+    public Module(
+        String name,
+        int abiVersion,
+        String targetTriple,
+        String javaPackage,
+        String javaClass,
+        List<String> opaqueTypes,
+        List<Struct> structs,
+        List<Signature> callbacks,
+        List<Function> functions,
+        List<Resource> resources,
+        List<BufferBorrow> borrows,
+        NativeConfig nativeConfig,
+        TruffleConfig truffleConfig,
+        List<Constant> constants,
+        List<EnumGroup> enums,
+        List<FlagSet> flagSets,
+        boolean abiDeclared,
+        boolean rustImplementation,
+        Persisted.Declarations persisted) {
+      this(
+          name,
+          abiVersion,
+          targetTriple,
+          javaPackage,
+          javaClass,
+          opaqueTypes,
+          structs,
+          callbacks,
+          functions,
+          resources,
+          borrows,
+          nativeConfig,
+          truffleConfig,
+          constants,
+          enums,
+          flagSets,
+          abiDeclared,
+          rustImplementation ? RustBinding.TRAIT : RustBinding.NONE,
+          persisted);
+    }
+
     /** A module without persisted formats. */
     public Module(
         String name,
@@ -1086,20 +1158,42 @@ public final class Seam {
           enums,
           flagSets,
           abiDeclared,
-          rustImplementation,
+          rustBinding,
           persisted);
+    }
+
+    /** Whether the module generates Rust implementer items, in either binding. */
+    public boolean rustImplementation() {
+      return rustBinding != RustBinding.NONE;
     }
 
     /**
      * The Rust trait an implementation of this module's imports implements, with {@code
-     * rust_implementation=trait}: the module name in upper camel case, then {@code Implementation}.
+     * rust_implementation}: the module name in upper camel case, then {@code Implementation}.
      */
     public String rustImplementationTrait() {
+      return rustName("Implementation");
+    }
+
+    /**
+     * The Rust type that binds an implementation of this module's imports at compile time, with
+     * {@code rust_implementation=const}: the module name in upper camel case, then {@code Binding}.
+     */
+    public String rustBindingType() {
+      return rustName("Binding");
+    }
+
+    /** The Rust table of a binding's entry points: the module name, then {@code Entries}. */
+    public String rustEntriesType() {
+      return rustName("Entries");
+    }
+
+    private String rustName(String suffix) {
       var out = new StringBuilder();
       for (String part : name.split("[^A-Za-z0-9]+"))
         if (!part.isEmpty())
           out.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
-      return out.append("Implementation").toString();
+      return out.append(suffix).toString();
     }
 
     /**
