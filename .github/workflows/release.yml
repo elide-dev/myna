@@ -10,6 +10,25 @@ jobs:
       contents: read
       id-token: write
     uses: elide-dev/build-infra/.github/workflows/release-please.yml@b92090c2407487ab5571c1bf8a6e4993fa4efb12
+  prepare-release-pr:
+    needs: release
+    if: needs.release.outputs.prs_created == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Synchronize versions and regenerate golden outputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/update-release-pr.sh
   artifacts:
     needs: release
     if: needs.release.outputs.release_created == 'true'
