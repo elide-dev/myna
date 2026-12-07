@@ -6,7 +6,7 @@ import java.lang.invoke.MethodHandle;
 
 public final class CellApiFFM {
     private CellApiFFM() {}
-    public static final String ABI_FINGERPRINT = "8dd16fd9c870dd6b89495ab3962987c7b165910fedf816569583469dfa002154";
+    public static final String ABI_FINGERPRINT = "e790bbb98c851cbd3e5ffff6cf8608e0f8fcc35ad119d26b3b448a3a2f725f2b";
     static {
         if (ValueLayout.ADDRESS.byteSize() != 8) throw new ExceptionInInitializerError("64-bit seam target required");
     }
