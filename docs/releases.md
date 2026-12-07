@@ -41,14 +41,21 @@ gpg --verify myna-values-VERSION.tar.gz.asc myna-values-VERSION.tar.gz
 
 Verify the attestation's source revision, workflow identity, and artifact digest against the intended release. A signature alone is not an assertion that a build was audited or vulnerability-free. Do not substitute a similarly named manual-run artifact for the published release asset.
 
-The current release tags use X.509 signatures. The public certificate and chain travel with the signed tag; verify them with a trusted S/MIME verifier such as [smimesign](https://github.com/github/smimesign):
+The OpenPGP pilot tagger is `elidebot <elidebot@elide.dev>`.
+Its [public tag certificate](releases/keys/myna-tag.asc) has primary fingerprint
+`5963F3ABF31F7D61328722C08BF9C806D60A9F2D` and signing subkey fingerprint
+`E033D4CB269A8E8D523DC35D0F9E8E3EC7BA7C53`. Import the certificate from
+a trusted checkout and run `git verify-tag vVERSION`. GitHub must also verify
+the tag before the release workflow creates the draft.
+
+Early release tags use X.509 signatures. The public certificate and chain travel with the signed tag; verify them with a trusted S/MIME verifier such as [smimesign](https://github.com/github/smimesign):
 
 ```sh
 git fetch origin tag v0.9.1
 git -c gpg.format=x509 -c gpg.x509.program=smimesign verify-tag v0.9.1
 ```
 
-For v0.9.1 the signer certificate ID is `8db2725ec24ba177cd2adef718a9da68f0785972`. From v0.12.0 through v0.13.0, tags are signed with the OpenPGP key `15FAB722A29D5AD20917A0C50A11B04C1623040F` (see [0.12.0](releases/0.12.0.md)). From v0.14.0, tags are signed with the OpenPGP key `A166AC62F6DE8C63732277731D5903AF4582BCF4` (Sam Gammon, registered on the maintainer's GitHub account, so GitHub marks the tags Verified). Verify with `git verify-tag` against the fingerprint for the tag's version. Validate both certificate trust and the intended release identity; simply extracting a certificate from an untrusted tag does not establish trust. Later signer changes must be documented in a reviewed release change. Signing private keys stay with the authorized signer, never on the public distribution service. CI artifact attestations instead use short-lived Sigstore signing identities: `gh attestation verify` obtains the public verification material and checks the signed bundle against the named repository. The source archive and SDK have their own signed artifact digests; a tag signature alone does not authenticate an arbitrary binary download.
+For v0.9.1 the signer certificate ID is `8db2725ec24ba177cd2adef718a9da68f0785972`. From v0.12.0 through v0.13.0, tags are signed with the OpenPGP key `15FAB722A29D5AD20917A0C50A11B04C1623040F` (see [0.12.0](releases/0.12.0.md)). From v0.14.0 through v0.23.1, tags were signed with the OpenPGP key `A166AC62F6DE8C63732277731D5903AF4582BCF4` (Sam Gammon, registered on the maintainer's GitHub account, so GitHub marks the tags Verified). Verify with `git verify-tag` against the fingerprint for the tag's version. Validate both certificate trust and the intended release identity; simply extracting a certificate from an untrusted tag does not establish trust. Later signer changes must be documented in a reviewed release change. Signing private keys stay with the authorized signer, never on the public distribution service. CI artifact attestations instead use short-lived Sigstore signing identities: `gh attestation verify` obtains the public verification material and checks the signed bundle against the named repository. The source archive and SDK have their own signed artifact digests; a tag signature alone does not authenticate an arbitrary binary download.
 
 The GitHub-generated source archive and the workflow's attested `git archive` asset are separate byte streams with separate checksums. Existing v0.7.2 SDK bytes and hashes remain unchanged; CI provenance is not retroactively claimed for that locally packaged artifact. Its license texts and recovered Linux/macOS symbol receipts are attached to the release. Later CI-built releases use the provenance workflow above.
 
