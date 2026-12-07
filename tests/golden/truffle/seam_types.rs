@@ -2,6 +2,7 @@
 pub const ABI_FINGERPRINT: &str = "8dd16fd9c870dd6b89495ab3962987c7b165910fedf816569583469dfa002154";
 pub const BINDING_ABI_VERSION: u32 = 2;
 const _: () = assert!(core::mem::size_of::<*const ()>() == 8);
+const _: () = assert!(usize::BITS == 64, "this ABI declares usize and isize as 64-bit carriers");
 #[repr(C)]
 pub struct Counter { _private: [u8; 0] }
 #[repr(C)]
@@ -107,6 +108,9 @@ pub type WidenFn = unsafe extern "C" fn(u8, u16, u32, bool) -> i64;
 
 /// Ownership APIs. Native implementations must uphold the descriptor's lifecycle contracts.
 pub mod ownership {
+    // A slice's length or a batch's count always fits a u64: the wrappers pass one as a cast, decided
+    // here once. Only a narrower or signed carrier is checked at each call.
+    const _: () = assert!(usize::BITS <= u64::BITS);
     pub struct Counter {
         pointer: core::ptr::NonNull<super::Counter>,
         _thread: core::marker::PhantomData<*mut ()>,
@@ -118,12 +122,16 @@ pub mod ownership {
         /// # Safety
         /// Transfer sole ownership of a live allocation from this resource's allocator.
         /// No outstanding borrows; obey the descriptor's thread and destruction contracts.
-        pub unsafe fn from_raw(pointer: *mut super::Counter) -> Option<Self> {
-            core::ptr::NonNull::new(pointer).map(|pointer| Self { pointer, _thread: core::marker::PhantomData })
+        pub const unsafe fn from_raw(pointer: *mut super::Counter) -> Option<Self> {
+            match core::ptr::NonNull::new(pointer) {
+                Some(pointer) => Some(Self { pointer, _thread: core::marker::PhantomData }),
+                None => None,
+            }
         }
-        pub fn into_raw(self) -> *mut super::Counter {
-            let owned = core::mem::ManuallyDrop::new(self);
-            owned.pointer.as_ptr()
+        pub const fn into_raw(self) -> *mut super::Counter {
+            let pointer = self.pointer.as_ptr();
+            core::mem::forget(self);
+            pointer
         }
         pub const fn borrow(&self) -> CounterBorrow<'_> {
             CounterBorrow { owner: self }
@@ -138,7 +146,7 @@ pub mod ownership {
         pub const fn as_ptr(&self) -> *mut super::Counter { self.owner.pointer.as_ptr() }
     }
     pub fn checksum(bytes: &[u8]) -> u64 {
-        unsafe { super::checksum(bytes.as_ptr(), bytes.len().try_into().expect("buffer length exceeds ABI range")) }
+        unsafe { super::checksum(bytes.as_ptr(), bytes.len() as u64) }
     }
     pub fn fill(bytes: &mut [u8], value: u8) {
         unsafe { super::fill(bytes.as_mut_ptr(), bytes.len().try_into().expect("buffer length exceeds ABI range"), value) }

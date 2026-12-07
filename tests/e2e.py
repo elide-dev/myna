@@ -10,6 +10,7 @@ import tomllib
 import unittest
 from support import BINARY, ROOT, TARGET, main, run
 
+LLVM = Path(os.environ.get("LLVM_BIN", "/opt/homebrew/opt/llvm/bin" if sys.platform == "darwin" else "/usr/lib/llvm-23/bin"))
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
 
 class NativeCliTests(unittest.TestCase):
@@ -184,19 +185,65 @@ end
 
     def test_rust_implementation_trait(self):
         """The ownership fixture's imports implemented only against the generated trait, called from C."""
+        self.implemented("trait")
+
+    def test_rust_implementation_const(self):
+        """myna#142: the same implementation bound at compile time, then the bound fixture."""
+        self.implemented("const", "--cfg", "bound")
+        with tempfile.TemporaryDirectory(prefix="myna-rust-bound-") as tmp:
+            work = Path(tmp)
+            generated = work / "generated"
+            run(BINARY, "generate", ROOT / "tests/ownership/bound.seam", "--out", generated, "--target", TARGET)
+            os.environ["SEAM_GENERATED"] = str(generated)
+            source = ROOT / "tests/ownership/bound.rs"
+            # One implementation exported and reached through its symbols, a second bound in the
+            # same binary through the binding's functions and its constant table.
+            for name, flags in (("release", ("-Copt-level=2",)), ("debug", ("-Copt-level=0", "-Cdebug-assertions=on"))):
+                test = work / f"bound_{name}"
+                run("rustc", "--edition=2024", "--test", *flags, source, "-o", test)
+                self.assertIn("test result: ok. 4 passed", run(test).stdout)
+            # Each contract an implementation's own types and values can break fails compilation,
+            # in a build that generates no code too: the layout a handle is declared to have, a
+            # success status as a failure, and a noreturn import that could return.
+            text = source.read_text()
+            for name, changes, message in (
+                    ("align", {"#[repr(align(16))]": "#[repr(align(8))]"},
+                     "counterAdd.counter declares align=16, which the implementation's Counter does not meet"),
+                    ("size", {"    _reserved: [u64; 2],": "    _reserved: [u64; 0],", "_reserved: [0; 2] }": "_reserved: [] }"},
+                     "counterAdd.counter declares dereferenceable=32, which the implementation's Counter does not meet"),
+                    ("status", {"CounterFailure::new(Status::INVALID);": "CounterFailure::new(Status::AGAIN);"},
+                     "Counter: a success status is not a failure"),
+                    ("noreturn", {"    fn fail(code: i32) -> ! {\n        std::process::exit(code)\n    }": "    fn fail(_code: i32) {}"},
+                     "expected `!`, found `()`")):
+                broken = text
+                for old, new in changes.items():
+                    self.assertEqual(broken.count(old), 1, (name, old))
+                    broken = broken.replace(old, new)
+                (work / f"{name}.rs").write_text(broken)
+                rejected = run("rustc", "--edition=2024", "--crate-type=lib", "--emit=metadata", work / f"{name}.rs",
+                               "-o", work / f"{name}.rmeta", ok=False)
+                self.assertNotEqual(rejected.returncode, 0, name)
+                self.assertIn(message, rejected.stderr, name)
+
+    def implemented(self, binding, *cfg):
         with tempfile.TemporaryDirectory(prefix="myna-rust-implementation-") as tmp:
             work = Path(tmp)
             source = work / "implementation.seam"
             source.write_text((ROOT / "tests/ownership/ownership.seam").read_text()
-                .replace("java_class=NativeApi", "java_class=NativeApi rust_implementation=trait"))
+                .replace("java_class=NativeApi", f"java_class=NativeApi rust_implementation={binding}"))
             generated = work / "generated"
             run(BINARY, "generate", source, "--out", generated, "--target", TARGET)
             os.environ["SEAM_GENERATED"] = str(generated)
             # Release and debug builds: the debug one checks every caller contract it can.
             for name, flags in (("release", ("-Copt-level=2",)), ("debug", ("-Copt-level=0", "-Cdebug-assertions=on"))):
                 library = work / f"libimplementation_{name}.a"
-                run("rustc", "--edition=2024", "--crate-type=staticlib", "-Dwarnings", *flags,
+                run("rustc", "--edition=2024", "--crate-type=staticlib", "-Dwarnings", *flags, *cfg,
                     ROOT / "tests/ownership/implementation.rs", "-o", library)
+                # Bound, each exported symbol is the entry point itself: the binding's function
+                # is inlined into it and leaves no symbol of its own, in a debug build too.
+                symbols = run(LLVM / "llvm-nm", "--defined-only", library).stdout
+                self.assertRegex(symbols, r" T _?buffer_checksum\b")
+                self.assertNotIn("OwnershipDemoBinding", symbols)
                 app = work / f"implemented_{name}"
                 run("cc", "-std=c11", "-Wall", "-Werror", f"-I{generated}", ROOT / "tests/ownership/implemented.c",
                     library, "-lpthread", "-ldl", "-lm", "-o", app)
@@ -221,18 +268,24 @@ end
                          "pub struct Ticket {\n    _live: Live,\n    _local: std::marker::PhantomData<std::rc::Rc<()>>,\n}")
                 .replace("Ticket { _live: live()? }", "Ticket { _live: live()?, _local: std::marker::PhantomData }"))
             self.assertIn("_local: std::marker::PhantomData }", local.read_text())
-            rejected = run("rustc", "--edition=2024", "--crate-type=lib", "--emit=metadata", local,
+            rejected = run("rustc", "--edition=2024", "--crate-type=lib", "--emit=metadata", *cfg, local,
                            "-o", work / "local.rmeta", ok=False)
             self.assertNotEqual(rejected.returncode, 0)
             self.assertIn("cannot be sent between threads safely", rejected.stderr)
 
     def test_rust_records_and_checks_in_separate_crates(self):
-        """myna#166: the records in one crate, the implementation and its checks in another."""
+        """myna#166: the records in one crate, the implementation and its checks in another. Bound
+        at compile time, the implementation's crate instantiates the binding the records define."""
+        for binding, cfg in (("trait", ()), ("const", ("--cfg", "bound"))):
+            with self.subTest(binding=binding):
+                self.split(binding, *cfg)
+
+    def split(self, binding, *cfg):
         with tempfile.TemporaryDirectory(prefix="myna-rust-split-") as tmp:
             work = Path(tmp)
             source = work / "implementation.seam"
             text = (ROOT / "tests/ownership/ownership.seam").read_text().replace(
-                "java_class=NativeApi", "java_class=NativeApi rust_implementation=trait")
+                "java_class=NativeApi", f"java_class=NativeApi rust_implementation={binding}")
             source.write_text(text)
             generated = work / "generated"
             run(BINARY, "generate", source, "--out", generated, "--target", TARGET)
@@ -260,7 +313,7 @@ end
                          "checks::assert_implementations!(records::seam);\n"))
             os.environ["SEAM_GENERATED"] = str(generated)
             library = work / "libimplementation.a"
-            run("rustc", "--edition=2024", "--crate-type=staticlib", "-Dwarnings", "-Copt-level=2",
+            run("rustc", "--edition=2024", "--crate-type=staticlib", "-Dwarnings", "-Copt-level=2", *cfg,
                 "-L", work, "--extern", f"records={work / 'librecords.rlib'}", split, "-o", library)
             app = work / "implemented"
             run("cc", "-std=c11", "-Wall", "-Werror", f"-I{generated}", ROOT / "tests/ownership/implemented.c",
@@ -273,7 +326,7 @@ end
             crate.write_text(crate.read_text().replace(str(generated), str(other)))
             run("rustc", "--edition=2024", "--crate-type=rlib", "--crate-name=records", crate,
                 "-o", work / "librecords.rlib")
-            rejected = run("rustc", "--edition=2024", "--crate-type=lib", "--emit=metadata", "-L", work,
+            rejected = run("rustc", "--edition=2024", "--crate-type=lib", "--emit=metadata", *cfg, "-L", work,
                            "--extern", f"records={work / 'librecords.rlib'}", split,
                            "-o", work / "implementation.rmeta", ok=False)
             self.assertNotEqual(rejected.returncode, 0)

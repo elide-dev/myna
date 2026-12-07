@@ -866,6 +866,22 @@ class GeneratorTest {
       assertTrue(output.contains("assert!(core::mem::offset_of!(Span, next) == 16);"), output);
       assertTrue(output.contains("assert!(core::mem::offset_of!(Span, flags) == 24);"), output);
     }
+    // A module that declares a usize asserts that Rust's is the target's carrier.
+    assertFalse(rust.contains("usize::BITS"), rust);
+    var sized = Dsl.parse(VALID + "const LIMIT type=usize value=1\n");
+    assertTrue(
+        Generator.generate(sized, true, new Fingerprint(sized), true)
+            .get("seam.rs")
+            .contains(
+                "assert!(usize::BITS == 64, \"this ABI declares usize and isize as 64-bit"
+                    + " carriers\");"));
+    var small = sized.withTarget(wasm);
+    assertTrue(
+        Generator.generate(small, true, new Fingerprint(small), true)
+            .get("seam.rs")
+            .contains(
+                "assert!(usize::BITS == 32, \"this ABI declares usize and isize as 32-bit"
+                    + " carriers\");"));
 
     var refused =
         assertThrows(IllegalArgumentException.class, () -> Generator.generate(narrow, true));

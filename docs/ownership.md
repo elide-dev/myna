@@ -81,6 +81,8 @@ pointer stays rejected. A create that keeps its buffer past the call declares a
 - `into_raw()` consumes the owner without destroying the resource, transferring the release obligation to the caller.
 - `unsafe from_raw(...)` accepts that obligation back. It requires the correct allocator/resource type, sole ownership, valid thread context, and no outstanding borrows.
 
+`from_raw`, `into_raw`, `borrow` and a borrow's `as_ptr` are `const fn`, so a `const fn` of the caller's may convert an owner. An owner has a destructor, so it cannot itself be a `const` or `static` value.
+
 Confined owners are neither `Send` nor `Sync`; shared owners explicitly implement both under the descriptor's contract. Borrowed views do not create Rust references into opaque native objects or imply `noalias`. Their raw-pointer escape hatch remains subject to unsafe FFI obligations. They are not lifetime-checked after conversion to a raw pointer.
 
 ### Implementing imports in Rust
@@ -138,6 +140,36 @@ checks::assert_implementations!(records::seam);
 Each macro form that takes a path also compares that module's `ABI_FINGERPRINT` with the one its macros were generated from, at compile time. Records and macros generated from different descriptors fail to compile with `records and checks come from different ABIs` instead of linking mismatched entry points. The path is plain identifiers separated by `::`, such as `records::seam` or `crate::seam`; a leading `::` is not accepted. The [end-to-end test](../tests/e2e.py) builds the ownership fixture this way, as two crates under a C caller.
 
 `Box` is named unqualified in the trait and the macro: in a `no_std` crate with `alloc`, bring `alloc::boxed::Box` into scope where `seam.rs` is included and where the macro is invoked. Held borrows and resources with a `handle=` keep their raw form. A follow-up will map [batch borrows](https://github.com/elide-dev/myna/issues/132) once they exist. The generated items are named after the module and `myna_implementation`, and the generated code names `Box`, so no declaration may take any of these names. The option is serialized as `"rustImplementation": "trait"` and fingerprinted; modules without it generate exactly what they did. The [implementation fixture](../tests/ownership/implementation.rs) implements the ownership fixture's imports this way and runs under a [C caller](../tests/ownership/implemented.c).
+
+#### Binding the implementation at compile time
+
+`rust_implementation=const` generates the same trait and the same `define_implementations!`, and binds the implementation as a type parameter instead of expanding every entry point's body in the macro. For the module `bound_demo`, `seam.rs` then also holds:
+
+- `BoundDemoBinding<I: BoundDemoImplementation>`, with every import's entry point as an associated function: `BoundDemoBinding::<Demo>::checksum` is an `unsafe extern "C" fn` of the import's exact type that calls `Demo` statically. The functions `define_implementations!` exports under the imports' symbols forward to these, and `#[inline(always)]` leaves no call between the two in a release or a debug build, so the exported code is the trait option's. Rust can also call an entry point without crossing an exported symbol, and one binary can bind several implementations: only the one given to `define_implementations!` takes the symbols.
+- `BoundDemoBinding::<I>::ENTRIES`, a `const` of the `Copy` struct `BoundDemoEntries`: one function pointer per import, typed with the `<Name>Fn` aliases. It is built at compile time, so it can initialize a `static` or a table handed to C.
+- `BoundDemoBinding::<I>::CONTRACT`, a `const` that holds what the descriptor states of the implementation's own types. A handle is the implementation's `Box<I::R>`, so an approved `align=N` or `dereferenceable=N` fact on a `ptr<R>` parameter is a claim about `I::R`, which `seam.ll` states to every caller's optimizer. `CONTRACT` asserts `align_of::<I::R>() >= N` and `size_of::<I::R>() >= N`: an implementation whose type does not meet a declared fact fails to compile, with a message naming the parameter and the fact. `define_implementations!` evaluates it as an item, so `cargo check` fails too, and `ENTRIES` and every entry point evaluate it, so neither is usable past a broken contract.
+
+Two contracts that the trait option checks when the call runs are types here:
+
+- An [out-pointer constructor](#status-plus-out-pointer) returns `Result<Box<Self::R>, RFailure>`. An `RFailure` holds a status that is none of the resource's `success=` values. `RFailure::new(status)` is a `const fn` that panics on a success status, which in a `const` item or a `const { }` block is a compile error; `RFailure::checked(status)` returns `None` for one; and each declared value of the status `enum=` that is not a success is a constant, such as `CounterFailure::INVALID`. The entry point returns `failure.status()` as it is: no `Err` can carry a success status, so nothing is left to abort on.
+- An import with an approved `noreturn=true` returns `!` in the trait, so an implementation that could return does not compile.
+
+```rust
+impl seam::BoundDemoImplementation for Demo {
+    type Counter = Cell; // #[repr(align(16))], at least 32 bytes: counterAdd declares both
+    fn counterOpen(start: i64) -> Result<Box<Cell>, seam::CounterFailure> {
+        if start < 0 { return Err(seam::CounterFailure::INVALID); }
+        Ok(Box::new(Cell::new(start)))
+    }
+    fn fail(code: i32) -> ! { std::process::exit(code) }
+    // ...
+}
+seam::define_implementations!(Demo, seam);
+// A second implementation, bound without a symbol:
+static OTHER: seam::BoundDemoEntries = seam::BoundDemoBinding::<Other>::ENTRIES;
+```
+
+Everything else is the trait option's: the argument conversions, the checks on the caller's contract, the two-crate split (the binding, the table and the failure types are records, in `seam_types.rs`), and `Box` named unqualified. Beside the names the trait option reserves, no declaration may be named `<Module>Binding`, `<Module>Entries` or, for a resource with an out-pointer, `<R>Failure`, and no import `CONTRACT` or `ENTRIES`. The option is serialized as `"rustImplementation": "const"`. The [bound fixture](../tests/ownership/bound.seam) and its [Rust test](../tests/ownership/bound.rs) bind two implementations this way, and the [end-to-end test](../tests/e2e.py) checks that each broken contract fails to compile.
 
 ### Native Image: consumer-implemented lifecycle
 
@@ -237,7 +269,7 @@ A Java or guest string with an embedded NUL would end early on the C side, so ev
 Truffle wrapper refuses one before copying it: FFM and Native Image throw
 `IllegalArgumentException` naming the function and parameter, and a Truffle cell throws its guest
 error after scanning the bytes it lent, with no Java string made (a nullable argument that is null is not checked). A Rust `&CStr` cannot contain one. An
-`access=cstring` parameter takes no `align`, `dereferenceable` or `truffle_buffer` fact, and its import passes only scalars and pointers beside it. In the implementer trait, `Err` with a success status from an out-pointer constructor aborts in every build: the caller would own whatever its slot held.
+`access=cstring` parameter takes no `align`, `dereferenceable` or `truffle_buffer` fact, and its import passes only scalars and pointers beside it. In the implementer trait, `Err` with a success status from an out-pointer constructor aborts in every build: the caller would own whatever its slot held. With `rust_implementation=const` the error's type holds no success status.
 
 ### Nullable buffers
 
@@ -351,7 +383,9 @@ none of it past the call.
   `Bundle::create(&parts)` keeps up to eight elements on the stack and panics above that, and
   `Bundle::create_with_scratch(&parts, scratch)` (`NAME_with_scratch` for a constructor named after
   its import) takes a `BatchScratch` after each batch. A length or count that does not fit its type
-  panics before the foreign call. The lending
+  panics before the foreign call; a `u64` or `usize` one always fits, which `seam.rs` asserts at
+  compile time instead (`usize::BITS <= u64::BITS`), as for a single buffer's length.
+  `BatchScratch::new` and `capacity` are `const fn`. The lending
   helpers live in a hidden `ownership::batch` module; the names `BufferBatch`, `BufferBatchIter`,
   `OptionalBufferBatch`, `OptionalBufferBatchIter`, `BatchLength`, `BatchScratch` and `batch`, an
   import named `F_with_scratch` beside a batch import `F`, and a parameter named `P_scratch` beside
@@ -489,7 +523,9 @@ With one constructor the wrapper is `create`, as for any resource. In the [imple
 trait](#implementing-imports-in-rust) such a constructor returns `Result<Box<Self::R>, Status>` and
 drops the out-parameter: on `Ok` the entry point writes the box into the slot and returns the first
 `success=` value (a null slot, which only a nullable parameter allows, drops the box instead); on
-`Err(status)` it returns that status, aborting in every build if it is a success value. The destroy
+`Err(status)` it returns that status, aborting in every build if it is a success value (with
+[`rust_implementation=const`](#binding-the-implementation-at-compile-time) the error is an
+`RFailure`, which is never a success value). The destroy
 takes `Box<Self::R>` and other handles are `&Self::R`, as for any resource. A constructor with a [held borrow](#borrows-held-by-a-resource) is wrapped as described there.
 
 ## Borrows held by a resource

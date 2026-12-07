@@ -209,11 +209,11 @@ class ViewsTest {
                     + "end\n"),
             true);
     String rust = out.get("seam.rs");
-    assertTrue(rust.contains("pub unsafe fn a(&self) -> &[usize] {"), rust);
-    assertTrue(rust.contains("pub unsafe fn b(&self) -> &[core::ffi::c_char] {"), rust);
+    assertTrue(rust.contains("pub const unsafe fn a(&self) -> &[usize] {"), rust);
+    assertTrue(rust.contains("pub const unsafe fn b(&self) -> &[core::ffi::c_char] {"), rust);
     assertFalse(rust.contains(">= 0"), rust);
     assertTrue(rust.contains("let count = self.dn;\n"), rust);
-    assertTrue(rust.contains("pub unsafe fn o(&self) -> &[*mut O] {"), rust);
+    assertTrue(rust.contains("pub const unsafe fn o(&self) -> &[*mut O] {"), rust);
     String ffm = out.get("CFFM.java");
     assertTrue(
         ffm.contains(

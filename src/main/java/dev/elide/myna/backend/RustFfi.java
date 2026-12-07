@@ -23,6 +23,11 @@ public final class RustFfi implements Backend {
    * raw fields, so safe code could build one whose pointer and count disagree. The caller asserts
    * the record contract once, at the call; the null and size rules are then handled here, with
    * {@code debug_assert!} for the contract parts.
+   *
+   * <p>It is a {@code const fn}, so a record in a {@code const} or {@code static} reads its view at
+   * compile time. A {@code const fn} cannot ask whether an address is aligned, so that rule is left
+   * to {@code core::slice::from_raw_parts}, which checks it itself in a build with debug
+   * assertions.
    */
   private static void views(Module m, Struct s, StringBuilder out) {
     var views = Views.of(m, s);
@@ -46,7 +51,7 @@ public final class RustFfi implements Backend {
           .append(
               "    /// record is borrowed, and a null one has a zero count. Debug builds assert")
           .append(" both rules.\n")
-          .append("    #[inline]\n    pub unsafe fn ")
+          .append("    #[inline]\n    pub const unsafe fn ")
           .append(v.pointer().name())
           .append("(&self) -> &[")
           .append(element)
@@ -65,12 +70,8 @@ public final class RustFfi implements Backend {
           .append(">(), \"")
           .append(v.label())
           .append(": count overflows isize\");\n")
-          .append("        debug_assert!(")
-          .append(pointer)
-          .append(".is_aligned(), \"")
-          .append(v.label())
-          .append(": misaligned\");\n")
-          .append("        // SAFETY: the caller's contract above; null was handled.\n")
+          .append("        // SAFETY: the caller's contract above; null was handled. Debug builds")
+          .append(" check the alignment\n        // in from_raw_parts, which a const fn cannot.\n")
           .append("        unsafe { core::slice::from_raw_parts(")
           .append(pointer)
           .append(", count) }\n    }\n");
@@ -130,6 +131,14 @@ public final class RustFfi implements Backend {
     out.append("const _: () = assert!(core::mem::size_of::<*const ()>() == ")
         .append(target.pointerBytes())
         .append(");\n");
+    // A usize or isize is this ABI's size_t or ptrdiff_t: a target whose usize has another width
+    // fails here, by name, not at the first call that passes one.
+    if (pointerSized(m))
+      out.append("const _: () = assert!(usize::BITS == ")
+          .append(target.pointerBytes() * 8)
+          .append(", \"this ABI declares usize and isize as ")
+          .append(target.pointerBytes() * 8)
+          .append("-bit carriers\");\n");
     constants(m, out);
     for (String name : m.opaqueTypes())
       out.append("#[repr(C)]\npub struct ").append(name).append(" { _private: [u8; 0] }\n");
@@ -298,6 +307,28 @@ public final class RustFfi implements Backend {
         .append("    }\n")
         .append(indent)
         .append("};\n");
+  }
+
+  /** Whether any declaration carries a {@code usize} or {@code isize}, behind pointers too. */
+  private static boolean pointerSized(Module m) {
+    var types = new java.util.ArrayList<Type>();
+    for (Function f : m.functions()) {
+      types.add(f.returns());
+      f.parameters().forEach(p -> types.add(p.type()));
+    }
+    for (Signature c : m.callbacks()) {
+      types.add(c.returns());
+      c.parameters().forEach(p -> types.add(p.type()));
+    }
+    for (Struct s : m.structs()) s.fields().forEach(f -> types.add(f.type()));
+    m.constants().forEach(c -> types.add(c.type()));
+    m.enums().forEach(e -> types.add(e.type()));
+    m.flagSets().forEach(f -> types.add(f.type()));
+    for (Type type : types) {
+      while (type instanceof Pointer pointer) type = pointer.pointee();
+      if (type == Scalar.USIZE || type == Scalar.ISIZE) return true;
+    }
+    return false;
   }
 
   private static void constants(Module m, StringBuilder out) {

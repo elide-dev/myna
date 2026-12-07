@@ -3,6 +3,11 @@
 //! The ownership fixture's imports implemented only against the generated trait: no raw pointer,
 //! length or `from_raw_parts` here beyond the one pass-through pointer the descriptor leaves raw.
 //! `define_implementations!` defines the `extern "C"` entry points a C caller links against.
+//!
+//! Built once per binding. With `--cfg bound` the seam is generated with
+//! `rust_implementation=const`: the trait is the same but for a constructor's failure, which is a
+//! `SurfaceFailure` no success status has, and the macro exports the binding's entry points.
+#![allow(unexpected_cfgs)]
 #[allow(dead_code, non_snake_case, unused_imports)]
 mod seam {
     include!(concat!(env!("SEAM_GENERATED"), "/seam.rs"));
@@ -35,22 +40,36 @@ fn live() -> Option<Live> {
     Some(Live)
 }
 /// A surface's constructors report a status and write their handle through an out-pointer; the
-/// trait sees `Result<Box<Surface>, SurfaceStatus>` and the entry points fill the slot.
+/// trait sees `Result<Box<Surface>, Failure>` and the entry points fill the slot.
 pub struct Surface {
     width: i64,
     _live: Live,
 }
-fn surface(width: i64, error: Option<&mut [u8]>) -> Result<Box<Surface>, seam::SurfaceStatus> {
+/// What a constructor's `Err` holds: the status itself, or bound, a status that is not a success.
+#[cfg(not(bound))]
+type Failure = seam::SurfaceStatus;
+#[cfg(not(bound))]
+fn failure(status: seam::SurfaceStatus) -> Failure {
+    status
+}
+#[cfg(bound)]
+type Failure = seam::SurfaceFailure;
+#[cfg(bound)]
+fn failure(status: seam::SurfaceStatus) -> Failure {
+    seam::SurfaceFailure::new(status)
+}
+fn surface(width: i64, error: Option<&mut [u8]>) -> Result<Box<Surface>, Failure> {
     let fail = |message: &[u8], status| {
         if let Some(error) = error {
             let n = message.len().min(error.len());
             error[..n].copy_from_slice(&message[..n]);
         }
-        Err(status)
+        Err(failure(status))
     };
-    // A canary for the contract violation the entry point must abort on: Err with a success status.
+    // A canary for the contract violation that must abort: Err with a success status. The entry
+    // point finds it in the trait's status; bound, the failure's own constructor does, here.
     if width == -7 {
-        return Err(seam::SurfaceStatus::OK);
+        return Err(failure(seam::SurfaceStatus::OK));
     }
     if width < 0 {
         return fail(b"negative width", seam::SurfaceStatus::NEGATIVE);
@@ -141,13 +160,13 @@ impl seam::OwnershipDemoImplementation for Demo {
     fn failNext() {
         FAIL.store(true, Ordering::SeqCst);
     }
-    fn surfaceOpen(width: i32, error: Option<&mut [u8]>) -> Result<Box<Surface>, seam::SurfaceStatus> {
+    fn surfaceOpen(width: i32, error: Option<&mut [u8]>) -> Result<Box<Surface>, Failure> {
         surface(i64::from(width), error)
     }
-    fn surfaceFrom(source: &[u8], error: Option<&mut [u8]>) -> Result<Box<Surface>, seam::SurfaceStatus> {
+    fn surfaceFrom(source: &[u8], error: Option<&mut [u8]>) -> Result<Box<Surface>, Failure> {
         surface(sum(source) as i64, error)
     }
-    fn surfaceTitled(title: &std::ffi::CStr, error: Option<&mut [u8]>) -> Result<Box<Surface>, seam::SurfaceStatus> {
+    fn surfaceTitled(title: &std::ffi::CStr, error: Option<&mut [u8]>) -> Result<Box<Surface>, Failure> {
         surface(title.to_bytes().len() as i64, error)
     }
     fn surfaceClose(surface: Box<Surface>) {

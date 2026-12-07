@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import dev.elide.myna.backend.StaticJni;
 import dev.elide.myna.frontend.Dsl;
+import dev.elide.myna.model.Seam.RustBinding;
 import dev.elide.myna.serialize.SeamJson;
 import java.nio.file.*;
 import java.util.List;
@@ -69,7 +70,7 @@ class OwnershipTest {
     assertTrue(rust.contains("unsafe impl core::marker::Sync for Ticket"));
     assertTrue(rust.contains("impl core::ops::Drop for Ticket"));
     assertTrue(rust.contains("TicketBorrow<'owner>"));
-    assertTrue(rust.contains("core::mem::ManuallyDrop"));
+    assertTrue(rust.contains("core::mem::forget(self);"));
     assertTrue(rust.contains("checksum(bytes: &[u8]) -> u64"));
     assertTrue(rust.contains("increment(bytes: &mut [u8])"));
     assertTrue(SeamJson.canonical(module).contains("\"threading\":\"shared\""));
@@ -331,7 +332,7 @@ class OwnershipTest {
                 /// # Safety
                 /// Every pointer other than a borrowed buffer must satisfy the raw function's requirements.
                 pub unsafe fn transfer(session: *mut super::Session, input: &[u8], output: &mut [u8], written: *mut u32, flags: u8) -> i32 {
-                    unsafe { super::transfer(session, input.as_ptr(), input.len().try_into().expect("buffer length exceeds ABI range"), output.len().try_into().expect("buffer length exceeds ABI range"), output.as_mut_ptr(), written, flags) }
+                    unsafe { super::transfer(session, input.as_ptr(), input.len() as u64, output.len().try_into().expect("buffer length exceeds ABI range"), output.as_mut_ptr(), written, flags) }
                 }
             """),
         rust);
@@ -373,8 +374,7 @@ class OwnershipTest {
     assertTrue(
         pointer.contains(
             "    pub unsafe fn checksum(bytes: &[u8], seed: *const u64) -> u64 {\n"
-                + "        unsafe { super::checksum(bytes.as_ptr(), bytes.len().try_into()"
-                + ".expect(\"buffer length exceeds ABI range\"), seed) }\n"),
+                + "        unsafe { super::checksum(bytes.as_ptr(), bytes.len() as u64, seed) }\n"),
         pointer);
     assertTrue(pointer.contains("    pub fn increment(bytes: &mut [u8]) {\n"), pointer);
   }
@@ -946,10 +946,396 @@ class OwnershipTest {
                             "java_class=NativeApi",
                             "java_class=NativeApi rust_implementation=yes")))
             .getMessage()
-            .endsWith("rust_implementation is trait: yes"));
+            .endsWith("rust_implementation is trait or const: yes"));
     assertEquals(
         Dsl.parse(opted).rustImplementation(),
         Dsl.parse(opted).withTarget("x86_64-unknown-linux-gnu").rustImplementation());
+  }
+
+  static String bound() throws Exception {
+    return Files.readString(Path.of("tests/ownership/bound.seam"));
+  }
+
+  @Test
+  void rustImplementationConstBindsAtCompileTime() throws Exception {
+    String opted = bound();
+    String traited = opted.replace("rust_implementation=const", "rust_implementation=trait");
+    var after = Generator.generate(Dsl.parse(opted), true);
+    var before = Generator.generate(Dsl.parse(traited), true);
+    assertEquals(RustBinding.CONST, Dsl.parse(opted).rustBinding());
+    assertEquals(RustBinding.TRAIT, Dsl.parse(traited).rustBinding());
+    assertEquals(
+        RustBinding.NONE, Dsl.parse(opted.replace(" rust_implementation=const", "")).rustBinding());
+    assertTrue(Dsl.parse(opted).rustImplementation());
+    assertEquals(
+        RustBinding.CONST, Dsl.parse(opted).withTarget("x86_64-unknown-linux-gnu").rustBinding());
+    assertTrue(after.get("seam.json").contains("\"rustImplementation\": \"const\""));
+    assertTrue(before.get("seam.json").contains("\"rustImplementation\": \"trait\""));
+    // Only the Rust files and the fingerprint they carry differ from the trait's.
+    assertNotEquals(before.get("seam.abi"), after.get("seam.abi"));
+    for (var entry : before.entrySet())
+      if (!entry.getKey().endsWith(".rs")
+          && !entry.getKey().equals("seam.json")
+          && !entry.getKey().equals("seam.abi"))
+        assertEquals(
+            entry.getValue().replace(SeamJson.fingerprint(Dsl.parse(traited)), ""),
+            after.get(entry.getKey()).replace(SeamJson.fingerprint(Dsl.parse(opted)), ""),
+            entry.getKey());
+    String rust = after.get("seam.rs"), plain = before.get("seam.rs");
+    // The trait is the trait's, except where a contract has a type of its own: a constructor's
+    // failure, and an import that never returns.
+    assertTrue(rust.contains("    fn fail(code: i32) -> !;\n"), rust);
+    assertTrue(plain.contains("    fn fail(code: i32);\n"), plain);
+    assertTrue(
+        rust.contains(
+            "    fn counterOpen(start: i64) -> Result<Box<Self::Counter>, CounterFailure>;\n"),
+        rust);
+    assertTrue(
+        plain.contains("    fn counterOpen(start: i64) -> Result<Box<Self::Counter>, Status>;\n"),
+        plain);
+    assertTrue(rust.contains("    fn counterAdd(counter: &Self::Counter, amount: i64) -> i64;\n"));
+    for (String item :
+        List.of("BoundDemoBinding", "BoundDemoEntries", "CounterFailure", "CONTRACT"))
+      assertFalse(plain.contains(item), item);
+    // The failure type: the enum's declared failures, and a constructor that decides the rest.
+    assertTrue(
+        rust.contains(
+            """
+
+            /// A status of a `Counter` constructor that made no resource: any status but 0, 1.
+            #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+            pub struct CounterFailure(Status);
+            impl CounterFailure {
+                pub const INVALID: Self = Self(Status::INVALID);
+                pub const EXHAUSTED: Self = Self(Status::EXHAUSTED);
+                /// `status` as a failure.
+            """),
+        rust);
+    assertTrue(
+        rust.contains(
+            """
+                pub const fn new(status: Status) -> Self {
+                    assert!(!(status.0 == 0 || status.0 == 1), "Counter: a success status is not a failure");
+                    Self(status)
+                }
+            """),
+        rust);
+    assertTrue(
+        rust.contains(
+            """
+                pub const fn checked(status: Status) -> Option<Self> {
+                    if status.0 == 0 || status.0 == 1 { None } else { Some(Self(status)) }
+                }
+            """),
+        rust);
+    assertTrue(rust.contains("    pub const fn status(self) -> Status { self.0 }\n"), rust);
+    // The table of entry points, and the binding whose functions they are.
+    assertTrue(
+        rust.contains(
+            """
+            #[derive(Clone, Copy)]
+            #[allow(non_snake_case)]
+            pub struct BoundDemoEntries {
+                /// `bound_checksum`.
+                pub checksum: ChecksumFn,
+                /// `bound_fail`.
+                pub fail: FailFn,
+            """),
+        rust);
+    assertTrue(
+        rust.contains(
+            """
+            pub struct BoundDemoBinding<I: BoundDemoImplementation>(::core::marker::PhantomData<fn() -> I>);
+            #[allow(non_snake_case)]
+            impl<I: BoundDemoImplementation> BoundDemoBinding<I> {
+            """),
+        rust);
+    // A handle is the implementation's Box: the layout its declaration states is asserted of it.
+    assertTrue(
+        rust.contains(
+            """
+                pub const CONTRACT: () = {
+                    assert!(::core::mem::align_of::<I::Counter>() >= 16, "counterAdd.counter declares align=16, which the implementation's Counter does not meet");
+                    assert!(::core::mem::size_of::<I::Counter>() >= 32, "counterAdd.counter declares dereferenceable=32, which the implementation's Counter does not meet");
+                };
+                /// Every entry point, bound to `I`.
+                pub const ENTRIES: BoundDemoEntries = {
+                    let () = Self::CONTRACT;
+                    BoundDemoEntries {
+                        checksum: Self::checksum,
+                        fail: Self::fail,
+            """),
+        rust);
+    assertTrue(
+        rust.contains(
+            """
+                #[inline(always)]
+                pub unsafe extern "C" fn checksum(bytes: *const u8, count: u64) -> u64 {
+                    let () = Self::CONTRACT;
+                    let bytes = unsafe { myna_implementation::slice(bytes, myna_implementation::signed(count as i64)) };
+                    I::checksum(bytes)
+                }
+            """),
+        rust);
+    assertTrue(
+        rust.contains(
+            """
+                pub unsafe extern "C" fn fail(code: i32) {
+                    let () = Self::CONTRACT;
+                    I::fail(code)
+                }
+            """),
+        rust);
+    assertTrue(
+        rust.contains(
+            """
+                pub unsafe extern "C" fn counterAdd(counter: *mut Counter, amount: i64) -> i64 {
+                    let () = Self::CONTRACT;
+                    if counter.is_null() { ::core::panic!("counterAdd: null Counter") }
+                    I::counterAdd(unsafe { &*counter.cast::<I::Counter>() }, amount)
+                }
+            """),
+        rust);
+    // A failure's type has no success status, so the entry point returns it unchecked.
+    assertTrue(
+        rust.contains(
+            """
+                pub unsafe extern "C" fn counterOpen(start: i64, out: *mut *mut Counter) -> Status {
+                    let () = Self::CONTRACT;
+                    match I::counterOpen(start) {
+                        Ok(myna_owned) => {
+                            if out.is_null() {
+                                drop(myna_owned);
+                            } else {
+                                unsafe { out.write(Box::into_raw(myna_owned).cast()) };
+                            }
+                            Status(0)
+                        }
+                        Err(failure) => failure.status(),
+                    }
+                }
+            """),
+        rust);
+    assertFalse(rust.contains("Err with a success status"), rust);
+    assertTrue(plain.contains("counterOpen: Err with a success status"), plain);
+    // The macro evaluates the contract as an item and exports each entry point.
+    assertTrue(
+        rust.contains(
+            """
+                ($implementation:ty) => {
+                    const _: () = BoundDemoBinding::<$implementation>::CONTRACT;
+                    #[unsafe(no_mangle)]
+                    #[allow(non_snake_case)]
+                    pub unsafe extern "C" fn bound_checksum(bytes: *const u8, count: u64) -> u64 {
+                        unsafe { BoundDemoBinding::<$implementation>::checksum(bytes, count) }
+                    }
+                    #[unsafe(no_mangle)]
+                    #[allow(non_snake_case)]
+                    pub unsafe extern "C" fn bound_fail(code: i32) {
+                        unsafe { BoundDemoBinding::<$implementation>::fail(code) }
+                    }
+            """),
+        rust);
+    assertTrue(
+        rust.contains(
+            """
+                    const _: () = $($seam)::+::BoundDemoBinding::<$implementation>::CONTRACT;
+                    #[unsafe(no_mangle)]
+                    #[allow(non_snake_case)]
+                    pub unsafe extern "C" fn bound_checksum(bytes: *const u8, count: u64) -> u64 {
+                        unsafe { $($seam)::+::BoundDemoBinding::<$implementation>::checksum(bytes, count) }
+                    }
+            """),
+        rust);
+    assertTrue(
+        rust.contains(
+            "        pub unsafe extern \"C\" fn counter_open(start: i64, out: *mut *mut"
+                + " $($seam)::+::Counter) -> $($seam)::+::Status {\n"),
+        rust);
+    assertTrue(
+        after.get("seam_impl.rs").contains("/// Exports every import's entry point, bound at"),
+        after.get("seam_impl.rs"));
+    assertEquals(rust, after.get("seam_types.rs") + after.get("seam_impl.rs").split("\n", 3)[2]);
+  }
+
+  @Test
+  void boundContractHoldsApprovedLayoutFactsOnly() throws Exception {
+    String facts = " align=16@explicit_contract dereferenceable=32@explicit_contract";
+    assertTrue(bound().contains(facts));
+    // Without a layout fact nothing is asserted, and no entry point evaluates the contract.
+    String none = Generator.generate(Dsl.parse(bound().replace(facts, "")), true).get("seam.rs");
+    assertTrue(none.contains("    pub const CONTRACT: () = ();\n"), none);
+    assertTrue(
+        none.contains(
+            """
+                pub unsafe extern "C" fn checksum(bytes: *const u8, count: u64) -> u64 {
+                    let bytes = unsafe {\
+            """),
+        none);
+    assertTrue(
+        none.contains("        const _: () = BoundDemoBinding::<$implementation>::CONTRACT;\n"));
+    // One fact is one assertion; a fact without approval states nothing, as in seam.ll.
+    String aligned =
+        Generator.generate(Dsl.parse(bound().replace(facts, " align=8@explicit_contract")), true)
+            .get("seam.rs");
+    assertTrue(aligned.contains("align_of::<I::Counter>() >= 8, \"counterAdd.counter declares"));
+    assertFalse(aligned.contains("size_of::<I::Counter>()"), aligned);
+    String heuristic =
+        Generator.generate(
+                Dsl.parse(
+                    bound()
+                        .replace(facts, " align=16@heuristic")
+                        .replace("noreturn=true@explicit_contract", "noreturn=true@heuristic")),
+                false)
+            .get("seam.rs");
+    assertTrue(heuristic.contains("    pub const CONTRACT: () = ();\n"), heuristic);
+    assertTrue(heuristic.contains("    fn fail(code: i32);\n"), heuristic);
+    // A pointer that is not a resource's, and a resource pointer the trait leaves raw.
+    String raw =
+        Generator.generate(
+                Dsl.parse(
+                    bound()
+                        .replace("opaque Counter\n", "opaque Counter\nopaque Tag\n")
+                        .replace(
+                            "param amount type=i64\n",
+                            "param amount type=ptr<i64> nullable=false ownership=borrowed"
+                                + " access=read align=8@explicit_contract\n"
+                                + "  param tag type=ptr<Tag> nullable=false ownership=borrowed"
+                                + " access=read align=64@explicit_contract\n"
+                                + "  param other type=ptr<Counter> nullable=false"
+                                + " ownership=owned_by_callee access=read"
+                                + " dereferenceable=8@explicit_contract\n")),
+                true)
+            .get("seam.rs");
+    assertTrue(
+        raw.contains(
+            """
+                pub const CONTRACT: () = {
+                    assert!(::core::mem::align_of::<I::Counter>() >= 16, "counterAdd.counter declares align=16, which the implementation's Counter does not meet");
+                    assert!(::core::mem::size_of::<I::Counter>() >= 32, "counterAdd.counter declares dereferenceable=32, which the implementation's Counter does not meet");
+                    assert!(::core::mem::size_of::<I::Counter>() >= 8, "counterAdd.other declares dereferenceable=8, which the implementation's Counter does not meet");
+                };
+            """),
+        raw);
+    // A noreturn fact that is declared false returns as any other import does.
+    assertTrue(
+        Generator.generate(
+                Dsl.parse(
+                    bound()
+                        .replace(
+                            "noreturn=true@explicit_contract", "noreturn=false@explicit_contract")),
+                true)
+            .get("seam.rs")
+            .contains("    fn fail(code: i32);\n"));
+  }
+
+  @Test
+  void boundFailureHoldsARawStatusToo() {
+    // A status without an enum: the failure holds the integer, and has no named constants.
+    String rust =
+        Generator.generate(
+                Dsl.parse(
+                    OUT_POINTER.replace(
+                        "java_class=Api", "java_class=Api rust_implementation=const")),
+                true)
+            .get("seam.rs");
+    assertTrue(
+        rust.contains(
+            """
+            pub struct SurfaceFailure(i32);
+            impl SurfaceFailure {
+                /// `status` as a failure.
+            """),
+        rust);
+    assertTrue(
+        rust.contains(
+            "        assert!(!(status == 0), \"Surface: a success status is not a failure\");\n"),
+        rust);
+    assertTrue(
+        rust.contains(
+            "    fn open(width: i32, error: Option<&mut [u8]>) -> Result<Box<Self::Surface>,"
+                + " SurfaceFailure>;\n"),
+        rust);
+    assertTrue(
+        rust.contains(
+            """
+                                unsafe { out.write(Box::into_raw(myna_owned).cast()) };
+                            }
+                            0
+                        }
+                        Err(failure) => failure.status(),
+            """),
+        rust);
+    assertTrue(rust.contains("    pub const CONTRACT: () = ();\n"), rust);
+  }
+
+  @Test
+  void boundItemsCannotBeShadowed() throws Exception {
+    for (String generated :
+        List.of(
+            "BoundDemoBinding",
+            "BoundDemoEntries",
+            "CounterFailure",
+            "BoundDemoImplementation",
+            "Box"))
+      assertEquals(
+          "rust_implementation=const names " + generated + ", which a declaration shadows",
+          assertThrows(
+                  IllegalArgumentException.class,
+                  () ->
+                      Generator.generate(
+                          Dsl.parse(
+                              bound()
+                                  .replace(
+                                      "opaque Counter\n",
+                                      "opaque Counter\nopaque " + generated + "\n")),
+                          true))
+              .getMessage());
+    // A resource whose constructors return its pointer has no failure type to shadow.
+    assertTrue(
+        Generator.generate(
+                Dsl.parse(
+                    Files.readString(Path.of("tests/ownership/ownership.seam"))
+                        .replace(
+                            "java_class=NativeApi",
+                            "java_class=NativeApi rust_implementation=const")
+                        .replace("opaque Ticket\n", "opaque Ticket\nopaque TicketFailure\n")),
+                true)
+            .containsKey("seam.rs"));
+    // The trait alone generates none of the binding's items, so it reserves none of their names.
+    String traited = bound().replace("rust_implementation=const", "rust_implementation=trait");
+    for (String free : List.of("BoundDemoBinding", "BoundDemoEntries", "CounterFailure"))
+      assertTrue(
+          Generator.generate(
+                  Dsl.parse(
+                      traited.replace("opaque Counter\n", "opaque Counter\nopaque " + free + "\n")),
+                  true)
+              .containsKey("seam.rs"));
+    // The binding's constants share a namespace with its entry points, named after the imports.
+    for (String constant : List.of("CONTRACT", "ENTRIES")) {
+      String clash =
+          "import "
+              + constant
+              + " return=i64 error=no_failure nounwind=true@explicit_contract\nend\n";
+      assertEquals(
+          "rust_implementation=const names "
+              + constant
+              + " on the binding, which import "
+              + constant
+              + " shadows",
+          assertThrows(
+                  IllegalArgumentException.class,
+                  () -> Generator.generate(Dsl.parse(bound() + clash), true))
+              .getMessage());
+      assertTrue(Generator.generate(Dsl.parse(traited + clash), true).containsKey("seam.rs"));
+      // An export of that name is not an entry point of the binding.
+      String export =
+          "export "
+              + constant
+              + " return=i64 java=fixture.Bound.constant isolate=thread"
+              + " error=integer_sentinel sentinel=-1\nend\n";
+      assertTrue(Generator.generate(Dsl.parse(bound() + export), true).containsKey("seam.rs"));
+    }
   }
 
   @Test
@@ -2577,17 +2963,20 @@ class OwnershipTest {
         rust.contains(
             """
             pub mod ownership {
+                // A slice's length or a batch's count always fits a u64: the wrappers pass one as a cast, decided
+                // here once. Only a narrower or signed carrier is checked at each call.
+                const _: () = assert!(usize::BITS <= u64::BITS);
                 pub fn clear(bytes: Option<&mut [u8]>) {
                     let bytes = bytes.map_or((core::ptr::null_mut(), 0), |bytes| (bytes.as_mut_ptr(), bytes.len()));
                     unsafe { super::clear(bytes.1.try_into().expect("buffer length exceeds ABI range"), bytes.0) }
                 }
                 pub fn decode(data: &[u8], text: Option<&mut [u8]>) -> u64 {
                     let text = text.map_or((core::ptr::null_mut(), 0), |text| (text.as_mut_ptr(), text.len()));
-                    unsafe { super::decode(data.as_ptr(), data.len().try_into().expect("buffer length exceeds ABI range"), text.0, text.1.try_into().expect("buffer length exceeds ABI range")) }
+                    unsafe { super::decode(data.as_ptr(), data.len() as u64, text.0, text.1.try_into().expect("buffer length exceeds ABI range")) }
                 }
                 pub fn tally(bytes: Option<&[u8]>) -> u64 {
                     let bytes = bytes.map_or((core::ptr::null(), 0), |bytes| (bytes.as_ptr(), bytes.len()));
-                    unsafe { super::tally(bytes.0, bytes.1.try_into().expect("buffer length exceeds ABI range")) }
+                    unsafe { super::tally(bytes.0, bytes.1 as u64) }
                 }
             }
             """),
