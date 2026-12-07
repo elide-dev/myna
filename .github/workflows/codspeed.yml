@@ -30,7 +30,7 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           version: '2026.10.25'
       - uses: ./.github/actions/setup-graalvm
@@ -50,7 +50,7 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           version: '2026.10.25'
       - run: mise exec -- python3 benchmarks/native/build.py
@@ -89,7 +89,7 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           version: '2026.10.25'
       - uses: ./.github/actions/setup-graalvm
@@ -98,7 +98,7 @@ jobs:
           name: jmh-binaries
           path: benchmarks/target
       - name: Run the benchmarks
-        uses: CodSpeedHQ/action@b1f28b5eccf7cb5bfe6a2a89cb3053eb67f1150c # v5.8.0
+        uses: CodSpeedHQ/action@ca909ca8b60401c041f627a1d9117aa90dce9524 # v5.8.1
         with:
           mode: walltime
           run: mise exec -- java -jar benchmarks/target/benchmarks.jar '${{ matrix.filter }}'
@@ -124,7 +124,7 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           version: '2026.10.25'
       - run: mise exec -- python3 benchmarks/native/build.py
@@ -136,7 +136,7 @@ jobs:
           path: build
       - run: tar -xzf build/native-wall.tar.gz
         if: matrix.mode == 'walltime'
-      - uses: CodSpeedHQ/action@b1f28b5eccf7cb5bfe6a2a89cb3053eb67f1150c # v5.8.0
+      - uses: CodSpeedHQ/action@ca909ca8b60401c041f627a1d9117aa90dce9524 # v5.8.1
         with:
           mode: ${{ matrix.mode }}
           run: ${{ matrix.mode == 'walltime' && 'python3 benchmarks/native/walltime.py' || 'benchmarks/native/run.sh' }}
@@ -156,13 +156,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           version: '2026.10.25'
       - uses: ./.github/actions/setup-graalvm
       - run: mise run build:jvm
       - run: mise exec -- python3 benchmarks/upcalls/run.py build
-      - uses: CodSpeedHQ/action@b1f28b5eccf7cb5bfe6a2a89cb3053eb67f1150c # v5.8.0
+      - uses: CodSpeedHQ/action@ca909ca8b60401c041f627a1d9117aa90dce9524 # v5.8.1
         with:
           mode: walltime
           run: mise exec -- python3 benchmarks/upcalls/run.py run
