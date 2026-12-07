@@ -67,7 +67,7 @@ public final class JavaFfm implements Backend {
         if (f.offset() > offset)
           elements.add("MemoryLayout.paddingLayout(" + (f.offset() - offset) + ")");
         elements.add(layouts.field(s, f) + ".withName(\"" + f.name() + "\")");
-        offset = f.offset() + Validator.size(f.type());
+        offset = f.offset() + Validator.size(f.type(), Seam.targetAbi(m.targetTriple()));
       }
       if (s.size() > offset)
         elements.add("MemoryLayout.paddingLayout(" + (s.size() - offset) + ")");

@@ -24,11 +24,13 @@ public final class Ranges {
   }
 
   public static BigInteger min(Scalar s, TargetAbi abi) {
-    return unsigned(s, abi) ? BigInteger.ZERO : BigInteger.ONE.shiftLeft(s.bytes * 8 - 1).negate();
+    return unsigned(s, abi)
+        ? BigInteger.ZERO
+        : BigInteger.ONE.shiftLeft(abi.bytes(s) * 8 - 1).negate();
   }
 
   public static BigInteger max(Scalar s, TargetAbi abi) {
-    int bits = s.bytes * 8;
+    int bits = abi.bytes(s) * 8;
     return BigInteger.ONE.shiftLeft(unsigned(s, abi) ? bits : bits - 1).subtract(BigInteger.ONE);
   }
 

@@ -152,7 +152,7 @@ public final class CHeader implements Backend {
               .append(' ')
               .append(f.name())
               .append(";\n");
-        offset = f.offset() + Validator.size(f.type());
+        offset = f.offset() + Validator.size(f.type(), Seam.targetAbi(m.targetTriple()));
       }
       if (s.size() > offset)
         out.append("  uint8_t seamPadding")

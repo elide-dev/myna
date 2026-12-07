@@ -279,6 +279,45 @@ class CliTest {
   }
 
   @Test
+  void wasm32GeneratesRustOnly() throws Exception {
+    String wasm = "wasm32-unknown-unknown";
+    Path out = temp.resolve("wasm32");
+    var full = run("generate", "examples/buffer.seam", "--out", out.toString(), "--target", wasm);
+    assertEquals(2, full.code(), full.err());
+    assertEquals(
+        "myna: target wasm32-unknown-unknown requires generate --rust-only: the C header, Java,"
+            + " Native Image and LLVM outputs support 64-bit targets only\n",
+        full.err());
+    assertFalse(Files.exists(out));
+    var rust =
+        run(
+            "generate",
+            "examples/buffer.seam",
+            "--rust-only",
+            "--out",
+            out.toString(),
+            "--target",
+            wasm);
+    assertEquals(0, rust.code(), rust.err());
+    assertTrue(
+        Files.readString(out.resolve("seam.rs"))
+            .contains("assert!(core::mem::size_of::<*const ()>() == 4);"));
+    assertFalse(Files.exists(out.resolve("seam.h")));
+    assertFalse(Files.exists(out.resolve("seam.ll")));
+    var valid = run("validate", "examples/buffer.seam", "--target", wasm);
+    assertEquals(0, valid.code(), valid.err());
+    assertEquals(rust.out().replace("generated ", "valid "), valid.out());
+    // A 32-bit class never shares a fingerprint with a 64-bit one.
+    var crossClass =
+        run("validate", "examples/buffer.seam", "--targets", "x86_64-unknown-linux-gnu," + wasm);
+    assertEquals(2, crossClass.code(), crossClass.err());
+    assertTrue(crossClass.err().contains("different ABI fingerprints"), crossClass.err());
+    assertTrue(
+        crossClass.err().contains("wasm32-unknown-unknown (ILP32, little-endian)"),
+        crossClass.err());
+  }
+
+  @Test
   void validationFailureDoesNotWrite() throws Exception {
     Path input = temp.resolve("bad.seam"), out = temp.resolve("out");
     Files.writeString(

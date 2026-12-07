@@ -21,15 +21,34 @@ generated C name `<MODULE>_ABI_VERSION` are rejected.
 
 Optional `java_package=dev.example.io` and `java_class=IoNatives` name the generated Java: the Native Image class becomes `IoNatives`, the FFM class `IoNativesFFM`, and the Feature `IoNativesForeignFeature`, each named `<class>.java`. Defaults are `dev.elide.myna.generated` and `MynaNative`/`MynaFFM`/`MynaForeignFeature`. Naming is part of the canonical JSON and fingerprint only when set.
 
-Supported targets: `aarch64-apple-darwin`, `x86_64-apple-darwin`, `aarch64-unknown-linux-gnu`, `x86_64-unknown-linux-gnu`. Their layouts are modeled explicitly as 64-bit little-endian targets; no global assumption about other ABIs is made. The CLI's `--target` overrides the descriptor target before validation/fingerprinting.
+Supported targets: `aarch64-apple-darwin`, `x86_64-apple-darwin`, `aarch64-unknown-linux-gnu`, `x86_64-unknown-linux-gnu` and `wasm32-unknown-unknown`. The first four are modeled explicitly as 64-bit little-endian targets; no global assumption about other ABIs is made. `wasm32-unknown-unknown` is a 32-bit little-endian target for Rust producers ([32-bit targets](#32-bit-targets)). The CLI's `--target` overrides the descriptor target before validation/fingerprinting.
 
 The canonical descriptor records the target's resolved ABI class (`"targetAbi": {"dataModel":"LP64","byteOrder":"little"}`, with `,"charUnsigned":true` on AAPCS64 Linux), not its triple. Struct sizes, alignments and offsets, scalar widths and Java carriers follow from the class alone, so targets in one class produce the same fingerprint and byte-identical `seam.json`, `seam.abi`, `seam.h`, `seam.rs`, Java and Native Image metadata. Only the LLVM contracts (`seam.ll`, `seam-jni.ll`) name the triple: sub-word argument extension and by-value lowering are target conventions that the native compiler and the Java linker each apply for the platform they run on, and `myna apply` still rejects contracts for a different target. The C `char` signedness is part of the ABI class because the Truffle cells observe it: x86-64 and Apple arm64 (`signed` `char`) share one LP64 little-endian class, and `aarch64-unknown-linux-gnu` (AAPCS64 Linux, `unsigned` `char`) is its own class. `myna validate INPUT.seam --targets TRIPLE,...` validates every listed target and fails unless they share one fingerprint.
 
 ## Types and layouts
 
-Scalars are `void`, `bool`, `char`, `i8/u8`, `i16/u16`, `i32/u32`, `i64/u64`, `usize/isize`, `f32/f64`. `char` is C `char` (Rust `core::ffi::c_char`, signed or unsigned by target). `usize/isize` are pointer-sized (`size_t`/`ptrdiff_t`, Java `long`, `ptr<usize>` → `WordPointer`). `ptr<T>` supports scalar, opaque, record, and nested-pointer pointees.
+Scalars are `void`, `bool`, `char`, `i8/u8`, `i16/u16`, `i32/u32`, `i64/u64`, `usize/isize`, `f32/f64`. `char` is C `char` (Rust `core::ffi::c_char`, signed or unsigned by target). `usize/isize` are pointer-sized (`size_t`/`ptrdiff_t`, Java `long`, `ptr<usize>` → `WordPointer`): 8 bytes on the 64-bit targets and 4 on `wasm32-unknown-unknown`. `ptr<T>` supports scalar, opaque, record, and nested-pointer pointees.
 
 `isolate_thread` is a parameter type for the Native Image isolate thread passed through native code (Java `IsolateThread`, Rust/C `void *`); every export's prepended isolate parameter has this type.
+
+### 32-bit targets
+
+`wasm32-unknown-unknown` has the ABI class `ILP32`, little-endian: a pointer, a callback pointer, `usize` and `isize` are 4 bytes with 4-byte alignment, and 64-bit scalars keep 8-byte alignment. The class has its own fingerprint, so `validate --targets` never groups it with a 64-bit target.
+
+Only the Rust outputs exist for a 32-bit target. `myna generate INPUT.seam --rust-only --target wasm32-unknown-unknown --out DIRECTORY` writes the descriptor, the fingerprint and the Rust bindings; without `--rust-only` the command fails, because the C header, Java, Native Image and LLVM outputs model 64-bit targets.
+
+Record offsets are explicit, so one descriptor can serve both widths. A record whose pointers each sit in an 8-byte slot (for example a pointer at offset 0 followed by a `u64` count at offset 8) validates for the 64-bit targets and for `wasm32-unknown-unknown` with the same size and offsets. On the 32-bit target the Rust record gains a `seamPadding` field after each such pointer, and its layout assertions check the declared offsets:
+
+```rust
+#[repr(C)]
+pub struct Span {
+    pub data: *mut u8,
+    pub seamPadding0: [u8; 4], // only on wasm32-unknown-unknown
+    pub length: u64,
+}
+```
+
+The padding fields differ between the two widths, so code that builds a record for both must not name them in a struct literal: name the declared fields and take the rest from a base value (`..base`). A record's declared alignment must still be its natural alignment on the target: a record that holds only pointers and 32-bit scalars aligns to 4 there, and to 8 on a 64-bit target, so it needs one declaration for each width. Constants, enum values and flag bits of type `usize` or `isize` must fit 32 bits.
 
 ## Callbacks
 
