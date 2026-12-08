@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.25.0](https://github.com/elide-dev/myna/compare/v0.24.0...v0.25.0) (2026-12-07)
+
+
+### Features
+
+* **generator:** add wasm32-unknown-unknown as a Rust-only 32-bit target ([#231](https://github.com/elide-dev/myna/issues/231)) ([551cf20](https://github.com/elide-dev/myna/commit/551cf20520b80af20c823ffd6b2f521084867ba2))
+* **rust:** const conversions and implementations bound at compile time ([#233](https://github.com/elide-dev/myna/issues/233)) ([7f98be7](https://github.com/elide-dev/myna/commit/7f98be78006deef0da3b4709440b5e2b74e9960b)), refs [#142](https://github.com/elide-dev/myna/issues/142)
+
+
+### Bug Fixes
+
+* produce verified release preparation commits ([#232](https://github.com/elide-dev/myna/issues/232)) ([57636d3](https://github.com/elide-dev/myna/commit/57636d31db89b71bc68b370d320c5e74756efd0b))
+
 ## [0.24.0](https://github.com/elide-dev/myna/compare/v0.23.1...v0.24.0) (2026-12-07)
 
 
