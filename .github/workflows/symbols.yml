@@ -27,9 +27,14 @@ jobs:
       - uses: ./.github/actions/setup
       - run: mise run build:llvm
       - name: Publish through the Myna Cloud connection
+        id: symbols
+        continue-on-error: true
         env:
           ELIDE_CLOUD_API_KEY: ${{ secrets.ELIDE_CLOUD_API_KEY }}
         run: python3 scripts/publish-symbols.py
+      - name: Report advisory upload failure
+        if: steps.symbols.outcome == 'failure'
+        run: echo "::warning::Linux symbol upload failed. Recover from the retained symbol sidecars."
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
