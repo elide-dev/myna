@@ -47,15 +47,21 @@ public final class NativeBytes implements TruffleObject {
   private final long size;
 
   /**
-   * The segment whose scope a call must check and hold while native code reads this memory, or
-   * {@code null} when there is nothing to check: an empty buffer, or the global scope, which is
-   * never closed and is confined to no thread. FFM cells pass it to their downcall.
+   * The segment an FFM downcall holds for the call, or {@code null} when it holds nothing: an empty
+   * buffer, which lends the dummy address, or the global scope, which is never closed and confined
+   * to no thread. The borrow paths substitute the dummy address for an empty buffer, so this stays
+   * {@code null} for one; {@link #scope} still carries a confined buffer's scope regardless of
+   * size, so a lifetime check (as {@link PointerCoercion} makes) surfaces a closed or foreign arena
+   * instead of leaking the buffer's real address.
    */
   final MemorySegment scoped;
 
   /**
-   * {@link #scoped}'s scope, which buffer messages check before every access, or {@code null}. Held
-   * here so compiled code reads its state without first loading it from the segment.
+   * The segment's scope, which buffer messages and {@link #checkScope()} check before every access,
+   * or {@code null} for the global scope (and an address view), which has nothing to check. Held
+   * here so compiled code reads its state without first loading it from the segment. Unlike {@link
+   * #scoped} this is set for any non-global scope, including an empty buffer's, so an empty buffer
+   * over a confined arena is still lifetime-checked when coerced as a pointer parameter.
    */
   private final MemorySegment.Scope scope;
 
@@ -77,9 +83,15 @@ public final class NativeBytes implements TruffleObject {
     this.writable = writable;
     this.address = segment.address();
     this.size = segment.byteSize();
-    this.scoped = size != 0 && !segment.scope().equals(Arena.global().scope()) ? segment : null;
-    this.scope = scoped == null ? null : segment.scope();
-    this.confined = scoped != null && !segment.isAccessibleBy(unowned());
+    // A scope to check is any scope other than the global one, which is never closed and confined
+    // to no thread. Empty buffers keep scoped null — their borrow paths lend the dummy address and
+    // an FFM downcall holds nothing — but they still carry scope, confined and owner from the real
+    // segment scope, so a lifetime check surfaces a closed or foreign arena instead of leaking the
+    // buffer's real address.
+    boolean checkable = !segment.scope().equals(Arena.global().scope());
+    this.scoped = size != 0 && checkable ? segment : null;
+    this.scope = checkable ? segment.scope() : null;
+    this.confined = checkable && !segment.isAccessibleBy(unowned());
     Thread current = Thread.currentThread();
     this.owner = confined && segment.isAccessibleBy(current) ? current : null;
   }
