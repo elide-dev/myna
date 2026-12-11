@@ -164,6 +164,15 @@ public final class Borrow {
     return EmptyBytes.address();
   }
 
+  /**
+   * A non-null, zeroed address for an empty buffer at a stricter alignment than {@link
+   * EmptyBytes#ALIGNMENT}; a call out of compiled code, like any slow path.
+   */
+  @TruffleBoundary
+  static long emptyAddress(long align) {
+    return EmptyBytes.address(align);
+  }
+
   void lend(long address, long length) {
     this.address = address;
     this.length = length;

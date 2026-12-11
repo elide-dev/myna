@@ -76,12 +76,20 @@ public final class OverAlignedBytesCoercion extends Coercion {
     if (value instanceof NativeBytes bytes) {
       if (writable && !bytes.isWritable()) throw mismatch("writable buffer", value);
       long size = bytes.size();
-      // An empty buffer is never dereferenced: up to a page it is lent the shared page-aligned
-      // dummy, above that the dangling address align itself, non-null and aligned by construction
-      // (Rust's NonNull::dangling). No allocation either way, and the fact is final, so the choice
-      // folds.
-      if (size == 0) borrow.lend(align > EmptyBytes.ALIGNMENT ? align : Borrow.emptyAddress(), 0);
-      else if (misaligned(bytes.address())) slow(value, borrow);
+      // An empty buffer is lent a non-null, aligned address. Up to a page the shared page-aligned
+      // dummy serves; above that a length-delimited callee (terminated=false) honors length 0 and
+      // never dereferences, so the dangling address align itself suffices — non-null and aligned by
+      // construction (Rust's NonNull::dangling). A NUL-terminated callee (terminated=true) has no
+      // length and scans for the terminator, so it must read a real zeroed byte: a genuine zeroed
+      // dummy at the fact's alignment is lent instead. No allocation per call: the dummies are
+      // shared and lazily reserved, and align is final, so the choice folds.
+      if (size == 0) {
+        long address;
+        if (align <= EmptyBytes.ALIGNMENT) address = Borrow.emptyAddress();
+        else if (terminated) address = Borrow.emptyAddress(align);
+        else address = align;
+        borrow.lend(address, 0);
+      } else if (misaligned(bytes.address())) slow(value, borrow);
       else borrow.lendNative(bytes, bytes.address(), size);
     } else if (value instanceof HeapBytes bytes) {
       if (writable && !bytes.isWritable()) throw mismatch("writable buffer", value);

@@ -127,7 +127,15 @@ public final class FfmCellsMain {
       bytes.fill((byte) 5);
       if (CellApiTruffle.checksum_Cell.invoke(bytes.address(), 4) != 20) throw new AssertionError("invoke checksum");
     }
-    if (CellApiTruffle.CELLS.length != 56) throw new AssertionError("cells: " + CellApiTruffle.CELLS.length);
+    if (CellApiTruffle.CELLS.length != 57) throw new AssertionError("cells: " + CellApiTruffle.CELLS.length);
+    // An over-page align fact on a NUL-terminated (C string) byte pointer: an empty native buffer
+    // must reach the callee as a real zeroed dummy, so strlen scans "" and returns 0 — not the
+    // dangling address 8192 itself, which a NUL scan would dereference and segfault on (myna#186).
+    try (Arena arena = Arena.ofConfined()) {
+      NativeBytes empty = NativeBytes.of(arena.allocate(0, 1), true);
+      long len = ((Number) new CellApiTruffle.strlenAligned_Cell().execute(new Object[] {empty})).longValue();
+      if (len != 0) throw new AssertionError("strlenAligned of empty: " + len);
+    }
     // Only an image compiles at run time here; on HotSpot the fixture runs without a compiler.
     // The same guest code as the image runs compiled; here interpreted, for the result.
     if (!ImageInfo.inImageRuntimeCode()) CellChecks.guestConstants(CellApiTruffle.constants(), false);
