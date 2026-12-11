@@ -295,9 +295,13 @@ in a `finally` of its own, in reverse acquisition order:
   and not passed to an FFM downcall as the guest's own segment, so the callee never sees it; a
   bare pointer, which has no size to copy, is refused with a `NativeCellException`. An empty
   buffer lends a page-aligned dummy address under a fact up to 4096; under a stricter fact (a
-  16 KiB page, 64 KiB, 2 MiB) it is lent a dangling pointer aligned to the fact, the address `N`
-  itself (Rust's `NonNull::dangling` convention): non-null, aligned, never dereferenced, and neither
-  allocated nor copied. A non-empty buffer at the fact's alignment is still lent in place. A writable copy
+  16 KiB page, 64 KiB, 2 MiB) a length-delimited parameter (`truffle_buffer` or a `borrow`) is
+  lent a dangling pointer aligned to the fact, the address `N` itself (Rust's `NonNull::dangling`
+  convention): non-null, aligned, never dereferenced (its callee honors length 0), and neither
+  allocated nor copied — while a NUL-terminated parameter (a C string) is lent a real, zeroed,
+  one-byte dummy at the fact's alignment, reserved once and shared, so a callee that scans for the
+  terminator reads the empty string rather than dereferencing the dangling address. A non-empty
+  buffer at the fact's alignment is still lent in place. A writable copy
   is written back through the guest segment's scope after the call: if guest code closed the arena
   meanwhile (from a callback or another thread), nothing is written and the cell fails with a
   `NativeCellException`, as it does when the guest's memory is confined to another thread.

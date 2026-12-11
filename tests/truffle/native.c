@@ -63,6 +63,9 @@ int32_t cells_utf16_probe(const uint8_t *data, uint64_t length, uint32_t flags, 
 uint64_t cells_address_of(const uint8_t *bytes, uint64_t count) { (void)count; return (uint64_t)(uintptr_t)bytes; }
 uint64_t cells_address_of_borrow(const uint8_t *bytes, uint64_t count) { (void)count; return (uint64_t)(uintptr_t)bytes; }
 uint64_t cells_address_of_wide(const uint8_t *bytes, uint64_t count) { (void)count; return (uint64_t)(uintptr_t)bytes; }
+// strlen over a C string an over-page align fact lent: scans for the NUL terminator the callee
+// receives only the pointer for. An empty buffer must read "" (return 0), not segfault (myna#186).
+uint64_t cells_strlen_aligned(const uint8_t *text) { return (uint64_t)strlen((const char *)text); }
 // Sums a buffer for as long as the caller wants the call to last: gate[0] is set once the call
 // is in native code, and the sum starts when the caller sets gate[1].
 uint64_t cells_hold(const uint8_t *bytes, uint64_t count, int32_t *gate) {

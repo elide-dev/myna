@@ -3259,8 +3259,11 @@ class TruffleRuntimeTest {
 
   /**
    * The shared empty dummy is page aligned. Under a fact above a page (16 KiB, 64 KiB, 2 MiB) an
-   * empty buffer is lent the dangling address of the fact itself: aligned, non-null, nothing
-   * allocated or copied. A non-empty buffer at that alignment is still lent in place.
+   * empty buffer is lent the dangling address of the fact itself for a length-delimited parameter
+   * (terminated=false): aligned, non-null, nothing allocated or copied — its callee honors length 0
+   * and never dereferences. A NUL-terminated parameter is lent a real dummy instead; see {@link
+   * #emptyCStringBufferUnderAnOverPageFactIsLentARealZeroedDummy}. A non-empty buffer at that
+   * alignment is still lent in place.
    */
   @Test
   void emptyBufferUnderAFactAboveAPageIsLentADanglingAlignedAddress() throws Exception {
@@ -3291,6 +3294,57 @@ class TruffleRuntimeTest {
         assertEquals(aligned.address(), inPlace.address());
         assertEquals(32, inPlace.length());
         inPlace.release();
+      }
+    });
+  }
+
+  /**
+   * A NUL-terminated (C string) parameter under a fact above a page is lent a real, zeroed,
+   * dereferenceable dummy at the fact's alignment for an empty buffer — not the dangling address of
+   * the fact itself, which a callee that scans for the terminator would dereference and crash on. A
+   * length-delimited parameter (terminated=false) keeps the dangling address; a parameter under a
+   * fact up to a page keeps the shared page dummy.
+   */
+  @Test
+  void emptyCStringBufferUnderAnOverPageFactIsLentARealZeroedDummy() throws Exception {
+    onFreshThread(() -> {
+      try (Arena arena = Arena.ofConfined()) {
+        NativeBytes empty = NativeBytes.of(arena.allocate(0, 1), true);
+        for (long align : new long[] {8192, 16384, 65536}) {
+          for (boolean writable : new boolean[] {false, true}) {
+            var c = new OverAlignedBytesCoercion("f", "data", false, writable, false, true, align);
+            Borrow lent = c.execute(empty);
+            assertNotEquals(
+                0, lent.address(), "non-null for align " + align + " writable " + writable);
+            assertNotEquals(align, lent.address(), "not the dangling address for align " + align);
+            assertEquals(0, lent.address() % align, "aligned to " + align);
+            assertEquals(
+                Borrow.emptyAddress(align), lent.address(), "the shared dummy for align " + align);
+            assertEquals(0, lent.length(), "length zero for align " + align);
+            // The callee scans for the terminator: a real zeroed dummy reads the empty string.
+            assertEquals("", cString(lent.address()), "an empty C string for align " + align);
+            assertNull(c.segment(empty), "no guest segment for an empty buffer");
+            // The dummy is shared: a second call lends the same address, no fresh allocation.
+            Borrow again = c.execute(empty);
+            assertEquals(lent.address(), again.address(), "the same dummy on a second call");
+            again.release();
+            lent.release();
+          }
+          // A length-delimited parameter keeps the dangling address: its callee honors length 0.
+          var sized = new OverAlignedBytesCoercion("f", "data", false, false, true, false, align);
+          Borrow dangling = sized.execute(empty);
+          assertEquals(align, dangling.address(), "the dangling address for align " + align);
+          assertEquals(0, dangling.length());
+          assertNull(sized.segment(empty));
+          dangling.release();
+        }
+        // Up to a page the shared page-aligned dummy serves a terminated parameter too.
+        Borrow page =
+            new OverAlignedBytesCoercion("f", "data", false, false, false, true, 4096)
+                .execute(empty);
+        assertEquals(Borrow.emptyAddress(), page.address());
+        assertEquals("", cString(page.address()));
+        page.release();
       }
     });
   }
