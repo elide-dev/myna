@@ -248,6 +248,11 @@ final class OwnershipValidator {
                   + f.name()
                   + " "
                   + other.name());
+        // A by-value record return needs a leading SegmentAllocator the string wrapper does not
+        // thread through its internal call, and has no carrier in every wrapper type.
+        require(
+            !(f.returns() instanceof Named),
+            "C string wrappers cannot return a by-value record: " + f.name());
         require(
             m.borrows().stream()
                 .noneMatch(b ->
