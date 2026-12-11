@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.25.1](https://github.com/elide-dev/myna/compare/v0.25.0...v0.25.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **release:** publish verified drafts independently of Linux symbols ([#239](https://github.com/elide-dev/myna/issues/239)) ([b2b4d3d](https://github.com/elide-dev/myna/commit/b2b4d3d533e5b50eb1a13ceaea65cb56d1f37cdc))
+* **truffle:** scope-check empty NativeBytes coerced as a pointer parameter ([#249](https://github.com/elide-dev/myna/issues/249)) ([ad9141d](https://github.com/elide-dev/myna/commit/ad9141df3d16a61ee0d149593f7b267adce64740))
+
 ## [0.25.0](https://github.com/elide-dev/myna/compare/v0.24.0...v0.25.0) (2026-12-07)
 
 
