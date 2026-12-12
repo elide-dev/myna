@@ -66,3 +66,12 @@ end
 import canaryForwardEdge symbol=canary_forward_edge return=i64 error=no_failure truffle_cell=false@explicit_contract
   param targetOffset type=i64
 end
+# Overrun canaries for stack-fortify-relro (smoke.c): an overrun in native code called through the
+# generated binding. Each returns normally when built without the protection. The memcpy overrun
+# calls malloc and free, so it transitions.
+import stackOverrun symbol=smoke_stack_overrun return=i32 error=no_failure truffle_cell=false@explicit_contract
+  param extra type=i32
+end
+import memcpyOverrun symbol=smoke_memcpy_overrun return=i32 error=no_failure native_leaf=false@explicit_contract truffle_cell=false@explicit_contract
+  param extra type=i32
+end

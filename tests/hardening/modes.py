@@ -92,8 +92,9 @@ MODES = (
     Mode("stack-fortify-relro", LINUX, ("-H:CFI=NONE",),
          ("-O2", "-fstack-protector-strong", "-D_FORTIFY_SOURCE=3"),
          ("-Wl,-z,relro", "-Wl,-z,now"), (), "required", "enforcing", None, None,
-         proven=("Linux amd64, local run 2026-12-12: enforcing; both overrun canaries abort and the "
-                 "executable has `GNU_RELRO` and `BIND_NOW`. Linux aarch64: not yet run.")),
+         proven=("Linux amd64, local run 2026-12-12: enforcing; both overrun canaries, called through the "
+                 "generated bindings, abort and the executable has `GNU_RELRO` and `BIND_NOW`. Linux aarch64: "
+                 "not yet run.")),
     # verify-hardening reports Mach-O as unsupported, so this row asks for no marks.
     Mode("cfi-hw", (MACOS_ARM64,), ("-H:CFI=HW",), ("-mbranch-protection=pac-ret",), (), (),
          "advisory", "enforcing", None, None, proven="Not yet run."),
