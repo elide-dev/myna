@@ -498,6 +498,31 @@ class TruffleRuntimeTest {
    * exactly as a {@link ForeignNumber} of the same magnitude does, in both policies and on every
    * carrier.
    */
+  /** A raw {@link BigInteger} reaches a floating parameter as an interop number would (#217). */
+  @Test
+  void rawBigIntegerArgumentsCoerceToFloatingParameters() {
+    var x = new FloatingCoercion("f", "x");
+    assertEquals(27.0, x.execute(BigInteger.valueOf(27)));
+    assertEquals(-27.0, x.execute(BigInteger.valueOf(-27)));
+    // Within the long range a raw BigInteger matches a ForeignNumber of the same magnitude, both
+    // where a double holds it exactly and where asLong's value rounds (2^53 + 1).
+    for (String v :
+        new String[] {
+          "0", "1", "9007199254740993", "-9223372036854775808", "9223372036854775807"
+        }) {
+      assertEquals(x.execute(big(v)), x.execute(new BigInteger(v)), v);
+    }
+    // Beyond the long range only values a double holds exactly are numbers, as fitsInDouble says.
+    assertEquals(0x1p64, x.execute(BigInteger.ONE.shiftLeft(64)));
+    assertEquals(-0x1p100, x.execute(BigInteger.ONE.shiftLeft(100).negate()));
+    var inexact = BigInteger.ONE.shiftLeft(64).add(BigInteger.ONE);
+    assertEquals(
+        "f: parameter x expects number, got BigInteger " + inexact,
+        assertThrows(NativeCellException.class, () -> x.execute(inexact)).getMessage());
+    var huge = BigInteger.ONE.shiftLeft(1024);
+    assertThrows(NativeCellException.class, () -> x.execute(huge));
+  }
+
   @Test
   void rawBigIntegerArgumentsRouteThroughBigLikeInteropNumbers() {
     var i8 = new IntegerCoercion("f", "p", 8, false, CoercionPolicy.STRICT);
