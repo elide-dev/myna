@@ -13,6 +13,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import unittest.mock
 import tomllib
 import zipfile
 
@@ -171,6 +172,40 @@ class RustNightlyPinTest(unittest.TestCase):
         self.assertEqual(result.returncode, 3)
         self.assertIn("Rust hardening not enabled (set MYNA_RUST_HARDENED=1)", result.stderr)
         self.assertIsNone(ran)
+
+
+class HardeningModeSwitchTest(unittest.TestCase):
+    """MYNA_HARDENING_MODE (advisory `test:hardening-full`) adds one mode's options to every image."""
+
+    def arguments(self, **environment):
+        spec = importlib.util.spec_from_file_location("support_under_test", ROOT / "tests/support.py")
+        support = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(support)
+        env = {key: value for key, value in os.environ.items() if key != "MYNA_HARDENING_MODE"}
+        env.update(GRAALVM_HOME="/graalvm", CC="/toolchain/clang", **environment)
+        with unittest.mock.patch.dict(os.environ, env, clear=True), \
+                unittest.mock.patch.object(support, "TARGET", "x86_64-unknown-linux-gnu"), \
+                unittest.mock.patch.object(support, "run") as run:
+            support.native_image("-O1", "-cp", "classes", "Main", "-o", "app")
+        return [str(argument) for argument in run.call_args.args]
+
+    def test_hardening_mode_env_adds_native_image_options(self):
+        unset = self.arguments()
+        self.assertEqual(unset, ["/graalvm/bin/native-image", "-J--enable-native-access=ALL-UNNAMED",
+                                 "-H:+UnlockExperimentalVMOptions", "-H:-CheckToolchain",
+                                 "-H:CCompilerPath=/toolchain/clang", "-H:-UnlockExperimentalVMOptions",
+                                 "-O1", "-cp", "classes", "Main", "-o", "app"])
+        selected = self.arguments(MYNA_HARDENING_MODE="cfi-sw-nonative")
+        self.assertEqual(selected[:len(unset)], unset, "the mode's options are appended, never interleaved")
+        self.assertEqual(selected[len(unset):], ["-H:CFI=SW_NONATIVE", "-H:CCompilerOption=-fcf-protection=full",
+                                                 "-H:NativeLinkerOption=-Wl,-z,cet-report=warning"])
+        self.assertEqual(self.arguments(MYNA_HARDENING_MODE=""), unset)
+        with self.assertRaisesRegex(KeyError, "no-such-mode"):
+            self.arguments(MYNA_HARDENING_MODE="no-such-mode")
+
+    def test_python_launcher_forwards_the_hardening_mode(self):
+        # Elide does not expose the host environment to Python: the switch must be on the allowlist.
+        self.assertRegex((ROOT / "scripts/python.sh").read_text(), r"\bMYNA_HARDENING_MODE\b")
 
 
 if __name__ == "__main__":

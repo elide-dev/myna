@@ -5,6 +5,7 @@ import importlib.util
 from pathlib import Path
 import unittest
 import os
+import re
 import tempfile
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -46,6 +47,48 @@ class ChangeClassificationTest(unittest.TestCase):
                 self.assertIn('--no-renames', run.call_args.args[0])
                 self.assertTrue(run.call_args.kwargs['check'])
             self.assertEqual(output.read_text(), 'full=false\n')
+
+
+WORKFLOWS = Path(__file__).parents[1] / '.github/workflows'
+ENTRYPOINTS = ('on.pr.yml', 'on.queue.yml', 'on.push.yml')
+
+
+def job(workflow, name):
+    """The text of one top-level job in a workflow (no YAML parser in the hygiene job's Python)."""
+    text = (WORKFLOWS / workflow).read_text()
+    start = text.index(f'\n  {name}:\n')
+    following = [m.start() for m in re.finditer(r'\n  [a-z][\w-]*:\n', text) if m.start() > start]
+    return text[start:following[0] if following else len(text)]
+
+
+class HardeningWorkflowTest(unittest.TestCase):
+    def test_hardening_runs_on_full_changes_from_every_entrypoint(self):
+        for workflow in ENTRYPOINTS:
+            with self.subTest(workflow=workflow):
+                hardening = job(workflow, 'hardening')
+                self.assertIn('uses: ./.github/workflows/check.hardening.yml', hardening)
+                self.assertIn("if: needs.changes.outputs.full == 'true'", hardening)
+                self.assertNotIn('id-token', hardening)
+
+    def test_hardening_is_not_part_of_the_gate(self):
+        # Advisory until a separate reviewed PR makes it required.
+        for workflow in ENTRYPOINTS:
+            with self.subTest(workflow=workflow):
+                self.assertIn('needs: [changes, jvm, native, containers]', job(workflow, 'gate'))
+
+    def test_hardening_jobs_cover_each_platform_and_keep_evidence(self):
+        text = (WORKFLOWS / 'check.hardening.yml').read_text()
+        for runner in ('ubuntu-24.04', 'ubuntu-24.04-arm', 'macos-15'):
+            self.assertRegex(text, rf'(os|runs-on): {runner}\n')
+        self.assertIn('run: mise run test:hardening', text)
+        self.assertIn('path: build/reports/hardening', text)
+        self.assertNotIn('secrets', text)
+        self.assertIn('persist-credentials: false', text)
+
+    def test_hygiene_runs_the_generated_code_tripwires(self):
+        text = (WORKFLOWS / 'hygiene.yml').read_text()
+        for policy in ('test_build_policy.py', 'test_generated_code_rules.py'):
+            self.assertIn(f'python3 -m unittest discover -s tests -p {policy}', text)
 
 
 if __name__ == '__main__':

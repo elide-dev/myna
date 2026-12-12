@@ -44,6 +44,25 @@ def compile_native(classes, generated, *sources, classpath=(), options=()):
     module.compile_bindings(classes, [generated], sources, classpath, options)
 
 
+def hardening_options():
+    """With MYNA_HARDENING_MODE set (advisory `mise run test:hardening-full`), that hardening mode's
+    Native Image options, CFLAGS and LDFLAGS for this host, as tests/hardening_integration.py passes
+    them; an unknown mode raises. Unset or empty: no options."""
+    name = os.environ.get("MYNA_HARDENING_MODE")
+    if not name:
+        return ()
+    import importlib.util
+    import shlex
+    loaded = {}
+    for key, path in (("modes", "tests/hardening/modes.py"), ("build", "scripts/native-image-build.py")):
+        spec = importlib.util.spec_from_file_location(f"myna_hardening_{key}", ROOT / path)
+        loaded[key] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(loaded[key])
+    mode = loaded["modes"].find(name, TARGET)
+    flags = loaded["build"].native_flags({"CFLAGS": shlex.join(mode.cflags), "LDFLAGS": shlex.join(mode.ldflags)})
+    return (*mode.native_image, *flags)
+
+
 def native_image(*args, timeout=300, ok=True):
     # Keep the direct driver's argument dump inside ignored build output.
     work = ROOT / "build"
@@ -51,7 +70,7 @@ def native_image(*args, timeout=300, ok=True):
     return run(Path(os.environ["GRAALVM_HOME"]) / "bin/native-image",
                "-J--enable-native-access=ALL-UNNAMED",
                "-H:+UnlockExperimentalVMOptions", "-H:-CheckToolchain", f"-H:CCompilerPath={os.environ['CC']}",
-               "-H:-UnlockExperimentalVMOptions", *args, cwd=work, timeout=timeout, ok=ok)
+               "-H:-UnlockExperimentalVMOptions", *args, *hardening_options(), cwd=work, timeout=timeout, ok=ok)
 
 
 class XmlResult(unittest.TextTestResult):

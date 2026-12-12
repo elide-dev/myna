@@ -34,6 +34,16 @@ jobs:
       contents: read
       id-token: write
 
+  # Advisory: deliberately not in the gate's needs below. Making hardening a required check is a
+  # separate reviewed PR once it has been stable.
+  hardening:
+    needs: changes
+    if: needs.changes.outputs.full == 'true'
+    name: Hardening
+    uses: ./.github/workflows/check.hardening.yml
+    permissions:
+      contents: read
+
   containers:
     needs: changes
     if: needs.changes.outputs.full == 'true'
