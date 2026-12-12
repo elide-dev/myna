@@ -862,7 +862,10 @@ class AddressTakenTests(unittest.TestCase):
         self.addCleanup(scratch.cleanup)
         source = Path(scratch.name) / "probe.c"
         source.write_text(self.SOURCE)
-        run("cc", "-O2", "-c", *flags, source, "-o", source.with_suffix(".o"))
+        # The helpers read x86-64 ELF, so build for it explicitly: the host compiler targets Mach-O on
+        # macOS and rejects -fcf-protection on aarch64.
+        run(LLVM / "clang", "--target=x86_64-unknown-linux-gnu", "-O2", "-c", *flags, source,
+            "-o", source.with_suffix(".o"))
         return source.with_suffix(".o")
 
     def test_address_taken_functions_finds_exported_and_escaping_static_functions(self):
@@ -1548,7 +1551,8 @@ KCFI_CALLERS = {"callback": ("impl.o", "hardening_invoke"), "export": ("impl.o",
                 "truffle-upcall": ("impl-ffm.o", "hardening_combine"), "ffm-upcall": ("impl-ffm.o", "hardening_combine"),
                 "canary-forward": ("canary.o", "canary_forward_edge")}
 KCFI_CHECK_X86 = re.compile(r"movl \$0x(?P<negated>[0-9a-f]+), %r10d.*?addl -0x4\(%(?P<register>\w+)\), %r10d", re.S)
-KCFI_CHECK_ARM = re.compile(r"ldur w16, \[(?P<register>x\d+), #-0x4\].*?mov w17, #0x(?P<low>[0-9a-f]+)"
+# LLVM sets w17 with `mov` or, as aarch64 CI showed, with two `movk`s; both fill all 32 bits.
+KCFI_CHECK_ARM = re.compile(r"ldur w16, \[(?P<register>x\d+), #-0x4\].*?movk? w17, #0x(?P<low>[0-9a-f]+)"
                             r".*?movk w17, #0x(?P<high>[0-9a-f]+), lsl #16", re.S)
 
 

@@ -19,7 +19,7 @@ Every result below was measured locally on one Linux amd64 machine on 2026-12-11
 - `stack-fortify-relro` is enforcing: stack protector, `_FORTIFY_SOURCE=3`, full RELRO and immediate binding work with every call shape, and the overrun canaries abort.
 - `-H:CFI=SW_NONATIVE` with `-fcf-protection=full` is compatible: everything runs, and everything built from Myna's generated code carries the CET marks. It does not yet protect the process, because the final executable carries no CET mark (see [`cfi-sw-nonative`](#cfi-sw-nonative)).
 - `-H:CFI=SW` does not work for any image, with or without Myna ([elide-dev/graal#336](https://github.com/elide-dev/graal/issues/336)).
-- `-H:CFI=HW` (Linux aarch64) has tests but has never been built or run anywhere.
+- `-H:CFI=HW` on Linux aarch64 is enforcing (CI, PR #250): every call shape runs, every return Myna's code saves is signed, and both return canaries, native and Java frame, die on pointer authentication. On macOS arm64 it is only compatible: returns are signed but not enforced for a plain arm64 process.
 - kcfi breaks every native-to-Java call shape: a kcfi-hardened native library cannot call back into Java through Myna today.
 - Use `myna verify-hardening` in your build to fail at the library that lacks a mark, instead of losing the mark silently in the final link.
 
@@ -32,24 +32,24 @@ Each row is one mode on the platforms it applies to. *Status* and *Strongest cla
 
 | Mode | Platform | Status | Strongest claim it can earn | Established so far | Issue |
 | --- | --- | --- | --- | --- | --- |
-| `baseline` | Linux amd64, Linux aarch64, macOS arm64 | required | compatible | Linux amd64, local run 2026-12-12: compatible; all three canaries reach `hijacked` (the control). Linux aarch64, macOS arm64: not yet run. |  |
-| `cfi-hw` | Linux aarch64 | required | enforcing | Not yet run: the image has never been built, locally or in CI. Only the opt-in Rust archive was cross-compiled (local, 2026-12-12; 67 of 67 members carry `pac-ret`). |  |
-| `cfi-hw-bti` | Linux aarch64 | advisory | enforcing | Not yet run. |  |
-| `cfi-sw-nonative` | Linux amd64 | required | compatible | Linux amd64, local run 2026-12-12: compatible. The forward-edge canary is not stopped: the executable carries no CET property note. |  |
-| `cfi-sw` | Linux amd64 | expected-failure | enforcing | Linux amd64, local run 2026-12-12: fails as recorded; every image traps with SIGTRAP at startup. | [elide-dev/graal#336](https://github.com/elide-dev/graal/issues/336) |
-| `cfi-sw-nonative` | Linux aarch64 | advisory | compatible | Not yet run. |  |
-| `cfi-sw` | Linux aarch64 | advisory | enforcing | Not yet run. |  |
-| `kcfi` | Linux amd64, Linux aarch64 | advisory | enforcing | Linux amd64, local run 2026-12-12: no claim. Java-to-native shapes run and the forward-edge canary traps; all four native-to-Java shapes fail. Linux aarch64: not yet run. | [elide-dev/graal#347](https://github.com/elide-dev/graal/issues/347) |
-| `safe-stack` | Linux amd64 | advisory | compatible | Linux amd64, local run 2026-12-12: the image does not build; the toolchain package has no `libclang_rt.safestack.a`. | [elide-dev/toolchain#77](https://github.com/elide-dev/toolchain/issues/77) |
-| `shadow-call-stack` | Linux aarch64 | advisory | enforcing | Not yet run. |  |
-| `stack-fortify-relro` | Linux amd64, Linux aarch64 | required | enforcing | Linux amd64, local run 2026-12-12: enforcing; both overrun canaries, called through the generated bindings, abort and the executable has `GNU_RELRO` and `BIND_NOW`. Linux aarch64: not yet run. |  |
-| `cfi-hw` | macOS arm64 | advisory | enforcing | Not yet run. |  |
+| `baseline` | Linux amd64, Linux aarch64, macOS arm64 | required | compatible | Linux amd64 and Linux aarch64, CI, PR #250 (2026-12-12): compatible; every canary reaches `hijacked` (the control). macOS arm64: every shape runs; the overrun controls were still stack-protected by Darwin's default, now turned off explicitly, not yet rerun. |  |
+| `cfi-hw` | Linux aarch64 | required | enforcing | Linux aarch64, CI, PR #250 (2026-12-12): enforcing. Every call shape runs, no function saves a return address without signing it, the fixture objects carry `pac-ret`, and both return canaries (native and Java frame) die with SIGILL on authentication. The opt-in nightly Rust archive, cross-compiled on amd64, has `pac-ret` on 67 of 67 members. |  |
+| `cfi-hw-bti` | Linux aarch64 | advisory | enforcing | Linux aarch64, CI, PR #250 (2026-12-12): compatible. Every shape runs and both return canaries trap, but the forward-edge canary is not stopped: the executable carries no BTI property, because objects not built by Myna lack it, so the kernel does not guard its pages. |  |
+| `cfi-sw-nonative` | Linux amd64 | required | compatible | Linux amd64, CI, PR #250 (2026-12-12) and local: compatible. The forward-edge canary is not stopped: the executable carries no CET property note. The opt-in nightly Rust callback links and runs. |  |
+| `cfi-sw` | Linux amd64 | expected-failure | enforcing | Linux amd64, CI, PR #250 (2026-12-12) and local: fails as recorded; every image traps with SIGTRAP at startup. | [elide-dev/graal#336](https://github.com/elide-dev/graal/issues/336) |
+| `cfi-sw-nonative` | Linux aarch64 | advisory | compatible | Linux aarch64, CI, PR #250 (2026-12-12): the image does not build; Native Image rejects `SW_NONATIVE` on aarch64. |  |
+| `cfi-sw` | Linux aarch64 | advisory | enforcing | Linux aarch64, CI, PR #250 (2026-12-12): the image does not build; Native Image rejects `SW` on aarch64. |  |
+| `kcfi` | Linux amd64, Linux aarch64 | advisory | enforcing | Linux amd64 and Linux aarch64, CI, PR #250 (2026-12-12): no claim. Java-to-native shapes run and the forward-edge canary traps; all four native-to-Java shapes fail (elide-dev/graal#347). The opt-in nightly Rust callback links and runs on amd64. |  |
+| `safe-stack` | Linux amd64 | advisory | compatible | Linux amd64, CI, PR #250 (2026-12-12) and local: the image does not build; the toolchain package has no `libclang_rt.safestack.a` (elide-dev/toolchain#77). |  |
+| `shadow-call-stack` | Linux aarch64 | advisory | enforcing | Linux aarch64, CI, PR #250 (2026-12-12): the fixture did not compile without `-ffixed-x18`, now passed; not yet rerun. |  |
+| `stack-fortify-relro` | Linux amd64, Linux aarch64 | required | enforcing | Linux amd64 and Linux aarch64, CI, PR #250 (2026-12-12): enforcing; both overrun canaries, called through the generated bindings, abort and the executable has `GNU_RELRO` and `BIND_NOW`. |  |
+| `cfi-hw` | macOS arm64 | advisory | enforcing | macOS arm64, CI, PR #250 (2026-12-12): compatible. Every shape runs and every return is signed, but neither return canary is stopped, so authentication is not enforced for this plain arm64 (not arm64e) process. |  |
 
 The options each mode passes. Linker options are compiler-driver arguments, as they appear in `LDFLAGS`. `--require` is the `myna verify-hardening` argument the suite checks the fixture's native objects with.
 
 | Mode | Platform | Native Image | C (`CFLAGS`) | Link (`LDFLAGS`) | Rust (`RUSTFLAGS`, opt-in nightly) | `--require` |
 | --- | --- | --- | --- | --- | --- | --- |
-| `baseline` | Linux amd64, Linux aarch64, macOS arm64 | `-H:CFI=NONE` | none | none | none | none |
+| `baseline` | Linux amd64, Linux aarch64, macOS arm64 | `-H:CFI=NONE` | `-fno-stack-protector` `-U_FORTIFY_SOURCE` `-D_FORTIFY_SOURCE=0` | none | none | none |
 | `cfi-hw` | Linux aarch64 | `-H:CFI=HW` | `-mbranch-protection=pac-ret` | none | `-Zbranch-protection=pac-ret` | `pac-ret` |
 | `cfi-hw-bti` | Linux aarch64 | `-H:CFI=HW` | `-mbranch-protection=standard` | none | `-Zbranch-protection=bti,pac-ret` | `pac-ret+bti` |
 | `cfi-sw-nonative` | Linux amd64 | `-H:CFI=SW_NONATIVE` | `-fcf-protection=full` | `-Wl,-z,cet-report=warning` | `-Zcf-protection=full` | `cet=shstk+ibt` |
@@ -58,7 +58,7 @@ The options each mode passes. Linker options are compiler-driver arguments, as t
 | `cfi-sw` | Linux aarch64 | `-H:CFI=SW` | `-mbranch-protection=standard` | none | `-Zbranch-protection=bti,pac-ret` | `pac-ret+bti` |
 | `kcfi` | Linux amd64, Linux aarch64 | `-H:CFI=NONE` | `-fsanitize=kcfi` `-fsanitize-cfi-icall-experimental-normalize-integers` | none | `-Zsanitizer=kcfi` `-Zsanitizer-cfi-normalize-integers` | none |
 | `safe-stack` | Linux amd64 | `-H:CFI=NONE` | `-fsanitize=safe-stack` | `-fsanitize=safe-stack` | none | none |
-| `shadow-call-stack` | Linux aarch64 | `-H:CFI=NONE` | `-fsanitize=shadow-call-stack` | none | none | none |
+| `shadow-call-stack` | Linux aarch64 | `-H:CFI=NONE` | `-ffixed-x18` `-fsanitize=shadow-call-stack` | none | none | none |
 | `stack-fortify-relro` | Linux amd64, Linux aarch64 | `-H:CFI=NONE` | `-O2` `-fstack-protector-strong` `-D_FORTIFY_SOURCE=3` | `-Wl,-z,relro` `-Wl,-z,now` | none | none |
 | `cfi-hw` | macOS arm64 | `-H:CFI=HW` | `-mbranch-protection=pac-ret` | none | none | none |
 <!-- matrix:end -->
@@ -95,13 +95,13 @@ The suite runs no return-edge canary here: what the fork's software scheme check
 
 `-H:CFI=HW` on Linux aarch64, native side `-mbranch-protection=pac-ret`. This mode is return-address signing (PAC) only; it does not protect forward edges. On amd64 the pinned 25.6 fork rejects the option. The 25.7 fork line adds `-H:CFI=HW` on linux-amd64 as CET shadow stacks (elide-dev/graal#337, #338); this suite has no row for it until Myna pins a 25.7 distribution.
 
-The tests are written: every call shape, both return canaries, an assertion that the binding methods and the C functions contain return-address signing and authentication instructions, and `--require pac-ret` over the native objects. They have never been built or run anywhere, locally or in CI. The mode's status is `required`, which states the intent that it gate the suite once it runs; it is not a result. Before relying on it, read the CI artifact of a Linux aarch64 run.
+The tests are written: every call shape, both return canaries, an assertion that the binding methods and the C functions contain return-address signing and authentication instructions, and `--require pac-ret` over the native objects. The first run, on GitHub's `ubuntu-24.04-arm` runner for PR #250 (2026-12-12), passed all of them: the image builds, all ten call shapes and the smoke check run, no function saves a return address without signing it, the fixture objects carry `pac-ret`, and the native and Java-frame canaries both die with SIGILL where the baseline control returns. The status is `required`, so a regression fails the suite. Nothing has been run on aarch64 locally.
 
-On macOS arm64 the same mode is advisory and has never run. `myna verify-hardening` reports Mach-O as unsupported, so that row checks no marks.
+On macOS arm64 the same mode is advisory. In CI every shape runs and every return is signed, but neither return canary is stopped, so pointer authentication is not enforced for this plain arm64 (not arm64e) process: the row is compatible, not enforcing. `myna verify-hardening` reports Mach-O as unsupported, so that row checks no marks.
 
 ### `kcfi`
 
-`-H:CFI=NONE`, native side `-fsanitize=kcfi -fsanitize-cfi-icall-experimental-normalize-integers`. Advisory, and no claim. On Linux amd64:
+`-H:CFI=NONE`, native side `-fsanitize=kcfi -fsanitize-cfi-icall-experimental-normalize-integers`. Advisory, and no claim. On Linux amd64, locally and in CI, and on Linux aarch64 in CI (where a failed check is `brk`, SIGTRAP, rather than `ud2`):
 
 - every Java-to-native shape runs (`leaf`, `transition`, `ownership`, `cell-leaf`, `cell-transition`, `ffm-downcall`), and the forward-edge canary traps (SIGILL);
 - every native-to-Java shape fails. Native code compiled with kcfi checks for a type hash in the bytes before any function it calls through a pointer, and Native Image emits none before its entry points. `callback` and `export` die at the check (`ud2`, SIGILL); `truffle-upcall` and `ffm-upcall` fault reading the bytes before the upcall stub, whose preceding page is not mapped, and the process aborts.
@@ -116,7 +116,11 @@ C and Rust compute the same kcfi type hash for an `extern "C"` function only whe
 
 ### `cfi-hw-bti`, `shadow-call-stack`, and the aarch64 software modes
 
-`cfi-hw-bti` (`-H:CFI=HW` with `-mbranch-protection=standard`), `shadow-call-stack` (`-fsanitize=shadow-call-stack`, which reserves `x18`), and `cfi-sw-nonative` and `cfi-sw` on Linux aarch64 (with `-mbranch-protection=standard`) are written and have never run. They are advisory.
+These are advisory. Their first CI run (PR #250, `ubuntu-24.04-arm`) showed:
+
+- `cfi-hw-bti` (`-H:CFI=HW` with `-mbranch-protection=standard`) is compatible. Return signing holds as in `cfi-hw`, but the forward-edge canary is not stopped: the executable carries no BTI property, because objects not built by Myna lack it, so the kernel does not guard its pages.
+- `cfi-sw-nonative` and `cfi-sw` do not build: Native Image rejects both CFI modes on aarch64.
+- `shadow-call-stack` (`-ffixed-x18 -fsanitize=shadow-call-stack`) did not compile, because clang requires `x18` reserved; the flag is now passed and the row awaits a rerun. Nothing in Linux userspace allocates a shadow call stack or sets `x18` (Android, Fuchsia and the kernel do), so expect this row to record that.
 
 ### LLVM type-based CFI
 
