@@ -1716,6 +1716,11 @@ class OwnershipTest {
                 "  param pair type=Pair\nend\n",
                 "C string wrappers pass no by-value record beside their strings: titleLength"
                     + " pair"),
+            // A by-value record return needs a SegmentAllocator the string wrapper omits.
+            List.of(
+                "return=u64",
+                "return=Pair",
+                "C string wrappers cannot return a by-value record: titleLength"),
             List.of(
                 " readonly=true@explicit_contract",
                 " readonly=true@explicit_contract dereferenceable=16@explicit_contract",
