@@ -150,6 +150,18 @@ myna verify-hardening [--require MARKS] [--manifest PATH] [--llvm-tool PATH] INP
 
 It reports and refuses. It never adds marks or changes its inputs.
 
+What it is for: catching an unmarked object that slipped into a link by mistake, at the library that
+contains it. It is not a defence against a library crafted to deceive it. Reviews of this tool have
+found and fixed several inputs that were reported as marked when the linker or loader would not
+have treated them so, and more may exist. Two limits are known:
+
+- Malformed bitcode can make the pinned LLVM reader run for a very long time. The tool does not
+  time out, so it neither reports such an input as marked nor exits. Run it under the build's own
+  time limit.
+- As [SECURITY.md](../SECURITY.md) says of all LLVM input, parsing an untrusted object is not a
+  resource-exhaustion guarantee. Run it on untrusted inputs in an isolated, resource-limited
+  build environment.
+
 ### Worked example
 
 An archive of one object built with `-fcf-protection=full` and one built without, using the pinned clang:
