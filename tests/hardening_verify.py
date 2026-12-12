@@ -4,6 +4,7 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import struct
@@ -565,9 +566,38 @@ SECTIONS {
         self.assertEqual(2, result.returncode, result.stdout + result.stderr)
         self.assertIn("malformed GNU property note", result.stderr)
 
+    def test_gnu_property_segment_is_read_where_the_loader_maps_it(self):
+        # The loader reads PT_GNU_PROPERTY from memory, at the load address plus p_vaddr, not from
+        # the file at p_offset. A segment whose address does not map to the bytes at its offset
+        # shows the loader something else, so the marks at the offset do not count.
+        marked = self.cc("marked.o", "-fcf-protection=full", "-fPIC")
+        for name, kind in (("libbuildid.so", ["-shared"]), ("app.buildid", ["-static", "-Wl,-e,twice"])):
+            with self.subTest(name):
+                linked = self.work / name
+                run(llvm("clang"), "--target=x86_64-linux-gnu", "-fuse-ld=lld", "-nostdlib", *kind,
+                    "-Wl,--build-id", marked, "-o", linked)
+                self.verify("--require", "cet=shstk+ibt", linked, ok=True)
+                (prop,) = [s for s in segments(linked.read_bytes()) if s["type"] == PT_GNU_PROPERTY]
+                build_id = address(linked, ".note.gnu.build-id")
+                (load,) = [s for s in segments(linked.read_bytes()) if s["type"] == PT_LOAD
+                           and s["vaddr"] <= build_id and prop["vaddr"] + prop["filesz"] <= s["vaddr"] + s["filesz"]]
+                self.assertEqual(prop["vaddr"] - load["vaddr"], prop["offset"] - load["offset"])
+                for label, vaddr in (("build-id note in the same segment", build_id),
+                                     ("unmapped address", 1 << 40)):
+                    with self.subTest(label):
+                        image = bytearray(linked.read_bytes())
+                        set_segment(image, PT_GNU_PROPERTY, vaddr=vaddr)
+                        self.assertUnmarked(self.write(name + ".moved", bytes(image)), "cet=shstk+ibt", "ibt, shstk")
+                # Mapped where the loader reads it, but from bytes past the load segment's file data.
+                image = bytearray(linked.read_bytes())
+                set_segment(image, PT_LOAD, at=load["vaddr"], filesz=prop["offset"] - load["offset"])
+                self.assertUnmarked(self.write(name + ".zero", bytes(image)), "cet=shstk+ibt", "ibt, shstk")
 
+
+PT_LOAD = 1
 PT_GNU_PROPERTY = 0x6474e553
-PHDR = {"type": (0, "<I"), "offset": (8, "<Q"), "filesz": (32, "<Q"), "memsz": (40, "<Q"), "align": (48, "<Q")}
+PHDR = {"type": (0, "<I"), "offset": (8, "<Q"), "vaddr": (16, "<Q"), "filesz": (32, "<Q"), "memsz": (40, "<Q"),
+        "align": (48, "<Q")}
 SHDR = {"size": (0x20, "<Q"), "addralign": (0x30, "<Q")}
 
 
@@ -590,10 +620,17 @@ def segments(image):
             for base in table(image, 0x20, 0x36, 0x38)]
 
 
-def set_segment(image, kind, **fields):
-    (base,) = [b for b in table(image, 0x20, 0x36, 0x38) if struct.unpack_from("<I", image, b)[0] == kind]
+def set_segment(image, kind, at=None, **fields):
+    """Patch the one program header of type `kind`; with several, the one at address `at`."""
+    (base,) = [b for b in table(image, 0x20, 0x36, 0x38) if struct.unpack_from("<I", image, b)[0] == kind
+               and (at is None or struct.unpack_from("<Q", image, b + PHDR["vaddr"][0])[0] == at)]
     for key, value in fields.items():
         struct.pack_into(PHDR[key][1], image, base + PHDR[key][0], value)
+
+
+def address(path, name):
+    """The address of section `name`, from llvm-readelf."""
+    return int(re.search(rf" {re.escape(name)}\s+\S+\s+([0-9a-f]+) ", section(path, name)).group(1), 16)
 
 
 def set_section(image, name, key, value):
