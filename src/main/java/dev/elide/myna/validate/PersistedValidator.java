@@ -74,12 +74,13 @@ final class PersistedValidator {
   /**
    * Private reader/writer core types {@code RustFormats.CORE} emits beside the family's own node,
    * element, kind, union and format declarations. A user type of the same name is rustc error E0428
-   * (duplicate definition), so these are reserved for those declarations. A family name becomes the
-   * snake-cased Rust module, never an in-module type, so it does not collide and is not listed
-   * here.
+   * (duplicate definition), so these are reserved for those declarations. {@code Key} is the Java
+   * writer core's intern key, nested in {@code <Family>Writer} beside the family's element records
+   * and union interfaces. A family name becomes the snake-cased Rust module, never an in-module
+   * type, so it does not collide and is not listed here.
    */
   private static final Set<String> RESERVED_CORE_TYPES =
-      Set.of("Check", "M", "N", "E", "F", "Ctx", "Rec", "Enc", "Core");
+      Set.of("Check", "M", "N", "E", "F", "Ctx", "Rec", "Enc", "Core", "Key");
 
   /** Member names a generated view, element or writer already uses. */
   private static final Set<String> RESERVED_MEMBERS =
@@ -111,6 +112,14 @@ final class PersistedValidator {
 
   /** Rust writer methods beside the per-node ones. */
   private static final Set<String> RESERVED_WRITER_METHODS = Set.of("new", "string", "default");
+
+  /**
+   * Methods {@code JavaFormats.WRITER_CORE} declares in every {@code <Family>Writer} beside the
+   * per-node and per-format ones. A node's Java writer method of the same name can clash with them
+   * by signature or return type, so these names are reserved.
+   */
+  private static final Set<String> RESERVED_JAVA_WRITER_METHODS =
+      Set.of("error", "string", "stringRef", "nodeRef", "count", "rd32", "push", "finish");
 
   private static final Set<Scalar> FIELD_SCALARS =
       EnumSet.of(
@@ -221,6 +230,7 @@ final class PersistedValidator {
         });
     var tags = new HashMap<Integer, String>();
     var writerMethods = new HashSet<>(RESERVED_WRITER_METHODS);
+    var javaWriterMethods = new HashSet<>(RESERVED_JAVA_WRITER_METHODS);
     var formatConstants = new HashSet<>(RESERVED_RUST_CONSTANTS);
     for (Format f : layout.formats)
       at(
@@ -231,6 +241,9 @@ final class PersistedValidator {
             javaClass(javaNames, f.name() + "Reader", f.name());
             String finish = "finish_" + PersistedLayout.snake(f.name());
             require(writerMethods.add(finish), "writer method collides: " + finish);
+            String javaFinish = "finish" + f.name();
+            require(
+                javaWriterMethods.add(javaFinish), "Java writer method collides: " + javaFinish);
             // The format's Rust spec constant shares the family module with the shared core's.
             String constant = Names.upperSnake(f.name());
             require(formatConstants.add(constant), "Rust constant collides: " + constant);
@@ -249,6 +262,17 @@ final class PersistedValidator {
             require(
                 writerMethods.add(method),
                 "node " + n.name() + ": writer method collides: " + method);
+            String javaMethod = PersistedLayout.javaWriterMethod(n.name());
+            require(
+                !OBJECT_METHODS.contains(javaMethod),
+                "node "
+                    + n.name()
+                    + ": writer method would override java.lang.Object."
+                    + javaMethod
+                    + "()");
+            require(
+                javaWriterMethods.add(javaMethod),
+                "node " + n.name() + ": Java writer method collides: " + javaMethod);
             members(layout, "node", n.name(), n.members(), true);
           });
     for (Element e : layout.elements)
