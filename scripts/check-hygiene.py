@@ -54,4 +54,6 @@ for manifest in (ROOT / 'docs/charts').glob('*.manifest.json'):
     for name, digest in json.loads(manifest.read_text()).items():
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, f'Stale chart input/output: {name}'
 subprocess.run(['python3', str(ROOT / 'scripts/source-notices.py')], cwd=ROOT, check=True)
-print('Licensing, policy files, and local documentation links verified')
+# docs/hardening.md's support matrix must match the mode table it is generated from.
+subprocess.run(['python3', str(ROOT / 'scripts/hardening-matrix.py'), '--check'], cwd=ROOT, check=True)
+print('Licensing, policy files, local documentation links, and the hardening matrix verified')

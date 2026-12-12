@@ -10,6 +10,8 @@ Generated optimizer and native-leaf contracts are assertions supplied by the app
 
 See [native validation](docs/benchmarking.md) for sanitizer/fuzzer commands and their limits. Native-library instrumentation does not imply that SVM's managed heap is instrumented.
 
+Control-flow integrity and related protections are a property of the whole linked binary, not of Myna alone. [Hardening compatibility](docs/hardening.md) lists which protections have been shown to work with generated bindings and at what level, what has not been run, and how to check native libraries with `myna verify-hardening`, which reports missing protection marks but never adds them. Generated code contains no assembly, no attribute or pragma that switches a protection off, and no custom control flow (`setjmp`/`longjmp`, stack switching, return-address rewriting); FFM upcall and downcall stubs come only from SVM. `tests/test_generated_code_rules.py` scans the checked-in goldens for violations; it is a tripwire, not a proof. Myna does not enforce CFI at the border, and cannot protect a binary when other objects in the link lack the marks.
+
 ## Maintainer response procedure
 
 An administrator receiving a private report assigns an owner and acknowledges the report, requesting a reduced reproduction if necessary. The owner reproduces it with the affected revision and pinned toolchain, identifies the trust boundary and supported contracts involved, and assesses severity and affected versions. Keep exploit details and customer data in the private advisory while a fix is developed. Escalate an unattended report to another administrator; prioritize confirmed critical vulnerabilities immediately.

@@ -2,6 +2,13 @@
 
 Date: 2026-12-11. Status: approved 2026-12-12.
 
+Implementation status, 2026-12-12: plan Tasks 2 to 11 are done on branch `feat/hardening-compat`;
+all results so far come from local runs on one Linux amd64 machine. Plan Task 1, the Linux aarch64
+`-H:CFI=HW` spike, has not run: it needs the branch pushed and a workflow dispatched, which the user
+has not yet approved. Until it runs, `cfi-hw` keeps its designed status `required`, but it has never
+been built or run anywhere, and `check.hardening.yml` has never run. `docs/hardening.md` and the
+`proven` field of `tests/hardening/modes.py` record what each mode has actually shown.
+
 This is project 1 of 3. Project 2 (CFI enforced at the border from seam signatures) and project 3
 (hardening Myna's own binaries, crate and documentation) get their own designs. They are out of scope
 here except where named.

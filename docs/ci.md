@@ -12,6 +12,14 @@ Elide, elide-dev/toolchain, Rust, CMake, and workflow linters are pinned in `mis
 
 Before merging an update, run `mise run test`, `mise run lint`, and the container CI jobs. Inspect job annotations as well as conclusions: successful jobs must not retain deprecation warnings.
 
+## Hardening
+
+`check.hardening.yml` runs `mise run test:hardening`, which builds the hardening fixture under every mode in `tests/hardening/modes.py` that applies to the runner and enforces the mode statuses. The push, pull request and merge queue entrypoints call it under the same classification as the native jobs, so documentation-only changes skip it. It is advisory: the required `Gate` does not depend on it, and it is not in the rulesets. Making it required is a separate reviewed PR once it has been stable. It has not run yet.
+
+It has jobs on `ubuntu-24.04`, `ubuntu-24.04-arm` and `macos-15`. The Linux aarch64 job is the one that exercises `-H:CFI=HW`. Before building anything it requires `paca` in the CPU features of `/proc/cpuinfo` and fails if it is missing, because a pointer-authentication test on a CPU without pointer authentication passes vacuously; the suite repeats the check before each pointer-authentication mode. A fourth job, `rust-hardened` on `ubuntu-24.04`, installs the nightly pinned in `tools/rust-nightly.json` with `rust-src` and reruns the suite with `MYNA_RUST_HARDENED=1`; it is also `continue-on-error`.
+
+Each job uploads `build/reports/hardening` as an artifact (`hardening-<runner>`, `hardening-rust-nightly`). Results are not committed. The "Established so far" column of the matrix in [hardening compatibility](hardening.md) is updated by hand from these artifacts and from local runs, and must say which it was.
+
 ## Elide compatibility notes
 
 JVM tests and JaCoCo XML/HTML reports come from `elide test --coverage`. The production-source coverage checker enforces 99% line and 93% branch thresholds and fails on absent or invalid aggregate counters. Declarative Elide thresholds are requested in [runtime#2691](https://github.com/elide-dev/runtime/issues/2691).
