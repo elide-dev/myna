@@ -1,6 +1,6 @@
 # Copyright the Myna contributors.
 # SPDX-License-Identifier: Apache-2.0 OR MIT
-"""Measure actual LLVM applicator execution, independently of JVM/Rust coverage."""
+"""Measure actual myna-llvm execution (apply and verify-hardening), independently of JVM/Rust coverage."""
 import json
 import os
 from pathlib import Path
@@ -19,19 +19,21 @@ for profile in work.glob("*.profraw"):
 os.environ["MYNA_LLVM"] = str(work / "myna-llvm")
 os.environ["LLVM_PROFILE_FILE"] = str(work / "%p.profraw")
 run(work / "myna-llvm-unit")
+import hardening_verify
 import llvm_integration
 from support import main
-try:
-    main(llvm_integration, "llvm-integration")
-except SystemExit as result:
-    if result.code:
-        raise
+for module, report in ((llvm_integration, "llvm-integration"), (hardening_verify, "hardening-verify")):
+    try:
+        main(module, report)
+    except SystemExit as result:
+        if result.code:
+            raise
 profiles = list(work.glob("*.profraw"))
 if not profiles:
     raise AssertionError("No native coverage profiles were produced")
 run(llvm / "llvm-profdata", "merge", "-sparse", *profiles, "-o", work / "merged.profdata")
 args = [work / "myna-llvm", f"-object={work / 'myna-llvm-unit'}",
-        f"-instr-profile={work / 'merged.profdata'}", ROOT / "llvm/main.cpp"]
+        f"-instr-profile={work / 'merged.profdata'}", ROOT / "llvm/main.cpp", ROOT / "llvm/hardening.cpp"]
 result = run(llvm / "llvm-cov", "export", "-format=lcov", *args)
 (ROOT / "build/reports/llvm.lcov").write_text(result.stdout)
 print(run(llvm / "llvm-cov", "report", *args).stdout)

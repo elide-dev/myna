@@ -17,6 +17,10 @@ static void rejects(Error E, StringRef Expected) {
 
 int main() {
   rejects(run(), "input and output must differ");
+  // The subcommand maps MissingMarks to exit 1 without printing it; keep its message meaningful.
+  if (toString(make_error<myna::MissingMarks>()) != "missing required protection marks" ||
+      myna::MissingMarks().convertToErrorCode() != inconvertibleErrorCode())
+    std::abort();
   LLVMContext Ctx;
   auto Set = [&](Attribute A) { return AttributeSet::get(Ctx, {A}); };
   rejects(validateAttributes(Set(Attribute::get(Ctx, Attribute::NoUnwind)), false),
