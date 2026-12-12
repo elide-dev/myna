@@ -23,9 +23,11 @@ public:
 /// Reads every input, writes the manifest when \p ManifestPath is not empty, and checks
 /// \p Require (`cet=shstk+ibt`, `cet=ibt`, `cet=shstk`, `pac-ret`, `bti`, `pac-ret+bti`, or empty
 /// to only report). Returns MissingMarks when a member lacks a required mark; any other error
-/// means an unsupported or malformed input, and then no manifest is written.
+/// means an unsupported or malformed input, and then no manifest is written. Reading one bitcode
+/// module may take at most \p BitcodeTimeoutMs milliseconds; past that the process names the
+/// module on stderr and exits with status 2 (malformed input) without reporting anything.
 llvm::Error verifyHardening(llvm::ArrayRef<std::string> Inputs, llvm::StringRef Require,
-                            llvm::StringRef ManifestPath);
+                            llvm::StringRef ManifestPath, unsigned BitcodeTimeoutMs);
 
 } // namespace myna
 

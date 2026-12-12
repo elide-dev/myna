@@ -28,12 +28,13 @@ public final class Main {
         myna generate INPUT.seam --out DIRECTORY [--target TRIPLE] [--relaxed] [--check] [--jni | --rust-only | --constants-only PACKAGE]
         myna validate INPUT.seam [--target TRIPLE | --targets TRIPLE,...] [--relaxed]
         myna apply --contracts seam.ll --input caller.o --output caller.seam.o [--llvm-tool PATH]
-        myna verify-hardening [--require MARKS] [--manifest PATH] [--llvm-tool PATH] INPUT...
+        myna verify-hardening [--require MARKS] [--manifest PATH] [--bitcode-timeout MS] [--llvm-tool PATH] INPUT...
         myna --help | --version
       apply rewrites LLVM 23 bitcode objects or archive members using myna-llvm.
       verify-hardening checks every member of ELF objects, archives and bitcode for MARKS
       (cet=shstk+ibt, cet=ibt, cet=shstk, pac-ret, bti or pac-ret+bti) using myna-llvm:
-      exit 1 names each member lacking one, exit 2 means unsupported or malformed input.
+      exit 1 names each member lacking one, exit 2 means unsupported or malformed input,
+      including a bitcode module that takes longer than MS to read (default 120000).
       --relaxed omits unapproved optimizer facts; unknown/contradictory contracts still fail.
       --check verifies generated files without modifying them.
       --targets fails unless every listed target shares one ABI fingerprint.
@@ -302,7 +303,7 @@ public final class Main {
         inputs.add(args[i]);
         continue;
       }
-      if (!Set.of("--require", "--manifest", "--llvm-tool").contains(args[i]))
+      if (!Set.of("--require", "--manifest", "--bitcode-timeout", "--llvm-tool").contains(args[i]))
         throw new IllegalArgumentException("unknown verify-hardening option: " + args[i]);
       requireValue(args, i);
       if (options.putIfAbsent(args[i], args[++i]) != null)
@@ -312,7 +313,7 @@ public final class Main {
     var command = new ArrayList<String>();
     command.add(options.getOrDefault("--llvm-tool", "myna-llvm"));
     command.add("verify-hardening");
-    for (String key : List.of("--require", "--manifest")) {
+    for (String key : List.of("--require", "--manifest", "--bitcode-timeout")) {
       if (!options.containsKey(key)) continue;
       command.add(key);
       command.add(options.get(key));

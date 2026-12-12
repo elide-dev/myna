@@ -137,7 +137,7 @@ The Truffle shapes check at run time, with `CompilerDirectives.inCompiledCode()`
 One unmarked member of one archive is enough for the linker to drop a mark from the whole executable, without an error. `myna verify-hardening` checks each library you link, member by member, so a missing mark fails at that library, by name.
 
 ```text
-myna verify-hardening [--require MARKS] [--manifest PATH] [--llvm-tool PATH] INPUT...
+myna verify-hardening [--require MARKS] [--manifest PATH] [--bitcode-timeout MS] [--llvm-tool PATH] INPUT...
 ```
 
 - `MARKS` is one of `cet=shstk+ibt`, `cet=ibt`, `cet=shstk`, `pac-ret`, `bti`, `pac-ret+bti`.
@@ -155,9 +155,10 @@ contains it. It is not a defence against a library crafted to deceive it. Review
 found and fixed several inputs that were reported as marked when the linker or loader would not
 have treated them so, and more may exist. Two limits are known:
 
-- Malformed bitcode can make the pinned LLVM reader run for a very long time. The tool does not
-  time out, so it neither reports such an input as marked nor exits. Run it under the build's own
-  time limit.
+- Malformed bitcode can make the pinned LLVM reader run for a very long time. Each bitcode module
+  gets `--bitcode-timeout` milliseconds (default 120000); past that the tool names the module and
+  exits 2, as for any malformed input, before reporting or writing anything. It never reports such
+  an input as marked. Raise the limit for very large LTO members on a slow builder.
 - As [SECURITY.md](../SECURITY.md) says of all LLVM input, parsing an untrusted object is not a
   resource-exhaustion guarantee. Run it on untrusted inputs in an isolated, resource-limited
   build environment.

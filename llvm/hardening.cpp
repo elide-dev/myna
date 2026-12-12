@@ -7,6 +7,7 @@
 // library's marks are the intersection over its members.
 #include "hardening.h"
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/ScopeExit.h"
 #include "llvm/ADT/SmallString.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/BinaryFormat/ELF.h"
@@ -29,7 +30,13 @@
 #include "llvm/Support/SHA256.h"
 #include "llvm/Support/ToolOutputFile.h"
 #include "llvm/TargetParser/Triple.h"
+#include <chrono>
+#include <condition_variable>
+#include <cstdio>
+#include <mutex>
 #include <set>
+#include <thread>
+#include <unistd.h>
 #include <utility>
 #include <vector>
 
@@ -148,6 +155,74 @@ Error parseBitcode(MemoryBufferRef Buffer, Member &M, std::set<std::string> &Pro
   return Error::success();
 }
 
+// Some malformed modules make LLVM's bitcode reader run for a very long time without failing. The
+// reader cannot be interrupted, so a watchdog thread ends the whole process, with status 2 and the
+// module's name, when one read outlasts its limit. Nothing has been reported or written by then:
+// every input is read before the report and the manifest.
+class BitcodeWatchdog {
+public:
+  explicit BitcodeWatchdog(unsigned LimitMs) : Limit(LimitMs), Thread([this] { watch(); }) {}
+  ~BitcodeWatchdog() {
+    {
+      std::lock_guard<std::mutex> Guard(Lock);
+      Done = true;
+    }
+    Changed.notify_all();
+    Thread.join();
+  }
+  BitcodeWatchdog(const BitcodeWatchdog &) = delete;
+  BitcodeWatchdog &operator=(const BitcodeWatchdog &) = delete;
+
+  void arm(StringRef Name) {
+    {
+      std::lock_guard<std::mutex> Guard(Lock);
+      Current = Name.str();
+      Deadline = std::chrono::steady_clock::now() + Limit;
+      Armed = true;
+    }
+    Changed.notify_all();
+  }
+  void disarm() {
+    {
+      std::lock_guard<std::mutex> Guard(Lock);
+      Armed = false;
+    }
+    Changed.notify_all();
+  }
+
+private:
+  void watch() {
+    std::unique_lock<std::mutex> Guard(Lock);
+    while (!Done) {
+      if (!Armed) {
+        Changed.wait(Guard);
+        continue;
+      }
+      Changed.wait_until(Guard, Deadline);
+      if (Armed && !Done && std::chrono::steady_clock::now() >= Deadline) {
+        // The main thread is inside the reader and writes nothing, so stderr is ours alone.
+        std::fprintf(stderr,
+                     "myna: %s: malformed bitcode: the bitcode reader did not finish within %lld "
+                     "ms\n",
+                     Current.c_str(), static_cast<long long>(Limit.count()));
+        std::fflush(stderr);
+        _exit(2);
+      }
+    }
+  }
+
+  std::chrono::milliseconds Limit;
+  std::mutex Lock;
+  std::condition_variable Changed;
+  std::string Current;
+  std::chrono::steady_clock::time_point Deadline;
+  bool Armed = false;
+  bool Done = false;
+  std::thread Thread; // Last: it starts in the constructor and reads every field above.
+};
+
+BitcodeWatchdog *Watchdog = nullptr;
+
 // LLVM's bitcode reader is not hardened against hostile input: some malformed modules reach a trap
 // or a wild access inside it instead of an error. Inputs here are untrusted, so a crash while
 // reading one is reported as malformed input, naming it, instead of killing the process. Nothing
@@ -155,7 +230,12 @@ Error parseBitcode(MemoryBufferRef Buffer, Member &M, std::set<std::string> &Pro
 Error readBitcode(MemoryBufferRef Buffer, Member &M, std::set<std::string> &Producers) {
   Error Result = Error::success();
   CrashRecoveryContext Recovery;
-  if (Recovery.RunSafely([&] { Result = parseBitcode(Buffer, M, Producers); }))
+  if (Watchdog)
+    Watchdog->arm(Buffer.getBufferIdentifier());
+  bool Finished = Recovery.RunSafely([&] { Result = parseBitcode(Buffer, M, Producers); });
+  if (Watchdog)
+    Watchdog->disarm();
+  if (Finished)
     return Result;
   consumeError(std::move(Result));
   // RetCode is 128 plus the signal number after a crash, or the status of a fatal error in LLVM.
@@ -541,9 +621,15 @@ Error writeManifest(StringRef Path, ArrayRef<Library> Libraries, unsigned Requir
 
 } // namespace
 
-Error verifyHardening(ArrayRef<std::string> Inputs, StringRef Require, StringRef ManifestPath) {
+Error verifyHardening(ArrayRef<std::string> Inputs, StringRef Require, StringRef ManifestPath,
+                      unsigned BitcodeTimeoutMs) {
   // Handlers for readBitcode's recovery; `apply` never installs them.
   CrashRecoveryContext::Enable();
+  if (BitcodeTimeoutMs == 0)
+    return fail("--bitcode-timeout must be at least 1 ms");
+  BitcodeWatchdog Guard(BitcodeTimeoutMs);
+  Watchdog = &Guard;
+  llvm::scope_exit Clear([] { Watchdog = nullptr; });
   unsigned Required = 0;
   if (!Require.empty()) {
     const auto *Found = llvm::find_if(Requirements, [&](auto R) { return Require == R.first; });
