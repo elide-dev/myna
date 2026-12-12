@@ -42,7 +42,7 @@ Each row is one mode on the platforms it applies to. *Status* and *Strongest cla
 | `kcfi` | Linux amd64, Linux aarch64 | advisory | enforcing | Linux amd64, local run 2026-12-12: no claim. Java-to-native shapes run and the forward-edge canary traps; all four native-to-Java shapes fail. Linux aarch64: not yet run. |  |
 | `safe-stack` | Linux amd64 | advisory | compatible | Linux amd64, local run 2026-12-12: the image does not build; the toolchain package has no `libclang_rt.safestack.a`. |  |
 | `shadow-call-stack` | Linux aarch64 | advisory | enforcing | Not yet run. |  |
-| `stack-fortify-relro` | Linux amd64, Linux aarch64 | required | enforcing | Linux amd64, local run 2026-12-12: enforcing; both overrun canaries abort and the executable has `GNU_RELRO` and `BIND_NOW`. Linux aarch64: not yet run. |  |
+| `stack-fortify-relro` | Linux amd64, Linux aarch64 | required | enforcing | Linux amd64, local run 2026-12-12: enforcing; both overrun canaries, called through the generated bindings, abort and the executable has `GNU_RELRO` and `BIND_NOW`. Linux aarch64: not yet run. |  |
 | `cfi-hw` | macOS arm64 | advisory | enforcing | Not yet run. |  |
 
 The options each mode passes. Linker options are compiler-driver arguments, as they appear in `LDFLAGS`. `--require` is the `myna verify-hardening` argument the suite checks the fixture's native objects with.
@@ -71,7 +71,7 @@ The options each mode passes. Linker options are compiler-driver arguments, as t
 
 ### `stack-fortify-relro`
 
-Native side `-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=3`; link with `-Wl,-z,relro -Wl,-z,now`. Enforcing on Linux amd64: every call shape runs; a stack buffer overrun in the C implementation aborts with `stack smashing detected`; a fortified `memcpy` overrun aborts with `buffer overflow detected`; the executable has `GNU_RELRO` and `BIND_NOW`. Both overruns exit 0 under `baseline` (the control).
+Native side `-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=3`; link with `-Wl,-z,relro -Wl,-z,now`. Enforcing on Linux amd64: every call shape runs; a stack buffer overrun in native code called through a generated leaf binding aborts with `stack smashing detected`; a fortified `memcpy` overrun called through a generated transitioning binding aborts with `buffer overflow detected`; the executable has `GNU_RELRO` and `BIND_NOW`. Both overruns are imports of the fixture's seam, implemented in [`tests/hardening/smoke.c`](../tests/hardening/smoke.c), and both return normally under `baseline` (the control).
 
 Pass `-O2` (or higher) in the same `CFLAGS` as `-D_FORTIFY_SOURCE`. Native Image compiles its own small query programs with the `CFLAGS` you give it (as `-H:CCompilerOption`), without optimization and with `-Werror`, and `_FORTIFY_SOURCE` without optimization is a warning, so the image build fails at its first query.
 

@@ -108,10 +108,11 @@ def build(mode, work):
                                 "--target", TARGET).args}
     cc = ("cc", "-O2", "-fPIC", "-Wall", "-Werror", *mode.cflags)
     smoke = work / "smoke.o"
-    commands["cc smoke.c"] = run(*cc, "-c", FIXTURE / "smoke.c", "-o", smoke).args
+    commands["cc smoke.c"] = run(*cc, "-I", generated, "-c", FIXTURE / "smoke.c", "-o", smoke).args
     impl = work / "impl.o"
     commands["cc impl.c"] = run(*cc, "-Wmissing-prototypes", "-I", generated, "-c", FIXTURE / "impl.c", "-o", impl).args
     # The canaries go into both links: the image calls them, and the FFM binding resolves every import.
+    # So do the overruns in smoke.o, which the image links directly (see `link`).
     canary = work / "canary.o"
     commands["cc canary.c"] = run(*cc, "-Wmissing-prototypes", "-I", generated, "-c", FIXTURE / "canary.c",
                                   "-o", canary).args
@@ -121,7 +122,7 @@ def build(mode, work):
                                               "-c", FIXTURE / "impl.c", "-o", shared).args
     library = work / ("libhardening.dylib" if sys.platform == "darwin" else "libhardening.so")
     linked = run("cc", "-dynamiclib" if sys.platform == "darwin" else "-shared", *mode.ldflags, shared, canary,
-                 "-o", library)
+                 smoke, "-o", library)
     commands["cc -shared"] = linked.args
     (report / "shared-link.log").write_text(linked.stdout + linked.stderr)
     jars = truffle_jars()
@@ -745,6 +746,9 @@ class RustSwitchTests(unittest.TestCase):
 
 
 OVERRUNS = {"stack-overrun": "stack smashing detected", "memcpy-overrun": "buffer overflow detected"}
+# Each overrun (smoke.c) is an import of hardening.seam: its symbol and its generated binding method.
+OVERRUN_IMPORTS = {"stack-overrun": ("smoke_stack_overrun", "stackOverrun"),
+                   "memcpy-overrun": ("smoke_memcpy_overrun", "memcpyOverrun")}
 _images = {}
 _controls = {}
 
@@ -825,6 +829,24 @@ class ShapeTableTests(unittest.TestCase):
         self.assertEqual(list(SHAPES), ["leaf", "transition", "callback", "export", "ownership", "cell-leaf",
                                         "cell-transition", "truffle-upcall", "ffm-downcall", "ffm-upcall"])
         self.assertEqual(set(SHAPES.values()), {"42"})
+
+    def test_overruns_are_called_through_generated_bindings(self):
+        """`stack-fortify-relro` is enforcing only with Myna's code in the path: each overrun canary is
+        an import of hardening.seam, called through its generated binding, not a hand-written
+        @CFunction."""
+        with tempfile.TemporaryDirectory(prefix="myna-hardening-") as scratch:
+            run(BINARY, "generate", FIXTURE / "hardening.seam", "--out", scratch, "--target", modes.AMD64)
+            seam = json.loads((Path(scratch) / "seam.json").read_text())
+        imports = {function["symbolName"]: function for function in seam["functions"]
+                   if function["direction"] == "IMPORT"}
+        main_source = (FIXTURE / "HardeningMain.java").read_text()
+        smoke_source = (FIXTURE / "SmokeMain.java").read_text()
+        for check, (symbol, method) in OVERRUN_IMPORTS.items():
+            with self.subTest(check):
+                self.assertTrue(symbol in imports, f"{symbol} is not an import of hardening.seam")
+                self.assertIn(check, OVERRUNS)
+                self.assertNotIn(f'@CFunction("{symbol}")', smoke_source + main_source)
+                self.assertRegex(main_source, rf'case "{check}" ->[^;]*HardeningApi\.{method}\(')
 
 
 class AddressTakenTests(unittest.TestCase):

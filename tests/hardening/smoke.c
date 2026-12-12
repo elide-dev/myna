@@ -1,9 +1,12 @@
 // Copyright the Myna contributors.
 // SPDX-License-Identifier: Apache-2.0 OR MIT
-// Native side of the hardening smoke image. Built with each mode's CFLAGS and linked into the image.
-// The two overruns are canaries for the stack protector and _FORTIFY_SOURCE: each is sized so that,
-// built without those flags, it lands in slack the C library or the frame leaves unused and the call
-// returns normally (the baseline control). Built with them, the protection must abort the process.
+// Native side of the hardening smoke image. Built with each mode's CFLAGS and linked into the image
+// and the FFM library. smoke_answer is called through a hand-written @CFunction (SmokeMain). The two
+// overruns are imports of hardening.seam, called through the generated bindings, and canaries for the
+// stack protector and _FORTIFY_SOURCE: each is sized so that, built without those flags, it lands in
+// slack the C library or the frame leaves unused and the call returns normally (the baseline
+// control). Built with them, the protection must abort the process.
+#include "seam.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -15,7 +18,7 @@ static void (*volatile smoke_sink)(char *) = smoke_touch;
 
 // A 16-byte buffer in a frame that also calls out keeps 8 bytes of alignment slack below the return
 // address; the stack protector puts its guard exactly there. `extra` bytes past the end hit it.
-__attribute__((noinline)) int smoke_stack_overrun(int extra) {
+__attribute__((noinline)) int32_t smoke_stack_overrun(int32_t extra) {
   char buffer[16];
   volatile char *cursor = buffer;
   for (int i = 0; i < 16 + extra; i++) {
@@ -27,7 +30,7 @@ __attribute__((noinline)) int smoke_stack_overrun(int extra) {
 
 // glibc's malloc(16) has 24 usable bytes, so an 8-byte overrun stays inside the chunk; the
 // fortified memcpy compares the copy with the 16 bytes requested and must abort first.
-__attribute__((noinline)) int smoke_memcpy_overrun(int extra) {
+__attribute__((noinline)) int32_t smoke_memcpy_overrun(int32_t extra) {
   char source[32];
   memset(source, 'B', sizeof source);
   char *target = malloc(16);

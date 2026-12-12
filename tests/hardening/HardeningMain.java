@@ -20,8 +20,9 @@ import org.graalvm.word.WordFactory;
 /**
  * The hardening call-shape image. One argument names a shape; the image prints {@code <shape>=42}
  * and exits 0, or fails. Each shape that calls back into Java counts its calls, so a native side
- * that computed the answer without the call cannot pass. The smoke checks of {@link SmokeMain}
- * keep their names. The {@code rust-callback} shape hands a Rust callback (callback.rs, linked only
+ * that computed the answer without the call cannot pass. The {@code smoke} check of {@link
+ * SmokeMain} and the {@code stack-overrun} and {@code memcpy-overrun} canaries, which call smoke.c
+ * through the generated bindings, keep their names. The {@code rust-callback} shape hands a Rust callback (callback.rs, linked only
  * under the opt-in nightly profile) to the same import as {@code callback}.
  */
 public final class HardeningMain {
@@ -104,9 +105,22 @@ public final class HardeningMain {
     if (args[0].startsWith("canary-") && canary(args)) return;
     if (args.length != 1) throw new IllegalArgumentException("usage: <shape>");
     String shape = args[0];
-    if (shape.equals("smoke") || shape.endsWith("-overrun")) {
+    if (shape.equals("smoke")) {
       SmokeMain.main(args);
       return;
+    }
+    // The overrun canaries of stack-fortify-relro, through the generated bindings (smoke.c). Each
+    // prints survived only if the overrun went undetected.
+    switch (shape) {
+      case "stack-overrun" -> {
+        System.out.println("stack-overrun=survived " + HardeningApi.stackOverrun(8));
+        return;
+      }
+      case "memcpy-overrun" -> {
+        System.out.println("memcpy-overrun=survived " + HardeningApi.memcpyOverrun(8));
+        return;
+      }
+      default -> {}
     }
     long value =
         switch (shape) {
