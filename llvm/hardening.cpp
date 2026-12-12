@@ -159,6 +159,10 @@ Error parseBitcode(MemoryBufferRef Buffer, Member &M, std::set<std::string> &Pro
 // reader cannot be interrupted, so a watchdog thread ends the whole process, with status 2 and the
 // module's name, when one read outlasts its limit. Nothing has been reported or written by then:
 // every input is read before the report and the manifest.
+#ifdef MYNA_LLVM_COVERAGE
+// The profile runtime's writer; a C-linkage declaration names the same function in any namespace.
+extern "C" int __llvm_profile_write_file(void);
+#endif
 class BitcodeWatchdog {
 public:
   explicit BitcodeWatchdog(unsigned LimitMs) : Limit(LimitMs), Thread([this] { watch(); }) {}
@@ -206,6 +210,10 @@ private:
                      "ms\n",
                      Current.c_str(), static_cast<long long>(Limit.count()));
         std::fflush(stderr);
+#ifdef MYNA_LLVM_COVERAGE
+        // _exit skips the profile runtime's exit hook; keep this path in the coverage report.
+        __llvm_profile_write_file();
+#endif
         _exit(2);
       }
     }
@@ -620,6 +628,13 @@ Error writeManifest(StringRef Path, ArrayRef<Library> Libraries, unsigned Requir
 }
 
 } // namespace
+
+void runUnderBitcodeLimit(unsigned LimitMs, StringRef Name, function_ref<void()> Work) {
+  BitcodeWatchdog Guard(LimitMs);
+  Guard.arm(Name);
+  Work();
+  Guard.disarm();
+}
 
 Error verifyHardening(ArrayRef<std::string> Inputs, StringRef Require, StringRef ManifestPath,
                       unsigned BitcodeTimeoutMs) {

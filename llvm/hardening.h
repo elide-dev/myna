@@ -5,6 +5,7 @@
 #define MYNA_LLVM_HARDENING_H
 
 #include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/STLFunctionalExtras.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/Error.h"
 #include <string>
@@ -28,6 +29,10 @@ public:
 /// module on stderr and exits with status 2 (malformed input) without reporting anything.
 llvm::Error verifyHardening(llvm::ArrayRef<std::string> Inputs, llvm::StringRef Require,
                             llvm::StringRef ManifestPath, unsigned BitcodeTimeoutMs);
+
+/// Runs \p Work as verifyHardening runs one bitcode read: if it outlasts \p LimitMs, the process
+/// names \p Name on stderr and exits with status 2. Exposed for tests of the limit itself.
+void runUnderBitcodeLimit(unsigned LimitMs, llvm::StringRef Name, llvm::function_ref<void()> Work);
 
 } // namespace myna
 
