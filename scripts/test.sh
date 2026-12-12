@@ -7,6 +7,7 @@ mise run check:style
 mise run check:java
 mise run check:native
 python3 -m unittest discover -s tests -p test_build_policy.py
+python3 -m unittest discover -s tests -p test_generated_code_rules.py
 mise run test:rust
 mise run test:cpp
 mise run test:rust-coverage
