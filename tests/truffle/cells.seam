@@ -118,6 +118,12 @@ import addressOfWide symbol=cells_address_of_wide return=u64 error=no_failure no
   param bytes type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract align=64@explicit_contract truffle_buffer=true@explicit_contract
   param count type=u64
 end
+# A non-borrow, non-truffle_buffer byte pointer with an over-page align fact: a C string the callee
+# NUL-scans (no length argument). An empty buffer must reach the callee as a real zeroed dummy at
+# the fact's alignment, not the dangling address 8192 itself (myna#186).
+import strlenAligned symbol=cells_strlen_aligned return=u64 error=no_failure nounwind=true@explicit_contract
+  param text type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract align=8192@explicit_contract
+end
 borrow hold bytes length=count lifetime=call
 import hold symbol=cells_hold return=u64 error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
   param bytes type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
