@@ -53,9 +53,9 @@ MODES = (
     # turns the stack protector on unless told otherwise, so the overrun canaries say so explicitly.
     Mode("baseline", PLATFORMS, ("-H:CFI=NONE",), ("-fno-stack-protector", "-U_FORTIFY_SOURCE", "-D_FORTIFY_SOURCE=0"),
          (), (), "required", "compatible", None, None,
-         proven=(f"Linux amd64 and Linux aarch64, {CI}: compatible; every canary reaches `hijacked` (the "
-                 "control). macOS arm64: every shape runs; the overrun controls were still stack-protected by "
-                 "Darwin's default, now turned off explicitly, not yet rerun.")),
+         proven=(f"Linux amd64, Linux aarch64 and macOS arm64, {CI}: compatible; every shape runs and every "
+                 "canary and overrun control reaches `hijacked` or returns normally (the control). On macOS this "
+                 "needs the explicit flags: Darwin's default stack protector stopped the first run's control.")),
     Mode("cfi-hw", (LINUX_AARCH64,), ("-H:CFI=HW",), ("-mbranch-protection=pac-ret",), (),
          ("-Zbranch-protection=pac-ret",), "required", "enforcing", None, "pac-ret",
          proven=(f"Linux aarch64, {CI}: enforcing. Every call shape runs, no function saves a return address "
@@ -98,8 +98,9 @@ MODES = (
     # shadow stack or sets x18 (only Android, Fuchsia and the kernel do), so this row records what happens.
     Mode("shadow-call-stack", (LINUX_AARCH64,), ("-H:CFI=NONE",), ("-ffixed-x18", "-fsanitize=shadow-call-stack"),
          (), (), "advisory", "enforcing", None, None,
-         proven=(f"Linux aarch64, {CI}: the fixture did not compile without `-ffixed-x18`, now passed; not yet "
-                 "rerun.")),
+         proven=(f"Linux aarch64, {CI}: the image does not build. Native Image compiles its query programs with "
+                 "these CFLAGS and runs them; they report nothing (`Missing CAP cache value`), consistent with no "
+                 "shadow call stack being set up in Linux userspace.")),
     # _FORTIFY_SOURCE needs optimization. CFLAGS also reach Native Image's own query compilation, which
     # passes no -O and builds with -Werror, so without -O2 here the image build fails at its first query.
     Mode("stack-fortify-relro", LINUX, ("-H:CFI=NONE",),

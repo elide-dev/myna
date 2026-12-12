@@ -32,7 +32,7 @@ Each row is one mode on the platforms it applies to. *Status* and *Strongest cla
 
 | Mode | Platform | Status | Strongest claim it can earn | Established so far | Issue |
 | --- | --- | --- | --- | --- | --- |
-| `baseline` | Linux amd64, Linux aarch64, macOS arm64 | required | compatible | Linux amd64 and Linux aarch64, CI, PR #250 (2026-12-12): compatible; every canary reaches `hijacked` (the control). macOS arm64: every shape runs; the overrun controls were still stack-protected by Darwin's default, now turned off explicitly, not yet rerun. |  |
+| `baseline` | Linux amd64, Linux aarch64, macOS arm64 | required | compatible | Linux amd64, Linux aarch64 and macOS arm64, CI, PR #250 (2026-12-12): compatible; every shape runs and every canary and overrun control reaches `hijacked` or returns normally (the control). On macOS this needs the explicit flags: Darwin's default stack protector stopped the first run's control. |  |
 | `cfi-hw` | Linux aarch64 | required | enforcing | Linux aarch64, CI, PR #250 (2026-12-12): enforcing. Every call shape runs, no function saves a return address without signing it, the fixture objects carry `pac-ret`, and both return canaries (native and Java frame) die with SIGILL on authentication. The opt-in nightly Rust archive, cross-compiled on amd64, has `pac-ret` on 67 of 67 members. |  |
 | `cfi-hw-bti` | Linux aarch64 | advisory | enforcing | Linux aarch64, CI, PR #250 (2026-12-12): compatible. Every shape runs and both return canaries trap, but the forward-edge canary is not stopped: the executable carries no BTI property, because objects not built by Myna lack it, so the kernel does not guard its pages. |  |
 | `cfi-sw-nonative` | Linux amd64 | required | compatible | Linux amd64, CI, PR #250 (2026-12-12) and local: compatible. The forward-edge canary is not stopped: the executable carries no CET property note. The opt-in nightly Rust callback links and runs. |  |
@@ -41,7 +41,7 @@ Each row is one mode on the platforms it applies to. *Status* and *Strongest cla
 | `cfi-sw` | Linux aarch64 | advisory | enforcing | Linux aarch64, CI, PR #250 (2026-12-12): the image does not build; Native Image rejects `SW` on aarch64. |  |
 | `kcfi` | Linux amd64, Linux aarch64 | advisory | enforcing | Linux amd64 and Linux aarch64, CI, PR #250 (2026-12-12): no claim. Java-to-native shapes run and the forward-edge canary traps; all four native-to-Java shapes fail (elide-dev/graal#347). The opt-in nightly Rust callback links and runs on amd64. |  |
 | `safe-stack` | Linux amd64 | advisory | compatible | Linux amd64, CI, PR #250 (2026-12-12) and local: the image does not build; the toolchain package has no `libclang_rt.safestack.a` (elide-dev/toolchain#77). |  |
-| `shadow-call-stack` | Linux aarch64 | advisory | enforcing | Linux aarch64, CI, PR #250 (2026-12-12): the fixture did not compile without `-ffixed-x18`, now passed; not yet rerun. |  |
+| `shadow-call-stack` | Linux aarch64 | advisory | enforcing | Linux aarch64, CI, PR #250 (2026-12-12): the image does not build. Native Image compiles its query programs with these CFLAGS and runs them; they report nothing (`Missing CAP cache value`), consistent with no shadow call stack being set up in Linux userspace. |  |
 | `stack-fortify-relro` | Linux amd64, Linux aarch64 | required | enforcing | Linux amd64 and Linux aarch64, CI, PR #250 (2026-12-12): enforcing; both overrun canaries, called through the generated bindings, abort and the executable has `GNU_RELRO` and `BIND_NOW`. |  |
 | `cfi-hw` | macOS arm64 | advisory | enforcing | macOS arm64, CI, PR #250 (2026-12-12): compatible. Every shape runs and every return is signed, but neither return canary is stopped, so authentication is not enforced for this plain arm64 (not arm64e) process. |  |
 
@@ -120,7 +120,7 @@ These are advisory. Their first CI run (PR #250, `ubuntu-24.04-arm`) showed:
 
 - `cfi-hw-bti` (`-H:CFI=HW` with `-mbranch-protection=standard`) is compatible. Return signing holds as in `cfi-hw`, but the forward-edge canary is not stopped: the executable carries no BTI property, because objects not built by Myna lack it, so the kernel does not guard its pages.
 - `cfi-sw-nonative` and `cfi-sw` do not build: Native Image rejects both CFI modes on aarch64.
-- `shadow-call-stack` (`-ffixed-x18 -fsanitize=shadow-call-stack`) did not compile, because clang requires `x18` reserved; the flag is now passed and the row awaits a rerun. Nothing in Linux userspace allocates a shadow call stack or sets `x18` (Android, Fuchsia and the kernel do), so expect this row to record that.
+- `shadow-call-stack` (`-ffixed-x18 -fsanitize=shadow-call-stack`; clang requires `x18` reserved) does not build an image. Native Image compiles its query programs with the consumer's CFLAGS and runs them to read C constants, and built this way they report nothing (`Missing CAP cache value for: ...CLOCK_MONOTONIC`). That is consistent with Linux userspace having no runtime that allocates a shadow call stack and sets `x18` (Android, Fuchsia and the kernel do). It is not a Myna limit.
 
 ### LLVM type-based CFI
 
