@@ -934,6 +934,95 @@ class SoftwareCfiTests(unittest.TestCase):
         enforce(mode, False, f"every shape traps at startup with SIGTRAP and prints nothing ({mode.issue})")
 
 
+class CanaryHelperFormatTests(unittest.TestCase):
+    """The canary helpers over canary.c compiled for each platform's object format, without building an
+    image. Mach-O prefixes C symbols with `_` and leaves a call to a local function in an object as a
+    relocation, so the call to hijacked() is not annotated `<hijacked>` there. Cross compilation needs
+    no SDK: these stand-in system headers declare only what canary.c uses."""
+    HEADERS = {
+        "stdio.h": "typedef struct FILE FILE;\nextern FILE *stderr;\nint fprintf(FILE *, const char *, ...);\n"
+                   "int fflush(FILE *);\n",
+        "inttypes.h": "#include <stdint.h>\n#define PRIxPTR \"lx\"\n",
+        "unistd.h": "#include <stddef.h>\n#define STDOUT_FILENO 1\nlong write(int, const void *, size_t);\n"
+                    "__attribute__((noreturn)) void _exit(int);\n",
+        "link.h": "#include <stddef.h>\n#include <stdint.h>\n#define PT_LOAD 1\n#define PF_X 1\n#define ElfW(type) Elf64_##type\n"
+                  "typedef struct { uint32_t p_type, p_flags; uint64_t p_offset, p_vaddr, p_paddr, p_filesz, p_memsz,"
+                  " p_align; } Elf64_Phdr;\nstruct dl_phdr_info { uint64_t dlpi_addr; const char *dlpi_name;"
+                  " const Elf64_Phdr *dlpi_phdr; uint16_t dlpi_phnum; };\n"
+                  "int dl_iterate_phdr(int (*)(struct dl_phdr_info *, size_t, void *), void *);\n",
+        "mach-o/loader.h": "#include <stdint.h>\nstruct mach_header_64 { uint32_t magic; };\n",
+        "mach-o/dyld.h": "#include <stdint.h>\nstruct mach_header;\nconst struct mach_header *_dyld_get_image_header(uint32_t);\n"
+                         "intptr_t _dyld_get_image_vmaddr_slide(uint32_t);\n",
+        "mach-o/getsect.h": "#include <stdint.h>\nstruct mach_header_64;\n"
+                            "uint8_t *getsegmentdata(const struct mach_header_64 *, const char *, unsigned long *);\n",
+    }
+    # (clang target, seam target): Linux amd64, Linux aarch64, macOS arm64.
+    TARGETS = (("x86_64-linux-gnu", modes.AMD64), ("aarch64-linux-gnu", modes.LINUX_AARCH64),
+               ("arm64-apple-macos11", modes.MACOS_ARM64))
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory(prefix="myna-hardening-")
+        self.addCleanup(scratch.cleanup)
+        self.work = Path(scratch.name)
+        for name, text in self.HEADERS.items():
+            (self.work / "include" / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.work / "include" / name).write_text(text)
+        for patch in (mock.patch.object(HERE, "REPORTS", self.work / "reports"),
+                      mock.patch.object(HERE, "WORK", self.work / "modes")):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def canary(self, clang_target, seam_target):
+        """canary.c built for `clang_target` as a synthetic mode's canary.o; returns (mode, object)."""
+        mode = modes.Mode(name=f"format-{seam_target}", platforms=(seam_target,), native_image=(), cflags=(),
+                          ldflags=(), rustflags=(), status="advisory", claim="compatible", issue=None, marks=None)
+        generated = self.work / "generated" / seam_target
+        run(BINARY, "generate", FIXTURE / "hardening.seam", "--out", generated, "--target", seam_target)
+        obj = WORK / mode.name / "canary.o"
+        obj.parent.mkdir(parents=True)
+        run(LLVM / "clang", f"--target={clang_target}", "-O2", "-fPIC", "-Wall", "-Werror", "-Wmissing-prototypes",
+            "-nostdlibinc", "-I", self.work / "include", "-I", generated, "-c", FIXTURE / "canary.c", "-o", obj)
+        return mode, obj
+
+    def test_forward_offset_in_every_object_format(self):
+        for clang_target, seam_target in self.TARGETS:
+            with self.subTest(clang_target):
+                mode, obj = self.canary(clang_target, seam_target)
+                self.assertIn("file format mach-o arm64" if seam_target == modes.MACOS_ARM64 else "file format elf64",
+                              run(LLVM / "llvm-objdump", "--file-headers", obj, ok=False).stdout)
+                offset = forward_offset(mode)
+                listing = symbol_listing(obj, "canary_forward_target")
+                at = {address - listing[0][0]: text for address, text in listing}
+                self.assertRegex(at[offset], r"^(callq?|bl) ", listing)
+                self.assertTrue(calls_function(at[offset], "hijacked"), at[offset])
+                self.assertGreater(offset, 0)
+                self.assertEqual(json.loads((evidence(mode) / "results.json").read_text())["canary_forward_offset"],
+                                 offset)
+                # The other helpers name C functions the same way on every format.
+                self.assertTrue(any(re.match(r"blr|callq?\s+\*", text)
+                                    for _, text in symbol_listing(obj, "canary_forward_edge")))
+                self.assertEqual(len(image_functions(obj, ("canary_forward_target",))), 1)
+
+    def test_call_sites_in_a_linked_macho_image(self):
+        """`java_frame` finds the return sites of calls to a function by name; in a linked Mach-O image
+        the names are the `_`-prefixed symbols `llvm-nm` lists and `llvm-objdump` annotates calls with."""
+        source = self.work / "calls.c"
+        source.write_text("__attribute__((noinline)) long callee(long x) { return x * 3; }\n"
+                          "__attribute__((noinline)) long caller(long x) { return callee(x) + callee(x + 1); }\n"
+                          "long start(long x) { return caller(x); }\n")
+        app = self.work / "calls"
+        run(LLVM / "clang", "--target=arm64-apple-macos11", "-O1", "-fuse-ld=lld", "-nostdlib", "-Wl,-e,_start",
+            source, "-o", app)
+        self.assertIn("file format mach-o arm64", run(LLVM / "llvm-objdump", "--file-headers", app, ok=False).stdout)
+        callee, caller = image_symbol(app, "callee"), image_symbol(app, "caller")
+        self.assertEqual((callee, caller), ("_callee", "_caller"))
+        listing = symbol_listing(app, caller)
+        sites = return_sites(listing, callee)
+        self.assertEqual(len(sites), 2, listing)
+        calls = [address for address, text in listing if calls_function(text, "callee")]
+        self.assertEqual(sites, [address + 4 for address in calls])
+
+
 class HostRowStatusTests(unittest.TestCase):
     """The software-CFI tests apply the status of the row for the host they run on. Simulated: `image`
     returns another platform's row and `execute` and `run` return fixed outcomes, so no image is
@@ -1077,18 +1166,58 @@ def canaries_for(mode):
     return names
 
 
+MACH_O_MAGIC = (b"\xcf\xfa\xed\xfe", b"\xfe\xed\xfa\xcf")
+# `llvm-objdump --reloc` prints each relocation under its instruction: address, type, target.
+RELOCATION = re.compile(r"\s+([0-9a-f]+):\s+([A-Z][A-Z0-9_]*)\s+(\S+)")
+
+
+def defined_symbol(binary, name):
+    """The symbol `binary` defines for `name`: the name itself, or on Mach-O, where C names carry a
+    leading underscore, `_name` when `name` is not defined as given. Raises if neither is."""
+    listing = run(LLVM / "llvm-nm", "--defined-only", binary, ok=False).stdout
+    defined = {fields[-1] for fields in map(str.split, listing.splitlines()) if len(fields) == 3}
+    with open(binary, "rb") as file:
+        mach_o = file.read(4) in MACH_O_MAGIC
+    for candidate in (name, *(["_" + name] if mach_o else [])):
+        if candidate in defined:
+            return candidate
+    raise AssertionError(f"{binary}: no function {name}")
+
+
 def symbol_listing(binary, name):
-    """`llvm-objdump` of one function, with addresses: (address, instruction) pairs."""
-    listing = run(LLVM / "llvm-objdump", "--disassemble", "--no-show-raw-insn", f"--disassemble-symbols={name}",
-                  binary).stdout
+    """`llvm-objdump` of one function, with addresses: (address, instruction) pairs. `name` is a C name
+    or a symbol (see `defined_symbol`). An instruction a relocation applies to gets the relocation
+    appended as `[TYPE target]`: in a Mach-O object, a call even to a local function is left to a
+    relocation, and `llvm-objdump` annotates the instruction with the caller itself."""
+    name = defined_symbol(binary, name)
+    listing = run(LLVM / "llvm-objdump", "--disassemble", "--reloc", "--no-show-raw-insn",
+                  f"--disassemble-symbols={name}", binary).stdout
     lines = []
     for line in listing.split(f"<{name}>:", 1)[1].splitlines():
+        if found := RELOCATION.fullmatch(line):
+            if lines and lines[-1][0] <= int(found.group(1), 16):
+                lines[-1] = (lines[-1][0], f"{lines[-1][1]} [{found.group(2)} {found.group(3)}]")
+            continue
         found = re.match(r"\s*([0-9a-f]+):\s+(.*)", line)
         if found:
             lines.append((int(found.group(1), 16), " ".join(found.group(2).split())))
     if not lines:
         raise AssertionError(f"{binary}: no machine code for {name}")
     return lines
+
+
+def calls_function(text, name):
+    """Whether instruction `text` of `symbol_listing` calls or jumps to the C function `name`: as
+    annotated (`<name>`, `<_name>` in a linked Mach-O image) or through a relocation (an object)."""
+    target = re.escape(name.removeprefix("_"))
+    return bool(re.match(r"(callq?|jmpq?|bl|b)\b", text)
+                and re.search(rf"<_?{target}>|\[\w+ _?{target}(?:[+-]0x[0-9a-f]+)?\]", text))
+
+
+def return_sites(listing, callee):
+    """The return addresses of the calls to `callee` in `listing`: the address after each call."""
+    return [listing[i + 1][0] for i, (_, text) in enumerate(listing[:-1])
+            if CALL.match(text) and calls_function(text, callee)]
 
 
 def image_symbol(app, fragment):
@@ -1178,8 +1307,7 @@ def java_frame(mode, app):
     listing = symbol_listing(app, caller)
     (directory / "canaryJavaCaller.disassembly.txt").write_text(
         "\n".join(f"{address:x}: {text}" for address, text in listing) + "\n")
-    sites = [listing[i + 1][0] for i, (_, text) in enumerate(listing[:-1])
-             if CALL.match(text) and f"<{callee}>" in text]
+    sites = return_sites(listing, callee)
     if not sites:
         raise AssertionError(f"{caller} does not call {callee}: it was inlined; see {directory}")
     found = {"slot_offset": offset, "return_sites": [hex(site) for site in sites], "method": callee,
@@ -1193,8 +1321,7 @@ def forward_offset(mode):
     the mode's own canary.o, so every mode's landing pads and preambles are accounted for."""
     listing = symbol_listing(WORK / mode.name / "canary.o", "canary_forward_target")
     start = listing[0][0]
-    calls = [address - start for address, text in listing
-             if re.match(r"(callq?|jmpq?|bl|b)\b", text) and "<hijacked>" in text]
+    calls = [address - start for address, text in listing if calls_function(text, "hijacked")]
     if len(calls) != 1 or calls[0] <= 0:
         raise AssertionError(f"canary_forward_target must call hijacked once, past its entry: {listing}")
     record(mode, "canary_forward_offset", calls[0])
