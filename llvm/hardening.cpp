@@ -19,6 +19,7 @@
 #include "llvm/Object/Archive.h"
 #include "llvm/Object/ELFObjectFile.h"
 #include "llvm/Support/AArch64AttributeParser.h"
+#include "llvm/Support/CrashRecoveryContext.h"
 #include "llvm/Support/Endian.h"
 #include "llvm/Support/FileSystem.h"
 #include "llvm/Support/JSON.h"
@@ -98,7 +99,7 @@ const char *aarch64Name(unsigned Marks) {
 unsigned applicable(const Triple &T) { return T.isX86() ? CET : T.isAArch64() ? AARCH64 : 0; }
 
 // Bitcode carries the protection as module flags; LTO code generation turns them into the note.
-Error readBitcode(MemoryBufferRef Buffer, Member &M, std::set<std::string> &Producers) {
+Error parseBitcode(MemoryBufferRef Buffer, Member &M, std::set<std::string> &Producers) {
   auto Modules = getBitcodeModuleList(Buffer);
   if (!Modules)
     return Modules.takeError();
@@ -126,8 +127,14 @@ Error readBitcode(MemoryBufferRef Buffer, Member &M, std::set<std::string> &Prod
                               std::make_pair("cf-protection-return", SHSTK),
                               std::make_pair("branch-target-enforcement", BTI),
                               std::make_pair("sign-return-address", PAC)}) {
-      auto *Value = mdconst::extract_or_null<ConstantInt>(IR.getModuleFlag(Flag));
-      if (Value && !Value->isZero())
+      Metadata *Value = IR.getModuleFlag(Flag);
+      if (!Value)
+        continue;
+      // Code generation reads these flags as integers; any other value is no flag it understands.
+      auto *Integer = mdconst::dyn_extract<ConstantInt>(Value);
+      if (!Integer)
+        return fail(Twine("module flag '") + Flag + "' is not an integer");
+      if (!Integer->isZero())
         Found |= Mark;
     }
     Marks &= Found & Architecture;
@@ -139,6 +146,23 @@ Error readBitcode(MemoryBufferRef Buffer, Member &M, std::set<std::string> &Prod
   }
   M.Marks = Marks;
   return Error::success();
+}
+
+// LLVM's bitcode reader is not hardened against hostile input: some malformed modules reach a trap
+// or a wild access inside it instead of an error. Inputs here are untrusted, so a crash while
+// reading one is reported as malformed input, naming it, instead of killing the process. Nothing
+// is read after a crash: the error ends the run before any report or manifest is written.
+Error readBitcode(MemoryBufferRef Buffer, Member &M, std::set<std::string> &Producers) {
+  Error Result = Error::success();
+  CrashRecoveryContext Recovery;
+  if (Recovery.RunSafely([&] { Result = parseBitcode(Buffer, M, Producers); }))
+    return Result;
+  consumeError(std::move(Result));
+  // RetCode is 128 plus the signal number after a crash, or the status of a fatal error in LLVM.
+  int Code = Recovery.RetCode;
+  std::string Cause =
+      Code > 128 ? "signal " + std::to_string(Code - 128) : "status " + std::to_string(Code);
+  return fail("the bitcode reader crashed (" + Cause + ")");
 }
 
 // The alignment of GNU property notes and of the properties in them: 8 on ELF64, 4 on ELF32 x86,
@@ -518,6 +542,8 @@ Error writeManifest(StringRef Path, ArrayRef<Library> Libraries, unsigned Requir
 } // namespace
 
 Error verifyHardening(ArrayRef<std::string> Inputs, StringRef Require, StringRef ManifestPath) {
+  // Handlers for readBitcode's recovery; `apply` never installs them.
+  CrashRecoveryContext::Enable();
   unsigned Required = 0;
   if (!Require.empty()) {
     const auto *Found = llvm::find_if(Requirements, [&](auto R) { return Require == R.first; });

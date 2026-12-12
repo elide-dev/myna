@@ -496,4 +496,44 @@ class CliTest {
     assertTrue(apply.out().contains("err --contracts"), apply.out());
     assertEquals("myna: LLVM contract application failed\n", apply.err());
   }
+
+  @Test
+  void verifyHardeningReportsAHelperDeathAsMalformedInput() throws IOException {
+    org.junit.jupiter.api.Assumptions.assumeTrue(Files.isExecutable(Path.of("/bin/sh")));
+    // A stand-in for a helper that crashes on hostile input: it dies by SIGILL after reporting.
+    Path tool = temp.resolve("dying-tool");
+    Files.writeString(tool, "#!/bin/sh\necho \"lib.a: partial\"\nkill -ILL $$\n");
+    assertTrue(tool.toFile().setExecutable(true));
+    Result verify = run("verify-hardening", "--llvm-tool", tool.toString(), "lib.a");
+    assertEquals(2, verify.code());
+    assertEquals("lib.a: partial\n", verify.out());
+    assertEquals(
+        "myna: verify-hardening helper "
+            + tool
+            + " ended with status 132 (killed by signal 4); the inputs are treated as malformed\n",
+        verify.err());
+    // Any status outside the helper's contract is malformed input, never a pass or a missing mark.
+    var out = new PrintStream(new ByteArrayOutputStream());
+    var err = new ByteArrayOutputStream();
+    for (int code : new int[] {3, 127, 255, -1}) {
+      Main.CommandRunner runner = (command, stream, errors) -> code;
+      assertEquals(
+          2, Main.run(new String[] {"verify-hardening", "a.o"}, out, new PrintStream(err), runner));
+    }
+    assertTrue(
+        err.toString().contains("myna-llvm ended with status 3; the inputs"), err.toString());
+    // apply keeps the helper's status as it is.
+    Result apply =
+        run(
+            "apply",
+            "--contracts",
+            "seam.ll",
+            "--input",
+            "in.o",
+            "--output",
+            "out.o",
+            "--llvm-tool",
+            tool.toString());
+    assertEquals(132, apply.code());
+  }
 }

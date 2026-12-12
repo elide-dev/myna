@@ -152,14 +152,14 @@ class VerifyHardeningTests(unittest.TestCase):
         self.assertEqual(f"myna: {pac}(pac.bc): missing bti\n",
                          self.verify("--require", "pac-ret+bti", pac).stderr)
 
-    def assemble(self, name, triple, *flags):
-        """Bitcode assembled by llvm-as from a module with `triple` and the integer module `flags`."""
+    def assemble(self, name, triple, *flags, behavior=8):
+        """Bitcode assembled by llvm-as from a module with `triple` and the module `flags`."""
         source = self.work / (name + ".ll")
         header = f'target triple = "{triple}"\n' if triple is not None else ""
         operands = ", ".join(f"!{i}" for i in range(len(flags)))
         source.write_text(header + "define i32 @twice(i32 %x) {\n  %r = shl i32 %x, 1\n  ret i32 %r\n}\n"
                           + (f"!llvm.module.flags = !{{{operands}}}\n" if flags else "")
-                          + "".join(f'!{i} = !{{i32 8, !"{flag}", {value}}}\n' for i, (flag, value) in enumerate(flags)))
+                          + "".join(f'!{i} = !{{i32 {behavior}, !"{flag}", {value}}}\n' for i, (flag, value) in enumerate(flags)))
         output = self.work / name
         run(llvm("llvm-as"), source, "-o", output)
         return output
@@ -208,6 +208,62 @@ class VerifyHardeningTests(unittest.TestCase):
         self.assertIn(f"{library}: cet=none aarch64=none members=1 unmarked=1", result.stdout)
         (entry,) = self.manifest(manifest)
         self.assertEqual([{"member": "plain.o", "missing": ["ibt", "shstk"]}], entry["unmarked"])
+
+    def test_non_integer_module_flag_is_malformed(self):
+        # Code generation reads these flags as integers; a value of another kind is not a mark, and
+        # once read through an unchecked cast it passed as one. The behavior is `error` (1), as the
+        # verifier accepts any value for it.
+        for value in ("float 1.0", "double 1.0", '!"full"', "!{i32 1}", "ptr null"):
+            with self.subTest(value):
+                path = self.assemble("float.bc", "x86_64-unknown-linux-gnu", ("cf-protection-return", "i32 1"),
+                                     ("cf-protection-branch", value), behavior=1)
+                for args in (("--require", "cet=ibt"), ()):
+                    result = self.verify(*args, path)
+                    self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+                    self.assertEqual(f"myna: {path}(float.bc): malformed bitcode: module flag 'cf-protection-branch' "
+                                     "is not an integer\n", result.stderr)
+                    self.assertEqual("", result.stdout)
+
+    def test_bitcode_reader_crash_is_malformed_input(self):
+        # LLVM's bitcode reader traps on some malformed modules instead of returning an error. This
+        # one-byte patch, found by mutating this exact module, crashes it (SIGILL in
+        # BitcodeReader::globalCleanup). The module is compiled from a fixed relative path, so the
+        # pinned compiler gives the same bytes on every host.
+        source = self.work / "crash/source.c"
+        source.parent.mkdir()
+        source.write_text(SOURCE)
+        run(llvm("clang"), "--target=x86_64-linux-gnu", "-O1", "-flto=thin", "-c", "source.c", "-o", "good.bc",
+            cwd=source.parent)
+        good = (source.parent / "good.bc").read_bytes()
+        offset, before, after = CRASHING_PATCH
+        self.assertEqual(
+            (len(good), good[offset]), (CRASHING_SIZE, before),
+            "the pinned compiler's bitcode changed, so the recorded crashing patch no longer applies; find a new "
+            "one-byte patch that makes the release myna-llvm die by signal and update CRASHING_PATCH")
+        crashing = self.write("crash.bc", good[:offset] + bytes([after]) + good[offset + 1:])
+        fat = self.cc("fat.o", "-flto=thin", "-ffat-lto-objects", "-fcf-protection=full")
+        embedded = self.work / "crashfat.o"
+        run(llvm("llvm-objcopy"), "--update-section", f".llvm.lto={crashing}", fat, embedded)
+        marked = self.cc("marked.o", "-fcf-protection=full")
+        # Without a symbol table: building one reads the bitcode, and llvm-ar crashes on it too.
+        library = self.work / "libcrash.a"
+        run(llvm("llvm-ar"), "rcS", library, marked, crashing)
+        crashed = ("the pinned LLVM's bitcode reader no longer crashes on the recorded patch, so this test no "
+                   "longer covers a crash; find a new crashing patch and update CRASHING_PATCH")
+        for path, prefix in ((crashing, f"{crashing}(crash.bc): malformed bitcode: "),
+                             (library, f"{library}(crash.bc): malformed bitcode: "),
+                             (embedded, f"{embedded}(crashfat.o): malformed object: embedded bitcode: ")):
+            with self.subTest(path.name):
+                manifest = self.work / "crash.json"
+                result = self.verify("--require", "cet=ibt", "--manifest", manifest, marked, path)
+                self.assertEqual(2, result.returncode, f"exit {result.returncode}: {result.stdout}{result.stderr}")
+                self.assertIn("the bitcode reader crashed (signal", result.stderr, crashed)
+                self.assertRegex(result.stderr, rf"^myna: {re.escape(prefix)}the bitcode reader crashed "
+                                                r"\(signal (4|5|6|7|11)\)\n$")
+                self.assertEqual("", result.stdout)
+                self.assertFalse(manifest.exists())
+                # The helper itself, without the myna front end, keeps the contract too.
+                self.assertEqual(2, run(HELPER, "verify-hardening", path, ok=False).returncode)
 
     def test_macho_thin_archive_and_empty_archive_exit_two(self):
         macho = self.cc("macho.o", target="arm64-apple-macos")
@@ -632,6 +688,10 @@ SECTIONS {
                 self.assertUnmarked(self.write(name + ".zero", bytes(image)), "cet=shstk+ibt", "ibt, shstk")
 
 
+# test_bitcode_reader_crash_is_malformed_input: the size of the module the pinned clang compiles from
+# SOURCE, and a one-byte patch (offset, byte before, byte after) that crashes the pinned bitcode reader.
+CRASHING_SIZE = 3520
+CRASHING_PATCH = (1042, 0x14, 0x15)
 PT_LOAD = 1
 PT_GNU_PROPERTY = 0x6474e553
 PHDR = {"type": (0, "<I"), "offset": (8, "<Q"), "vaddr": (16, "<Q"), "filesz": (32, "<Q"), "memsz": (40, "<Q"),

@@ -289,7 +289,8 @@ public final class Main {
   /**
    * Forwards to {@code myna-llvm verify-hardening}, which prints one {@code myna:
    * <input>(<member>): missing <mark>} line per offending member on stderr and whose exit code (0,
-   * 1 for a missing mark, 2 for unsupported input) is the command's.
+   * 1 for a missing mark, 2 for unsupported or malformed input) is the command's. A helper that
+   * dies by signal or ends with any other status exits 2.
    */
   private static int verifyHardening(
       String[] args, PrintStream out, PrintStream err, CommandRunner runner)
@@ -319,7 +320,18 @@ public final class Main {
     // Inputs follow "--" so a file name never parses as a helper option.
     command.add("--");
     command.addAll(inputs);
-    return runner.run(List.copyOf(command), out, err);
+    int code = runner.run(List.copyOf(command), out, err);
+    if (code >= 0 && code <= 2) return code;
+    // The helper recovers from a crash of LLVM's bitcode reader itself; anything that still kills
+    // it, or any status outside its contract, is input it could not read: never a pass.
+    err.println(
+        "myna: verify-hardening helper "
+            + command.get(0)
+            + " ended with status "
+            + code
+            + (code > 128 && code < 160 ? " (killed by signal " + (code - 128) + ")" : "")
+            + "; the inputs are treated as malformed");
+    return 2;
   }
 
   private static int execute(List<String> command, PrintStream out, PrintStream err)
