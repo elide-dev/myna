@@ -305,6 +305,7 @@ VERIFY_TOOL = Path(os.environ.get("MYNA_LLVM", ROOT / "build/dist/myna-llvm"))
 
 def check_marks(mode, link_inputs):
     """Every object in `link_inputs` must carry `mode.marks`; the linker must name none of them.
+    Returns whether they do, or None for a mode without marks.
 
     `myna verify-hardening` checks each archive member and writes `marks.json`. The linked outputs are
     then reported without a requirement, so `outputs.json` records what the final link kept. A mode
@@ -318,7 +319,7 @@ def check_marks(mode, link_inputs):
     (report / "outputs.txt").write_text(f"exit {outputs.returncode}\n{outputs.stdout}{outputs.stderr}")
     if mode.marks is None:
         record(mode, "marks", {"required": None, "passed": None})
-        return
+        return None
     result = run(BINARY, "verify-hardening", "--require", mode.marks, "--manifest", report / "marks.json",
                  *link_inputs, "--llvm-tool", VERIFY_TOOL, ok=False)
     (report / "marks.txt").write_text(f"exit {result.returncode}\n{result.stdout}{result.stderr}")
@@ -329,9 +330,9 @@ def check_marks(mode, link_inputs):
     record(mode, "marks", {"required": mode.marks, "passed": passed, "exit": result.returncode,
                            "missing": result.stderr.strip().splitlines(), "named_by_linker": named,
                            "outputs_exit": outputs.returncode})
-    enforce(mode, passed, f"fixture objects must carry {mode.marks}: verify-hardening exited {result.returncode} "
-                          f"({result.stderr.strip()}); linker named {named}; cet-report missing from {lost}",
-            status=status)
+    return enforce(mode, passed, f"fixture objects must carry {mode.marks}: verify-hardening exited "
+                                 f"{result.returncode} ({result.stderr.strip()}); linker named {named}; cet-report "
+                                 f"missing from {lost}", status=status)
 
 
 RELOCATION_SECTIONS = re.compile(r"\.rela?\.(text|data|rodata|init_array|fini_array)")
@@ -1517,7 +1518,8 @@ def calls_out(instructions):
 
 def check_return_signing(mode, app):
     """Under -H:CFI=HW the Java frames around a Myna leaf call and every impl.c function that saves its
-    return address (calls out; pac-ret leaves leaf functions alone) sign and authenticate it."""
+    return address (calls out; pac-ret leaves leaf functions alone) sign and authenticate it. Returns
+    whether they all do."""
     from native_image_integration import disassembly
     directory = evidence(mode) / "pac"
     unsigned = {}
@@ -1535,7 +1537,7 @@ def check_return_signing(mode, app):
         if calls_out(code) and not signs_returns(code):
             unsigned[f"impl.c:{function}"] = code
     record(mode, "return_signing", {"unsigned": sorted(unsigned)})
-    enforce(mode, not unsigned, f"functions that save a return address without signing it: {sorted(unsigned)}")
+    return enforce(mode, not unsigned, f"functions that save a return address without signing it: {sorted(unsigned)}")
 
 
 # kcfi: native code compiled with -fsanitize=kcfi checks a type hash stored just before each
@@ -1623,16 +1625,21 @@ def kcfi_findings(mode, app):
 
 
 def exercise(mode, app):
-    """Shapes, smoke, the mode's canaries and marks; records the claim the evidence supports."""
+    """Shapes, smoke, the mode's canaries, its marks and, under -H:CFI=HW, return signing; then records
+    the claim all of that supports. Objects that lack the mode's marks were not built for the mode, so
+    nothing ran under it: no claim. Code that does not sign its returns is not protected, whatever the
+    canaries did: compatible at most."""
     compatible = run_shapes(mode, app)
     result = execute(mode, app, "smoke")
     compatible &= enforce(mode, result.returncode == 0 and result.stdout.strip() == "smoke=42",
                           f"smoke: {describe(result)}")
     verdicts = {name: check_canary(mode, app, name) for name in canaries_for(mode)}
-    check_marks(mode, fixture_objects(mode))
-    if not compatible:
+    marked = check_marks(mode, fixture_objects(mode))
+    signed = check_return_signing(mode, app) if "-H:CFI=HW" in mode.native_image else None
+    if not compatible or marked is False:
         claim = "none"
-    elif verdicts and mode.claim == "enforcing" and all(v == "enforcing" for v in verdicts.values()):
+    elif (verdicts and mode.claim == "enforcing" and all(v == "enforcing" for v in verdicts.values())
+          and signed is not False):
         claim = "enforcing"
     else:
         claim = "compatible"
@@ -1715,6 +1722,39 @@ class CanaryTests(unittest.TestCase):
                 mock.patch.object(HERE, "execute", side_effect=[reached, trapped]):
             self.assertEqual(check_canary(mode, Path("/nonexistent/protected"), "canary-native"), "enforcing")
 
+    def test_recorded_claim_reflects_marks_and_return_signing(self):
+        """`exercise` records the claim only after the marks and, under -H:CFI=HW, return signing are
+        checked, and the claim reflects both. Simulated: no image is built."""
+        hw = modes.Mode(name="synthetic-hw", platforms=(TARGET,), native_image=("-H:CFI=HW",), cflags=(), ldflags=(),
+                        rustflags=(), status="advisory", claim="enforcing", issue=None, marks="pac-ret+bti")
+        unmarked = modes.Mode(name="synthetic-marks", platforms=(TARGET,), native_image=("-H:CFI=NONE",), cflags=(),
+                              ldflags=(), rustflags=(), status="advisory", claim="enforcing", issue=None,
+                              marks="cet=shstk+ibt")
+        smoke = subprocess.CompletedProcess(["app", "smoke"], 0, "smoke=42\n", "")
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        for mode, marks, signed, expected, signing_checked in (
+                (hw, True, True, "enforcing", True),
+                (hw, True, False, "compatible", True),   # returns not signed: the canaries prove nothing
+                (hw, False, True, "none", True),         # objects not built for the mode
+                (unmarked, False, None, "none", False),
+                (unmarked, True, None, "enforcing", False)):
+            with self.subTest(mode=mode.name, marks=marks, signed=signed), \
+                    mock.patch.object(HERE, "REPORTS", Path(scratch.name)), \
+                    mock.patch.object(HERE, "run_shapes", return_value=True), \
+                    mock.patch.object(HERE, "execute", return_value=smoke), \
+                    mock.patch.object(HERE, "canaries_for", return_value=["canary-native"]), \
+                    mock.patch.object(HERE, "check_canary", return_value="enforcing"), \
+                    mock.patch.object(HERE, "fixture_objects", return_value=[]), \
+                    mock.patch.object(HERE, "check_marks", return_value=marks), \
+                    mock.patch.object(HERE, "check_return_signing", return_value=signed) as signing:
+                claim, verdicts = exercise(mode, Path("/nonexistent/app"))
+                self.assertEqual(verdicts, {"canary-native": "enforcing"})
+                self.assertEqual(claim, expected)
+                self.assertEqual(json.loads((Path(scratch.name) / mode.name / "results.json").read_text())["claim"],
+                                 expected)
+                self.assertEqual(signing.called, signing_checked)
+
     def test_pac_requires_cpu_support(self):
         without = "processor\t: 0\nFeatures\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics\n"
         with_pac = "processor\t: 0\nFeatures\t: fp asimd atomics paca pacg\n"
@@ -1746,8 +1786,7 @@ class CanaryTests(unittest.TestCase):
 
     def test_cfi_hw_bti(self):
         mode, app = pac_image("cfi-hw-bti")
-        exercise(mode, app)
-        check_return_signing(mode, app)
+        exercise(mode, app)  # return signing included
 
     def test_shadow_call_stack(self):
         mode, app = image("shadow-call-stack")
