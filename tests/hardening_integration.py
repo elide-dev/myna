@@ -13,6 +13,7 @@ import re
 import shlex
 import shutil
 import signal
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -122,16 +123,39 @@ def build(mode, work):
                    classpath=[TRUFFLE_JAR, *jars.values()], options=("-processorpath", str(jars["truffle-dsl-processor"])))
     flags = native_image_build.native_flags({"CFLAGS": shlex.join(mode.cflags), "LDFLAGS": shlex.join(mode.ldflags)})
     image = work / "hardening-app"
-    result = native_image("-O1", "--macro:truffle-svm", "--enable-native-access=ALL-UNNAMED",
-                          "--module-path", os.pathsep.join(str(jars[name]) for name in TRUFFLE_MODULES),
-                          "-cp", os.pathsep.join(map(str, [classes, TRUFFLE_JAR])),
-                          "--features=fixture.hardening.HardeningApiForeignFeature",
-                          "--initialize-at-build-time=" + ",".join(f"fixture.hardening.{name}" for name in BUILD_TIME),
-                          # Tracing logs each native tool's command line and output, the final link's
-                          # warnings included (-z cet-report): Native Image shows neither otherwise.
-                          "-H:+UnlockExperimentalVMOptions", "-H:+TraceNativeToolUsage", *mode.native_image, *flags,
-                          f"-H:NativeLinkerOption={smoke}", f"-H:CLibraryPath={work}", "-H:-UnlockExperimentalVMOptions",
-                          "fixture.hardening.HardeningMain", "-o", image, timeout=1800, ok=False)
+
+    def link(rust_inputs):
+        return native_image("-O1", "--macro:truffle-svm", "--enable-native-access=ALL-UNNAMED",
+                            "--module-path", os.pathsep.join(str(jars[name]) for name in TRUFFLE_MODULES),
+                            "-cp", os.pathsep.join(map(str, [classes, TRUFFLE_JAR])),
+                            "--features=fixture.hardening.HardeningApiForeignFeature",
+                            "--initialize-at-build-time=" + ",".join(f"fixture.hardening.{name}" for name in BUILD_TIME),
+                            # Tracing logs each native tool's command line and output, the final link's
+                            # warnings included (-z cet-report): Native Image shows neither otherwise.
+                            "-H:+UnlockExperimentalVMOptions", "-H:+TraceNativeToolUsage", *mode.native_image, *flags,
+                            f"-H:NativeLinkerOption={smoke}",
+                            *(f"-H:NativeLinkerOption={item}" for item in rust_inputs),
+                            f"-H:CLibraryPath={work}", "-H:-UnlockExperimentalVMOptions",
+                            "fixture.hardening.HardeningMain", "-o", image, timeout=1800, ok=False)
+
+    def rust_absent():
+        stub = work / "rust-absent.o"
+        commands["cc rust_absent.c"] = run(*cc, "-Wmissing-prototypes", "-c", FIXTURE / "rust_absent.c", "-o", stub).args
+        return [stub]
+
+    rust = build_rust(mode, work, generated)
+    result = link(rust_link_inputs(rust) if rust else rust_absent())
+    if rust and result.returncode:
+        # Rust is advisory: an image that does not link with it is recorded, then built without it
+        # so the mode's own checks still run.
+        (report / "native-image-rust.log").write_text(result.stdout + result.stderr)
+        rust_result(mode, "linked", False)
+        enforce(mode, False, f"image did not link with the Rust callback (exit {result.returncode}); see "
+                             f"{report / 'native-image-rust.log'}", status="advisory")
+        _rust.pop(mode.name, None)
+        result = link(rust_absent())
+    elif rust:
+        rust_result(mode, "linked", True)
     (report / "native-image.log").write_text(result.stdout + result.stderr)
     commands["native-image"] = result.args
     record(mode, "commands", {step: list(map(str, args)) for step, args in commands.items()})
@@ -194,7 +218,8 @@ def fixture_objects(mode):
     image links, and the impl.c object the FFM shared library is linked from. Myna generates no C
     for this seam (no `seam-jni.c`); its `seam.h` is compiled into each of these through impl.c."""
     work = WORK / mode.name
-    return [work / "smoke.o", work / "libhardeningfixture.a", work / "impl-ffm.o"]
+    stub = [work / "rust-absent.o"] if (work / "rust-absent.o").exists() else []
+    return [work / "smoke.o", work / "libhardeningfixture.a", work / "impl-ffm.o", *stub]
 
 
 def link_outputs(mode):
@@ -305,7 +330,8 @@ def check_landing_pads(mode, image):
     """Under the software modes every address-taken function in the fixture's objects, and every
     export a callback literal points at (an SVM entry point in the image), must start with `endbr64`."""
     work = WORK / mode.name
-    objects = {obj: address_taken_functions(obj) for obj in (work / "smoke.o", work / "impl.o", work / "impl-ffm.o")}
+    stub = [work / "rust-absent.o"] if (work / "rust-absent.o").exists() else []
+    objects = {obj: address_taken_functions(obj) for obj in (work / "smoke.o", work / "impl.o", work / "impl-ffm.o", *stub)}
     seam = json.loads((work / "generated/seam.json").read_text())
     objects[image] = sorted(function["symbolName"] for function in seam["functions"]
                             if function["direction"] == "EXPORT" and function.get("callback"))
@@ -338,6 +364,206 @@ def describe(result):
     if result.returncode < 0:
         return f"killed by {signal.Signals(-result.returncode).name}"
     return f"exit {result.returncode}"
+
+
+# Opt-in nightly Rust (MYNA_RUST_HARDENED=1): callback.rs, built with a mode's Rust flags and the
+# standard library rebuilt with them, linked into that mode's image and called across the border.
+# Results are advisory; the nightly's alignment with tools/rust-nightly.json is not.
+RUST_MODES = ("cfi-sw-nonative", "cfi-hw", "kcfi")
+RUST_HARDENED = ROOT / "scripts/rust-hardened.sh"
+RUST_SYMBOLS = ("hardening_rust_reduce", "hardening_rust_reducer", "hardening_rust_calls")
+# Build caches live outside the source tree; the target directory is per mode and target, since
+# each mode's flags rebuild the standard library.
+RUST_CACHE = (Path("/build/caches/myna/hardening-rust") if Path("/build/caches").is_dir()
+              else ROOT / "build/hardening-rust")
+RUST_NOT_ENABLED = "Rust hardening not enabled (set MYNA_RUST_HARDENED=1)"
+_rust = {}
+_rustc = []
+
+
+def rust_enabled():
+    return os.environ.get("MYNA_RUST_HARDENED") == "1"
+
+
+def rust_aligned():
+    """`rustc -vV` of the pinned nightly; raises, whatever the mode's status, if it is not the pin."""
+    if not _rustc:
+        result = run("sh", RUST_HARDENED, "rustc", "-vV", ok=False)
+        if result.returncode:
+            raise AssertionError(f"MYNA_RUST_HARDENED=1 but rustc is not tools/rust-nightly.json's nightly "
+                                 f"(exit {result.returncode}): {result.stderr.strip()}")
+        _rustc.append(result.stdout)
+    return _rustc[0]
+
+
+def rust_result(mode, key, value):
+    """Set one key of the mode's `rust` record."""
+    path = evidence(mode) / "results.json"
+    current = json.loads(path.read_text()).get("rust") if path.exists() else None
+    record(mode, "rust", {**(current if isinstance(current, dict) else {}), key: value})
+
+
+def rust_manifest(directory):
+    """A cargo project for callback.rs: a static library, panic=abort like the rebuilt std."""
+    directory.mkdir(parents=True, exist_ok=True)
+    manifest = directory / "Cargo.toml"
+    manifest.write_text(f"""[package]
+name = "hardening_callback"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "{FIXTURE / 'callback.rs'}"
+crate-type = ["staticlib"]
+
+[profile.release]
+panic = "abort"
+
+[workspace]
+""")
+    return manifest
+
+
+def build_rust(mode, work, generated, target=TARGET):
+    """Build callback.rs for `mode` on the pinned nightly; returns its archive and the system libraries
+    it needs, or None. Without the switch, or for a mode with no Rust profile, Rust is recorded as
+    `not built` with a notice, never as passing. A failed Rust build is an advisory failure."""
+    reason = None
+    if not rust_enabled():
+        reason = RUST_NOT_ENABLED
+    elif mode.name not in RUST_MODES or not mode.rustflags:
+        reason = f"no Rust profile for {mode.name} (Rust runs under {', '.join(RUST_MODES)})"
+    if reason:
+        record(mode, "rust", "not built")
+        record(mode, "rust_notice", reason)
+        print(f"hardening: {mode.name}: Rust not built: {reason}", file=sys.stderr, flush=True)
+        return None
+    version = rust_aligned()
+    report = evidence(mode)
+    target_dir = RUST_CACHE / f"{mode.name}-{target}"
+    libraries = target_dir / "native-static-libs.txt"
+    # kcfi needs panic=abort on the command line; the profile and the rebuilt std abort anyway.
+    rustflags = (*mode.rustflags, "-Cpanic=abort")
+    command = ["sh", str(RUST_HARDENED), "cargo", "rustc", "--lib", "--release",
+               "--manifest-path", str(rust_manifest(work / "rust")), "--target", target,
+               "-Zbuild-std=std,panic_abort", "--target-dir", str(target_dir),
+               "--", f"--print=native-static-libs={libraries}"]
+    env = dict(os.environ, RUSTFLAGS=shlex.join(rustflags), MYNA_HARDENING_SEAM=str(generated))
+    for key in ("CARGO_ENCODED_RUSTFLAGS", "CARGO_BUILD_RUSTFLAGS", "RUSTC", "RUSTC_WRAPPER"):
+        env.pop(key, None)
+    result = subprocess.run(command, cwd=ROOT, env=env, text=True, capture_output=True, timeout=1800)
+    (report / "rust-build.log").write_text(f"RUSTFLAGS={env['RUSTFLAGS']}\n$ {shlex.join(command)}\n"
+                                           f"exit {result.returncode}\n{result.stdout}{result.stderr}")
+    if "rust-hardened: " in result.stderr:  # the script's own alignment refusal, never advisory
+        raise AssertionError(f"rustc changed during the run: {result.stderr.strip()}")
+    archive = target_dir / target / "release/libhardening_callback.a"
+    built = result.returncode == 0 and archive.is_file() and libraries.is_file()
+    fields = dict(line.split(": ", 1) for line in version.splitlines() if ": " in line)
+    record(mode, "rust", {"built": built, "target": target, "rustc": version.splitlines()[0],
+                          "commit": fields.get("commit-hash"), "llvm": fields.get("LLVM version"),
+                          "rustflags": list(rustflags), "build_std": "std,panic_abort",
+                          "archive": str(archive), "sha256": sha256_file(archive) if built else None,
+                          "native_static_libs": libraries.read_text().split() if built else None})
+    if not enforce(mode, built, f"Rust callback build exited {result.returncode}; see {report / 'rust-build.log'}",
+                   status="advisory"):
+        return None
+    (report / "rust-callback.disassembly.txt").write_text(
+        run(LLVM / "llvm-objdump", "--disassemble", "--no-show-raw-insn",
+            "--disassemble-symbols=" + ",".join(RUST_SYMBOLS), archive).stdout)
+    _rust[mode.name] = {"archive": archive, "libraries": libraries.read_text().split()}
+    return _rust[mode.name]
+
+
+def rust_link_inputs(rust):
+    return [rust["archive"], *rust["libraries"]]
+
+
+def check_rust_marks(mode, archive):
+    """`verify-hardening` over the whole Rust archive, rebuilt standard library included: required
+    marks when the mode has them, a report otherwise. Advisory: unmarked members are recorded."""
+    report = evidence(mode)
+    require = ("--require", mode.marks) if mode.marks else ()
+    result = run(BINARY, "verify-hardening", *require, "--manifest", report / "rust-marks.json", archive,
+                 "--llvm-tool", VERIFY_TOOL, ok=False)
+    (report / "rust-marks.txt").write_text(f"exit {result.returncode}\n{result.stdout}{result.stderr}")
+    library = json.loads((report / "rust-marks.json").read_text())["libraries"][0]
+    required = set(mode.marks.removeprefix("cet=").split("+")) if mode.marks else set()
+    found = {"required": mode.marks, "exit": result.returncode, "marks": library["marks"],
+             "members": library["members"], "unmarked": library["unmarked"],
+             "missing_required": [entry for entry in library["unmarked"] if required & set(entry["missing"])],
+             "producers": library.get("producers", [])}
+    rust_result(mode, "marks", found)
+    enforce(mode, result.returncode == 0,
+            f"Rust archive ({library['members']} members) must carry {mode.marks or 'no required marks'}: "
+            f"verify-hardening exited {result.returncode}: {result.stderr.strip()[-2000:]}", status="advisory")
+    return found
+
+
+def check_rust(mode, app):
+    """The Rust callback under `mode`: it runs across the border exactly once, its archive carries the
+    mode's marks, and under CET its entry is a landing pad. Every outcome is advisory."""
+    rust = _rust.get(mode.name)
+    if rust is None:
+        return enforce(mode, False, "Rust callback is not linked into this image", status="advisory")
+    result = execute(mode, app, "rust-callback")
+    printed = result.stdout.strip()
+    ran = result.returncode == 0 and printed == "rust-callback=42"
+    rust_result(mode, "callback", {"ran": ran, "outcome": describe(result), "stdout": printed,
+                                   "stderr": result.stderr.strip()[-2000:]})
+    enforce(mode, ran, f"Rust callback shape: {describe(result)}, printed {printed!r}", status="advisory")
+    check_rust_marks(mode, rust["archive"])
+    # Native Image strips the executable (objcopy --strip-all) and these are not dynamic symbols, so
+    # the entries are read from the archive the linker copies them from.
+    entries = entry_instructions(rust["archive"], list(RUST_SYMBOLS))
+    rust_result(mode, "entry", {"archive": entries, "image": "stripped by Native Image; read from the archive"})
+    if "-Zcf-protection=full" in mode.rustflags:
+        missing = [name for name, first in entries.items() if first != "endbr64"]
+        enforce(mode, not missing, f"Rust functions without endbr64: {missing}", status="advisory")
+    if "-Zsanitizer=kcfi" in mode.rustflags:
+        symbols = run(LLVM / "llvm-nm", "--defined-only", rust["archive"], ok=False).stdout
+        rust_result(mode, "kcfi_preambles", sorted(name for name in RUST_SYMBOLS if f" __cfi_{name}\n" in symbols))
+    cet = json.loads((evidence(mode) / "results.json").read_text()).get("cet_report", {})
+    rust_result(mode, "named_by_linker", sorted({name for output in cet.values() for name in output["others"]
+                                                if name.startswith(str(rust["archive"]))}))
+    return ran
+
+
+class RustProfileTests(unittest.TestCase):
+    """The opt-in nightly Rust profile. Without the switch every mode records Rust as `not built`."""
+
+    def setUp(self):
+        if not rust_enabled():
+            print(f"hardening: {RUST_NOT_ENABLED}; Rust parts of every mode are recorded as not built",
+                  file=sys.stderr, flush=True)
+            self.skipTest(RUST_NOT_ENABLED)
+
+    def test_rust_toolchain_matches_the_pin(self):
+        pin = json.loads((ROOT / "tools/rust-nightly.json").read_text())
+        fields = dict(line.split(": ", 1) for line in rust_aligned().splitlines() if ": " in line)
+        self.assertEqual((fields["commit-hash"], fields["LLVM version"]), (pin["commit"], pin["llvm"]))
+
+    def test_rust_callback_under_hardened_modes(self):
+        for name in RUST_MODES:
+            with self.subTest(mode=name):
+                mode, app = image(name)
+                check_rust(mode, app)
+                self.assertIsInstance(json.loads((evidence(mode) / "results.json").read_text())["rust"], dict)
+
+    def test_rust_aarch64_marks_cross_compiled(self):
+        """Linux aarch64 modes cannot run here; their Rust archive's marks are still checked statically."""
+        if TARGET == modes.LINUX_AARCH64:
+            self.skipTest("aarch64 host: test_rust_callback_under_hardened_modes runs cfi-hw natively")
+        mode = modes.find("cfi-hw", modes.LINUX_AARCH64)
+        work = WORK / f"{mode.name}-rust-{modes.LINUX_AARCH64}"
+        shutil.rmtree(work, ignore_errors=True)
+        shutil.rmtree(evidence(mode), ignore_errors=True)
+        generated = work / "generated"
+        run(BINARY, "generate", FIXTURE / "hardening.seam", "--out", generated, "--target", modes.LINUX_AARCH64)
+        rust = build_rust(mode, work, generated, target=modes.LINUX_AARCH64)
+        rust_result(mode, "static_only", f"built on {TARGET}; the image needs an aarch64 host")
+        if rust:
+            check_rust_marks(mode, rust["archive"])
 
 
 class ModeTableTests(unittest.TestCase):
@@ -408,6 +634,41 @@ class StatusRuleTests(unittest.TestCase):
         self.assertEqual(self.results(mode)["build"], {"exit": 0})
         self.assertEqual(self.results(mode)["claim"], "compatible")
         self.assertEqual(self.results(mode)["status"], "required")
+
+
+class RustSwitchTests(unittest.TestCase):
+    """The Rust switch without building an image: off records `not built`; on with the wrong rustc
+    fails hard, even for an advisory mode."""
+    setUp = StatusRuleTests.setUp
+    results = StatusRuleTests.results
+
+    def advisory_rust_mode(self):
+        return modes.Mode(name="kcfi", platforms=(TARGET,), native_image=("-H:CFI=NONE",), cflags=(), ldflags=(),
+                          rustflags=("-Zsanitizer=kcfi",), status="advisory", claim="enforcing", issue=None, marks=None)
+
+    def test_without_the_switch_rust_is_not_built(self):
+        mode = self.advisory_rust_mode()
+        with mock.patch.dict(os.environ), mock.patch.object(HERE, "_rustc", []):
+            os.environ.pop("MYNA_RUST_HARDENED", None)
+            self.assertIsNone(build_rust(mode, self.reports / "work", self.reports / "generated"))
+        results = self.results(mode)
+        self.assertEqual(results["rust"], "not built")
+        self.assertEqual(results["rust_notice"], RUST_NOT_ENABLED)
+        self.assertNotIn("checks", results)  # nothing recorded as passing
+
+    def test_switch_with_mismatched_rustc_fails_before_compiling(self):
+        tools = self.reports / "tools"
+        tools.mkdir()
+        (tools / "rustc").write_text("#!/bin/sh\necho 'commit-hash: 0123456789abcdef0123456789abcdef01234567'\n")
+        (tools / "rustc").chmod(0o755)
+        mode = self.advisory_rust_mode()
+        pin = json.loads((ROOT / "tools/rust-nightly.json").read_text())["commit"]
+        with mock.patch.dict(os.environ, MYNA_RUST_HARDENED="1", PATH=f"{tools}{os.pathsep}{os.environ['PATH']}"), \
+                mock.patch.object(HERE, "_rustc", []):
+            with self.assertRaisesRegex(AssertionError,
+                                        f"expected {pin}, found 0123456789abcdef0123456789abcdef01234567"):
+                build_rust(mode, self.reports / "work", self.reports / "generated")
+        self.assertFalse((self.reports / "work").exists(), "compiled although rustc does not match the pin")
 
 
 OVERRUNS = {"stack-overrun": "stack smashing detected", "memcpy-overrun": "buffer overflow detected"}

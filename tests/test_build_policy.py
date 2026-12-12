@@ -6,6 +6,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -103,6 +104,73 @@ class BuildPolicyTest(unittest.TestCase):
                     self.assertEqual(member.mode, 0o755 if member.isdir() else 0o644)
             (root / "include/myna/values.h").write_text("changed ABI")
             self.assertNotEqual(hashlib.sha256(first).digest(), hashlib.sha256(package()).digest())
+
+
+class RustNightlyPinTest(unittest.TestCase):
+    """The opt-in hardened Rust profile: one nightly pin, checked before anything compiles."""
+    PIN = ROOT / "tools/rust-nightly.json"
+    SCRIPT = ROOT / "scripts/rust-hardened.sh"
+    OTHER = "0123456789abcdef0123456789abcdef01234567"
+
+    def pin(self):
+        return json.loads(self.PIN.read_text())
+
+    def test_rust_nightly_pin_shape(self):
+        pin = self.pin()
+        self.assertEqual(set(pin), {"channel", "release", "commit", "llvm", "source"})
+        self.assertRegex(pin["channel"], r"^nightly-\d{4}-\d{2}-\d{2}$")
+        self.assertRegex(pin["release"], r"^\d+\.\d+\.\d+-nightly$")
+        self.assertRegex(pin["commit"], r"^[0-9a-f]{40}$")
+        self.assertRegex(pin["llvm"], r"^\d+\.\d+\.\d+$")
+        self.assertTrue(pin["source"].strip())
+        # One pin: the other nightly-only tasks (Miri, cargo-fuzz) use the same channel.
+        for script in ("scripts/rust-fuzz.sh", "scripts/rust-miri.sh"):
+            self.assertIn(f"RUSTUP_TOOLCHAIN={pin['channel']}\n", (ROOT / script).read_text(), script)
+        # Nightly is opt-in: the default toolchain stays the pinned beta.
+        self.assertNotIn("nightly", tomllib.loads((ROOT / "mise.toml").read_text())["tools"]["rust"])
+
+    def test_rust_nightly_llvm_major_matches_pinned_llvm(self):
+        # AGENTS.md: Rust bitcode stays readable by the pinned LLVM reader, which myna-llvm's build pins.
+        pinned = re.search(r"LLVM_VERSION_MAJOR EQUAL (\d+)", (ROOT / "llvm/CMakeLists.txt").read_text())
+        self.assertIsNotNone(pinned)
+        self.assertEqual(self.pin()["llvm"].split(".")[0], pinned.group(1))
+
+    def hardened(self, *args, rustc_commit=None, enabled=True):
+        """Run rust-hardened.sh with a fake rustc (reporting `rustc_commit`) and a fake cargo first
+        on PATH; the fake cargo records that it ran and under which toolchain."""
+        scratch = tempfile.TemporaryDirectory(prefix="myna-rust-hardened-")
+        self.addCleanup(scratch.cleanup)
+        tools = Path(scratch.name)
+        marker = tools / "cargo-ran"
+        (tools / "rustc").write_text(
+            "#!/bin/sh\nprintf 'rustc 1.0.0-nightly\\nbinary: rustc\\ncommit-hash: %s\\nLLVM version: 23.1.3\\n' "
+            f"'{rustc_commit}'\n")
+        (tools / "cargo").write_text(f"#!/bin/sh\nprintf '%s %s\\n' \"$RUSTUP_TOOLCHAIN\" \"$*\" > '{marker}'\n")
+        for tool in ("rustc", "cargo"):
+            (tools / tool).chmod(0o755)
+        env = {key: value for key, value in os.environ.items() if key != "MYNA_RUST_HARDENED"}
+        env["PATH"] = f"{tools}{os.pathsep}{env['PATH']}"
+        if enabled:
+            env["MYNA_RUST_HARDENED"] = "1"
+        result = subprocess.run(["sh", str(self.SCRIPT), *args], env=env, text=True, capture_output=True)
+        return result, marker.read_text() if marker.exists() else None
+
+    def test_rust_hardened_rejects_mismatched_rustc(self):
+        result, ran = self.hardened("cargo", "build", rustc_commit=self.OTHER)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(f"expected {self.pin()['commit']}, found {self.OTHER}", result.stderr)
+        self.assertIsNone(ran, "the tool ran although rustc does not match the pin")
+
+    def test_rust_hardened_runs_the_tool_on_the_pinned_nightly(self):
+        result, ran = self.hardened("cargo", "build", "--release", rustc_commit=self.pin()["commit"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(ran, f"{self.pin()['channel']} build --release\n")
+
+    def test_rust_hardened_is_opt_in(self):
+        result, ran = self.hardened("cargo", "build", rustc_commit=self.pin()["commit"], enabled=False)
+        self.assertEqual(result.returncode, 3)
+        self.assertIn("Rust hardening not enabled (set MYNA_RUST_HARDENED=1)", result.stderr)
+        self.assertIsNone(ran)
 
 
 if __name__ == "__main__":
