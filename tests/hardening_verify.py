@@ -152,6 +152,44 @@ class VerifyHardeningTests(unittest.TestCase):
         self.assertEqual(f"myna: {pac}(pac.bc): missing bti\n",
                          self.verify("--require", "pac-ret+bti", pac).stderr)
 
+    def assemble(self, name, triple, *flags):
+        """Bitcode assembled by llvm-as from a module with `triple` and the integer module `flags`."""
+        source = self.work / (name + ".ll")
+        header = f'target triple = "{triple}"\n' if triple is not None else ""
+        operands = ", ".join(f"!{i}" for i in range(len(flags)))
+        source.write_text(header + "define i32 @twice(i32 %x) {\n  %r = shl i32 %x, 1\n  ret i32 %r\n}\n"
+                          + (f"!llvm.module.flags = !{{{operands}}}\n" if flags else "")
+                          + "".join(f'!{i} = !{{i32 8, !"{flag}", {value}}}\n' for i, (flag, value) in enumerate(flags)))
+        output = self.work / name
+        run(llvm("llvm-as"), source, "-o", output)
+        return output
+
+    def test_bitcode_marks_count_only_for_the_module_architecture(self):
+        # Code generation for one architecture ignores the other's flags, so they are no mark.
+        cet = [("cf-protection-branch", "i32 1"), ("cf-protection-return", "i32 1")]
+        aarch64 = [("branch-target-enforcement", "i32 1"), ("sign-return-address", "i32 1")]
+        everything = cet + aarch64
+        for triple in ("x86_64-unknown-linux-gnu", "i386-unknown-linux-gnu"):
+            self.verify("--require", "cet=shstk+ibt", self.assemble("x86.bc", triple, *everything), ok=True)
+        self.verify("--require", "pac-ret+bti", self.assemble("a64.bc", "aarch64-unknown-linux-gnu", *everything), ok=True)
+        for label, triple, flags, require, missing, marks in (
+                ("CET flags on aarch64", "aarch64-unknown-linux-gnu", cet, "cet=shstk+ibt", "ibt, shstk", "cet=none aarch64=none"),
+                ("all flags on aarch64_be", "aarch64_be-unknown-linux-gnu", everything, "cet=ibt", "ibt",
+                 "cet=none aarch64=pac-ret+bti"),
+                ("AArch64 flags on x86-64", "x86_64-unknown-linux-gnu", aarch64, "pac-ret+bti", "bti, pac-ret",
+                 "cet=none aarch64=none"),
+                ("all flags on x86-64", "x86_64-unknown-linux-gnu", everything, "bti", "bti", "cet=shstk+ibt aarch64=none"),
+                # A module for another architecture, or for none, carries no mark at all.
+                ("all flags on RISC-V", "riscv64-unknown-linux-gnu", everything, "cet=shstk", "shstk", "cet=none aarch64=none"),
+                ("all flags without a triple", None, everything, "pac-ret", "pac-ret", "cet=none aarch64=none"),
+                ("all flags with an empty triple", "", everything, "cet=ibt", "ibt", "cet=none aarch64=none")):
+            with self.subTest(label):
+                path = self.assemble("module.bc", triple, *flags)
+                result = self.verify("--require", require, path)
+                self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+                self.assertEqual(f"myna: {path}(module.bc): missing {missing}\n", result.stderr)
+                self.assertIn(f"{path}: {marks} members=1", result.stdout)
+
     def test_fat_lto_object_needs_marks_in_both_representations(self):
         # The native fallback is marked but the embedded bitcode, which an LTO link uses, is not.
         fat = self.cc("fat.o", "-flto=thin", "-ffat-lto-objects", "-fcf-protection=full")

@@ -116,7 +116,11 @@ Error readBitcode(MemoryBufferRef Buffer, Member &M, std::set<std::string> &Prod
     Module &IR = **Parsed;
     if (Error E = IR.materializeMetadata())
       return E;
-    M.Applicable |= applicable(IR.getTargetTriple());
+    // Code generation reads only its own architecture's flags: the CET flags on x86, the branch
+    // protection flags on AArch64. A module for any other architecture, or with no triple, has no
+    // architecture to generate the protection for, so its flags are no mark.
+    unsigned Architecture = applicable(IR.getTargetTriple());
+    M.Applicable |= Architecture;
     unsigned Found = 0;
     for (auto [Flag, Mark] : {std::make_pair("cf-protection-branch", IBT),
                               std::make_pair("cf-protection-return", SHSTK),
@@ -126,7 +130,7 @@ Error readBitcode(MemoryBufferRef Buffer, Member &M, std::set<std::string> &Prod
       if (Value && !Value->isZero())
         Found |= Mark;
     }
-    Marks &= Found;
+    Marks &= Found & Architecture;
     if (NamedMDNode *Ident = IR.getNamedMetadata("llvm.ident"))
       for (const MDNode *Node : Ident->operands())
         if (Node->getNumOperands() == 1)
