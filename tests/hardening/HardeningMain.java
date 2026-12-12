@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import org.graalvm.nativeimage.CurrentIsolate;
 import org.graalvm.nativeimage.ProcessProperties;
+import org.graalvm.nativeimage.c.function.CFunction;
 import org.graalvm.polyglot.Context;
 import org.graalvm.word.WordFactory;
 
@@ -20,13 +21,22 @@ import org.graalvm.word.WordFactory;
  * The hardening call-shape image. One argument names a shape; the image prints {@code <shape>=42}
  * and exits 0, or fails. Each shape that calls back into Java counts its calls, so a native side
  * that computed the answer without the call cannot pass. The smoke checks of {@link SmokeMain}
- * keep their names.
+ * keep their names. The {@code rust-callback} shape hands a Rust callback (callback.rs, linked only
+ * under the opt-in nightly profile) to the same import as {@code callback}.
  */
 public final class HardeningMain {
   private static final AtomicInteger REDUCTIONS = new AtomicInteger();
   private static final AtomicInteger COMBINATIONS = new AtomicInteger();
 
   private HardeningMain() {}
+
+  /** callback.rs's callback as a {@code fn<Reducer>}, or null from rust_absent.c without Rust. */
+  @CFunction("hardening_rust_reducer")
+  static native HardeningApi.Reducer rustReducer();
+
+  /** How many times the Rust callback ran; -1 from rust_absent.c without Rust. */
+  @CFunction("hardening_rust_calls")
+  static native long rustCalls();
 
   /** The export's implementation (hardening.seam's {@code reduce}). */
   public static long reduce(long left, long right) {
@@ -69,6 +79,7 @@ public final class HardeningMain {
           case "callback" ->
               once(REDUCTIONS, () -> HardeningApi.invoke(HardeningApi.Literals.reduce.getFunctionPointer(),
                   CurrentIsolate.getCurrentThread(), 20, 22));
+          case "rust-callback" -> rustCallback();
           case "export" -> once(REDUCTIONS, () -> HardeningApi.callExport(CurrentIsolate.getCurrentThread(), 20, 22));
           case "ownership" -> ownership();
           case "cell-leaf" -> compiled(new HardeningApiTruffle.leaf_Cell());
@@ -101,6 +112,16 @@ public final class HardeningMain {
     int before = counter.get();
     long result = call.call();
     if (counter.get() != before + 1) throw new AssertionError("Java target ran " + (counter.get() - before) + " times");
+    return result;
+  }
+
+  /** Native code calls the Rust callback through the pointer Java hands it, exactly once. */
+  private static long rustCallback() {
+    long before = rustCalls();
+    if (before < 0) throw new IllegalStateException("callback.rs is not linked into this image");
+    long result = HardeningApi.invoke(rustReducer(), CurrentIsolate.getCurrentThread(), 20, 22);
+    long ran = rustCalls() - before;
+    if (ran != 1) throw new AssertionError("Rust callback ran " + ran + " times");
     return result;
   }
 
