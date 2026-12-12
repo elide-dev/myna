@@ -27,3 +27,4 @@ scripts/python.sh tests/formats_integration.py
 mise run test:llvm-coverage
 scripts/python.sh tests/native_image_integration.py
 scripts/python.sh tests/truffle_integration.py
+mise run test:hardening

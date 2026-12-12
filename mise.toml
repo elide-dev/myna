@@ -67,6 +67,10 @@ run = "scripts/python.sh tests/native_image_integration.py"
 description = "Run generated Truffle cells on HotSpot (FFM) and from runtime-compiled Native Image code"
 run = "scripts/python.sh tests/truffle_integration.py"
 
+[tasks."test:hardening"]
+description = "Build and run Native Image fixtures under each hardening mode for this host and enforce mode statuses"
+run = "scripts/python.sh tests/hardening_integration.py"
+
 [tasks."test:rust"]
 description = "Test allocator-aware Serde value mapping"
 run = ["cargo fmt --all --check", "cargo clippy --workspace --all-targets --locked -- -D warnings", "cargo test --workspace --locked"]
