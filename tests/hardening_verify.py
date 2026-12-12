@@ -458,6 +458,21 @@ class VerifyHardeningTests(unittest.TestCase):
                 self.assertEqual(2, result.returncode, result.stdout + result.stderr)
                 self.assertIn(f"myna: {broken}({broken.name}): malformed object: malformed", result.stderr)
 
+    def test_huge_note_alignment_is_malformed_not_an_overflow(self):
+        # The alignment comes from the file. Rounding a note's sizes up to 2**63 wraps past 64 bits
+        # to zero, which once passed the bounds check: a read far outside the section and a loop
+        # that never advanced. Each must be refused at once.
+        marked = self.cc("marked.o", "-fcf-protection=full").read_bytes()
+        for exponent in (16, 31, 32, 62, 63):
+            with self.subTest(exponent):
+                image = bytearray(marked)
+                set_section(image, ".note.gnu.property", "addralign", 1 << exponent)
+                huge = self.write(f"huge{exponent}.o", bytes(image))
+                result = run(BINARY, "verify-hardening", "--llvm-tool", HELPER, "--require", "cet=ibt",
+                             huge, ok=False, timeout=20)
+                self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+                self.assertIn(f"myna: {huge}({huge.name}): malformed object: malformed note", result.stderr)
+
     def link(self, name, *objects, shared=False, script=None):
         output = self.work / name
         run(llvm("clang"), "--target=x86_64-linux-gnu", "-fuse-ld=lld", "-nostdlib",
