@@ -65,11 +65,13 @@ class PersistedFormatsTest {
       """;
 
   /**
-   * The private reader/writer helper types {@code RustFormats.CORE} emits beside a family's own
-   * declarations; a user node/element/kind/union/format of the same name is rustc error E0428.
+   * The private reader/writer helper types {@code RustFormats.CORE} and {@code
+   * JavaFormats.WRITER_CORE} emit beside a family's own declarations; a user
+   * node/element/kind/union/format of the same name is rustc error E0428 or a duplicate nested Java
+   * type.
    */
   private static final String[] CORE_HELPER_NAMES = {
-    "Check", "M", "N", "E", "F", "Ctx", "Rec", "Enc", "Core",
+    "Check", "M", "N", "E", "F", "Ctx", "Rec", "Enc", "Core", "Key",
   };
 
   private static Module parse(String body) {
@@ -533,6 +535,66 @@ class PersistedFormatsTest {
             end
             """;
     assertTrue(reject(twoFormats).contains("writer method collides: finish_fmt"), twoFormats);
+  }
+
+  @Test
+  void nodeNamesThatClashInTheJavaWriterAreRejected() {
+    // Each node becomes a public method of <Family>Writer named in lower camel case, beside the
+    // writer core's helpers and the per-format finish methods. Rust's snake-cased names differ, so
+    // the Rust check alone lets these through and javac then fails on the generated writer.
+    String[][] cases = {
+      {"Error", "Java writer method collides: error"},
+      {"Count", "Java writer method collides: count"},
+      {"StringRef", "Java writer method collides: stringRef"},
+      {"NodeRef", "Java writer method collides: nodeRef"},
+      {"Rd32", "Java writer method collides: rd32"},
+      {"Push", "Java writer method collides: push"},
+      {"Finish", "Java writer method collides: finish"},
+      {"Wait", "writer method would override java.lang.Object.wait()"},
+      {"ToString", "writer method would override java.lang.Object.toString()"},
+      {"GetClass", "writer method would override java.lang.Object.getClass()"},
+      {"NotifyAll", "writer method would override java.lang.Object.notifyAll()"},
+    };
+    for (String[] c : cases) {
+      String message = reject(base("node Leaf family", "node " + c[0] + " family"));
+      assertTrue(message.contains("node " + c[0] + ": " + c[1]), c[0] + " -> " + message);
+    }
+  }
+
+  @Test
+  void javaWriterCoreMethodsAreAllReserved() {
+    // Drift guard: every method the generated writer core declares at class level must be
+    // rejected as a node name, so a helper added to JavaFormats.WRITER_CORE cannot reopen #246.
+    var writer = Generator.generate(parse(BASE), true).get("FWriter.java");
+    assertNotNull(writer);
+    var declared =
+        java.util.regex.Pattern.compile(
+                "(?m)^  (?:private|public)(?: static)? (?!record )[\\w.<>\\[\\]]+ (\\w+)\\(")
+            .matcher(writer)
+            .results()
+            .map(r -> r.group(1))
+            .filter(name -> !name.equals("leaf") && !name.equals("root"))
+            .filter(name -> !name.startsWith("finish") || name.equals("finish"))
+            .distinct()
+            .toList();
+    assertTrue(declared.contains("error") && declared.contains("finish"), declared.toString());
+    for (String method : declared) {
+      String node = Character.toUpperCase(method.charAt(0)) + method.substring(1);
+      String message = reject(base("node Leaf family", "node " + node + " family"));
+      assertTrue(
+          message.contains("writer method collides: " + method)
+              || message.contains("invalid or reserved node name: " + node),
+          node + " -> " + message);
+    }
+  }
+
+  @Test
+  void validatedNodeNamesNearJavaHelpersCompile() throws Exception {
+    // Names that only resemble the reserved helpers still generate compiling Java.
+    String body = BASE.replace("Leaf", "Errors");
+    var outputs = Generator.generate(parse(body), true);
+    OwnershipTest.compileJava(
+        outputs, "FNodes.java", "FWriter.java", "FException.java", "FmtReader.java");
   }
 
   @Test
