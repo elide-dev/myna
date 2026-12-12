@@ -53,7 +53,10 @@ final class OwnershipValidator {
       require(
           !m.opaqueTypes().contains("ownership")
               && m.structs().stream().noneMatch(s -> s.name().equals("ownership"))
-              && m.callbacks().stream().noneMatch(c -> c.name().equals("ownership")),
+              && m.callbacks().stream().noneMatch(c -> c.name().equals("ownership"))
+              // Enums and flag sets are seam.rs newtypes beside the wrappers' `pub mod ownership`.
+              && m.enums().stream().noneMatch(e -> e.name().equals("ownership"))
+              && m.flagSets().stream().noneMatch(f -> f.name().equals("ownership")),
           "ownership is reserved when wrappers are generated");
       require(!RESERVED.contains(m.nativeClass()), "reserved native/ownership class name");
     }

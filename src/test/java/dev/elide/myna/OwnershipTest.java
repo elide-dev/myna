@@ -3078,7 +3078,9 @@ class OwnershipTest {
       strings = {
         "opaque ownership",
         "struct ownership size=8 align=8\nfield a type=i64 offset=0\nend",
-        "callback ownership return=void\nend"
+        "callback ownership return=void\nend",
+        "enum ownership type=u8\nvalue a = 0\nend",
+        "flags ownership type=u8\nbit a = 0\nend"
       })
   void rejectsOwnershipNameReservedForWrappers(String declaration) throws Exception {
     String source = source() + "\n" + declaration + "\n";
