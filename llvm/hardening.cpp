@@ -303,6 +303,18 @@ Error readElf(const object::ELFFile<ELFT> &File, Member &M, std::set<std::string
     auto Headers = File.program_headers();
     if (!Headers)
       return Headers.takeError();
+    // glibc reads the segment from memory, at the load address plus p_vaddr; the kernel reads an
+    // executable's from the file at p_offset. The bytes at p_offset are what the loader sees only
+    // when one PT_LOAD maps them, from its file data, to p_vaddr.
+    auto Mapped = [&](const typename ELFT::Phdr &Header) {
+      return llvm::any_of(*Headers, [&](const typename ELFT::Phdr &Load) {
+        return Load.p_type == ELF::PT_LOAD && Header.p_offset >= Load.p_offset &&
+               Header.p_vaddr >= Load.p_vaddr &&
+               Header.p_offset - Load.p_offset == Header.p_vaddr - Load.p_vaddr &&
+               Load.p_filesz >= Header.p_filesz &&
+               Header.p_offset - Load.p_offset <= Load.p_filesz - Header.p_filesz;
+      });
+    };
     // Should there be several segments, each must carry the mark, whichever a loader reads.
     bool Found = false;
     Marks = CET | AARCH64;
@@ -310,8 +322,8 @@ Error readElf(const object::ELFFile<ELFT> &File, Member &M, std::set<std::string
       if (Header.p_type != ELF::PT_GNU_PROPERTY)
         continue;
       Found = true;
-      // glibc skips a segment aligned other than the ABI says, and reads it from memory where the
-      // kernel reads it from the file.
+      // glibc skips a segment aligned other than the ABI says, or one whose memory image is not
+      // the file's bytes.
       if (Header.p_align != Alignment || Header.p_filesz != Header.p_memsz) {
         Marks = 0;
         continue;
@@ -322,7 +334,7 @@ Error readElf(const object::ELFFile<ELFT> &File, Member &M, std::set<std::string
       auto Segment = Notes(*Contents, Alignment, true);
       if (!Segment)
         return Segment.takeError();
-      Marks &= *Segment;
+      Marks &= Mapped(Header) ? *Segment : 0;
     }
     if (!Found)
       Marks = 0;
