@@ -5,7 +5,9 @@
 Modes come from `tests/hardening/modes.py`. Evidence and per-run results go to
 `build/reports/hardening/<mode>/` and are never committed.
 """
+import contextlib
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -875,29 +877,46 @@ SOFTWARE_MODES = ("cfi-sw-nonative", "cfi-sw")
 class SoftwareCfiTests(unittest.TestCase):
     """`-H:CFI=SW_NONATIVE` and `-H:CFI=SW` on amd64, with the native side built for CET."""
 
+    # Each test applies the status of the host's row (`enforce`): on amd64 cfi-sw-nonative is
+    # required and cfi-sw an expected failure; on aarch64 both are advisory and only record.
+
     def test_cfi_sw_nonative_runs_every_shape(self):
         mode, app = image("cfi-sw-nonative")
-        self.assertTrue(run_shapes(mode, app))
+        compatible = run_shapes(mode, app)
         result = execute(mode, app, "smoke")
-        enforce(mode, result.returncode == 0 and result.stdout.strip() == "smoke=42", f"smoke: {describe(result)}")
-        record(mode, "claim", "compatible")
+        compatible &= enforce(mode, result.returncode == 0 and result.stdout.strip() == "smoke=42",
+                              f"smoke: {describe(result)}")
+        record(mode, "claim", "compatible" if compatible else "none")
 
     def test_generated_native_code_carries_cet_marks(self):
         for name in SOFTWARE_MODES:
             with self.subTest(mode=name):
                 mode, _ = image(name)
-                check_marks(mode, fixture_objects(mode))
-                self.assertTrue(json.loads((evidence(mode) / "results.json").read_text())["marks"]["passed"])
+                check_marks(mode, fixture_objects(mode))  # enforces the marks with the row's status
+                self.assertEqual(json.loads((evidence(mode) / "results.json").read_text())["marks"]["required"],
+                                 mode.marks)
 
     def test_address_taken_functions_start_with_endbr64(self):
         for name in SOFTWARE_MODES:
             with self.subTest(mode=name):
                 mode, app = image(name)
+                if "-fcf-protection=full" not in mode.cflags:
+                    notice = f"not evaluated: endbr64 is the x86 CET landing pad; {mode.name} builds with {mode.cflags}"
+                    record(mode, "landing_pads", notice)
+                    print(f"hardening: {mode.name}: landing pads {notice}", file=sys.stderr, flush=True)
+                    continue
                 check_landing_pads(mode, app)
 
     def test_cfi_sw_fails_as_recorded(self):
         mode, app = image("cfi-sw")
-        self.assertEqual(mode.status, "expected-failure")
+        if mode.status != "expected-failure":
+            # Not the row of graal#336 (the aarch64 row is advisory): run it like any other mode.
+            compatible = run_shapes(mode, app)
+            result = execute(mode, app, "smoke")
+            compatible &= enforce(mode, result.returncode == 0 and result.stdout.strip() == "smoke=42",
+                                  f"smoke: {describe(result)}")
+            record(mode, "claim", "compatible" if compatible else "none")
+            return
         outcomes = {}
         for shape, expected in {**SHAPES, "smoke": "42"}.items():
             result = execute(mode, app, shape)
@@ -913,6 +932,79 @@ class SoftwareCfiTests(unittest.TestCase):
                                     f"nothing printed) but failed differently: {different}. Update "
                                     "tests/hardening/modes.py and the issue with what changed")
         enforce(mode, False, f"every shape traps at startup with SIGTRAP and prints nothing ({mode.issue})")
+
+
+class HostRowStatusTests(unittest.TestCase):
+    """The software-CFI tests apply the status of the row for the host they run on. Simulated: `image`
+    returns another platform's row and `execute` and `run` return fixed outcomes, so no image is
+    built. The aarch64 rows of cfi-sw-nonative and cfi-sw are advisory, the amd64 ones required and
+    expected-failure."""
+    setUp = StatusRuleTests.setUp
+    results = StatusRuleTests.results
+
+    def host(self, target, ran=True, verify_exit=0):
+        """Patches standing in for `target` as the host: every shape and smoke runs (or fails) and
+        `verify-hardening` exits `verify_exit`."""
+        def execute(mode, app, check, *arguments):
+            if ran:
+                return subprocess.CompletedProcess([app, check], 0, f"{check}=42\n", "")
+            return subprocess.CompletedProcess([app, check], -signal.SIGSEGV, "", "")
+
+        def verify(*args, ok=True, **kwargs):
+            manifest = Path(args[args.index("--manifest") + 1])
+            manifest.write_text(json.dumps({"schema": 1, "libraries": [
+                {"marks": {"cet": "none", "aarch64": "none"}, "members": 1, "unmarked": []}]}))
+            return subprocess.CompletedProcess(args, verify_exit, "", "missing bti\n" if verify_exit else "")
+
+        stack = contextlib.ExitStack()
+        stack.enter_context(mock.patch.object(HERE, "image", side_effect=lambda name: (
+            modes.find(name, target), self.reports / "app")))
+        stack.enter_context(mock.patch.object(HERE, "execute", side_effect=execute))
+        stack.enter_context(mock.patch.object(HERE, "run", side_effect=verify))
+        stack.enter_context(mock.patch.object(HERE, "fixture_objects", return_value=[]))
+        stack.enter_context(mock.patch.object(HERE, "link_outputs", return_value=[]))
+        # The simulated outcomes carry real mode names; keep their notices out of the suite's log.
+        stack.enter_context(mock.patch.object(sys, "stderr", io.StringIO()))
+        self.addCleanup(stack.close)
+        for name in SOFTWARE_MODES:  # as `build` leaves it
+            record(modes.find(name, target), "build", {"exit": 0, "simulated": True})
+        return SoftwareCfiTests()
+
+    def verdicts(self, name, target):
+        return [check["verdict"] for check in self.results(modes.find(name, target))["checks"]]
+
+    def test_aarch64_advisory_rows_record_instead_of_raising(self):
+        tests = self.host(modes.LINUX_AARCH64, ran=False, verify_exit=1)
+        tests.test_cfi_sw_nonative_runs_every_shape()
+        self.assertEqual(self.results(modes.find("cfi-sw-nonative", modes.LINUX_AARCH64))["claim"], "none")
+        tests.test_generated_native_code_carries_cet_marks()
+        tests.test_cfi_sw_fails_as_recorded()
+        for name in SOFTWARE_MODES:
+            self.assertIn("advisory-failure", self.verdicts(name, modes.LINUX_AARCH64), name)
+            self.assertNotIn("failed", self.verdicts(name, modes.LINUX_AARCH64), name)
+        # The endbr64 landing pad is an x86 instruction: not evaluated for an aarch64 row.
+        tests.test_address_taken_functions_start_with_endbr64()
+        for name in SOFTWARE_MODES:
+            self.assertTrue(self.results(modes.find(name, modes.LINUX_AARCH64))["landing_pads"]
+                            .startswith("not evaluated"), name)
+
+    def test_aarch64_cfi_sw_that_runs_is_an_advisory_pass(self):
+        tests = self.host(modes.LINUX_AARCH64)
+        tests.test_cfi_sw_fails_as_recorded()  # an expected-failure row would raise: it passed
+        self.assertEqual(set(self.verdicts("cfi-sw", modes.LINUX_AARCH64)), {"advisory-pass"})
+
+    def test_amd64_rows_keep_their_status(self):
+        tests = self.host(modes.AMD64, ran=False, verify_exit=1)
+        with self.assertRaisesRegex(AssertionError, r"cfi-sw-nonative \(required\): shape leaf"):
+            tests.test_cfi_sw_nonative_runs_every_shape()
+        with self.assertRaisesRegex(AssertionError, r"\(required\): fixture objects must carry cet=shstk\+ibt"):
+            tests.test_generated_native_code_carries_cet_marks()
+        # A crash that is not the recorded startup trap is a different failure.
+        with self.assertRaisesRegex(AssertionError, "failed differently"):
+            tests.test_cfi_sw_fails_as_recorded()
+        tests = self.host(modes.AMD64)
+        with self.assertRaisesRegex(AssertionError, "is expected to fail"):
+            tests.test_cfi_sw_fails_as_recorded()
 
 
 class ModeTests(unittest.TestCase):
@@ -1521,7 +1613,10 @@ class CanaryTests(unittest.TestCase):
                 verdict = check_canary(mode, app, "canary-forward")
                 found = json.loads((evidence(mode) / "results.json").read_text())["canaries"]["canary-forward"]
                 if verdict == "not enforcing":
-                    self.assertTrue(found["reason"], "a software mode that did not trap must say why")
+                    # Required on amd64 (an expected-failure row's own obligations included); recorded
+                    # for the advisory aarch64 rows.
+                    enforce(mode, bool(found["reason"]), "a software mode whose forward-edge canary did not "
+                            "trap must say why", status="required" if mode.status == "expected-failure" else None)
                 if name == "cfi-sw":
                     for canary in ("canary-native", "canary-java"):
                         check_canary(mode, app, canary)
