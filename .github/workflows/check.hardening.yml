@@ -1,0 +1,99 @@
+name: "Check - Hardening"
+
+# Builds and runs the hardening fixture under every mode in tests/hardening/modes.py that applies to
+# each platform, and enforces the mode statuses (docs/superpowers/specs/2026-12-11-hardening-compatibility-design.md).
+# Advisory: the entrypoints call it on full validation, but the Gate does not require it. Making it a
+# required check is a separate reviewed PR once it has been stable.
+
+"on":
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hardening:
+    name: Hardening (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+          # Linux aarch64: cfi-hw needs a CPU with pointer authentication.
+          - os: ubuntu-24.04-arm
+          - os: macos-15
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - name: "Setup: Harden Runner"
+        if: runner.os == 'Linux'
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - name: "Setup: Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # A PAC test on a CPU without PAC passes vacuously: fail before building anything. The suite
+      # checks again (pac_image) before every pointer-authentication mode.
+      - name: Require pointer authentication
+        if: runner.os == 'Linux' && runner.arch == 'ARM64'
+        shell: bash
+        run: |
+          grep -m1 -i '^Features' /proc/cpuinfo
+          python3 -c 'import sys; sys.path.insert(0, "tests"); from hardening_integration import cpu_features, require_pac; assert require_pac(cpu_features(), "aarch64")'
+      - name: Select Apple SDK and linker
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+          test -d "$DEVELOPER_DIR"
+          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+      - name: Setup tools
+        uses: ./.github/actions/setup
+      - name: Build native CLI and object applicator
+        run: mise run build:llvm
+      - run: mise run test:hardening
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: hardening-${{ matrix.os }}
+          if-no-files-found: ignore
+          path: build/reports/hardening
+
+  # Opt-in hardened Rust profile (MYNA_RUST_HARDENED=1) on the nightly pinned in
+  # tools/rust-nightly.json. Advisory twice over: continue-on-error, and not required by the Gate.
+  rust-hardened:
+    name: Hardening with nightly Rust (advisory)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    continue-on-error: true
+    steps:
+      - name: "Setup: Harden Runner"
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - name: "Setup: Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup tools
+        uses: ./.github/actions/setup
+      - name: Install the pinned nightly with rust-src
+        shell: bash
+        run: |
+          channel=$(jq -er .channel tools/rust-nightly.json)
+          mise exec -- rustup toolchain install "$channel" --profile minimal --component rust-src
+      - name: Build native CLI and object applicator
+        run: mise run build:llvm
+      - name: Hardening suite with the nightly Rust callback
+        env:
+          MYNA_RUST_HARDENED: "1"
+        run: mise run test:hardening
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: hardening-rust-nightly
+          if-no-files-found: ignore
+          path: build/reports/hardening

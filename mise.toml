@@ -71,6 +71,10 @@ run = "scripts/python.sh tests/truffle_integration.py"
 description = "Build and run Native Image fixtures under each hardening mode for this host and enforce mode statuses"
 run = "scripts/python.sh tests/hardening_integration.py"
 
+[tasks."test:hardening-full"]
+description = "Advisory, not part of any gate: rerun the Native Image and Truffle suites with MYNA_HARDENING_MODE=<mode>'s options added to every image"
+run = ["test -n \"${MYNA_HARDENING_MODE-}\" || { echo 'set MYNA_HARDENING_MODE to a mode in tests/hardening/modes.py' >&2; exit 2; }", "scripts/python.sh tests/native_image_integration.py", "scripts/python.sh tests/truffle_integration.py"]
+
 [tasks."test:rust"]
 description = "Test allocator-aware Serde value mapping"
 run = ["cargo fmt --all --check", "cargo clippy --workspace --all-targets --locked -- -D warnings", "cargo test --workspace --locked"]
