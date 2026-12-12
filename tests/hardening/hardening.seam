@@ -57,3 +57,12 @@ import tokenValue symbol=hardening_token_value return=i64 error=no_failure truff
 end
 import tokensLive symbol=hardening_tokens_live return=i64 error=no_failure truffle_cell=false@explicit_contract
 end
+# Canaries (canary.c): default native leaves that corrupt one control-flow edge each. Not cells.
+import canaryNativeFrame symbol=canary_native_frame return=i64 error=no_failure truffle_cell=false@explicit_contract
+end
+import canaryJavaFrame symbol=canary_java_frame return=i64 error=no_failure truffle_cell=false@explicit_contract
+  param slotOffset type=i64
+end
+import canaryForwardEdge symbol=canary_forward_edge return=i64 error=no_failure truffle_cell=false@explicit_contract
+  param targetOffset type=i64
+end
