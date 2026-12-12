@@ -39,8 +39,8 @@ Each row is one mode on the platforms it applies to. *Status* and *Strongest cla
 | `cfi-sw` | Linux amd64 | expected-failure | enforcing | Linux amd64, local run 2026-12-12: fails as recorded; every image traps with SIGTRAP at startup. | [elide-dev/graal#336](https://github.com/elide-dev/graal/issues/336) |
 | `cfi-sw-nonative` | Linux aarch64 | advisory | compatible | Not yet run. |  |
 | `cfi-sw` | Linux aarch64 | advisory | enforcing | Not yet run. |  |
-| `kcfi` | Linux amd64, Linux aarch64 | advisory | enforcing | Linux amd64, local run 2026-12-12: no claim. Java-to-native shapes run and the forward-edge canary traps; all four native-to-Java shapes fail. Linux aarch64: not yet run. |  |
-| `safe-stack` | Linux amd64 | advisory | compatible | Linux amd64, local run 2026-12-12: the image does not build; the toolchain package has no `libclang_rt.safestack.a`. |  |
+| `kcfi` | Linux amd64, Linux aarch64 | advisory | enforcing | Linux amd64, local run 2026-12-12: no claim. Java-to-native shapes run and the forward-edge canary traps; all four native-to-Java shapes fail. Linux aarch64: not yet run. | [elide-dev/graal#347](https://github.com/elide-dev/graal/issues/347) |
+| `safe-stack` | Linux amd64 | advisory | compatible | Linux amd64, local run 2026-12-12: the image does not build; the toolchain package has no `libclang_rt.safestack.a`. | [elide-dev/toolchain#77](https://github.com/elide-dev/toolchain/issues/77) |
 | `shadow-call-stack` | Linux aarch64 | advisory | enforcing | Not yet run. |  |
 | `stack-fortify-relro` | Linux amd64, Linux aarch64 | required | enforcing | Linux amd64, local run 2026-12-12: enforcing; both overrun canaries, called through the generated bindings, abort and the executable has `GNU_RELRO` and `BIND_NOW`. Linux aarch64: not yet run. |  |
 | `cfi-hw` | macOS arm64 | advisory | enforcing | Not yet run. |  |
@@ -83,7 +83,7 @@ Pass `-O2` (or higher) in the same `CFLAGS` as `-D_FORTIFY_SOURCE`. Native Image
 - every object built from the fixture and Myna's generated code carries IBT and SHSTK marks (checked with `myna verify-hardening --require cet=shstk+ibt`);
 - every address-taken function in those objects, including each callback target, starts with `endbr64`.
 
-It is not claimed as enforcing. The final executable carries no CET property note, so the kernel does not switch on hardware CET for the process, and the forward-edge canary reaches `hijacked`. The linker's `-z cet-report=warning` output names 126 unmarked inputs, none built by Myna: Native Image's own image object (`hardening-app.o`), the GraalVM static libraries (`libjava.a`, `libnio.a`, `libnet.a`, `libzip.a`, `libjvm.a`, `libsvm_container.a`, `liblibchelper.a`, `libzstd.a` and others), and the toolchain's startup objects (`Scrt1.o`, `crti.o`, `crtn.o`, `clang_rt.crtbegin.o`, `clang_rt.crtend.o`) and its `libc_nonshared.a` and `libz.a`. A shared library linked with the same toolchain also loses its marks, to the four startup objects alone. No change in Myna can restore the mark; it needs marked builds of those objects.
+It is not claimed as enforcing. The final executable carries no CET property note, so the kernel does not switch on hardware CET for the process, and the forward-edge canary reaches `hijacked`. The linker's `-z cet-report=warning` output names 126 unmarked inputs, none built by Myna: Native Image's own image object (`hardening-app.o`), the GraalVM static libraries (`libjava.a`, `libnio.a`, `libnet.a`, `libzip.a`, `libjvm.a`, `libsvm_container.a`, `liblibchelper.a`, `libzstd.a` and others), and the toolchain's startup objects (`Scrt1.o`, `crti.o`, `crtn.o`, `clang_rt.crtbegin.o`, `clang_rt.crtend.o`) and its `libc_nonshared.a` and `libz.a`. A shared library linked with the same toolchain also loses its marks, to the four startup objects alone. No change in Myna can restore the mark; it needs marked builds of those objects. Each group is in progress upstream: Graal's own native libraries in elide-dev/graal#338, the JDK static libraries in elide-dev/graal#340, the toolchain's runtimes in elide-dev/toolchain#72 (merged, not yet released), and glibc's startup objects in [elide-dev/toolchain#78](https://github.com/elide-dev/toolchain/issues/78). Even then an `SW` image itself stays unmarked by design, since its returns do not keep a shadow stack (elide-dev/graal#337); CET marks on the final executable come with `-H:CFI=HW` on the 25.7 line.
 
 The suite runs no return-edge canary here: what the fork's software scheme checks inside Java code is not documented, and attacking it is out of scope.
 
@@ -93,7 +93,7 @@ The suite runs no return-edge canary here: what the fork's software scheme check
 
 ### `cfi-hw`
 
-`-H:CFI=HW` on Linux aarch64, native side `-mbranch-protection=pac-ret`. This mode is return-address signing (PAC) only; it does not protect forward edges. On amd64 Native Image rejects the option.
+`-H:CFI=HW` on Linux aarch64, native side `-mbranch-protection=pac-ret`. This mode is return-address signing (PAC) only; it does not protect forward edges. On amd64 the pinned 25.6 fork rejects the option. The 25.7 fork line adds `-H:CFI=HW` on linux-amd64 as CET shadow stacks (elide-dev/graal#337, #338); this suite has no row for it until Myna pins a 25.7 distribution.
 
 The tests are written: every call shape, both return canaries, an assertion that the binding methods and the C functions contain return-address signing and authentication instructions, and `--require pac-ret` over the native objects. They have never been built or run anywhere, locally or in CI. The mode's status is `required`, which states the intent that it gate the suite once it runs; it is not a result. Before relying on it, read the CI artifact of a Linux aarch64 run.
 
@@ -106,13 +106,13 @@ On macOS arm64 the same mode is advisory and has never run. `myna verify-hardeni
 - every Java-to-native shape runs (`leaf`, `transition`, `ownership`, `cell-leaf`, `cell-transition`, `ffm-downcall`), and the forward-edge canary traps (SIGILL);
 - every native-to-Java shape fails. Native code compiled with kcfi checks for a type hash in the bytes before any function it calls through a pointer, and Native Image emits none before its entry points. `callback` and `export` die at the check (`ud2`, SIGILL); `truffle-upcall` and `ffm-upcall` fault reading the bytes before the upcall stub, whose preceding page is not mapped, and the process aborts.
 
-So a native library built with kcfi cannot call back into Java through Myna today.
+So a native library built with kcfi cannot call back into Java through Myna today. The fix belongs in Native Image: [elide-dev/graal#347](https://github.com/elide-dev/graal/issues/347).
 
 C and Rust compute the same kcfi type hash for an `extern "C"` function only when both normalize integer types: `-fsanitize-cfi-icall-experimental-normalize-integers` for clang and `-Zsanitizer-cfi-normalize-integers` for Rust. Without both, a C caller traps calling a Rust callback.
 
 ### `safe-stack`
 
-`-fsanitize=safe-stack` on the native side and the link. Advisory: on Linux amd64 the image does not build, because the toolchain package ships no `libclang_rt.safestack.a`.
+`-fsanitize=safe-stack` on the native side and the link. Advisory: on Linux amd64 the image does not build, because the toolchain package ships no `libclang_rt.safestack.a` ([elide-dev/toolchain#77](https://github.com/elide-dev/toolchain/issues/77)).
 
 ### `cfi-hw-bti`, `shadow-call-stack`, and the aarch64 software modes
 

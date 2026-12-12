@@ -78,11 +78,12 @@ MODES = (
     # both normalize them (measured: C 0xF605F60D, Rust 0xAB75D14C, both 0xEEDB7C1A normalized), and
     # a C caller then traps calling a Rust callback; so both sides normalize.
     Mode("kcfi", LINUX, ("-H:CFI=NONE",), ("-fsanitize=kcfi", "-fsanitize-cfi-icall-experimental-normalize-integers"),
-         (), ("-Zsanitizer=kcfi", "-Zsanitizer-cfi-normalize-integers"), "advisory", "enforcing", None, None,
+         (), ("-Zsanitizer=kcfi", "-Zsanitizer-cfi-normalize-integers"), "advisory", "enforcing",
+         "elide-dev/graal#347", None,
          proven=("Linux amd64, local run 2026-12-12: no claim. Java-to-native shapes run and the forward-"
                  "edge canary traps; all four native-to-Java shapes fail. Linux aarch64: not yet run.")),
     Mode("safe-stack", (AMD64,), ("-H:CFI=NONE",), ("-fsanitize=safe-stack",), ("-fsanitize=safe-stack",), (),
-         "advisory", "compatible", None, None,
+         "advisory", "compatible", "elide-dev/toolchain#77", None,
          proven="Linux amd64, local run 2026-12-12: the image does not build; the toolchain package has no "
          "`libclang_rt.safestack.a`."),
     Mode("shadow-call-stack", (LINUX_AARCH64,), ("-H:CFI=NONE",), ("-fsanitize=shadow-call-stack",), (), (),
