@@ -1,6 +1,7 @@
 // Copyright the Myna contributors.
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // Apply generated seam contracts to actual LLVM 23 bitcode, before ThinLTO/full-LTO linking.
+#include "hardening.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/Analysis/ModuleSummaryAnalysis.h"
@@ -44,6 +45,16 @@ static cl::opt<std::string> Input("input", cl::Required,
                                   cl::desc("Bitcode/FatLTO object or regular archive"));
 static cl::opt<std::string> Output("output", cl::Required,
                                    cl::desc("Rewritten object/archive (distinct path)"));
+// `myna-llvm verify-hardening ...`; every other invocation is `apply`, unchanged.
+static cl::SubCommand VerifyHardening("verify-hardening",
+                                      "Check control-flow protection marks per member");
+static cl::opt<std::string> RequireMarks("require", cl::sub(VerifyHardening),
+                                         cl::desc("Marks every member must carry"));
+static cl::opt<std::string> Manifest("manifest", cl::sub(VerifyHardening),
+                                     cl::desc("Write the hardening manifest here"));
+static cl::list<std::string> HardeningInputs(cl::Positional, cl::OneOrMore,
+                                             cl::sub(VerifyHardening),
+                                             cl::desc("<ELF object, archive or bitcode>..."));
 static unsigned Matched = 0, Calls = 0, Modules = 0, PreservedMembers = 0;
 
 static Error fail(const Twine &Message) {
@@ -457,8 +468,29 @@ static Error run() {
   return Error::success();
 }
 #ifndef MYNA_LLVM_UNIT_TEST
+// Exit 0 when every member carries the required marks, 1 when one lacks a mark, 2 on unsupported
+// or malformed input.
+static int verifyHardening() {
+  if (RequireMarks.getNumOccurrences() && RequireMarks.empty()) {
+    errs() << "myna: unknown --require value ''\n";
+    return 2;
+  }
+  int Code = 0;
+  handleAllErrors(
+      myna::verifyHardening(HardeningInputs, RequireMarks, Manifest),
+      [&](const myna::MissingMarks &) { Code = 1; },
+      [&](const ErrorInfoBase &E) {
+        errs() << "myna: " << E.message() << '\n';
+        Code = 2;
+      });
+  return Code;
+}
 int main(int argc, char **argv) {
-  cl::ParseCommandLineOptions(argc, argv, "myna LLVM 23 seam contract applicator\n");
+  bool Verify = argc > 1 && StringRef(argv[1]) == VerifyHardening.getName();
+  if (!cl::ParseCommandLineOptions(argc, argv, "myna LLVM 23 seam contract applicator\n", &errs()))
+    return Verify ? 2 : 1;
+  if (VerifyHardening)
+    return verifyHardening();
   if (auto E = run()) {
     logAllUnhandledErrors(std::move(E), errs(), "myna-llvm: ");
     return 2;

@@ -64,7 +64,8 @@ def rust_toolchain():
 def style(fix=False):
     rust_toolchain()
     java = sorted((ROOT / "src").rglob("*.java"))
-    native = [ROOT / "llvm/main.cpp", *sorted((ROOT / "include/myna").glob("values.*"))]
+    native = [ROOT / "llvm/main.cpp", ROOT / "llvm/hardening.cpp", ROOT / "llvm/hardening.h",
+              *sorted((ROOT / "include/myna").glob("values.*"))]
     run("java", "-jar", formatter(), *(["--replace"] if fix else ["--dry-run", "--set-exit-if-changed"]), *java)
     run("clang-format", *(["-i"] if fix else ["--dry-run", "--Werror"]), *native)
     run("cargo", "fmt", "--all", *([] if fix else ["--check"]))
@@ -122,7 +123,7 @@ def native_analysis():
         f"-DLLVM_DIR={config}", f"-DCMAKE_TOOLCHAIN_FILE={ROOT / 'tools/native.cmake'}",
         "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON", "-DCMAKE_BUILD_TYPE=Release")
     includes = compiler_includes()
-    run("clang-tidy", ROOT / "llvm/main.cpp", "-p", build,
+    run("clang-tidy", ROOT / "llvm/main.cpp", ROOT / "llvm/hardening.cpp", "-p", build,
         *(f"--extra-arg={flag}" for flag in includes))
     # Exercise inline value producers with their real fuzz workload as a TU.
     flags = ["-std=c++17", f"-I{ROOT / 'include'}", *includes]

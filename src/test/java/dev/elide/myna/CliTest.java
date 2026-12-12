@@ -134,6 +134,7 @@ class CliTest {
   void helpVersionAndBadUsage() {
     assertEquals(0, run().code());
     assertTrue(run("--help").out().contains("myna apply"));
+    assertTrue(run("--help").out().contains("myna verify-hardening"));
     assertEquals("0.25.0\n", run("--version").out());
     for (String[] args :
         List.of(
@@ -174,7 +175,14 @@ class CliTest {
             new String[] {"apply"},
             new String[] {"apply", "--wrong", "x"},
             new String[] {"apply", "--contracts"},
-            new String[] {"apply", "--input", "x", "--input", "y"})) {
+            new String[] {"apply", "--input", "x", "--input", "y"},
+            new String[] {"verify-hardening"},
+            new String[] {"verify-hardening", "--require"},
+            new String[] {"verify-hardening", "--require", "--manifest", "m.json", "a.o"},
+            new String[] {"verify-hardening", "--manifest", "m.json"},
+            new String[] {"verify-hardening", "--wrong", "x", "a.o"},
+            new String[] {"verify-hardening", "--", "a.o"},
+            new String[] {"verify-hardening", "--require", "bti", "--require", "bti", "a.o"})) {
       var result = run(args);
       assertEquals(2, result.code(), Arrays.toString(args));
       assertTrue(result.err().startsWith("myna:"));
@@ -376,7 +384,7 @@ class CliTest {
         };
     var out = new PrintStream(new ByteArrayOutputStream());
     Main.CommandRunner success =
-        (command, stream) -> {
+        (command, stream, errors) -> {
           assertEquals(
               List.of(
                   "fake tool",
@@ -390,14 +398,14 @@ class CliTest {
           return 0;
         };
     assertEquals(0, Main.run(args, out, out, success));
-    assertEquals(2, Main.run(args, out, out, (c, o) -> 2));
+    assertEquals(2, Main.run(args, out, out, (c, o, e) -> 2));
     assertEquals(
         2,
         Main.run(
             args,
             out,
             out,
-            (c, o) -> {
+            (c, o, e) -> {
               throw new IOException("missing tool");
             }));
     try {
@@ -407,12 +415,85 @@ class CliTest {
               args,
               out,
               out,
-              (c, o) -> {
+              (c, o, e) -> {
                 throw new InterruptedException();
               }));
       assertTrue(Thread.currentThread().isInterrupted());
     } finally {
       Thread.interrupted();
     }
+  }
+
+  @Test
+  void verifyHardeningForwardsArgumentsAndExitCodes() {
+    var args =
+        new String[] {
+          "verify-hardening",
+          "--manifest",
+          "out dir/lib.hardening.json",
+          "lib one.a",
+          "--require",
+          "cet=shstk+ibt",
+          "-starts-with-dash.o",
+          "--llvm-tool",
+          "fake tool"
+        };
+    var out = new PrintStream(new ByteArrayOutputStream());
+    var err = new PrintStream(new ByteArrayOutputStream());
+    for (int code : new int[] {0, 1, 2}) {
+      Main.CommandRunner runner =
+          (command, stream, errors) -> {
+            assertEquals(
+                List.of(
+                    "fake tool",
+                    "verify-hardening",
+                    "--require",
+                    "cet=shstk+ibt",
+                    "--manifest",
+                    "out dir/lib.hardening.json",
+                    "--",
+                    "lib one.a",
+                    "-starts-with-dash.o"),
+                command);
+            // Failure lines stay on stderr, apart from the report.
+            assertSame(out, stream);
+            assertSame(err, errors);
+            return code;
+          };
+      assertEquals(code, Main.run(args, out, err, runner));
+    }
+    Main.CommandRunner reportOnly =
+        (command, stream, errors) -> {
+          assertEquals(List.of("myna-llvm", "verify-hardening", "--", "a.o"), command);
+          return 0;
+        };
+    assertEquals(0, Main.run(new String[] {"verify-hardening", "a.o"}, out, err, reportOnly));
+  }
+
+  @Test
+  void helperStderrIsSeparateForVerifyHardeningAndMergedForApply() throws IOException {
+    org.junit.jupiter.api.Assumptions.assumeTrue(Files.isExecutable(Path.of("/bin/sh")));
+    Path tool = temp.resolve("tool");
+    Files.writeString(tool, "#!/bin/sh\necho \"out $*\"\necho \"err $1\" >&2\nexit 1\n");
+    assertTrue(tool.toFile().setExecutable(true));
+    Result verify = run("verify-hardening", "--llvm-tool", tool.toString(), "lib.a");
+    assertEquals(1, verify.code());
+    assertEquals("out verify-hardening -- lib.a\n", verify.out());
+    assertEquals("err verify-hardening\n", verify.err());
+    Result apply =
+        run(
+            "apply",
+            "--contracts",
+            "seam.ll",
+            "--input",
+            "in.o",
+            "--output",
+            "out.o",
+            "--llvm-tool",
+            tool.toString());
+    assertEquals(1, apply.code());
+    assertTrue(apply.out().contains("out --contracts seam.ll"), apply.out());
+    assertTrue(apply.out().contains("err --contracts"), apply.out());
+    assertEquals("myna: LLVM contract application failed\n", apply.err());
   }
 }

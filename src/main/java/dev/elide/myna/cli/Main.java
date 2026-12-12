@@ -28,8 +28,12 @@ public final class Main {
         myna generate INPUT.seam --out DIRECTORY [--target TRIPLE] [--relaxed] [--check] [--jni | --rust-only | --constants-only PACKAGE]
         myna validate INPUT.seam [--target TRIPLE | --targets TRIPLE,...] [--relaxed]
         myna apply --contracts seam.ll --input caller.o --output caller.seam.o [--llvm-tool PATH]
+        myna verify-hardening [--require MARKS] [--manifest PATH] [--llvm-tool PATH] INPUT...
         myna --help | --version
       apply rewrites LLVM 23 bitcode objects or archive members using myna-llvm.
+      verify-hardening checks every member of ELF objects, archives and bitcode for MARKS
+      (cet=shstk+ibt, cet=ibt, cet=shstk, pac-ret, bti or pac-ret+bti) using myna-llvm:
+      exit 1 names each member lacking one, exit 2 means unsupported or malformed input.
       --relaxed omits unapproved optimizer facts; unknown/contradictory contracts still fail.
       --check verifies generated files without modifying them.
       --targets fails unless every listed target shares one ABI fingerprint.
@@ -42,7 +46,9 @@ public final class Main {
 
   @FunctionalInterface
   public interface CommandRunner {
-    int run(List<String> command, PrintStream out) throws IOException, InterruptedException;
+    /** Runs {@code command}; its stderr goes to {@code err}, merged into stdout when the same. */
+    int run(List<String> command, PrintStream out, PrintStream err)
+        throws IOException, InterruptedException;
   }
 
   public static int run(String[] args, PrintStream out, PrintStream err) {
@@ -94,6 +100,7 @@ public final class Main {
         return 0;
       }
       if (args[0].equals("apply")) return apply(args, out, err, runner);
+      if (args[0].equals("verify-hardening")) return verifyHardening(args, out, err, runner);
       if (!args[0].equals("generate") && !args[0].equals("validate"))
         throw new IllegalArgumentException("unknown command: " + args[0]);
       if (args.length < 2) throw new IllegalArgumentException("missing INPUT.seam");
@@ -274,16 +281,66 @@ public final class Main {
       command.add(key);
       command.add(options.get(key));
     }
-    int code = runner.run(List.copyOf(command), out);
+    int code = runner.run(List.copyOf(command), out, out);
     if (code != 0) err.println("myna: LLVM contract application failed");
     return code;
   }
 
-  private static int execute(List<String> command, PrintStream out)
+  /**
+   * Forwards to {@code myna-llvm verify-hardening}, which prints one {@code myna:
+   * <input>(<member>): missing <mark>} line per offending member on stderr and whose exit code (0,
+   * 1 for a missing mark, 2 for unsupported input) is the command's.
+   */
+  private static int verifyHardening(
+      String[] args, PrintStream out, PrintStream err, CommandRunner runner)
       throws IOException, InterruptedException {
-    Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
+    Map<String, String> options = new HashMap<>();
+    var inputs = new ArrayList<String>();
+    for (int i = 1; i < args.length; i++) {
+      if (!args[i].startsWith("--")) {
+        inputs.add(args[i]);
+        continue;
+      }
+      if (!Set.of("--require", "--manifest", "--llvm-tool").contains(args[i]))
+        throw new IllegalArgumentException("unknown verify-hardening option: " + args[i]);
+      requireValue(args, i);
+      if (options.putIfAbsent(args[i], args[++i]) != null)
+        throw new IllegalArgumentException("duplicate option: " + args[i - 1]);
+    }
+    if (inputs.isEmpty()) throw new IllegalArgumentException("verify-hardening requires an INPUT");
+    var command = new ArrayList<String>();
+    command.add(options.getOrDefault("--llvm-tool", "myna-llvm"));
+    command.add("verify-hardening");
+    for (String key : List.of("--require", "--manifest")) {
+      if (!options.containsKey(key)) continue;
+      command.add(key);
+      command.add(options.get(key));
+    }
+    // Inputs follow "--" so a file name never parses as a helper option.
+    command.add("--");
+    command.addAll(inputs);
+    return runner.run(List.copyOf(command), out, err);
+  }
+
+  private static int execute(List<String> command, PrintStream out, PrintStream err)
+      throws IOException, InterruptedException {
+    boolean merged = out == err;
+    Process process = new ProcessBuilder(command).redirectErrorStream(merged).start();
     try {
+      var failure = new IOException[1];
+      // Drain stderr concurrently so a full pipe never blocks the helper while stdout is read.
+      Thread errors =
+          new Thread(() -> {
+            try {
+              process.getErrorStream().transferTo(err);
+            } catch (IOException e) {
+              failure[0] = e;
+            }
+          });
+      if (!merged) errors.start();
       process.getInputStream().transferTo(out);
+      if (!merged) errors.join();
+      if (failure[0] != null) throw failure[0];
       return process.waitFor();
     } finally {
       if (process.isAlive()) process.destroyForcibly();

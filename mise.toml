@@ -58,7 +58,7 @@ description = "Generated Rust and Java persisted-format writers and readers agre
 run = "scripts/python.sh tests/formats_integration.py"
 
 [tasks."test:llvm"]
-run = "scripts/python.sh tests/llvm_integration.py"
+run = ["scripts/python.sh tests/llvm_integration.py", "scripts/python.sh tests/hardening_verify.py"]
 
 [tasks."test:native-image"]
 run = "scripts/python.sh tests/native_image_integration.py"
