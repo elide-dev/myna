@@ -227,9 +227,13 @@ myna verify-hardening --require pac-ret build/libfoo.a      # or bti, or pac-ret
 ```
 
 - Inputs are ELF objects, shared libraries, executables and regular archives, including archives
-  with bitcode members. For machine code it reads the `.note.gnu.property` feature bits (x86 IBT and
-  SHSTK, AArch64 BTI and PAC). For bitcode it reads the corresponding module flags. Mach-O inputs
-  are reported as unsupported, not as passing.
+  with bitcode members. For machine code it reads the GNU property feature bits (x86 IBT and SHSTK,
+  AArch64 BTI and PAC) only where the tools that act on them do: in a relocatable object, notes in
+  `SHT_NOTE` sections named `.note.gnu.property` (on AArch64 also the build attributes, which lld
+  prefers; a mark must be in both); in an executable or shared object, the single property note of
+  the `PT_GNU_PROPERTY` segment, laid out as the kernel and glibc accept it. A property note anywhere
+  else counts as no mark. For bitcode it reads the corresponding module flags. Mach-O inputs are
+  reported as unsupported, not as passing.
 - It fails if any member lacks a required mark, naming the library and the member. One unmarked
   member makes the linker drop the mark for the whole output, so the check is per member.
 - With `--manifest` it writes a small JSON file per library: library name, SHA-256, the marks found

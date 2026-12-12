@@ -18,9 +18,11 @@
 #include "llvm/IR/Module.h"
 #include "llvm/Object/Archive.h"
 #include "llvm/Object/ELFObjectFile.h"
+#include "llvm/Support/AArch64AttributeParser.h"
 #include "llvm/Support/Endian.h"
 #include "llvm/Support/FileSystem.h"
 #include "llvm/Support/JSON.h"
+#include "llvm/Support/MathExtras.h"
 #include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/Path.h"
 #include "llvm/Support/SHA256.h"
@@ -135,12 +137,18 @@ Error readBitcode(MemoryBufferRef Buffer, Member &M, std::set<std::string> &Prod
   return Error::success();
 }
 
-// Properties are padded to the note's alignment: 8 on ELF64, 4 on ELF32 x86, and 8 on AArch64
-// ILP32 although it is ELF32.
+// The alignment of GNU property notes and of the properties in them: 8 on ELF64, 4 on ELF32 x86,
+// and 8 on AArch64 ILP32 although it is ELF32.
+template <class ELFT> uint64_t propertyAlignment(unsigned Machine) {
+  return ELFT::Is64Bits || Machine == ELF::EM_AARCH64 ? 8 : 4;
+}
+
+// Ascending is cleared when property types are not strictly ascending, as a loader requires.
 template <class ELFT>
-Error readProperties(ArrayRef<uint8_t> Desc, uint64_t Alignment, unsigned Machine,
-                     unsigned &Marks) {
+Error readProperties(ArrayRef<uint8_t> Desc, uint64_t Alignment, unsigned Machine, unsigned &Marks,
+                     bool &Ascending) {
   bool X86 = Machine == ELF::EM_X86_64 || Machine == ELF::EM_386;
+  int64_t Previous = -1;
   while (!Desc.empty()) {
     if (Desc.size() < 8)
       return fail("malformed GNU property note");
@@ -149,6 +157,8 @@ Error readProperties(ArrayRef<uint8_t> Desc, uint64_t Alignment, unsigned Machin
     Desc = Desc.drop_front(8);
     if (Size > Desc.size())
       return fail("malformed GNU property note");
+    Ascending &= Type > Previous;
+    Previous = Type;
     // Processor-specific property types mean something only for their own machine.
     bool Feature = (X86 && Type == ELF::GNU_PROPERTY_X86_FEATURE_1_AND) ||
                    (Machine == ELF::EM_AARCH64 && Type == ELF::GNU_PROPERTY_AARCH64_FEATURE_1_AND);
@@ -159,9 +169,42 @@ Error readProperties(ArrayRef<uint8_t> Desc, uint64_t Alignment, unsigned Machin
       // IBT/BTI and SHSTK/PAC share bit positions 0 and 1.
       Marks |= X86 ? Bits & CET : (Bits & CET) << 2;
     }
-    Desc = Desc.drop_front(std::min<size_t>(alignTo(Size, Alignment), Desc.size()));
+    if (alignTo(Size, Alignment) > Desc.size())
+      return fail("malformed GNU property note: property padding runs past the note");
+    Desc = Desc.drop_front(alignTo(Size, Alignment));
   }
   return Error::success();
+}
+
+struct Note {
+  bool Property;
+  ArrayRef<uint8_t> Desc;
+};
+
+// Splits a section or segment into notes the way lld does, padding the header and name, and the
+// descriptor, each to Align.
+template <class ELFT>
+Expected<std::vector<Note>> splitNotes(ArrayRef<uint8_t> Data, uint64_t Align) {
+  if (!isPowerOf2_64(Align))
+    return fail("malformed note: alignment " + Twine(Align) + " is not a power of two");
+  std::vector<Note> Notes;
+  while (!Data.empty()) {
+    if (Data.size() < 12)
+      return fail("malformed note");
+    uint64_t NameSize = support::endian::read32<ELFT::Endianness>(Data.data());
+    uint64_t DescSize = support::endian::read32<ELFT::Endianness>(Data.data() + 4);
+    uint32_t Type = support::endian::read32<ELFT::Endianness>(Data.data() + 8);
+    uint64_t DescOffset = alignTo(12 + NameSize, Align);
+    uint64_t Size = DescOffset + alignTo(DescSize, Align);
+    if (Size > Data.size())
+      return fail("malformed note");
+    // lld compares the name without its last byte; loaders require the terminator.
+    StringRef Name = toStringRef(Data.slice(12, NameSize));
+    Notes.push_back({Type == ELF::NT_GNU_PROPERTY_TYPE_0 && Name == StringRef("GNU", 4),
+                     Data.slice(DescOffset, DescSize)});
+    Data = Data.drop_front(Size);
+  }
+  return std::move(Notes);
 }
 
 template <class ELFT>
@@ -174,33 +217,62 @@ Error readElf(const object::ELFFile<ELFT> &File, Member &M, std::set<std::string
   M.Applicable = Machine == ELF::EM_X86_64 || Machine == ELF::EM_386 ? CET
                  : Machine == ELF::EM_AARCH64                        ? AARCH64
                                                                      : 0;
-  auto Notes = [&](const auto &Header, uint64_t Alignment) -> Error {
-    std::vector<ArrayRef<uint8_t>> Properties;
-    Error Iteration = Error::success();
-    for (const auto &Note : File.notes(Header, Iteration))
-      if (Note.getName() == "GNU" && Note.getType() == ELF::NT_GNU_PROPERTY_TYPE_0)
-        Properties.push_back(Note.getDesc(Alignment));
-    if (Iteration)
-      return Iteration;
-    for (ArrayRef<uint8_t> Desc : Properties)
-      if (Error E = readProperties<ELFT>(Desc, Alignment, Machine, M.Marks))
-        return E;
-    return Error::success();
+  uint64_t Alignment = propertyAlignment<ELFT>(Machine);
+  // Marks count only where the tools that act on them read them: the linker reads a relocatable
+  // object's from its .note.gnu.property sections, the loader a linked output's from its
+  // PT_GNU_PROPERTY segment. A property note anywhere else protects nothing.
+  bool Relocatable = File.getHeader().e_type == ELF::ET_REL;
+  auto Notes = [&](ArrayRef<uint8_t> Data, uint64_t Align, bool Loaded) -> Expected<unsigned> {
+    auto Found = splitNotes<ELFT>(Data, Align);
+    if (!Found)
+      return Found.takeError();
+    unsigned Marks = 0;
+    bool Ascending = true;
+    for (const Note &N : *Found)
+      if (N.Property)
+        if (Error E = readProperties<ELFT>(N.Desc, Alignment, Machine, Marks, Ascending))
+          return std::move(E);
+    // The kernel reads only the first note of the segment and refuses any other kind there;
+    // glibc skips properties out of ascending order. Neither then enables a mark.
+    if (Loaded && (Found->size() != 1 || !Found->front().Property || !Ascending))
+      return 0;
+    return Marks;
   };
   auto Sections = File.sections();
   if (!Sections)
     return Sections.takeError();
+  unsigned Marks = 0;
+  // lld takes an AArch64 object's marks from its build attributes when it has them; a mark must
+  // be in both to count.
+  unsigned Attributes = CET | AARCH64;
   // FatLTO objects: an LTO link uses the embedded bitcode, a plain link the machine code.
   unsigned Embedded = CET | AARCH64;
   for (const auto &Section : *Sections) {
-    if (Section.sh_type == ELF::SHT_NOTE) {
-      if (Error E = Notes(Section, std::max<uint64_t>(Section.sh_addralign, 4)))
-        return E;
-      continue;
-    }
     auto Name = File.getSectionName(Section);
     if (!Name)
       return Name.takeError();
+    // lld reads a section of this name whatever its type; only a note is accepted here.
+    if (Relocatable && Section.sh_type == ELF::SHT_NOTE && *Name == ".note.gnu.property") {
+      auto Contents = File.getSectionContents(Section);
+      if (!Contents)
+        return Contents.takeError();
+      auto Found = Notes(*Contents, std::max<uint64_t>(Section.sh_addralign, 1), false);
+      if (!Found)
+        return Found.takeError();
+      Marks |= *Found;
+      continue;
+    }
+    if (Relocatable && Machine == ELF::EM_AARCH64 &&
+        Section.sh_type == ELF::SHT_AARCH64_ATTRIBUTES) {
+      auto Contents = File.getSectionContents(Section);
+      if (!Contents)
+        return Contents.takeError();
+      AArch64AttributeParser Parser;
+      if (Error E = Parser.parse(*Contents, ELFT::Endianness))
+        return context("malformed AArch64 build attributes: ", std::move(E));
+      Attributes &= (extractBuildAttributesSubsections(Parser).AndFeatures & CET) << 2;
+      continue;
+    }
     if (*Name != ".comment" && *Name != ".llvm.lto")
       continue;
     auto Contents = File.getSectionContents(Section);
@@ -220,17 +292,35 @@ Error readElf(const object::ELFFile<ELFT> &File, Member &M, std::set<std::string
       return E;
     Embedded &= Bitcode.Marks;
   }
-  // A linked output stripped of section headers still has its notes in program headers.
-  if (Sections->empty()) {
+  if (!Relocatable) {
     auto Headers = File.program_headers();
     if (!Headers)
       return Headers.takeError();
-    for (const auto &Header : *Headers)
-      if (Header.p_type == ELF::PT_NOTE)
-        if (Error E = Notes(Header, std::max<uint64_t>(Header.p_align, 4)))
-          return E;
+    // Should there be several segments, each must carry the mark, whichever a loader reads.
+    bool Found = false;
+    Marks = CET | AARCH64;
+    for (const auto &Header : *Headers) {
+      if (Header.p_type != ELF::PT_GNU_PROPERTY)
+        continue;
+      Found = true;
+      // glibc skips a segment aligned other than the ABI says, and reads it from memory where the
+      // kernel reads it from the file.
+      if (Header.p_align != Alignment || Header.p_filesz != Header.p_memsz) {
+        Marks = 0;
+        continue;
+      }
+      auto Contents = File.getSegmentContents(Header);
+      if (!Contents)
+        return Contents.takeError();
+      auto Segment = Notes(*Contents, Alignment, true);
+      if (!Segment)
+        return Segment.takeError();
+      Marks &= *Segment;
+    }
+    if (!Found)
+      Marks = 0;
   }
-  M.Marks &= Embedded;
+  M.Marks = Marks & Attributes & Embedded;
   return Error::success();
 }
 

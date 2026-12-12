@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -361,6 +362,235 @@ class VerifyHardeningTests(unittest.TestCase):
                 result = self.verify("--require", "cet=ibt", broken)
                 self.assertEqual(2, result.returncode, result.stdout + result.stderr)
                 self.assertIn(f"myna: {broken}(broken.o): malformed", result.stderr)
+
+    # The linker reads a relocatable object's marks only from sections named .note.gnu.property,
+    # and the loader reads a linked output's only from its PT_GNU_PROPERTY segment. A mark anywhere
+    # else protects nothing, so it must not pass.
+
+    def objcopy(self, source, name, *args):
+        output = self.work / name
+        run(llvm("llvm-objcopy"), *args, source, output)
+        return output
+
+    def assertUnmarked(self, path, require, missing):
+        result = self.verify("--require", require, path)
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(f"myna: {path}({path.name}): missing {missing}\n", result.stderr)
+        self.assertIn(f"{path}: cet=none aarch64=none members=1 unmarked=1", result.stdout)
+
+    def test_property_in_differently_named_note_section_is_unmarked(self):
+        marked = self.cc("marked.o", "-fcf-protection=full")
+        renamed = self.objcopy(marked, "renamed.o", "--rename-section", ".note.gnu.property=.note.other")
+        self.assertIn("NOTE", section(renamed, ".note.other"))
+        self.assertUnmarked(renamed, "cet=shstk+ibt", "ibt, shstk")
+        library = self.archive("libhidden.a", marked, renamed)
+        result = self.verify("--require", "cet=shstk+ibt", library)
+        self.assertEqual(1, result.returncode)
+        self.assertEqual(f"myna: {library}(renamed.o): missing ibt, shstk\n", result.stderr)
+        # The right name on a section that is not a note is not a mark either.
+        payload = self.work / "property.bin"
+        run(llvm("llvm-objcopy"), "--dump-section", f".note.gnu.property={payload}", marked)
+        plain = self.cc("plain.o")
+        added = self.objcopy(plain, "added.o", "--add-section", f".xprop={payload}")
+        progbits = self.objcopy(added, "progbits.o", "--rename-section", ".xprop=.note.gnu.property")
+        self.assertIn("PROGBITS", section(progbits, ".note.gnu.property"))
+        self.assertUnmarked(progbits, "cet=shstk+ibt", "ibt, shstk")
+
+    def test_aarch64_property_outside_gnu_property_section_is_unmarked(self):
+        standard = self.cc("standard.o", "-mbranch-protection=standard", target="aarch64-linux-gnu")
+        # Clang also records the protection as build attributes, which the linker reads in
+        # preference to the note; drop them so that only the note could mark the object.
+        notes_only = self.objcopy(standard, "notes.o", "--remove-section", ".ARM.attributes")
+        self.verify("--require", "pac-ret+bti", notes_only, ok=True)
+        renamed = self.objcopy(notes_only, "renamed.o", "--rename-section", ".note.gnu.property=.note.other")
+        self.assertUnmarked(renamed, "pac-ret+bti", "bti, pac-ret")
+        # A marked note with build attributes that clear the features links unmarked.
+        image = bytearray(standard.read_bytes())
+        vendor = image.index(b"aeabi_feature_and_bits\0") + len(b"aeabi_feature_and_bits\0")
+        tags = vendor + 2  # optional, uleb128
+        self.assertEqual(bytes([0, 1, 1, 1, 2, 1]), image[tags:tags + 6])
+        image[tags + 1] = image[tags + 3] = image[tags + 5] = 0
+        cleared = self.write("cleared.o", bytes(image))
+        self.assertUnmarked(cleared, "pac-ret+bti", "bti, pac-ret")
+        # Build attributes the verifier cannot read are malformed, not ignored.
+        junk = self.write("junk.bin", b"garbage!")
+        broken = self.objcopy(standard, "broken.o", "--update-section", f".ARM.attributes={junk}")
+        result = self.verify("--require", "bti", broken)
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+        self.assertIn(f"myna: {broken}(broken.o): malformed object: malformed AArch64 build attributes", result.stderr)
+
+    def test_relocatable_property_layout_follows_the_linker(self):
+        plain = self.cc("plain.o")
+
+        def word(value):
+            return value.to_bytes(4, "little")
+
+        def note(descriptor):
+            return word(4) + word(len(descriptor)) + word(5) + b"GNU\0" + descriptor
+
+        def with_note(name, data, source=plain):
+            payload = self.write(name + ".bin", data)
+            return self.objcopy(source, name, "--add-section", f".note.gnu.property={payload}")
+
+        x86_and, other = word(0xc0000002), word(0xc0000001)
+        # Properties are padded to 8 on ELF64 whatever the section's alignment, so the feature word
+        # read with 4-byte padding here is not one to the linker.
+        shifted = with_note("shifted.o", note(other + word(4) + word(0) + x86_and + word(4) + word(3) + word(0) + word(0)))
+        self.assertEqual("1", section(shifted, ".note.gnu.property")[-1])
+        self.assertUnmarked(shifted, "cet=ibt", "ibt")
+        # The linker reads every .note.gnu.property section of an object and keeps any feature bit.
+        cleared = with_note("cleared.o", note(x86_and + word(4) + word(0) + word(0)))
+        both = with_note("both.o", note(x86_and + word(4) + word(3) + word(0)), source=cleared)
+        self.verify("--require", "cet=shstk+ibt", both, ok=True)
+        # A property whose padding runs past its note is malformed.
+        unpadded = with_note("unpadded.o", note(x86_and + word(4) + word(3)))
+        # So are an alignment that is not a power of two and bytes too few for a note header.
+        marked = self.cc("marked.o", "-fcf-protection=full").read_bytes()
+        image = bytearray(marked)
+        set_section(image, ".note.gnu.property", "addralign", 12)
+        odd = self.write("odd.o", bytes(image))
+        image = bytearray(marked)
+        set_section(image, ".note.gnu.property", "size", 36)
+        trailing = self.write("trailing.o", bytes(image))
+        for broken in (unpadded, odd, trailing):
+            with self.subTest(broken.name):
+                result = self.verify("--require", "cet=ibt", broken)
+                self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+                self.assertIn(f"myna: {broken}({broken.name}): malformed object: malformed", result.stderr)
+
+    def link(self, name, *objects, shared=False, script=None):
+        output = self.work / name
+        run(llvm("clang"), "--target=x86_64-linux-gnu", "-fuse-ld=lld", "-nostdlib",
+            *(["-shared"] if shared else ["-static", "-Wl,-e,twice"]),
+            *([f"-Wl,-T,{script}"] if script else []), *objects, "-o", output)
+        return output
+
+    def test_executable_marks_come_from_gnu_property_segment(self):
+        marked = self.cc("marked.o", "-fcf-protection=full", "-fPIC")
+        executable = self.link("app", marked)
+        shared = self.link("libshared.so", marked, shared=True)
+        self.verify("--require", "cet=shstk+ibt", executable, shared, ok=True)
+        # The marked .note.gnu.property section is there, in a PT_NOTE segment, but there is no
+        # PT_GNU_PROPERTY segment for the loader to read.
+        script = self.write("no-property.ld", b"""
+PHDRS { text PT_LOAD FILEHDR PHDRS; note PT_NOTE; }
+SECTIONS {
+  . = SIZEOF_HEADERS;
+  .note.gnu.property : { *(.note.gnu.property) } :text :note
+  .text : { *(.text*) } :text
+}
+""")
+        for linked in (self.link("app.nogp", marked, script=script),
+                       self.link("libnogp.so", marked, script=script, shared=True)):
+            with self.subTest(linked.name):
+                self.assertIn("NOTE", section(linked, ".note.gnu.property"))
+                self.assertIn("x86 feature: IBT, SHSTK", run(llvm("llvm-readelf"), "-n", linked).stdout)
+                self.assertEqual([4], [s["type"] for s in segments(linked.read_bytes())
+                                       if s["type"] in (4, PT_GNU_PROPERTY)])
+                self.assertUnmarked(linked, "cet=shstk+ibt", "ibt, shstk")
+        # Without section headers, only the segment type decides.
+        headerless = self.objcopy(executable, "app.headerless", "--strip-sections")
+        self.verify("--require", "cet=shstk+ibt", headerless, ok=True)
+        for label, fields in (("retyped", {"type": 4}), ("misaligned", {"align": 4}),
+                              ("short in memory", {"memsz": 16})):
+            with self.subTest(label):
+                image = bytearray(headerless.read_bytes())
+                set_segment(image, PT_GNU_PROPERTY, **fields)
+                self.assertUnmarked(self.write("app.patched", bytes(image)), "cet=ibt", "ibt")
+        image = bytearray(headerless.read_bytes())
+        set_segment(image, PT_GNU_PROPERTY, offset=1 << 40)
+        result = self.verify("--require", "cet=ibt", self.write("app.outside", bytes(image)))
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+        self.assertIn("malformed object", result.stderr)
+
+    def test_gnu_property_segment_follows_the_loader(self):
+        def word(value):
+            return value.to_bytes(4, "little")
+
+        def note(descriptor, name=b"GNU\0", kind=5):
+            return word(len(name)) + word(len(descriptor)) + word(kind) + name + descriptor
+
+        marks = word(0xc0000002) + word(4) + word(3) + word(0)
+        other = word(0xc0000001) + word(4) + word(0) + word(0)
+        # The segment covers only the section .myna of the object, which holds these bytes; it is not
+        # named as a note because llvm-objcopy refuses to add a note section holding two notes.
+        script = self.write("property.ld", b"""
+PHDRS { text PT_LOAD FILEHDR PHDRS; property 0x6474e553; }
+SECTIONS {
+  . = SIZEOF_HEADERS;
+  .note.gnu.property : { *(.note.gnu.property) } :text
+  .myna : ALIGN(8) { *(.myna) } :text :property
+  .text : { *(.text*) } :text
+}
+""")
+        marked = self.cc("marked.o", "-fcf-protection=full", "-fPIC", "-fno-asynchronous-unwind-tables")
+
+        def linked(name, data):
+            payload = self.write(name + ".bin", data)
+            source = self.objcopy(marked, name + ".o", "--add-section", f".myna={payload}",
+                                  "--set-section-flags", ".myna=alloc,readonly")
+            output = self.link(name, source, script=script)
+            (segment,) = [s for s in segments(output.read_bytes()) if s["type"] == PT_GNU_PROPERTY]
+            self.assertEqual((len(data), 8), (segment["filesz"], segment["align"]))
+            return output
+
+        self.verify("--require", "cet=shstk+ibt", linked("app.one", note(other + marks)), ok=True)
+        # The kernel reads only the first note and refuses any other kind there; glibc skips
+        # properties out of ascending type order. Neither enables the marks.
+        for label, data in {
+            "second note": note(other) + note(marks),
+            "foreign first note": note(b"", name=b"MYNA", kind=1) + note(marks),
+            "unterminated name": note(marks, name=b"GNUX"),
+            "descending types": note(marks + other),
+            "repeated type": note(marks + marks),
+        }.items():
+            with self.subTest(label):
+                self.assertUnmarked(linked("app.ignored", data), "cet=ibt", "ibt")
+        result = self.verify("--require", "cet=ibt", linked("app.broken", note(marks[:4] + word(64) + marks[8:])))
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+        self.assertIn("malformed GNU property note", result.stderr)
+
+
+PT_GNU_PROPERTY = 0x6474e553
+PHDR = {"type": (0, "<I"), "offset": (8, "<Q"), "filesz": (32, "<Q"), "memsz": (40, "<Q"), "align": (48, "<Q")}
+SHDR = {"size": (0x20, "<Q"), "addralign": (0x30, "<Q")}
+
+
+def section(path, name):
+    """The llvm-readelf section header line of the section named `name`."""
+    lines = [line for line in run(llvm("llvm-readelf"), "-SW", path).stdout.splitlines() if f" {name} " in line]
+    assert len(lines) == 1, lines
+    return lines[0].strip()
+
+
+def table(image, offset, size, count):
+    start = struct.unpack_from("<Q", image, offset)[0]
+    entry, number = struct.unpack_from("<H", image, size)[0], struct.unpack_from("<H", image, count)[0]
+    return [start + i * entry for i in range(number)]
+
+
+def segments(image):
+    """The program headers of an ELF64 little-endian image."""
+    return [{key: struct.unpack_from(code, image, base + at)[0] for key, (at, code) in PHDR.items()}
+            for base in table(image, 0x20, 0x36, 0x38)]
+
+
+def set_segment(image, kind, **fields):
+    (base,) = [b for b in table(image, 0x20, 0x36, 0x38) if struct.unpack_from("<I", image, b)[0] == kind]
+    for key, value in fields.items():
+        struct.pack_into(PHDR[key][1], image, base + PHDR[key][0], value)
+
+
+def set_section(image, name, key, value):
+    headers = table(image, 0x28, 0x3a, 0x3c)
+    strings = struct.unpack_from("<Q", image, headers[struct.unpack_from("<H", image, 0x3e)[0]] + 0x18)[0]
+
+    def named(base):
+        start = strings + struct.unpack_from("<I", image, base)[0]
+        return image[start:image.index(b"\0", start)].decode() == name
+
+    (base,) = [b for b in headers if named(b)]
+    struct.pack_into(SHDR[key][1], image, base + SHDR[key][0], value)
 
 
 if __name__ == "__main__":
