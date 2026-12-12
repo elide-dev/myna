@@ -17,6 +17,35 @@ HELPER = Path(os.environ.get("MYNA_LLVM", ROOT / "build/llvm/myna-llvm"))
 
 def llvm(tool): return LLVM / tool
 
+def protection_facts(ir):
+    """Module flags, and per function and call site the string attributes, !kcfi_type and operand
+    bundles, read from llvm-dis text with group and metadata numbers resolved."""
+    metadata = dict(re.findall(r"^(!\d+) = (.*)$", ir, re.M))
+    groups = {k: set(re.findall(r'"[^"]*"(?:="[^"]*")?', v))
+              for k, v in re.findall(r"^attributes (#\d+) = \{ (.*) \}$", ir, re.M)}
+    def strings(text):
+        return frozenset(a for g in re.findall(r"#\d+", text) for a in groups.get(g, ()))
+    def kcfi_type(line):
+        found = re.search(r"!kcfi_type (!\d+)", line)
+        return metadata[found.group(1)].strip("!{}") if found else None
+    flags = re.search(r"^!llvm\.module\.flags = !\{(.*)\}$", ir, re.M)
+    facts = {"flags": sorted(metadata[i.strip()] for i in flags.group(1).split(",")) if flags else [],
+             "functions": {}, "calls": {}}
+    current = None
+    for line in ir.splitlines():
+        header = re.match(r"^(define|declare) .*?@([-\w.$]+)\(", line)
+        if header:
+            current = header.group(2) if header.group(1) == "define" else None
+            facts["functions"][header.group(2)] = (strings(line.rsplit(")", 1)[-1]), kcfi_type(line))
+            continue
+        call = re.search(r"\b(?:call|invoke)\b.*? ([@%][-\w.$]+)\(", line)
+        if current and call:
+            bundle = re.search(r"\[ (.*) \]\s*$", line)
+            body = line[:bundle.start()] if bundle else line
+            key = (current, sum(1 for k in facts["calls"] if k[0] == current))
+            facts["calls"][key] = (call.group(1), strings(body.rsplit(")", 1)[-1]), bundle.group(1) if bundle else "")
+    return facts
+
 class LlvmIntegrationTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="myna-llvm-")
@@ -322,6 +351,128 @@ int main(void) { return c_probe() == 42 && rust_probe() == 42 ? 0 : 1; }
                 }, indent=2) + "\n")
                 for path in self.work.glob("*.opt.bc"):
                     path.unlink()
+
+    # Control-flow protection lives in string attributes, module flags, !kcfi_type and "kcfi"
+    # bundles. `apply` adds only enum attributes, so all of those must come through unchanged.
+    PROTECTED_SOURCE = ("extern long long seam_inspect(const long long *);\n"
+                        "typedef long long (*inspector)(const long long *);\n"
+                        "__attribute__((noinline)) long long c_probe(inspector f) {\n"
+                        "  long long value = 42; (void)seam_inspect(&value); (void)f(&value); return value; }\n")
+
+    def protected(self, target, *flags, fat=False):
+        contracts = self.work / f"contracts-{target}/seam.ll"
+        if not contracts.exists():
+            run(BINARY, "generate", ROOT / "examples/buffer.seam", "--out", contracts.parent, "--target", target)
+        source = self.work / "protected.c"
+        source.write_text(self.PROTECTED_SOURCE)
+        name = "-".join([target, *(f.strip("-").replace("=", "_") for f in flags)]) + (".o" if fat else ".bc")
+        original = self.work / name
+        run(llvm("clang"), f"--target={target}", "-O1", "-flto=thin", *(["-ffat-lto-objects"] if fat else []),
+            *flags, "-c", source, "-o", original)
+        annotated = self.work / f"annotated-{name}"
+        self.apply(original, annotated, contracts)
+        return original, annotated
+
+    def bitcode_of(self, path):
+        if path.read_bytes()[:2] == b"BC":
+            return path
+        embedded = path.with_suffix(".llvm.lto.bc")
+        run(llvm("llvm-objcopy"), f"--dump-section=.llvm.lto={embedded}", path)
+        return embedded
+
+    def protection(self, path):
+        facts = protection_facts(self.ir(self.bitcode_of(path)))
+        self.assertIn("c_probe", facts["functions"])
+        self.assertIn("seam_inspect", facts["functions"])
+        return facts
+
+    def assert_protection_kept(self, original, annotated):
+        before, after = self.protection(original), self.protection(annotated)
+        self.assertEqual(before, after)
+        text = self.ir(self.bitcode_of(annotated))
+        self.assertIn("!myna.applied", text)
+        # The compared direct call is one `apply` rewrote, not one it skipped.
+        self.assertRegex(text, r"call i64 @seam_inspect\(ptr [^)]*captures\(none\)")
+        self.assertEqual(self.marks(original), self.marks(annotated))
+        return before
+
+    def marks(self, path):
+        manifest = self.work / f"{path.name}.hardening.json"
+        result = run(BINARY, "verify-hardening", "--manifest", manifest, path, "--llvm-tool", HELPER)
+        self.assertEqual("", result.stderr)
+        (entry,) = json.loads(manifest.read_text())["libraries"]
+        # A lone file is its own member, so compare what is missing, not the member's name.
+        return entry["marks"], entry["members"], sorted(u["missing"] for u in entry["unmarked"])
+
+    def test_apply_preserves_branch_protection(self):
+        target = "aarch64-unknown-linux-gnu"
+        for fat in (False, True):
+            with self.subTest(fat=fat):
+                original, annotated = self.protected(target, "-mbranch-protection=standard", fat=fat)
+                facts = self.assert_protection_kept(original, annotated)
+                for flag in ('!{i32 8, !"branch-target-enforcement", i32 2}',
+                             '!{i32 8, !"sign-return-address", i32 2}',
+                             '!{i32 8, !"guarded-control-stack", i32 2}'):
+                    self.assertIn(flag, facts["flags"])
+                expected = {'"branch-target-enforcement"', '"sign-return-address"="non-leaf"',
+                            '"sign-return-address-key"="a_key"', '"guarded-control-stack"'}
+                for name in ("c_probe", "seam_inspect"):
+                    self.assertLessEqual(expected, facts["functions"][name][0], name)
+                (direct,) = [c for c in facts["calls"].values() if c[0] == "@seam_inspect"]
+                self.assertLessEqual(expected, direct[1], "the annotated call site keeps its protection")
+                self.assertEqual(({"cet": "none", "aarch64": "pac-ret+bti"}, 1, []), self.marks(annotated))
+
+    def test_apply_preserves_cf_protection(self):
+        target = "x86_64-unknown-linux-gnu"
+        produced = []
+        for fat in (False, True):
+            with self.subTest(fat=fat):
+                original, annotated = self.protected(target, "-fcf-protection=full", fat=fat)
+                facts = self.assert_protection_kept(original, annotated)
+                self.assertIn('!{i32 8, !"cf-protection-branch", i32 1}', facts["flags"])
+                self.assertIn('!{i32 8, !"cf-protection-return", i32 1}', facts["flags"])
+                self.assertEqual(({"cet": "shstk+ibt", "aarch64": "none"}, 1, []), self.marks(annotated))
+                produced.append((original, annotated))
+        # In an archive the rewritten members keep their marks, and the FatLTO native fallback too.
+        plain = self.work / "plain.o"
+        run(llvm("clang"), f"--target={target}", "-O1", "-c", self.work / "protected.c", "-o", plain)
+        library, rewritten = self.work / "libprotected.a", self.work / "libprotected.seam.a"
+        run(llvm("llvm-ar"), "rcs", library, *(o for o, _ in produced), plain)
+        self.apply(library, rewritten, self.work / f"contracts-{target}/seam.ll")
+        self.assertEqual(self.marks(library), self.marks(rewritten))
+        self.assertEqual(({"cet": "none", "aarch64": "none"}, 3, [["ibt", "shstk"]]), self.marks(rewritten))
+
+    def test_apply_preserves_kcfi(self):
+        target = "x86_64-unknown-linux-gnu"
+        for fat in (False, True):
+            with self.subTest(fat=fat):
+                original, annotated = self.protected(target, "-fsanitize=kcfi", fat=fat)
+                facts = self.assert_protection_kept(original, annotated)
+                self.assertIn('!{i32 4, !"kcfi", i32 1}', facts["flags"])
+                for name in ("c_probe", "seam_inspect"):
+                    self.assertIsNotNone(facts["functions"][name][1], f"{name} keeps !kcfi_type")
+                (indirect,) = [c for c in facts["calls"].values() if c[0].startswith("%")]
+                self.assertRegex(indirect[2], r'^"kcfi"\(i32 -?\d+\)$')
+                (direct,) = [c for c in facts["calls"].values() if c[0] == "@seam_inspect"]
+                self.assertEqual("", direct[2], "clang bundles indirect calls only")
+        # A direct call that still carries a kcfi bundle (the IR allows it) keeps it when annotated.
+        type_id = facts["functions"]["seam_inspect"][1]
+        source = self.work / "direct-kcfi.ll"
+        source.write_text(f'target triple = "{target}"\n'
+                          "define i64 @direct(ptr %p) !kcfi_type !1 {\n"
+                          f'  %r = call i64 @seam_inspect(ptr %p) [ "kcfi"({type_id}) ]\n'
+                          "  ret i64 %r\n}\n"
+                          "declare !kcfi_type !1 i64 @seam_inspect(ptr)\n"
+                          '!llvm.module.flags = !{!0}\n!0 = !{i32 4, !"kcfi", i32 1}\n'
+                          f"!1 = !{{{type_id}}}\n")
+        original, annotated = self.work / "direct-kcfi.bc", self.work / "direct-kcfi.seam.bc"
+        run(llvm("llvm-as"), source, "-o", original)
+        self.apply(original, annotated, self.work / f"contracts-{target}/seam.ll")
+        before, after = protection_facts(self.ir(original)), protection_facts(self.ir(annotated))
+        self.assertEqual(before, after)
+        ((callee, _, bundle),) = after["calls"].values()
+        self.assertEqual(("@seam_inspect", f'"kcfi"({type_id})'), (callee, bundle))
+        self.assertRegex(self.ir(annotated), r'call i64 @seam_inspect\(ptr [^)]*captures\(none\).*\) #\d+ \[ "kcfi"')
 
     @unittest.skipUnless(sys.platform == "linux", "the shipped ELF sysroot runs on Linux")
     def test_shipped_fat_lto_sysroot_archive(self):
