@@ -10,7 +10,10 @@ import dev.elide.myna.validate.Validator;
 import java.util.concurrent.TimeUnit;
 import org.openjdk.jmh.annotations.*;
 
-/** End-to-end and per-stage benchmarks of the Seam IR pipeline: parse, validate, emit. */
+/**
+ * Benchmarks of the Seam IR pipeline's emit stages. Parsing and validation are not measured:
+ * they run once per build, not at run time, and their timings were noisy.
+ */
 @State(Scope.Benchmark)
 @Fork(2)
 @Warmup(iterations = 15, time = 1)
@@ -28,17 +31,6 @@ public class GeneratorBenchmark {
     source = Seams.load(seam);
     module = Dsl.parse(source);
     Validator.validate(module, true);
-  }
-
-  @Benchmark
-  public Object parse() {
-    return Dsl.parse(source);
-  }
-
-  @Benchmark
-  public Module validate() {
-    Validator.validate(module, true);
-    return module;
   }
 
   @Benchmark
