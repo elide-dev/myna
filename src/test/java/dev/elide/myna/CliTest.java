@@ -435,6 +435,8 @@ class CliTest {
           "--require",
           "cet=shstk+ibt",
           "-starts-with-dash.o",
+          "--bitcode-timeout",
+          "5000",
           "--llvm-tool",
           "fake tool"
         };
@@ -451,6 +453,8 @@ class CliTest {
                     "cet=shstk+ibt",
                     "--manifest",
                     "out dir/lib.hardening.json",
+                    "--bitcode-timeout",
+                    "5000",
                     "--",
                     "lib one.a",
                     "-starts-with-dash.o"),

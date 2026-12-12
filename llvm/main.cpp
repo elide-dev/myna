@@ -52,6 +52,9 @@ static cl::opt<std::string> RequireMarks("require", cl::sub(VerifyHardening),
                                          cl::desc("Marks every member must carry"));
 static cl::opt<std::string> Manifest("manifest", cl::sub(VerifyHardening),
                                      cl::desc("Write the hardening manifest here"));
+static cl::opt<unsigned>
+    BitcodeTimeout("bitcode-timeout", cl::sub(VerifyHardening), cl::init(120000),
+                   cl::desc("Milliseconds one bitcode module may take to read (default 120000)"));
 static cl::list<std::string> HardeningInputs(cl::Positional, cl::OneOrMore,
                                              cl::sub(VerifyHardening),
                                              cl::desc("<ELF object, archive or bitcode>..."));
@@ -477,7 +480,7 @@ static int verifyHardening() {
   }
   int Code = 0;
   handleAllErrors(
-      myna::verifyHardening(HardeningInputs, RequireMarks, Manifest),
+      myna::verifyHardening(HardeningInputs, RequireMarks, Manifest, BitcodeTimeout),
       [&](const myna::MissingMarks &) { Code = 1; },
       [&](const ErrorInfoBase &E) {
         errs() << "myna: " << E.message() << '\n';
