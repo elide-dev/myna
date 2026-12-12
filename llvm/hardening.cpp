@@ -194,7 +194,14 @@ Expected<std::vector<Note>> splitNotes(ArrayRef<uint8_t> Data, uint64_t Align) {
     uint64_t NameSize = support::endian::read32<ELFT::Endianness>(Data.data());
     uint64_t DescSize = support::endian::read32<ELFT::Endianness>(Data.data() + 4);
     uint32_t Type = support::endian::read32<ELFT::Endianness>(Data.data() + 8);
+    // The alignment and both sizes come from the file. An alignment above the bytes that are left
+    // cannot frame a note in them, and refusing it first keeps the rounding below from wrapping
+    // past 64 bits to a small size that would pass the bounds check.
+    if (Align > Data.size() || NameSize > Data.size() - 12)
+      return fail("malformed note");
     uint64_t DescOffset = alignTo(12 + NameSize, Align);
+    if (DescOffset > Data.size() || DescSize > Data.size() - DescOffset)
+      return fail("malformed note");
     uint64_t Size = DescOffset + alignTo(DescSize, Align);
     if (Size > Data.size())
       return fail("malformed note");
