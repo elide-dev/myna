@@ -392,6 +392,12 @@ class ConstantsTest {
             "function seamHeaderCheck: name collides with the generated seam.h check of the Native"
                 + " Image class"),
         Arguments.of(
+            "flags F type=u8\n bit foo = 0\n bit foo_ = 1\nend\n",
+            "flags F: bit foo_: predicate foo collides with the predicate of bit foo"),
+        Arguments.of(
+            "flags F type=u8\n bit a_b = 0\n bit a__b = 1\nend\n",
+            "flags F: bit a__b: predicate aB collides with the predicate of bit a_b"),
+        Arguments.of(
             "const A_B type=u32 value=1\nconst A__B type=u32 value=2\n",
             "const A__B: Native Image accessor aB collides with const A_B"),
         Arguments.of(
@@ -658,8 +664,9 @@ class ConstantsTest {
         Arguments.of(
             "flags F type=u8 c_bitfields=true\n bit a_b = 0\n bit a__b = 1\nend\n"
                 + "struct S size=1 align=1\n field f type=u8 offset=0 flags=F\nend\n",
-            "struct S: accessor fAB of field f bit a__b collides with accessor of field f bit"
-                + " a_b"),
+            // Two bits of one field share an accessor only if they share a predicate, which
+            // flagBits rejects first.
+            "flags F: bit a__b: predicate aB collides with the predicate of bit a_b"),
         Arguments.of(
             "flags F type=u32 c_bitfields=true\n range kind = 0..3\nend\n"
                 + "struct S size=8 align=4\n field f type=u32 offset=0 flags=F\n"

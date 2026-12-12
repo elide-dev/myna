@@ -302,6 +302,7 @@ final class ConstantsValidator {
     int width = abi.bytes(f.type()) * 8;
     var names = new HashSet<String>();
     var byBit = new HashMap<Integer, String>();
+    var predicates = new HashMap<String, String>();
     for (FlagBit b : f.bits()) {
       require(MEMBER.matcher(b.name()).matches(), where + "invalid bit name: " + b.name());
       require(!RESERVED_BITS.contains(b.name()), where + "bit name is reserved: " + b.name());
@@ -332,6 +333,17 @@ final class ConstantsValidator {
               + predicate
               + " is a reserved Java name; rename the bit (generated Java predicates use the"
               + " bit's name)");
+      // lowerCamel drops underscore separators, so distinct bit names can share a predicate.
+      String predicateOf = predicates.putIfAbsent(predicate, b.name());
+      require(
+          predicateOf == null,
+          where
+              + "bit "
+              + b.name()
+              + ": predicate "
+              + predicate
+              + " collides with the predicate of bit "
+              + predicateOf);
     }
     require(
         !f.cBitfields() || unsigned(f.type()),
