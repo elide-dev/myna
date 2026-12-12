@@ -70,8 +70,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - shard: generator-front
-            filter: 'GeneratorBenchmark\.(parse|validate)$'
           - shard: generator-emit
             filter: 'GeneratorBenchmark\.(generate|endToEnd)$'
           - shard: generator-serialize
