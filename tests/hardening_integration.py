@@ -17,7 +17,7 @@ import tempfile
 import unittest
 from unittest import mock
 from hardening import modes
-from support import ROOT, TARGET, compile_native, main, native_image, run, sha256_file
+from support import BINARY, ROOT, TARGET, compile_native, main, native_image, run, sha256_file
 
 HERE = sys.modules[__name__]
 FIXTURE = ROOT / "tests/hardening"
@@ -74,30 +74,67 @@ def enforce(mode, passed, detail):
     return passed
 
 
+# Truffle and SDK modules the image needs for runtime compilation (as tests/upcall_fixture.py).
+TRUFFLE_MODULES = ("truffle-api", "truffle-runtime", "truffle-compiler", "polyglot", "collections", "nativeimage",
+                   "word", "jniutils", "nativebridge")
+# The consumer's own Truffle classes: partial evaluation inlines only build-time-initialized classes.
+# The generated cells and upcall factory are listed by the generated native-image.properties.
+BUILD_TIME = ("HardeningMain$Probe", "HardeningGuest", "HardeningGuestProvider", "HardeningGuest$AddRoot")
+
+
 def build(mode, work):
-    """Build the smoke image under `mode`; returns its path. Flags reach Native Image the way a
-    consumer's CFLAGS and LDFLAGS do, through scripts/native-image-build.py."""
+    """Build the call-shape image under `mode`; returns its path.
+
+    One image carries every shape, Truffle ones included, plus the smoke checks. The C side is built
+    with the mode's CFLAGS twice from tests/hardening/impl.c: a static archive the Native Image
+    binding links and a shared library beside the image that the FFM binding loads. Flags reach
+    Native Image the way a consumer's CFLAGS and LDFLAGS do, through scripts/native-image-build.py.
+    """
+    from truffle_integration import TRUFFLE_JAR, truffle_jars
     shutil.rmtree(work, ignore_errors=True)
     shutil.rmtree(REPORTS / mode.name, ignore_errors=True)
     work.mkdir(parents=True)
     report = evidence(mode)
-    obj = work / "smoke.o"
-    compiled = run("cc", "-O2", "-fPIC", "-Wall", "-Werror", *mode.cflags, "-c", FIXTURE / "smoke.c", "-o", obj)
+    generated = work / "generated"
+    commands = {"generate": run(BINARY, "generate", FIXTURE / "hardening.seam", "--out", generated,
+                                "--target", TARGET).args}
+    cc = ("cc", "-O2", "-fPIC", "-Wall", "-Werror", *mode.cflags)
+    smoke = work / "smoke.o"
+    commands["cc smoke.c"] = run(*cc, "-c", FIXTURE / "smoke.c", "-o", smoke).args
+    impl = work / "impl.o"
+    commands["cc impl.c"] = run(*cc, "-Wmissing-prototypes", "-I", generated, "-c", FIXTURE / "impl.c", "-o", impl).args
+    commands["ar"] = run("ar", "rcs", work / "libhardeningfixture.a", impl).args
+    shared = work / "impl-ffm.o"
+    commands["cc impl.c (FFM library)"] = run(*cc, "-Wmissing-prototypes", "-DHARDENING_FFM_LIBRARY", "-I", generated,
+                                              "-c", FIXTURE / "impl.c", "-o", shared).args
+    library = work / ("libhardening.dylib" if sys.platform == "darwin" else "libhardening.so")
+    commands["cc -shared"] = run("cc", "-dynamiclib" if sys.platform == "darwin" else "-shared", *mode.ldflags, shared,
+                                 "-o", library).args
+    jars = truffle_jars()
     classes = work / "classes"
-    compile_native(classes, work, FIXTURE / "SmokeMain.java")
+    compile_native(classes, generated, *sorted(generated.glob("*.java")),
+                   *(FIXTURE / name for name in ("SmokeMain.java", "HardeningMain.java", "HardeningGuest.java")),
+                   classpath=[TRUFFLE_JAR, *jars.values()], options=("-processorpath", str(jars["truffle-dsl-processor"])))
     flags = native_image_build.native_flags({"CFLAGS": shlex.join(mode.cflags), "LDFLAGS": shlex.join(mode.ldflags)})
-    image = work / "smoke-app"
-    result = native_image("-O1", "-cp", classes, "-H:+UnlockExperimentalVMOptions", *mode.native_image, *flags,
-                          f"-H:NativeLinkerOption={obj}", "-H:-UnlockExperimentalVMOptions",
-                          "fixture.hardening.SmokeMain", "-o", image, timeout=900, ok=False)
+    image = work / "hardening-app"
+    result = native_image("-O1", "--macro:truffle-svm", "--enable-native-access=ALL-UNNAMED",
+                          "--module-path", os.pathsep.join(str(jars[name]) for name in TRUFFLE_MODULES),
+                          "-cp", os.pathsep.join(map(str, [classes, TRUFFLE_JAR])),
+                          "--features=fixture.hardening.HardeningApiForeignFeature",
+                          "--initialize-at-build-time=" + ",".join(f"fixture.hardening.{name}" for name in BUILD_TIME),
+                          "-H:+UnlockExperimentalVMOptions", *mode.native_image, *flags,
+                          f"-H:NativeLinkerOption={smoke}", f"-H:CLibraryPath={work}", "-H:-UnlockExperimentalVMOptions",
+                          "fixture.hardening.HardeningMain", "-o", image, timeout=1800, ok=False)
     (report / "native-image.log").write_text(result.stdout + result.stderr)
-    record(mode, "commands", {"cc": list(map(str, compiled.args)), "native-image": list(map(str, result.args))})
+    commands["native-image"] = result.args
+    record(mode, "commands", {step: list(map(str, args)) for step, args in commands.items()})
     built = result.returncode == 0 and image.is_file()
     record(mode, "build", {"exit": result.returncode, "sha256": sha256_file(image) if built else None})
     if not enforce(mode, built, f"image build exited {result.returncode}; see {report / 'native-image.log'}"):
         raise unittest.SkipTest(f"{mode.name}: image did not build (recorded, {mode.status})")
-    (report / "smoke.o.disassembly.txt").write_text(
-        run(LLVM / "llvm-objdump", "--disassemble", "--no-show-raw-insn", obj).stdout)
+    for obj in (smoke, impl, shared):
+        (report / f"{obj.name}.disassembly.txt").write_text(
+            run(LLVM / "llvm-objdump", "--disassemble", "--no-show-raw-insn", obj).stdout)
     return image
 
 
@@ -215,12 +252,58 @@ def overrun_control(check):
     return _controls[check]
 
 
+# Every way control crosses the border (the spec's call-shape table), each with the line the image
+# prints for it. The image takes the shape as its one argument.
+SHAPES = {
+    "leaf": "42",             # default native leaf import, no transition
+    "transition": "42",       # native_leaf=false import
+    "callback": "42",         # import invoking a fn<Callback> Java handed it: an export's literal
+    "export": "42",           # native code calling an export through a pointer it took itself
+    "ownership": "42",        # status plus out slot constructor, then its destructor
+    "cell-leaf": "42",        # Truffle cell over the leaf, from runtime-compiled code
+    "cell-transition": "42",  # Truffle cell over the transitioning import, from runtime-compiled code
+    "truffle-upcall": "42",   # truffle_upcall=true callback: native code calls guest code
+    "ffm-downcall": "42",     # AOT FFM downcall stubs, critical and ordinary
+    "ffm-upcall": "42",       # AOT FFM upcall stub handed to an FFM downcall
+}
+
+
+def run_shapes(mode, image):
+    """Run every call shape and apply the mode's status to each; returns whether all ran."""
+    outcomes = {}
+    passed = True
+    for shape, expected in SHAPES.items():
+        result = execute(mode, image, shape)
+        printed = result.stdout.strip()
+        ran = result.returncode == 0 and printed == f"{shape}={expected}"
+        outcomes[shape] = {"ran": ran, "outcome": describe(result), "stdout": printed}
+        record(mode, "shapes", outcomes)
+        passed &= enforce(mode, ran, f"shape {shape}: {describe(result)}, printed {printed!r}, "
+                                     f"expected {shape}={expected}; stderr: {result.stderr.strip()[-2000:]}")
+    return passed
+
+
 def linker_hardening(app):
     listing = run(LLVM / "llvm-readelf", "-ld", app).stdout
     return listing, {"GNU_RELRO": "GNU_RELRO" in listing, "BIND_NOW": "BIND_NOW" in listing}
 
 
+class ShapeTableTests(unittest.TestCase):
+    def test_shapes_match_the_plan(self):
+        self.assertEqual(list(SHAPES), ["leaf", "transition", "callback", "export", "ownership", "cell-leaf",
+                                        "cell-transition", "truffle-upcall", "ffm-downcall", "ffm-upcall"])
+        self.assertEqual(set(SHAPES.values()), {"42"})
+
+
 class ModeTests(unittest.TestCase):
+    def test_every_shape_runs_under_baseline(self):
+        mode, app = image("baseline")
+        self.assertTrue(run_shapes(mode, app))
+        shapes = json.loads((evidence(mode) / "results.json").read_text())["shapes"]
+        self.assertEqual(sorted(shapes), sorted(SHAPES))  # results.json sorts its keys
+        for shape, expected in SHAPES.items():
+            self.assertEqual((shapes[shape]["ran"], shapes[shape]["stdout"]), (True, f"{shape}={expected}"), shape)
+
     def test_baseline(self):
         mode, app = image("baseline")
         result = execute(mode, app, "smoke")
@@ -236,6 +319,7 @@ class ModeTests(unittest.TestCase):
         mode, app = image("stack-fortify-relro")
         result = execute(mode, app, "smoke")
         enforce(mode, result.returncode == 0 and result.stdout.strip() == "smoke=42", f"smoke: {describe(result)}")
+        run_shapes(mode, app)
         trapped = []
         for check, message in OVERRUNS.items():
             overrun_control(check)

@@ -1,0 +1,59 @@
+# One declaration per row of the hardening spec's call-shape table: every way control crosses the
+# border, built once per hardening mode. impl.c implements the imports with each mode's CFLAGS.
+module hardening target=x86_64-unknown-linux-gnu java_package=fixture.hardening java_class=HardeningApi truffle_cells=true c_library=hardeningfixture c_library_static=true
+# Default native leaf (binding ABI 2): no transition. Also a Truffle cell.
+import leaf symbol=hardening_leaf return=i64 error=no_failure
+  param value type=i64
+end
+# Transitioning import. Also a Truffle cell, which calls the AOT stub directly.
+import transition symbol=hardening_transition return=i64 error=no_failure native_leaf=false@explicit_contract
+  param value type=i64
+end
+# An export with its entry-point literal. Java hands the literal to invoke (the callback shape);
+# callExport calls it through a pointer that native code takes itself (the export shape).
+callback Reducer return=i64
+  param thread type=isolate_thread
+  param left type=i64
+  param right type=i64
+end
+export reduce symbol=hardening_reduce return=i64 java=fixture.hardening.HardeningMain.reduce isolate=thread error=abort callback=Reducer
+  param left type=i64
+  param right type=i64
+end
+import invoke symbol=hardening_invoke return=i64 error=no_failure native_leaf=false@explicit_contract truffle_cell=false@explicit_contract
+  param target type=fn<Reducer>
+  param thread type=isolate_thread
+  param left type=i64
+  param right type=i64
+end
+import callExport symbol=hardening_call_export return=i64 error=no_failure native_leaf=false@explicit_contract truffle_cell=false@explicit_contract
+  param thread type=isolate_thread
+  param left type=i64
+  param right type=i64
+end
+# Upcalls through FFM: a static AOT upcall stub (ffm_java) and a Truffle guest target
+# (truffle_upcall), both handed to combine over the FFM downcall.
+callback Combine return=i64 truffle_upcall=true ffm_java=fixture.hardening.HardeningMain.combine ffm_sentinel=-1
+  param left type=i64
+  param right type=i64
+end
+import combine symbol=hardening_combine return=i64 error=no_failure native_leaf=false@explicit_contract truffle_cell=false@explicit_contract
+  param target type=fn<Combine>
+  param left type=i64
+  param right type=i64
+end
+# Ownership: a status plus out-slot constructor and a destructor.
+opaque Token
+resource Token representation=native threading=shared create=tokenOpen destroy=tokenClose handle=out success=0
+import tokenOpen symbol=hardening_token_open return=i32 error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract truffle_cell=false@explicit_contract
+  param seed type=i64
+  param out type=ptr<ptr<Token>> nullable=false ownership=borrowed access=write
+end
+import tokenClose symbol=hardening_token_close return=void error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract truffle_cell=false@explicit_contract
+  param token type=ptr<Token> nullable=false ownership=transferred_to_callee access=read_write
+end
+import tokenValue symbol=hardening_token_value return=i64 error=no_failure truffle_cell=false@explicit_contract
+  param token type=ptr<Token> nullable=false ownership=borrowed access=read
+end
+import tokensLive symbol=hardening_tokens_live return=i64 error=no_failure truffle_cell=false@explicit_contract
+end
