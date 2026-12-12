@@ -43,12 +43,17 @@ class HardeningMatrixTests(unittest.TestCase):
         for mode in modes.MODES:
             with self.subTest(mode=mode.name, platforms=mode.platforms):
                 self.assertIn(mode.proven, rendered)
-        # A required row that has never run must say so next to its status.
+        # A required row either says it has not run or names where it ran: CI or a local run.
+        for mode in modes.MODES:
+            if mode.status == "required":
+                with self.subTest(required=mode.name, platforms=mode.platforms):
+                    self.assertTrue("Not yet run" in mode.proven or "CI" in mode.proven
+                                    or "local" in mode.proven, mode.proven)
         cfi_hw = modes.find("cfi-hw", modes.LINUX_AARCH64)
         self.assertEqual(cfi_hw.status, "required")
         row = next(line for line in rendered.splitlines() if line.startswith("| `cfi-hw` | Linux aarch64 |"))
         self.assertIn("required", row)
-        self.assertIn("Not yet run", row)
+        self.assertIn("CI", row)
 
     def test_issues_are_linked(self):
         rendered = matrix.render(modes.MODES)
