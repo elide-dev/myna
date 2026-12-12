@@ -56,8 +56,11 @@ MODES = (
          ("-Zbranch-protection=bti,pac-ret",), "advisory", "compatible", None, "pac-ret+bti"),
     Mode("cfi-sw", (LINUX_AARCH64,), ("-H:CFI=SW",), ("-mbranch-protection=standard",), (),
          ("-Zbranch-protection=bti,pac-ret",), "advisory", "enforcing", None, "pac-ret+bti"),
-    Mode("kcfi", LINUX, ("-H:CFI=NONE",), ("-fsanitize=kcfi",), (), ("-Zsanitizer=kcfi",),
-         "advisory", "enforcing", None, None),
+    # kcfi hashes each function type. C and Rust hash `extern "C"` integer types differently unless
+    # both normalize them (measured: C 0xF605F60D, Rust 0xAB75D14C, both 0xEEDB7C1A normalized), and
+    # a C caller then traps calling a Rust callback; so both sides normalize.
+    Mode("kcfi", LINUX, ("-H:CFI=NONE",), ("-fsanitize=kcfi", "-fsanitize-cfi-icall-experimental-normalize-integers"),
+         (), ("-Zsanitizer=kcfi", "-Zsanitizer-cfi-normalize-integers"), "advisory", "enforcing", None, None),
     Mode("safe-stack", (AMD64,), ("-H:CFI=NONE",), ("-fsanitize=safe-stack",), ("-fsanitize=safe-stack",), (),
          "advisory", "compatible", None, None),
     Mode("shadow-call-stack", (LINUX_AARCH64,), ("-H:CFI=NONE",), ("-fsanitize=shadow-call-stack",), (), (),

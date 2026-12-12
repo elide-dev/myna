@@ -65,7 +65,43 @@ public final class HardeningMain {
     }
   }
 
+  /**
+   * The canaries (canary.c), each called through its generated leaf binding. Each prints
+   * {@code <name>=survived} only if the corrupted edge was not taken and nothing trapped.
+   */
+  private static boolean canary(String[] args) {
+    switch (args[0]) {
+      case "canary-native" -> HardeningApi.canaryNativeFrame();
+      case "canary-java" -> canaryJavaCaller(Long.parseLong(args[1]));
+      case "canary-forward" -> HardeningApi.canaryForwardEdge(Long.parseLong(args[1]));
+      default -> {
+        return false;
+      }
+    }
+    System.out.println(args[0] + "=survived");
+    return true;
+  }
+
+  /**
+   * Calls {@link #canaryJava}, so the address that method returns to lies in a small method whose
+   * machine code the suite reads. Kept out of line by {@code -H:NeverInline}, as is canaryJava.
+   */
+  static long canaryJavaCaller(long slotOffset) {
+    return canaryJava(slotOffset) + 1;
+  }
+
+  /**
+   * The Java frame the Java-frame canary corrupts: a compiled method of its own (never inlined, see
+   * the image build) that calls the leaf through the generated binding. The leaf replaces this
+   * frame's saved return address, {@code slotOffset} bytes above the stack pointer at the call.
+   */
+  static long canaryJava(long slotOffset) {
+    return HardeningApi.canaryJavaFrame(slotOffset);
+  }
+
   public static void main(String[] args) throws Throwable {
+    if (args.length == 0) throw new IllegalArgumentException("usage: <shape> [canary argument]");
+    if (args[0].startsWith("canary-") && canary(args)) return;
     if (args.length != 1) throw new IllegalArgumentException("usage: <shape>");
     String shape = args[0];
     if (shape.equals("smoke") || shape.endsWith("-overrun")) {

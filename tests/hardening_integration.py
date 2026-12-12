@@ -9,6 +9,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import platform
 import re
 import shlex
 import shutil
@@ -75,7 +76,7 @@ def enforce(mode, passed, detail, status=None):
         raise AssertionError(f"{mode.name} is expected to fail ({mode.issue}) but passed: {detail}. "
                              "If the defect is fixed, update its status in tests/hardening/modes.py")
     if not passed:
-        print(f"hardening: {mode.name} ({mode.status}): {detail}", file=sys.stderr, flush=True)
+        print(f"hardening: {mode.name} ({status}): {detail}", file=sys.stderr, flush=True)
     return passed
 
 
@@ -108,12 +109,17 @@ def build(mode, work):
     commands["cc smoke.c"] = run(*cc, "-c", FIXTURE / "smoke.c", "-o", smoke).args
     impl = work / "impl.o"
     commands["cc impl.c"] = run(*cc, "-Wmissing-prototypes", "-I", generated, "-c", FIXTURE / "impl.c", "-o", impl).args
-    commands["ar"] = run("ar", "rcs", work / "libhardeningfixture.a", impl).args
+    # The canaries go into both links: the image calls them, and the FFM binding resolves every import.
+    canary = work / "canary.o"
+    commands["cc canary.c"] = run(*cc, "-Wmissing-prototypes", "-I", generated, "-c", FIXTURE / "canary.c",
+                                  "-o", canary).args
+    commands["ar"] = run("ar", "rcs", work / "libhardeningfixture.a", impl, canary).args
     shared = work / "impl-ffm.o"
     commands["cc impl.c (FFM library)"] = run(*cc, "-Wmissing-prototypes", "-DHARDENING_FFM_LIBRARY", "-I", generated,
                                               "-c", FIXTURE / "impl.c", "-o", shared).args
     library = work / ("libhardening.dylib" if sys.platform == "darwin" else "libhardening.so")
-    linked = run("cc", "-dynamiclib" if sys.platform == "darwin" else "-shared", *mode.ldflags, shared, "-o", library)
+    linked = run("cc", "-dynamiclib" if sys.platform == "darwin" else "-shared", *mode.ldflags, shared, canary,
+                 "-o", library)
     commands["cc -shared"] = linked.args
     (report / "shared-link.log").write_text(linked.stdout + linked.stderr)
     jars = truffle_jars()
@@ -133,6 +139,9 @@ def build(mode, work):
                             # Tracing logs each native tool's command line and output, the final link's
                             # warnings included (-z cet-report): Native Image shows neither otherwise.
                             "-H:+UnlockExperimentalVMOptions", "-H:+TraceNativeToolUsage", *mode.native_image, *flags,
+                            # Symbols for the evidence and the Java-frame canary, which reads its Java
+                            # frames' machine code; they change no code. NeverInline keeps those frames.
+                            "-H:-DeleteLocalSymbols", *(f"-H:NeverInline={method}" for method in CANARY_FRAMES),
                             f"-H:NativeLinkerOption={smoke}",
                             *(f"-H:NativeLinkerOption={item}" for item in rust_inputs),
                             f"-H:CLibraryPath={work}", "-H:-UnlockExperimentalVMOptions",
@@ -162,19 +171,78 @@ def build(mode, work):
     built = result.returncode == 0 and image.is_file()
     record(mode, "build", {"exit": result.returncode, "sha256": sha256_file(image) if built else None})
     detail = f"image build exited {result.returncode}; see {report / 'native-image.log'}"
+    if not built:
+        missing = sorted(set(MISSING_RUNTIME.findall(result.stdout + result.stderr)))
+        if missing:
+            detail += f"; the toolchain package lacks the runtime {', '.join(missing)}"
+            record(mode, "build_failure_cause", {"missing_runtime": missing})
     # An expected-failure mode records one specific defect. Unless that defect is the build, the
     # build is not where it fails, so a failed build is a different failure and stops the suite.
     if not enforce(mode, built, detail, status="required" if mode.status == "expected-failure" else None):
         raise unittest.SkipTest(f"{mode.name}: image did not build (recorded, {mode.status})")
-    for obj in (smoke, impl, shared):
+    for obj in (smoke, impl, shared, canary):
         (report / f"{obj.name}.disassembly.txt").write_text(
             run(LLVM / "llvm-objdump", "--disassemble", "--no-show-raw-insn", obj).stdout)
     if CET_REPORT_FLAG in mode.ldflags:
         cet_report(mode, work, (report / "native-image.log").read_text(), (report / "shared-link.log").read_text())
+    write_evidence(mode, work, image, commands)
     return image
 
 
+# The Java methods the Java-frame canary needs as frames of their own (HardeningMain.java).
+CANARY_FRAMES = ("fixture.hardening.HardeningMain.canaryJava", "fixture.hardening.HardeningMain.canaryJavaCaller")
+
+
+def image_functions(binary, fragments):
+    """Names of the functions defined in `binary` whose symbol contains one of `fragments`."""
+    listing = run(LLVM / "llvm-nm", "--defined-only", binary, ok=False).stdout
+    names = set()
+    for line in listing.splitlines():
+        fields = line.split()
+        if len(fields) == 3 and fields[1] in "tT" and any(fragment in fields[2] for fragment in fragments):
+            names.add(fields[2])
+    return sorted(names)
+
+
+def disassemble(binary, names):
+    if not names:
+        return ""
+    return run(LLVM / "llvm-objdump", "--disassemble", "--no-show-raw-insn",
+               "--disassemble-symbols=" + ",".join(names), binary, ok=False).stdout
+
+
+def write_evidence(mode, work, app, commands):
+    """Static evidence under `build/reports/hardening/<mode>/`: the exact command lines, the property
+    notes of the final binaries and of every input built here, and the machine code of the generated
+    bindings, of the canaries' Java frames and of the Truffle cells. The C objects' disassembly is
+    written by `build`. Runtime-compiled Truffle code exists only in the process, so the cells'
+    evidence is their AOT-compiled code, the host side partial evaluation starts from."""
+    report = evidence(mode)
+    (report / "commands.txt").write_text(
+        "".join(f"# {step}\n{shlex.join(map(str, args))}\n\n" for step, args in commands.items()))
+    rust = _rust.get(mode.name)
+    inputs = [app, *link_outputs(mode)[1:], work / "smoke.o", work / "impl.o", work / "canary.o", work / "impl-ffm.o",
+              *([rust["archive"]] if rust else [])]
+    notes = []
+    for path in inputs:
+        result = run(LLVM / "llvm-readelf", "--notes", path, ok=False)
+        notes.append(f"== {path}\n{result.stdout}{result.stderr}")
+    (report / "notes.txt").write_text("\n".join(notes))
+    bindings = image_functions(app, ("HardeningApi_", "HardeningApiFFM", "HardeningApiOwnership",
+                                     "HardeningMain_canary"))
+    cells = image_functions(app, ("HardeningApiTruffle",))
+    (report / "bindings.disassembly.txt").write_text(disassemble(app, bindings))
+    (report / "truffle.disassembly.txt").write_text(
+        "# AOT-compiled Truffle cells; runtime-compiled code is not retained in the executable.\n"
+        + disassemble(app, cells))
+    record(mode, "evidence", {"commands": "commands.txt", "notes": [str(path) for path in inputs],
+                              "bindings": len(bindings), "truffle_cells": len(cells),
+                              "truffle_runtime_compiled": "not available: generated in the process at run time"})
+
+
 CET_REPORT_FLAG = "-Wl,-z,cet-report=warning"
+# A sanitizer runtime the pinned toolchain package does not ship (safe-stack's, for one).
+MISSING_RUNTIME = re.compile(r"cannot open \S*/(libclang_rt\.[\w.-]+\.a): No such file")
 CET_WARNING = re.compile(r"warning: (?P<object>.+): -z cet-report: file does not have "
                          r"GNU_PROPERTY_X86_FEATURE_1_(?P<feature>IBT|SHSTK) property")
 
@@ -214,12 +282,13 @@ def cet_report(mode, work, image_log, shared_log):
 
 
 def fixture_objects(mode):
-    """What the fixture's own C builds into each link: the smoke object and the impl.c archive the
-    image links, and the impl.c object the FFM shared library is linked from. Myna generates no C
-    for this seam (no `seam-jni.c`); its `seam.h` is compiled into each of these through impl.c."""
+    """What the fixture's own C builds into each link: the smoke object and the impl.c and canary.c
+    archive the image links, and the impl.c and canary.c objects the FFM shared library is linked
+    from. Myna generates no C for this seam (no `seam-jni.c`); its `seam.h` is compiled into each of
+    these through impl.c and canary.c."""
     work = WORK / mode.name
     stub = [work / "rust-absent.o"] if (work / "rust-absent.o").exists() else []
-    return [work / "smoke.o", work / "libhardeningfixture.a", work / "impl-ffm.o", *stub]
+    return [work / "smoke.o", work / "libhardeningfixture.a", work / "impl-ffm.o", work / "canary.o", *stub]
 
 
 def link_outputs(mode):
@@ -331,7 +400,8 @@ def check_landing_pads(mode, image):
     export a callback literal points at (an SVM entry point in the image), must start with `endbr64`."""
     work = WORK / mode.name
     stub = [work / "rust-absent.o"] if (work / "rust-absent.o").exists() else []
-    objects = {obj: address_taken_functions(obj) for obj in (work / "smoke.o", work / "impl.o", work / "impl-ffm.o", *stub)}
+    objects = {obj: address_taken_functions(obj)
+               for obj in (work / "smoke.o", work / "impl.o", work / "impl-ffm.o", work / "canary.o", *stub)}
     seam = json.loads((work / "generated/seam.json").read_text())
     objects[image] = sorted(function["symbolName"] for function in seam["functions"]
                             if function["direction"] == "EXPORT" and function.get("callback"))
@@ -353,10 +423,11 @@ def startup_trap(result):
     return result.returncode in (-signal.SIGTRAP, 128 + signal.SIGTRAP) and not result.stdout.strip()
 
 
-def execute(mode, image, check):
-    result = run(image, check, ok=False)
+def execute(mode, image, check, *arguments):
+    result = run(image, check, *arguments, ok=False)
     (evidence(mode) / f"{check}.log").write_text(
-        f"exit {result.returncode}\n--- stdout\n{result.stdout}--- stderr\n{result.stderr}")
+        f"$ {shlex.join(map(str, result.args))}\nexit {result.returncode}\n--- stdout\n{result.stdout}"
+        f"--- stderr\n{result.stderr}")
     return result
 
 
@@ -681,9 +752,18 @@ def image(name):
     try:
         mode = modes.find(name, TARGET)
     except KeyError:
-        raise unittest.SkipTest(f"{name} does not apply to {TARGET}") from None
+        targets = sorted({target for mode in modes.MODES if mode.name == name for target in mode.platforms})
+        notice = f"{name} runs on {', '.join(targets)}, not {TARGET}: written, not run here"
+        print(f"hardening: NOT RUN: {notice}", file=sys.stderr, flush=True)
+        raise unittest.SkipTest(notice) from None
     if name not in _images:
-        _images[name] = build(mode, WORK / name)
+        try:
+            _images[name] = build(mode, WORK / name)
+        except unittest.SkipTest as skipped:  # an advisory image that did not build: recorded once
+            _images[name] = skipped
+            raise
+    if isinstance(_images[name], unittest.SkipTest):
+        raise _images[name]
     return mode, _images[name]
 
 
@@ -872,6 +952,608 @@ class ModeTests(unittest.TestCase):
         record(mode, "linker", found)
         relro = enforce(mode, all(found.values()), f"final binary linker hardening: {found}")
         record(mode, "claim", "enforcing" if all(trapped) and relro else "compatible")
+
+
+
+# Canaries (tests/hardening/canary.c). Each corrupts one control-flow edge with Myna's generated
+# leaf binding in the path. Under `baseline` each must reach hijacked(), which prints HIJACKED and
+# exits 0 (the control); under a protecting mode it must die by signal after arming, without the
+# marker. A canary that misses the control, reports itself broken, or crashes before arming is a
+# broken test, never a trap.
+HIJACKED = "HIJACKED"
+BROKEN = "broken canary"
+CANARIES = ("canary-native", "canary-java", "canary-forward")
+# Modes claiming to stop return-address corruption (the spec's check 3), and forward-edge modes.
+RETURN_CANARY_MODES = ("cfi-hw", "cfi-hw-bti", "shadow-call-stack", "cfi-sw")
+FORWARD_CANARY_MODES = ("kcfi", "cfi-hw-bti", "cfi-sw-nonative", "cfi-sw")
+# A shadow call stack does not trap: it returns through its own copy of the return address and
+# ignores the corrupted one, so the native-frame canary survives instead (the hijack is still
+# refused). Only that mode and that canary accept the outcome.
+DISCARDING = {("shadow-call-stack", "canary-native")}
+# The hardware forward-edge canary under the software modes is advisory whatever the mode's status
+# (spec, Constraints): the final executable carries no CET property today for reasons outside Myna.
+ADVISORY_CANARIES = {("cfi-sw-nonative", "canary-forward"), ("cfi-sw", "canary-forward")}
+SLOT = re.compile(r"canary: (?P<name>[\w-]+) slot holds 0x(?P<address>[0-9a-f]+)")
+
+
+def canaries_for(mode):
+    names = []
+    if mode.name in RETURN_CANARY_MODES:
+        names += ["canary-native", "canary-java"]
+    if mode.name in FORWARD_CANARY_MODES:
+        names.append("canary-forward")
+    return names
+
+
+def symbol_listing(binary, name):
+    """`llvm-objdump` of one function, with addresses: (address, instruction) pairs."""
+    listing = run(LLVM / "llvm-objdump", "--disassemble", "--no-show-raw-insn", f"--disassemble-symbols={name}",
+                  binary).stdout
+    lines = []
+    for line in listing.split(f"<{name}>:", 1)[1].splitlines():
+        found = re.match(r"\s*([0-9a-f]+):\s+(.*)", line)
+        if found:
+            lines.append((int(found.group(1), 16), " ".join(found.group(2).split())))
+    if not lines:
+        raise AssertionError(f"{binary}: no machine code for {name}")
+    return lines
+
+
+def image_symbol(app, fragment):
+    names = [name for name in image_functions(app, (fragment,))]
+    if len(names) != 1:
+        raise AssertionError(f"{app}: expected one function named like {fragment!r}, found {names}")
+    return names[0]
+
+
+CALL = re.compile(r"^(callq?|bl|blr|blraa|blrab|blraaz|blrabz)\b")
+NUMBER = r"(-?0x[0-9a-f]+|-?\d+)"
+# Instructions that write the stack pointer: AT&T puts the destination last, AArch64 first.
+# Comparisons and tests only read it.
+WRITES_SP = re.compile(r"^(?!cmp|test)\w+ .*, %rsp$|^(?!cmp|tst)\w+ sp, ")
+
+
+def number(text):
+    return int(text, 0)
+
+
+def java_slot_offset(instructions):
+    """Where a compiled Java method keeps its return address, as an offset from the stack pointer it
+    has when it makes its first call, read from the method's prologue (instruction text without
+    addresses, as `native_image_integration.disassembly` returns it).
+
+    AMD64 (verified on this host): the caller's `call` leaves the return address at the entry stack
+    pointer, and Graal's prologue only moves the stack pointer down, so the slot is the total
+    adjustment above the stack pointer at the call. Graal computes the new stack pointer in a scratch
+    register, checks it against the stack limit, then installs it (`leaq -n(%rsp), %rbx` ...
+    `movq %rbx, %rsp`); `sub $n, %rsp` and pushes are read as well.
+    AArch64 (written from Graal's AArch64 frame layout, NOT verified on hardware): the prologue
+    allocates the frame (`sub sp, sp, #n`, or a pre-indexed store) and stores the link register x30,
+    with the frame pointer, in its frame record (`stp x29, x30, [sp, #o]`); the slot is that store's
+    address. Under -H:CFI=HW the stored value is signed (paciasp/pacibsp first).
+    Raises if the prologue does not have one of these forms, or never calls.
+    """
+    sp = 0            # the stack pointer relative to the entry stack pointer
+    slot = None       # the return address slot relative to the entry stack pointer
+    scratch = {}      # registers holding the stack pointer plus a known offset
+    for text in instructions:
+        if CALL.match(text):
+            if text.startswith("call"):
+                slot = 0  # AMD64: the caller's call pushed it at the entry stack pointer
+            if slot is None:
+                raise AssertionError(f"no store of the link register before the first call: {instructions}")
+            return slot - sp
+        if found := re.fullmatch(r"subq? \$(0x[0-9a-f]+|\d+), %rsp", text):
+            sp -= number(found.group(1))
+        elif re.fullmatch(r"pushq? %\w+", text):
+            sp -= 8
+        elif found := re.fullmatch(rf"leaq? {NUMBER}?\(%rsp\), %(\w+)", text):
+            scratch[found.group(2)] = sp + number(found.group(1) or "0")
+        elif found := re.fullmatch(r"(sub|add) (x\d+), sp, #(0x[0-9a-f]+|\d+)", text):
+            scratch[found.group(2)] = sp + number(found.group(3)) * (-1 if found.group(1) == "sub" else 1)
+        elif (found := re.fullmatch(r"movq? %(\w+), %rsp", text)) or (found := re.fullmatch(r"mov sp, (x\d+)", text)):
+            if found.group(1) not in scratch:
+                raise AssertionError(f"the stack pointer is set from a register of unknown value: {text!r}")
+            sp = scratch[found.group(1)]
+        elif found := re.fullmatch(r"sub sp, sp, #(0x[0-9a-f]+|\d+)(, lsl #12)?", text):
+            sp -= number(found.group(1)) << (12 if found.group(2) else 0)
+        elif found := re.fullmatch(rf"stp (x\d+|fp|lr), (x\d+|fp|lr), \[sp(?:, #{NUMBER})?\](!?)", text):
+            base = sp + number(found.group(3) or "0")
+            if found.group(4):
+                sp = base
+            for index, register in enumerate(found.group(1, 2)):
+                if register in ("x30", "lr"):
+                    slot = base + 8 * index
+        elif found := re.fullmatch(rf"str (x30|lr), \[sp(?:, #{NUMBER})?\](!?)", text):
+            base = sp + number(found.group(2) or "0")
+            if found.group(3):
+                sp = base
+            slot = base
+        elif WRITES_SP.match(text):
+            raise AssertionError(f"unexpected stack pointer change in the prologue: {text!r}")
+    raise AssertionError(f"the method never calls: {instructions}")
+
+
+def java_frame(mode, app):
+    """The Java-frame canary's slot offset and the return addresses its slot may legitimately hold:
+    the addresses following each call from canaryJavaCaller to canaryJava."""
+    from native_image_integration import disassembly
+    directory = evidence(mode) / "canary-java"
+    code = disassembly(app, "HardeningMain", "canaryJava", directory)
+    offset = java_slot_offset(code)
+    callee = image_symbol(app, "HardeningMain_canaryJava_")
+    caller = image_symbol(app, "HardeningMain_canaryJavaCaller_")
+    listing = symbol_listing(app, caller)
+    (directory / "canaryJavaCaller.disassembly.txt").write_text(
+        "\n".join(f"{address:x}: {text}" for address, text in listing) + "\n")
+    sites = [listing[i + 1][0] for i, (_, text) in enumerate(listing[:-1])
+             if CALL.match(text) and f"<{callee}>" in text]
+    if not sites:
+        raise AssertionError(f"{caller} does not call {callee}: it was inlined; see {directory}")
+    found = {"slot_offset": offset, "return_sites": [hex(site) for site in sites], "method": callee,
+             "caller": caller}
+    record(mode, "canary_java_frame", found)
+    return offset, sites
+
+
+def forward_offset(mode):
+    """The offset, inside canary_forward_target, of the instruction that calls hijacked(): read from
+    the mode's own canary.o, so every mode's landing pads and preambles are accounted for."""
+    listing = symbol_listing(WORK / mode.name / "canary.o", "canary_forward_target")
+    start = listing[0][0]
+    calls = [address - start for address, text in listing
+             if re.match(r"(callq?|jmpq?|bl|b)\b", text) and "<hijacked>" in text]
+    if len(calls) != 1 or calls[0] <= 0:
+        raise AssertionError(f"canary_forward_target must call hijacked once, past its entry: {listing}")
+    record(mode, "canary_forward_offset", calls[0])
+    return calls[0]
+
+
+def canary_arguments(mode, app, name):
+    if name == "canary-java":
+        offset, sites = java_frame(mode, app)
+        return [str(offset)], sites
+    if name == "canary-forward":
+        return [str(forward_offset(mode))], None
+    return [], None
+
+
+def canary_findings(name, result, sites):
+    """What one canary run shows; `broken` names the reason a run cannot count either way."""
+    armed = f"canary: {name} armed" in result.stderr
+    reached = result.stdout.strip() == HIJACKED
+    slot = next((int(found["address"], 16) for found in SLOT.finditer(result.stderr) if found["name"] == name), None)
+    broken = None
+    if BROKEN in result.stderr:
+        broken = result.stderr.strip()[-500:]
+    elif sites is not None and slot is not None and slot not in sites:
+        broken = (f"the slot held {slot:#x}, not a return address after a call to canaryJava "
+                  f"({', '.join(hex(site) for site in sites)})")
+    return {"outcome": describe(result), "stdout": result.stdout.strip(), "armed": armed, "reached": reached,
+            "slot": hex(slot) if slot is not None else None, "broken": broken,
+            "stderr": result.stderr.strip()[-2000:]}
+
+
+def record_canary(mode, name, findings):
+    path = evidence(mode) / "results.json"
+    current = json.loads(path.read_text()).get("canaries", {}) if path.exists() else {}
+    record(mode, "canaries", {**current, name: findings})
+
+
+def canary_control(name):
+    """The canary under `baseline`: it must arm and reach hijacked(). Otherwise it is broken."""
+    if name not in _controls:
+        mode, app = image("baseline")
+        arguments, sites = canary_arguments(mode, app, name)
+        result = execute(mode, app, name, *arguments)
+        findings = canary_findings(name, result, sites)
+        findings["control"] = (result.returncode == 0 and findings["reached"] and findings["armed"]
+                               and not findings["broken"])
+        record_canary(mode, name, findings)
+        if not findings["control"]:
+            raise AssertionError(f"{BROKEN}: {name} did not reach hijacked under baseline ({findings['outcome']}, "
+                                 f"printed {findings['stdout']!r}, {findings['broken'] or 'not broken'}): "
+                                 f"{findings['stderr']}")
+        _controls[name] = findings
+    return _controls[name]
+
+
+def not_enforcing_reason(mode, name):
+    """Why a canary that reached hijacked() under a mode is not a defect of Myna's, where known."""
+    if name != "canary-forward":
+        return None
+    outputs = evidence(mode) / "canary-outputs.json"
+    run(BINARY, "verify-hardening", "--manifest", outputs, WORK / mode.name / "hardening-app", "--llvm-tool", VERIFY_TOOL,
+        ok=False)
+    image_marks = json.loads(outputs.read_text())["libraries"][0]["marks"] if outputs.exists() else {}
+    if mode.name in ("cfi-sw-nonative", "cfi-sw") and "ibt" not in image_marks.get("cet", "none"):
+        return (f"hardware IBT is not active: the executable carries no IBT property (cet: "
+                f"{image_marks.get('cet', 'unknown')}) because Native Image's own and GraalVM's objects are "
+                "unmarked (cet-report.txt), so the kernel does not enable CET for the process")
+    if mode.name in ("cfi-hw-bti", "cfi-sw-nonative", "cfi-sw") and "bti" not in image_marks.get("aarch64", "none"):
+        return (f"BTI is not active: the executable carries no BTI property (aarch64: "
+                f"{image_marks.get('aarch64', 'unknown')}), so its pages are not guarded")
+    return None
+
+
+def check_canary(mode, app, name):
+    """Run canary `name` against the `baseline` control; returns "enforcing" when it trapped.
+
+    A broken canary (no control, a broken report, a slot that is not a return address into the image)
+    raises AssertionError("broken canary ...") whatever the mode's status. A canary that did not trap
+    goes through `enforce`: it raises for a required mode and returns "not enforcing" otherwise. An
+    expected-failure mode whose image dies at startup returns "not evaluated". Under `baseline` the
+    control itself is checked and "control" returned.
+    """
+    control = canary_control(name)
+    if mode.name == "baseline":
+        return "control"
+    arguments, sites = canary_arguments(mode, app, name)
+    result = execute(mode, app, name, *arguments)
+    findings = canary_findings(name, result, sites)
+    findings["control"] = control["outcome"]
+    if mode.status == "expected-failure" and startup_trap(result) and not findings["armed"]:
+        findings["verdict"] = f"not evaluated: the image traps at startup ({mode.issue})"
+        record_canary(mode, name, findings)
+        return "not evaluated"
+    if findings["broken"] or (result.returncode < 0 and not findings["armed"]):
+        findings["verdict"] = BROKEN
+        record_canary(mode, name, findings)
+        raise AssertionError(f"{BROKEN}: {name} under {mode.name}: {findings['broken'] or 'crashed before arming'} "
+                             f"({findings['outcome']}): {findings['stderr']}")
+    trapped = result.returncode < 0 and findings["armed"] and not findings["reached"]
+    discarded = ((mode.name, name) in DISCARDING and result.returncode == 0 and findings["armed"]
+                 and f"{name}=survived" in result.stdout)
+    findings["verdict"] = "trapped" if trapped else "discarded" if discarded else "not enforced"
+    reason = None if trapped or discarded else not_enforcing_reason(mode, name)
+    findings["reason"] = reason
+    record_canary(mode, name, findings)
+    status = "advisory" if (mode.name, name) in ADVISORY_CANARIES else None
+    if trapped or discarded:
+        enforce(mode, True, f"{name}: {findings['verdict']} ({findings['outcome']}) against the baseline control",
+                status=status)
+        return "enforcing"
+    enforce(mode, False, f"{name} was not stopped: {findings['outcome']}, printed {findings['stdout']!r}"
+                         + (f"; {reason}" if reason else ""), status=status)
+    return "not enforcing"
+
+
+# PAC (Review Focus 1): a pointer-authentication test on a CPU without it passes vacuously.
+PAC_MISSING = "CPU lacks pointer authentication"
+
+
+def require_pac(cpuinfo, machine):
+    """Raise unless `cpuinfo` (the text of /proc/cpuinfo) reports `paca`; a no-op off aarch64.
+    Returns whether the check applied."""
+    if machine not in ("aarch64", "arm64"):
+        return False
+    features = set()
+    for line in cpuinfo.splitlines():
+        key, _, value = line.partition(":")
+        if key.strip().lower() == "features":
+            features.update(value.split())
+    if "paca" not in features:
+        raise AssertionError(f"{PAC_MISSING}: no 'paca' in the CPU features ({sorted(features) or 'none listed'})")
+    return True
+
+
+def cpu_features():
+    """/proc/cpuinfo on Linux; on macOS the same `Features` line built from sysctl."""
+    if sys.platform == "darwin":
+        result = run("sysctl", "-n", "hw.optional.arm.FEAT_PAuth", ok=False)
+        return "Features\t: paca\n" if result.stdout.strip() == "1" else "Features\t:\n"
+    path = Path("/proc/cpuinfo")
+    return path.read_text() if path.exists() else ""
+
+
+def pac_image(name):
+    """The image for a pointer-authentication mode, after checking the CPU can authenticate: on a
+    CPU without PAC this fails, whatever the mode's status, instead of passing vacuously."""
+    try:
+        modes.find(name, TARGET)
+    except KeyError:
+        return image(name)  # does not apply here: image() prints the notice and skips
+    applied = require_pac(cpu_features(), platform.machine())
+    mode, app = image(name)
+    record(mode, "cpu_pac", {"checked": applied, "machine": platform.machine()})
+    return mode, app
+
+
+SIGNING = re.compile(r"\b(paci[ab]sp|pacia|pacib)\b")
+AUTHENTICATING = re.compile(r"\b(auti[ab]sp|autia|autib)\b")
+AUTHENTICATED_RETURN = re.compile(r"\breta[ab]\b")
+
+
+def signs_returns(instructions):
+    """Whether machine code signs its return address and authenticates it before returning."""
+    text = "\n".join(instructions)
+    return bool(AUTHENTICATED_RETURN.search(text) or (SIGNING.search(text) and AUTHENTICATING.search(text)))
+
+
+def calls_out(instructions):
+    return any(re.match(r"(bl|blr|blraa\w*|blrab\w*)\b", text) for text in instructions)
+
+
+def check_return_signing(mode, app):
+    """Under -H:CFI=HW the Java frames around a Myna leaf call and every impl.c function that saves its
+    return address (calls out; pac-ret leaves leaf functions alone) sign and authenticate it."""
+    from native_image_integration import disassembly
+    directory = evidence(mode) / "pac"
+    unsigned = {}
+    for method in ("canaryJava", "canaryJavaCaller"):
+        code = disassembly(app, "HardeningMain", method, directory)
+        if not signs_returns(code):
+            unsigned[f"HardeningMain.{method}"] = code
+    for binding in image_functions(app, ("HardeningApi_",)):
+        code = [text for _, text in symbol_listing(app, binding)]
+        if calls_out(code) and not signs_returns(code):
+            unsigned[binding] = code
+    impl = WORK / mode.name / "impl.o"
+    for function in image_functions(impl, ("hardening_",)):
+        code = [text for _, text in symbol_listing(impl, function)]
+        if calls_out(code) and not signs_returns(code):
+            unsigned[f"impl.c:{function}"] = code
+    record(mode, "return_signing", {"unsigned": sorted(unsigned)})
+    enforce(mode, not unsigned, f"functions that save a return address without signing it: {sorted(unsigned)}")
+
+
+# kcfi: native code compiled with -fsanitize=kcfi checks a type hash stored just before each
+# indirect call's target. Java entry points (@CEntryPoint exports and SVM's upcall stubs) are not
+# compiled by clang and carry none. For each shape whose native side calls such a target, record
+# the call site's check, the hash it expects, and the bytes actually found before the target.
+KCFI_CALLERS = {"callback": ("impl.o", "hardening_invoke"), "export": ("impl.o", "hardening_call_export"),
+                "truffle-upcall": ("impl-ffm.o", "hardening_combine"), "ffm-upcall": ("impl-ffm.o", "hardening_combine"),
+                "canary-forward": ("canary.o", "canary_forward_edge")}
+KCFI_CHECK_X86 = re.compile(r"movl \$0x(?P<negated>[0-9a-f]+), %r10d.*?addl -0x4\(%(?P<register>\w+)\), %r10d", re.S)
+KCFI_CHECK_ARM = re.compile(r"ldur w16, \[(?P<register>x\d+), #-0x4\].*?mov w17, #0x(?P<low>[0-9a-f]+)"
+                            r".*?movk w17, #0x(?P<high>[0-9a-f]+), lsl #16", re.S)
+
+
+def kcfi_call_site(obj, function):
+    """The kcfi check before the indirect call in `function`: its target register and expected hash."""
+    code = "\n".join(text for _, text in symbol_listing(obj, function))
+    if found := KCFI_CHECK_X86.search(code):
+        return found["register"], (-int(found["negated"], 16)) & 0xFFFFFFFF, code
+    if found := KCFI_CHECK_ARM.search(code):
+        return found["register"], (int(found["high"], 16) << 16) | int(found["low"], 16), code
+    return None, None, code
+
+
+def kcfi_trap(mode, app, shape, register, arguments=()):
+    """Run `shape` under gdb, where available, to read the trapping instruction and the bytes before
+    the target the check rejected."""
+    gdb = shutil.which("gdb")
+    if gdb is None or sys.platform == "darwin":
+        return {"debugger": "gdb not available; outcome and static call site recorded only"}
+    commands = ["set pagination off", "set confirm off", "set startup-with-shell off", "run",
+                "info symbol $pc", "x/2i $pc"]
+    if register:
+        commands += [f"p/x ${register}", f"info symbol ${register}", f"x/2xw ${register}-8", f"x/2i ${register}"]
+    commands.append("bt 8")
+    result = run(gdb, "-q", "-batch", "-nx", *(arg for command in commands for arg in ("-ex", command)),
+                 "--args", app, shape, *arguments, ok=False, timeout=300)
+    (evidence(mode) / f"kcfi-{shape}.gdb.txt").write_text(result.stdout + result.stderr)
+    lines = result.stdout.splitlines()
+    words = re.search(r"0x[0-9a-f]+(?: <[^>]*>)?:\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)", result.stdout)
+    found = {"debugger": "gdb", "log": f"kcfi-{shape}.gdb.txt",
+             "signal": next((line.strip() for line in lines if "received signal" in line), None),
+             "trapping_instruction": next((line.split(":", 1)[1].strip() for line in lines if line.startswith("=> ")),
+                                          None),
+             "trapping_function": next((line.split(" in section")[0] for line in lines if " in section " in line), None)}
+    if register and (value := re.search(r"^\$1 = (0x[0-9a-f]+)", result.stdout, re.M)):
+        found["target"] = value.group(1)
+        symbol = [line for line in lines if " in section " in line or line.startswith("No symbol matches")]
+        found["target_symbol"] = symbol[1].split(" in section")[0] if len(symbol) > 1 else None
+    if words:
+        found["word_before_target"] = "0x" + words.group(2)
+    elif "Cannot access memory" in result.stdout + result.stderr:
+        found["word_before_target"] = "unreadable: the page before the target is not mapped"
+    return found
+
+
+def kcfi_findings(mode, app):
+    """Record, per border shape with an indirect call in its native side, what kcfi did."""
+    shapes = json.loads((evidence(mode) / "results.json").read_text()).get("shapes", {})
+    findings = {}
+    for shape, (obj, function) in KCFI_CALLERS.items():
+        if shape == "canary-forward":
+            continue
+        register, expected, code = kcfi_call_site(WORK / mode.name / obj, function)
+        entry = {"caller": f"{obj}:{function}", "call_site": code.splitlines(), "target_register": register,
+                 "expected_hash": f"{expected:#010x}" if expected is not None else None,
+                 "outcome": shapes.get(shape, {}).get("outcome")}
+        if shapes.get(shape, {}).get("ran") is False:
+            entry.update(kcfi_trap(mode, app, shape, register))
+            if str(entry.get("word_before_target", "")).startswith("0x") and expected is not None:
+                entry["hash_matches"] = int(entry["word_before_target"], 16) == expected
+        findings[shape] = entry
+    reduce = image_functions(app, ("hardening_reduce",))
+    if reduce:
+        address = next(int(line.split()[0], 16) for line in run(LLVM / "llvm-nm", "--defined-only", app).stdout.splitlines()
+                       if line.endswith(" hardening_reduce"))
+        dump = run(LLVM / "llvm-objdump", "-s", "-j", ".text", f"--start-address={address - 16:#x}",
+                   f"--stop-address={address + 8:#x}", app, ok=False).stdout
+        findings["hardening_reduce"] = {"address": hex(address), "bytes_around_entry": dump.strip().splitlines()[-3:],
+                                        "preamble": " __cfi_hardening_reduce\n" in run(LLVM / "llvm-nm", app).stdout}
+    (evidence(mode) / "kcfi.json").write_text(json.dumps(findings, indent=2, sort_keys=True) + "\n")
+    record(mode, "kcfi", {shape: {key: value for key, value in entry.items() if key != "call_site"}
+                          for shape, entry in findings.items()})
+    return findings
+
+
+def exercise(mode, app):
+    """Shapes, smoke, the mode's canaries and marks; records the claim the evidence supports."""
+    compatible = run_shapes(mode, app)
+    result = execute(mode, app, "smoke")
+    compatible &= enforce(mode, result.returncode == 0 and result.stdout.strip() == "smoke=42",
+                          f"smoke: {describe(result)}")
+    verdicts = {name: check_canary(mode, app, name) for name in canaries_for(mode)}
+    check_marks(mode, fixture_objects(mode))
+    if not compatible:
+        claim = "none"
+    elif verdicts and mode.claim == "enforcing" and all(v == "enforcing" for v in verdicts.values()):
+        claim = "enforcing"
+    else:
+        claim = "compatible"
+    record(mode, "claim", claim)
+    return claim, verdicts
+
+
+class CanaryTests(unittest.TestCase):
+    def test_canaries_reach_hijacked_under_baseline(self):
+        mode, app = image("baseline")
+        for name in CANARIES:
+            with self.subTest(canary=name):
+                self.assertEqual(check_canary(mode, app, name), "control")
+                found = json.loads((evidence(mode) / "results.json").read_text())["canaries"][name]
+                self.assertEqual((found["stdout"], found["outcome"], found["armed"]), (HIJACKED, "exit 0", True))
+        # The Java-frame canary hit the frame it aimed at: the slot held the return address after
+        # canaryJavaCaller's call to canaryJava.
+        java = json.loads((evidence(mode) / "results.json").read_text())["canaries"]["canary-java"]
+        sites = json.loads((evidence(mode) / "results.json").read_text())["canary_java_frame"]["return_sites"]
+        self.assertIn(java["slot"], sites)
+
+    def test_java_slot_offset_from_prologues(self):
+        amd64 = ["subq $0x18, %rsp", "cmpq 0x8(%r15), %rsp", "jbe <self+0x40>", "movq %rdi, %rax",
+                 "callq *%rax", "addq $0x18, %rsp", "retq"]
+        self.assertEqual(java_slot_offset(amd64), 0x18)
+        # As Graal emits it on this host (baseline, canaryJava): the stack limit check comes first.
+        graal = ["leaq -0x8(%rsp), %rbx", "cmpq 0x8(%r15), %rbx", "jbe <StackOverflowCheckImpl_throw>",
+                 "movq %rbx, %rsp", "movq 0xcbbe8f(%rip), %r10", "movl $0x0, %eax", "nop", "callq *%r10",
+                 "addq $0x8, %rsp", "retq"]
+        self.assertEqual(java_slot_offset(graal), 0x8)
+        with self.assertRaisesRegex(AssertionError, "unknown value"):
+            java_slot_offset(["movq %rbx, %rsp", "callq *%r10"])
+        self.assertEqual(java_slot_offset(["sub x9, sp, #0x30", "cmp x9, x8", "mov sp, x9",
+                                           "stp x29, x30, [sp, #0x20]", "blr x8"]), 0x28)
+        # AArch64 (Graal's frame record at the top of the frame); not verified on hardware.
+        aarch64 = ["paciasp", "sub sp, sp, #0x20", "stp x29, x30, [sp, #0x10]", "blr x8",
+                   "ldp x29, x30, [sp, #0x10]", "add sp, sp, #0x20", "autiasp", "ret"]
+        self.assertEqual(java_slot_offset(aarch64), 0x18)
+        self.assertEqual(java_slot_offset(["stp x29, x30, [sp, #-0x10]!", "sub sp, sp, #0x10", "bl <x>"]), 0x18)
+        with self.assertRaisesRegex(AssertionError, "never calls"):
+            java_slot_offset(["subq $0x8, %rsp", "retq"])
+        with self.assertRaisesRegex(AssertionError, "link register"):
+            java_slot_offset(["sub sp, sp, #0x20", "bl <x>"])
+
+    def test_canary_broken_control_fails_the_suite(self):
+        mode = modes.Mode(name="synthetic-protected", platforms=(TARGET,), native_image=("-H:CFI=NONE",), cflags=(),
+                          ldflags=(), rustflags=(), status="advisory", claim="enforcing", issue=None, marks=None)
+        baseline = modes.find("baseline", TARGET)
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        crashed = subprocess.CompletedProcess(["app", "canary-native"], -signal.SIGSEGV, "", "canary: canary-native armed\n")
+        silent = subprocess.CompletedProcess(["app", "canary-native"], 0, "canary-native=survived\n",
+                                             "canary: canary-native armed\n")
+        reporting = subprocess.CompletedProcess(["app", "canary-native"], 3, "",
+                                                "broken canary: canary-native: the frame record ... (0x0)\n")
+        for control in (crashed, silent, reporting):
+            with self.subTest(control=control.returncode), \
+                    mock.patch.object(HERE, "REPORTS", Path(scratch.name)), \
+                    mock.patch.object(HERE, "_controls", {}), \
+                    mock.patch.object(HERE, "image", return_value=(baseline, Path("/nonexistent/app"))), \
+                    mock.patch.object(HERE, "execute", return_value=control) as executed:
+                with self.assertRaisesRegex(AssertionError, "^broken canary"):
+                    check_canary(mode, Path("/nonexistent/protected"), "canary-native")
+                # Only the control ran: the protected mode's result never got the chance to count.
+                self.assertEqual([call.args[0].name for call in executed.call_args_list], ["baseline"])
+        # A protected mode's own run that reports itself broken, or crashes before arming, is not a trap.
+        reached = subprocess.CompletedProcess(["app"], 0, "HIJACKED\n", "canary: canary-native armed\n")
+        for outcome in (reporting, subprocess.CompletedProcess(["app"], -signal.SIGSEGV, "", "")):
+            with self.subTest(protected=outcome.stderr), \
+                    mock.patch.object(HERE, "REPORTS", Path(scratch.name)), \
+                    mock.patch.object(HERE, "_controls", {}), \
+                    mock.patch.object(HERE, "image", return_value=(baseline, Path("/nonexistent/app"))), \
+                    mock.patch.object(HERE, "execute", side_effect=[reached, outcome]):
+                with self.assertRaisesRegex(AssertionError, "^broken canary"):
+                    check_canary(mode, Path("/nonexistent/protected"), "canary-native")
+        # And a real trap after arming, against a good control, is the one way to "enforcing".
+        trapped = subprocess.CompletedProcess(["app"], -signal.SIGILL, "", "canary: canary-native armed\n")
+        with mock.patch.object(HERE, "REPORTS", Path(scratch.name)), mock.patch.object(HERE, "_controls", {}), \
+                mock.patch.object(HERE, "image", return_value=(baseline, Path("/nonexistent/app"))), \
+                mock.patch.object(HERE, "execute", side_effect=[reached, trapped]):
+            self.assertEqual(check_canary(mode, Path("/nonexistent/protected"), "canary-native"), "enforcing")
+
+    def test_pac_requires_cpu_support(self):
+        without = "processor\t: 0\nFeatures\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics\n"
+        with_pac = "processor\t: 0\nFeatures\t: fp asimd atomics paca pacg\n"
+        with self.assertRaisesRegex(AssertionError, PAC_MISSING):
+            require_pac(without, "aarch64")
+        with self.assertRaisesRegex(AssertionError, PAC_MISSING):
+            require_pac("", "aarch64")
+        with self.assertRaisesRegex(AssertionError, PAC_MISSING):
+            require_pac("Features\t: pacg\n", "arm64")  # generic authentication alone is not enough
+        self.assertTrue(require_pac(with_pac, "aarch64"))
+        self.assertFalse(require_pac(without, "x86_64"))
+
+    def test_return_signing_detection(self):
+        self.assertTrue(signs_returns(["paciasp", "stp x29, x30, [sp, #-0x10]!", "bl <f>", "autiasp", "ret"]))
+        self.assertTrue(signs_returns(["pacibsp", "bl <f>", "retab"]))
+        self.assertFalse(signs_returns(["stp x29, x30, [sp, #-0x10]!", "bl <f>", "ret"]))
+        self.assertFalse(signs_returns(["paciasp", "bl <f>", "ret"]))
+
+    def test_cfi_hw_traps_both_canaries(self):
+        mode, app = pac_image("cfi-hw")
+        claim, verdicts = exercise(mode, app)
+        if mode.status == "required":
+            self.assertEqual(verdicts, {"canary-native": "enforcing", "canary-java": "enforcing"})
+            self.assertEqual(claim, "enforcing")
+
+    def test_cfi_hw_code_signs_returns(self):
+        mode, app = pac_image("cfi-hw")
+        check_return_signing(mode, app)
+
+    def test_cfi_hw_bti(self):
+        mode, app = pac_image("cfi-hw-bti")
+        exercise(mode, app)
+        check_return_signing(mode, app)
+
+    def test_shadow_call_stack(self):
+        mode, app = image("shadow-call-stack")
+        exercise(mode, app)
+
+    def test_software_modes_forward_edge_canary(self):
+        """Advisory: hardware IBT is not enabled for the image today (no CET property note on the
+        executable), so this records the outcome rather than claiming enforcement."""
+        for name in SOFTWARE_MODES:
+            with self.subTest(mode=name):
+                mode, app = image(name)
+                verdict = check_canary(mode, app, "canary-forward")
+                found = json.loads((evidence(mode) / "results.json").read_text())["canaries"]["canary-forward"]
+                if verdict == "not enforcing":
+                    self.assertTrue(found["reason"], "a software mode that did not trap must say why")
+                if name == "cfi-sw":
+                    for canary in ("canary-native", "canary-java"):
+                        check_canary(mode, app, canary)
+
+    def test_kcfi(self):
+        mode, app = image("kcfi")
+        self.assertIn("-fsanitize-cfi-icall-experimental-normalize-integers", mode.cflags)
+        self.assertIn("-Zsanitizer-cfi-normalize-integers", mode.rustflags)
+        claim, verdicts = exercise(mode, app)
+        findings = kcfi_findings(mode, app)
+        self.assertEqual(set(findings) - {"hardening_reduce"}, set(KCFI_CALLERS) - {"canary-forward"})
+        if verdicts["canary-forward"] == "enforcing":
+            register, _, _ = kcfi_call_site(WORK / mode.name / "canary.o", "canary_forward_edge")
+            self.assertIsNotNone(register, "the forward canary trapped without a kcfi check at its call site")
+
+    def test_safe_stack(self):
+        mode, app = image("safe-stack")
+        exercise(mode, app)
+
+    def test_evidence_for_every_mode_built_here(self):
+        for mode in modes.for_host():
+            with self.subTest(mode=mode.name):
+                try:
+                    _, app = (pac_image if mode.name.startswith("cfi-hw") else image)(mode.name)
+                except unittest.SkipTest:
+                    continue  # an advisory mode whose image did not build is recorded as such
+                report = evidence(mode)
+                for name in ("commands.txt", "notes.txt", "bindings.disassembly.txt", "truffle.disassembly.txt",
+                             "impl.o.disassembly.txt", "canary.o.disassembly.txt", "results.json"):
+                    self.assertTrue((report / name).is_file() and (report / name).stat().st_size, f"{name} for {mode.name}")
+                self.assertIn("HardeningApi", (report / "bindings.disassembly.txt").read_text())
+                self.assertIn("HardeningApiTruffle", (report / "truffle.disassembly.txt").read_text())
 
 
 if __name__ == "__main__": main(sys.modules[__name__], "hardening-integration")
