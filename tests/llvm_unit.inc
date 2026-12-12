@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // Test-only entry point for the production applicator translation unit.
 #include "llvm/IR/IRBuilder.h"
+#include <chrono>
+#include <sys/wait.h>
+#include <thread>
+#include <unistd.h>
 
 static void rejects(Error E, StringRef Expected) {
   if (!E) {
@@ -65,5 +69,38 @@ int main() {
   Builder.CreateRetVoid();
   rejects(apply(Input, Contract, std::string(64, 'a')),
           "rewritten module failed LLVM verification");
+
+  // A bitcode read that outlasts its limit ends the process with status 2, naming the module. The
+  // stuck read is simulated, so the limit fires every time; it runs in a child, which it ends.
+  int Pipe[2];
+  if (pipe(Pipe) != 0)
+    std::abort();
+  pid_t Child = fork();
+  if (Child < 0)
+    std::abort();
+  if (Child == 0) {
+    dup2(Pipe[1], 2);
+    close(Pipe[0]);
+    myna::runUnderBitcodeLimit(5, "stuck.bc",
+                               [] { std::this_thread::sleep_for(std::chrono::seconds(60)); });
+    _exit(0);
+  }
+  close(Pipe[1]);
+  std::string Stderr;
+  char Chunk[256];
+  for (ssize_t Read; (Read = read(Pipe[0], Chunk, sizeof Chunk)) > 0;)
+    Stderr.append(Chunk, Read);
+  close(Pipe[0]);
+  int Status = 0;
+  if (waitpid(Child, &Status, 0) != Child || !WIFEXITED(Status) || WEXITSTATUS(Status) != 2 ||
+      Stderr != "myna: stuck.bc: malformed bitcode: the bitcode reader did not finish within 5 ms\n") {
+    errs() << "bitcode limit: status " << Status << ", stderr: " << Stderr << '\n';
+    std::abort();
+  }
+  // A read that finishes in time returns normally and leaves the process running.
+  bool Ran = false;
+  myna::runUnderBitcodeLimit(60000, "quick.bc", [&] { Ran = true; });
+  if (!Ran)
+    std::abort();
   return 0;
 }

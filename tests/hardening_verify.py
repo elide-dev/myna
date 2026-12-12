@@ -553,25 +553,15 @@ class VerifyHardeningTests(unittest.TestCase):
                 self.assertEqual(2, result.returncode, result.stdout + result.stderr)
                 self.assertIn(f"myna: {broken}({broken.name}): malformed object: malformed", result.stderr)
 
-    def test_slow_bitcode_read_is_malformed_after_the_timeout(self):
-        # Some malformed bitcode keeps LLVM's reader busy for a very long time. A module of a few
-        # thousand functions takes far longer than 1 ms to read, so with a 1 ms limit the watchdog
-        # must end the run with status 2, naming the module, and write no manifest.
-        big = self.work / "big.c"
-        big.write_text("".join(f"int f{i}(int x) {{ return x * {i} + {i % 7}; }}\n" for i in range(4000)))
-        module = self.work / "big.bc"
-        run(llvm("clang"), "--target=x86_64-linux-gnu", "-O0", "-fcf-protection=full", "-emit-llvm",
-            "-c", big, "-o", module)
-        manifest = self.work / "slow.hardening.json"
-        result = self.verify("--require", "cet=shstk+ibt", "--bitcode-timeout", "1",
-                             "--manifest", manifest, module)
-        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
-        self.assertIn(f"myna: {module}: malformed bitcode: the bitcode reader did not finish within 1 ms",
-                      result.stderr)
-        self.assertEqual("", result.stdout)
-        self.assertFalse(manifest.exists())
-        # The default limit reads it, and a limit of zero is refused rather than disabling it.
+    def test_bitcode_timeout_reads_a_module_and_refuses_zero(self):
+        # The limit firing is tested deterministically in the unit test (tests/llvm_unit.inc), with a
+        # read that never finishes; a real read's speed varies too much by host to time one here.
+        module = self.work / "module.bc"
+        run(llvm("clang"), "--target=x86_64-linux-gnu", "-O1", "-fcf-protection=full", "-emit-llvm",
+            "-c", self.source, "-o", module)
         self.assertEqual(0, self.verify("--require", "cet=shstk+ibt", module).returncode)
+        self.assertEqual(0, self.verify("--require", "cet=shstk+ibt", "--bitcode-timeout", "60000",
+                                        module).returncode)
         zero = self.verify("--bitcode-timeout", "0", module)
         self.assertEqual(2, zero.returncode, zero.stdout + zero.stderr)
         self.assertIn("--bitcode-timeout must be at least 1 ms", zero.stderr)
