@@ -1,6 +1,6 @@
 # Descriptor format, version 1
 
-The frontend uses UTF-8 lines. Whitespace separates tokens; `#` starts a comment. Every option is `key=value`. Unknown directives/options, duplicate options, and unterminated blocks fail with a line number. There are no implicit includes, substitutions, or executable expressions.
+The frontend uses UTF-8 lines. Whitespace separates tokens; `#` starts a comment. Every option is `key=value`. Unknown directives/options, duplicate options, and unterminated blocks fail with a line number. Includes are explicit only ([`include`](#shared-constants)); there are no substitutions or executable expressions.
 
 A module starts with:
 
@@ -433,6 +433,47 @@ the constants source under `DIR/shared/tape/` in package `shared.tape`. Compile 
 Its literals, enum helpers and flag operations depend only on the Java standard library.
 The package choice applies to this output and leaves the descriptor fingerprint intact.
 Use `--check` with the same arguments to verify the generated source.
+
+### Shared constants
+
+Several seams can share constants, enums and flag sets declared once in a
+constants-only seam. `include PATH` is a top-level line after `module`:
+
+```
+# tape.seam
+module tape target=x86_64-unknown-linux-gnu
+const TAPE_VERSION type=u32 value=3
+enum Status type=u8
+  value ok = 0
+  value retry = 2
+end
+```
+
+```
+# json.seam
+module json target=x86_64-unknown-linux-gnu
+include tape.seam
+struct Result size=1 align=1
+  field status type=u8 offset=0 enum=Status
+end
+```
+
+The included file is a complete seam: a `module` line, then only `const`,
+`enum` and `flags`. Its declarations join the including seam as if written
+there; its module name, target and options are ignored. Declaration order
+stays free, so a field may use an included enum on either side of the
+`include` line. `PATH` is relative to the including file; absolute paths are
+rejected, a file can be included once, and an included seam cannot itself
+include. Errors inside it name the file and its line. Includes resolve only
+when the CLI (or `Dsl.parse(Path)`) reads the seam from a file.
+
+The canonical `seam.json`, the fingerprint and every generated file are the
+same as for the declarations written inline, and no path reaches them. A
+change to the shared seam changes the fingerprint of each seam that includes
+it, and `--check` on each fails until it is regenerated. Generate the shared
+seam with `--constants-only` to give pure-Java code the same constants without
+the bindings. Each including seam still emits its own copy of the types
+(`JsonConstants.Status`, `YamlConstants.Status`) with identical values.
 
 ### Reusing a live in-place resource
 
