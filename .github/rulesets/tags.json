@@ -1,12 +1,12 @@
 {
-  "name": "Myna immutable version tags",
+  "name": "Myna immutable tags",
   "target": "tag",
   "enforcement": "active",
   "bypass_actors": [],
   "conditions": {
     "ref_name": {
       "include": [
-        "refs/tags/v*"
+        "~ALL"
       ],
       "exclude": []
     }
@@ -17,6 +17,9 @@
     },
     {
       "type": "update"
+    },
+    {
+      "type": "non_fast_forward"
     }
   ]
 }
