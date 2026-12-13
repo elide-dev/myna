@@ -19,8 +19,7 @@ public final class MynaFeature implements Feature {
       throw new IllegalArgumentException(
           "MynaFeature requires -Dmyna.input=FILE -Dmyna.output=DIR");
     try {
-      Main.write(
-          Generator.generate(Dsl.parse(Files.readString(Path.of(input))), true), Path.of(output));
+      Main.write(Generator.generate(Dsl.parse(Path.of(input)), true), Path.of(output));
     } catch (IOException e) {
       throw new IllegalStateException("cannot export seam descriptors", e);
     }

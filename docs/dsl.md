@@ -465,7 +465,8 @@ stays free, so a field may use an included enum on either side of the
 `include` line. `PATH` is relative to the including file; absolute paths are
 rejected, a file can be included once, and an included seam cannot itself
 include. Errors inside it name the file and its line. Includes resolve only
-when the CLI (or `Dsl.parse(Path)`) reads the seam from a file.
+when the seam is read from a file: by the CLI, by `MynaFeature`
+(`-Dmyna.input=FILE`), or through `Dsl.parse(Path)`.
 
 The canonical `seam.json`, the fingerprint and every generated file are the
 same as for the declarations written inline, and no path reaches them. A

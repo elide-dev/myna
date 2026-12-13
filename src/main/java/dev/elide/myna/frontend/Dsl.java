@@ -30,8 +30,8 @@ public final class Dsl {
 
   /** Parses the seam in {@code file}, resolving each {@code include} against its directory. */
   public static Module parse(Path file) throws IOException {
-    Path seam = file.toAbsolutePath().normalize();
-    return parse(Files.readString(seam), seam.getParent(), false);
+    // Read as given: lexical normalization would drop "link/.." without following the link.
+    return parse(Files.readString(file), file.toAbsolutePath().getParent(), false);
   }
 
   /**
@@ -64,7 +64,7 @@ public final class Dsl {
     PersistedDsl persisted = null; // created by the first persisted-format directive
     var lines = source.split("\\R");
     String previous = null; // the directive of the previous non-blank line
-    var includes = new HashSet<Path>(); // the files already included, absolute and normalized
+    var includes = new HashSet<Path>(); // the real paths of the files already included
 
     for (int i = 0; i < lines.length; i++) {
       String line = lines[i].split("#", 2)[0].strip();
@@ -447,14 +447,16 @@ public final class Dsl {
       List<FlagSet> flagSets) {
     Path relative = Path.of(path);
     require(!relative.isAbsolute(), "include path must be relative: " + path);
-    Path file = base.resolve(relative).normalize();
-    require(includes.add(file), path + " is already included");
+    Path file = base.resolve(relative);
     String text;
+    Path real;
     try {
       text = Files.readString(file);
+      real = file.toRealPath();
     } catch (IOException e) {
       throw new IllegalArgumentException("include " + path + ": cannot read", e);
     }
+    require(includes.add(real), path + " is already included");
     Module shared;
     try {
       shared = parse(text, null, true);

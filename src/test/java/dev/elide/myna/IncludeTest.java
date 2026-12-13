@@ -118,6 +118,19 @@ class IncludeTest {
   }
 
   @Test
+  void theSeamPathIsReadAsGiven() throws IOException {
+    write("real/sub/keep", "");
+    Files.createSymbolicLink(dir.resolve("link"), dir.resolve("real/sub"));
+    write("real/tape.seam", TAPE);
+    write("real/json.seam", HEAD + "include tape.seam\n" + STRUCT);
+    // The OS resolves link/.. to real/, so the seam and its include are found there.
+    Module m = Dsl.parse(dir.resolve("link/../json.seam"));
+    assertEquals(1, m.constants().size());
+    var missing = assertThrows(IOException.class, () -> Dsl.parse(Path.of("nope.seam")));
+    assertEquals("nope.seam", missing.getMessage());
+  }
+
+  @Test
   void includeNeedsModuleFirst() throws IOException {
     write("tape.seam", TAPE);
     String error = error(write("json.seam", "include tape.seam\n" + HEAD));
