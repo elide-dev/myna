@@ -136,7 +136,7 @@ public final class Main {
       if (constantsPackage != null && (rustOnly || jni || !args[0].equals("generate")))
         throw new IllegalArgumentException(
             "--constants-only requires generate without --jni or --rust-only");
-      Module module = Dsl.parse(Files.readString(input));
+      Module module = Dsl.parse(input);
       if (args[0].equals("validate") && (destination != null || check || jni))
         throw new IllegalArgumentException("validate does not accept --out/--check/--jni");
       if (targets != null) {
