@@ -6,14 +6,39 @@ import dev.elide.myna.model.Persisted;
 import dev.elide.myna.model.Seam;
 import dev.elide.myna.model.Seam.*;
 import dev.elide.myna.model.Seam.Module;
+import java.io.IOException;
 import java.math.BigInteger;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 /** Strict line-oriented frontend. Unknown options are errors, including misspelled contracts. */
 public final class Dsl {
   private Dsl() {}
 
+  /** Directives an included seam may hold: its module line and constant declarations. */
+  private static final Set<String> INCLUDED_DIRECTIVES =
+      Set.of("module", "const", "enum", "flags", "value", "bit", "range", "end");
+
+  /**
+   * Parses a seam held in memory. It has no file to resolve an {@code include} against, so one is
+   * an error: parse such a seam with {@link #parse(Path)}.
+   */
   public static Module parse(String source) {
+    return parse(source, null, false);
+  }
+
+  /** Parses the seam in {@code file}, resolving each {@code include} against its directory. */
+  public static Module parse(Path file) throws IOException {
+    Path seam = file.toAbsolutePath().normalize();
+    return parse(Files.readString(seam), seam.getParent(), false);
+  }
+
+  /**
+   * {@code base} is the directory includes resolve against (null: includes are refused); an {@code
+   * included} seam may hold only its module line and constant declarations.
+   */
+  private static Module parse(String source, Path base, boolean included) {
     String name = null, target = null, javaPackage = null, javaClass = null;
     int abi = 1;
     boolean abiDeclared = false;
@@ -39,6 +64,7 @@ public final class Dsl {
     PersistedDsl persisted = null; // created by the first persisted-format directive
     var lines = source.split("\\R");
     String previous = null; // the directive of the previous non-blank line
+    var includes = new HashSet<Path>(); // the files already included, absolute and normalized
 
     for (int i = 0; i < lines.length; i++) {
       String line = lines[i].split("#", 2)[0].strip();
@@ -47,7 +73,18 @@ public final class Dsl {
         String[] words = line.split("\\s+");
         String directive = previous;
         previous = words[0];
+        if (included && !INCLUDED_DIRECTIVES.contains(words[0]))
+          throw new IllegalArgumentException(
+              words[0].equals("include")
+                  ? "includes do not nest"
+                  : "an included seam holds only const, enum and flags");
         switch (words[0]) {
+          case "include" -> {
+            require(name != null, "missing module");
+            require(header == null && words.length == 2, "expected include PATH outside a block");
+            require(base != null, "include needs a file: parse the seam from its path");
+            include(words[1], base, includes, constants, enums, flagSets);
+          }
           case "module" -> {
             if (name != null
                 || header != null
@@ -398,6 +435,35 @@ public final class Dsl {
         abiDeclared,
         rustBinding,
         persisted == null ? Persisted.Declarations.EMPTY : persisted.declarations());
+  }
+
+  /** Parses the constants-only seam at {@code path} and adds its declarations to the lists. */
+  private static void include(
+      String path,
+      Path base,
+      Set<Path> includes,
+      List<Constant> constants,
+      List<EnumGroup> enums,
+      List<FlagSet> flagSets) {
+    Path relative = Path.of(path);
+    require(!relative.isAbsolute(), "include path must be relative: " + path);
+    Path file = base.resolve(relative).normalize();
+    require(includes.add(file), path + " is already included");
+    String text;
+    try {
+      text = Files.readString(file);
+    } catch (IOException e) {
+      throw new IllegalArgumentException("include " + path + ": cannot read", e);
+    }
+    Module shared;
+    try {
+      shared = parse(text, null, true);
+    } catch (IllegalArgumentException e) {
+      throw new IllegalArgumentException(path + ": " + e.getMessage(), e);
+    }
+    constants.addAll(shared.constants());
+    enums.addAll(shared.enums());
+    flagSets.addAll(shared.flagSets());
   }
 
   /** Decimal or {@code 0x} hexadecimal; hex is a magnitude, so only decimal is negative. */
