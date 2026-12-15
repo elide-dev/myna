@@ -1,5 +1,6 @@
 // Copyright the Myna contributors.
 // SPDX-License-Identifier: Apache-2.0 OR MIT
+#![deny(unsafe_code, clippy::undocumented_unsafe_blocks)]
 use allocator_api2::alloc::{AllocError, Global};
 use myna_values::*;
 use proptest::prelude::*;
@@ -18,6 +19,11 @@ use std::{
     },
 };
 
+#[allow(
+    clippy::panic,
+    clippy::unwrap_used,
+    reason = "malformed output must fail this test oracle immediately"
+)]
 fn decode(view: View<'_>, index: usize) -> Value {
     let node = view.nodes()[index];
     match node.kind() {
@@ -52,6 +58,10 @@ fn decode(view: View<'_>, index: usize) -> Value {
         _ => panic!("invalid tag"),
     }
 }
+#[allow(
+    clippy::unwrap_used,
+    reason = "both serializers must accept every generated fixture"
+)]
 fn equivalent<T: Serialize>(value: &T) {
     let bump = Bump::new();
     let mut doc = Document::new(&bump);
@@ -137,6 +147,10 @@ fn layout_and_numeric_boundaries() {
 }
 
 #[test]
+#[allow(
+    unsafe_code,
+    reason = "verify the ABI descriptor while its source document remains live"
+)]
 fn non_finite_floats_are_explicit_and_survive_reuse() {
     use myna_values::{ALLOW_NON_FINITE, Options};
     let options = Options {
@@ -233,6 +247,10 @@ fn transient_strings_unknown_lengths_and_duplicate_keys() {
 
 #[derive(Clone)]
 struct Counting(Arc<AtomicUsize>, Arc<AtomicUsize>);
+#[allow(
+    unsafe_code,
+    reason = "model allocator behavior using the unsafe Allocator contract"
+)]
 // SAFETY: delegate allocation and deallocation unchanged to Global.
 unsafe impl Allocator for Counting {
     fn allocate(&self, layout: Layout) -> Result<NonNull<[u8]>, AllocError> {
@@ -279,6 +297,10 @@ fn custom_allocator_routes_both_buffers_and_reuses_capacity() {
 }
 #[derive(Clone)]
 struct Failing;
+#[allow(
+    unsafe_code,
+    reason = "model allocator behavior using the unsafe Allocator contract"
+)]
 // SAFETY: never returns an allocation; deallocation is unreachable.
 unsafe impl Allocator for Failing {
     fn allocate(&self, _: Layout) -> Result<NonNull<[u8]>, AllocError> {
@@ -319,6 +341,10 @@ impl FailAfter {
         );
     }
 }
+#[allow(
+    unsafe_code,
+    reason = "model allocator behavior using the unsafe Allocator contract"
+)]
 // SAFETY: successful allocations and their matching deallocations delegate to
 // Global with unchanged layouts; failures never expose partially allocated memory.
 unsafe impl Allocator for FailAfter {
@@ -396,7 +422,11 @@ fn allocation_fail_after_each_partial_construction_recovers_and_releases() {
         for _ in 0..8 {
             builder.begin_array()?;
             let region = builder.region(backing)?;
-            builder.string_ref(region, 0, backing.len() as u32)?;
+            builder.string_ref(
+                region,
+                0,
+                u32::try_from(backing.len()).map_err(|_| Error::Limit)?,
+            )?;
         }
         builder.value(value)?;
         for _ in 0..8 {
@@ -658,6 +688,10 @@ fn formatted_strings_spill_once_and_preserve_utf8() {
 
 #[test]
 #[cfg_attr(miri, ignore = "simdutf is foreign C++ code")]
+#[allow(
+    unsafe_code,
+    reason = "test the raw C ABI including rejection of invalid extents"
+)]
 fn unicode_validation_and_transcoding() {
     use myna_values::text::{Utf8, myna_utf8_to_utf16_v2, to_utf16};
     let long = "Myna\0🦀 é 東京".repeat(128);
@@ -740,7 +774,7 @@ fn direct_builder_regions_exact_numbers_and_serde() {
     builder.value("numbers").unwrap();
     builder.begin_array().unwrap();
     builder
-        .number_ref(region, 10, (input.len() - 10) as u32)
+        .number_ref(region, 10, u32::try_from(input.len() - 10).unwrap())
         .unwrap();
     builder.exact_number("-0").unwrap();
     builder
@@ -833,6 +867,10 @@ fn direct_builder_rejects_invalid_and_incomplete_values() {
 }
 
 #[test]
+#[allow(
+    unsafe_code,
+    reason = "verify the ABI descriptor while its source document remains live"
+)]
 fn serde_forms_and_raw_view_contract() {
     #[derive(Serialize)]
     struct Unit;
@@ -883,35 +921,67 @@ fn serde_forms_and_raw_view_contract() {
 
 #[test]
 #[cfg_attr(miri, ignore = "simdutf is foreign C++ code")]
+#[allow(
+    unsafe_code,
+    reason = "test the raw C ABI including rejection of invalid extents"
+)]
 fn native_unicode_bridge_checks_extents_and_unicode() {
     use myna_values::text::myna_utf8_to_utf16_v2 as convert;
     let mut output = [0_u16; 256];
-    // SAFETY: valid buffers for successful conversions; invalid extents below
-    // must be rejected before any pointer is dereferenced.
-    unsafe {
-        assert_eq!(convert(std::ptr::null(), 0, std::ptr::null_mut(), 0), 0);
-        for value in ["hello", "🦀\0é", &"🦀é".repeat(30)] {
-            let written = convert(value.as_ptr(), value.len() as u64, output.as_mut_ptr(), 256);
-            assert_eq!(
-                &output[..written as usize],
-                value.encode_utf16().collect::<Vec<_>>()
-            );
-        }
-        assert_eq!(convert([255_u8].as_ptr(), 1, output.as_mut_ptr(), 256), -1);
-        assert_eq!(convert(std::ptr::null(), 1, output.as_mut_ptr(), 256), -2);
-        assert_eq!(convert(b"a".as_ptr(), 1, std::ptr::null_mut(), 256), -2);
-        let unaligned = output.as_mut_ptr().cast::<u8>().add(1).cast::<u16>();
-        assert_eq!(convert(b"a".as_ptr(), 1, unaligned, 256), -2);
+    assert_eq!(
+        // SAFETY: Zero length permits null buffers.
+        unsafe { convert(std::ptr::null(), 0, std::ptr::null_mut(), 0) },
+        0
+    );
+    for value in ["hello", "🦀\0é", &"🦀é".repeat(30)] {
+        // SAFETY: The output has 256 aligned units for at most 256 input bytes.
+        let written =
+            unsafe { convert(value.as_ptr(), value.len() as u64, output.as_mut_ptr(), 256) };
         assert_eq!(
-            convert(b"a".as_ptr(), u64::MAX, output.as_mut_ptr(), 256),
-            -2
+            &output[..usize::try_from(written).unwrap()],
+            value.encode_utf16().collect::<Vec<_>>()
         );
-        assert_eq!(convert(b"a".as_ptr(), 1, output.as_mut_ptr(), u64::MAX), -2);
-        assert_eq!(convert(b"ab".as_ptr(), 2, output.as_mut_ptr(), 1), -2);
     }
+    assert_eq!(
+        // SAFETY: Invalid UTF-8 still occupies a live one-byte allocation.
+        unsafe { convert([255_u8].as_ptr(), 1, output.as_mut_ptr(), 256) },
+        -1
+    );
+    assert_eq!(
+        // SAFETY: Null input must fail before reading.
+        unsafe { convert(std::ptr::null(), 1, output.as_mut_ptr(), 256) },
+        -2
+    );
+    assert_eq!(
+        // SAFETY: Null output must fail before writing.
+        unsafe { convert(b"a".as_ptr(), 1, std::ptr::null_mut(), 256) },
+        -2
+    );
+    let unaligned = output.as_mut_ptr().wrapping_byte_add(1);
+    // SAFETY: Misalignment must fail before writing.
+    assert_eq!(unsafe { convert(b"a".as_ptr(), 1, unaligned, 256) }, -2);
+    assert_eq!(
+        // SAFETY: An unrepresentable input extent is rejected before reading.
+        unsafe { convert(b"a".as_ptr(), u64::MAX, output.as_mut_ptr(), 256) },
+        -2
+    );
+    assert_eq!(
+        // SAFETY: An unrepresentable output extent is rejected before writing.
+        unsafe { convert(b"a".as_ptr(), 1, output.as_mut_ptr(), u64::MAX) },
+        -2
+    );
+    assert_eq!(
+        // SAFETY: The one-unit buffer must be rejected before conversion.
+        unsafe { convert(b"ab".as_ptr(), 2, output.as_mut_ptr(), 1) },
+        -2
+    );
 }
 
 #[test]
+#[allow(
+    unsafe_code,
+    reason = "verify the ABI descriptor while its source document remains live"
+)]
 fn abi4_directories_metadata_references_and_recovery() {
     assert_eq!(std::mem::size_of::<RawViewV4>(), 88);
     assert_eq!(std::mem::size_of::<DirectoryEntry>(), 8);
@@ -982,6 +1052,10 @@ fn abi4_directories_metadata_references_and_recovery() {
 }
 
 #[test]
+#[allow(
+    unsafe_code,
+    reason = "test the raw C ABI including rejection of invalid extents"
+)]
 fn batch_text_mixed_storage_sizing_and_transactional_errors() {
     use myna_values::text::{TextEntry, myna_tape_text_v1};
     let arena = Bump::new();
@@ -996,110 +1070,127 @@ fn batch_text_mixed_storage_sizing_and_transactional_errors() {
     b.value(&42).unwrap();
     b.value("").unwrap();
     b.value("long owned text with Ελληνικά").unwrap();
-    b.string_ref(r, 0, borrowed.len() as u32).unwrap();
+    b.string_ref(r, 0, u32::try_from(borrowed.len()).unwrap())
+        .unwrap();
     b.exact_number("123.4500e+7").unwrap();
     b.reference_node(1).unwrap();
     b.end().unwrap();
     let v = b.finish().unwrap();
     let raw = v.raw();
-    // SAFETY: live borrowed descriptor, disjoint owned output buffers.
-    unsafe {
-        let size = myna_tape_text_v1(
+    // SAFETY: The descriptor stays live and a sizing call has no output buffers.
+    let size = unsafe {
+        myna_tape_text_v1(
             raw.as_ptr(),
             std::ptr::null_mut(),
             0,
             std::ptr::null_mut(),
             0,
-        );
-        assert!(size > 0);
-        let mut out = vec![0xcc; size as usize];
-        let mut table = vec![TextEntry::default(); v.nodes().len()];
-        assert_eq!(
+        )
+    };
+    assert!(size > 0);
+    let mut out = vec![0xcc; usize::try_from(size).unwrap()];
+    let mut table = vec![TextEntry::default(); v.nodes().len()];
+    assert_eq!(
+        // SAFETY: Both disjoint buffers exceed the advertised capacities.
+        unsafe {
             myna_tape_text_v1(
                 raw.as_ptr(),
                 out.as_mut_ptr(),
-                size as u64 - 1,
+                u64::try_from(size).unwrap() - 1,
                 table.as_mut_ptr(),
-                table.len() as u64
-            ),
-            -3
-        );
-        assert!(out.iter().all(|b| *b == 0xcc));
-        assert_eq!(
+                table.len() as u64,
+            )
+        },
+        -3
+    );
+    assert!(out.iter().all(|b| *b == 0xcc));
+    assert_eq!(
+        // SAFETY: Both disjoint buffers cover their advertised capacities.
+        unsafe {
             myna_tape_text_v1(
                 raw.as_ptr(),
                 out.as_mut_ptr(),
                 out.len() as u64,
                 table.as_mut_ptr(),
-                table.len() as u64
-            ),
-            size
-        );
-        for (i, entry) in table.iter().enumerate() {
-            let text = v.string(i).or_else(|| v.number_text(i));
-            if let Some(text) = text {
-                let start = entry.offset as usize;
-                let decoded = if entry.encoding == 1 {
-                    out[start..start + entry.length as usize]
-                        .iter()
-                        .map(|b| char::from(*b))
-                        .collect::<String>()
-                } else {
-                    let units = out[start..start + entry.length as usize * 2]
-                        .as_chunks::<2>()
-                        .0
-                        .iter()
-                        .map(|b| u16::from_le_bytes([b[0], b[1]]))
-                        .collect::<Vec<_>>();
-                    String::from_utf16(&units).unwrap()
-                };
-                assert_eq!(decoded, text.as_str());
+                table.len() as u64,
+            )
+        },
+        size
+    );
+    for (i, entry) in table.iter().enumerate() {
+        let text = v.string(i).or_else(|| v.number_text(i));
+        if let Some(text) = text {
+            let start = entry.offset as usize;
+            let decoded = if entry.encoding == 1 {
+                out[start..start + entry.length as usize]
+                    .iter()
+                    .map(|b| char::from(*b))
+                    .collect::<String>()
             } else {
-                assert_eq!(entry.encoding, 0);
-            }
+                let units = out[start..start + entry.length as usize * 2]
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .map(|b| u16::from_le_bytes([b[0], b[1]]))
+                    .collect::<Vec<_>>();
+                String::from_utf16(&units).unwrap()
+            };
+            assert_eq!(decoded, text.as_str());
+        } else {
+            assert_eq!(entry.encoding, 0);
         }
-        let mut descriptor = *raw.as_ptr();
-        descriptor.version = 2;
-        assert_eq!(
+    }
+    // SAFETY: raw owns the descriptor and the document is still live.
+    let mut descriptor = unsafe { *raw.as_ptr() };
+    descriptor.version = 2;
+    assert_eq!(
+        // SAFETY: Version validation precedes traversal of the live descriptor.
+        unsafe {
             myna_tape_text_v1(
-                &descriptor,
+                &raw const descriptor,
                 std::ptr::null_mut(),
                 0,
                 std::ptr::null_mut(),
-                0
-            ),
-            -2
-        );
-        descriptor.version = 3;
-        let malformed = [Node {
-            tag: STRING,
-            len: 1,
-            payload: 255,
-            next: 0,
-        }];
-        descriptor.nodes = malformed.as_ptr();
-        descriptor.node_count = 1;
-        assert_eq!(
+                0,
+            )
+        },
+        -2
+    );
+    descriptor.version = 3;
+    let malformed = [Node {
+        tag: STRING,
+        len: 1,
+        payload: 255,
+        next: 0,
+    }];
+    descriptor.nodes = malformed.as_ptr();
+    descriptor.node_count = 1;
+    assert_eq!(
+        // SAFETY: The replacement node is live, with malformed inline bytes.
+        unsafe {
             myna_tape_text_v1(
-                &descriptor,
+                &raw const descriptor,
                 out.as_mut_ptr(),
                 out.len() as u64,
                 table.as_mut_ptr(),
-                table.len() as u64
-            ),
-            -1
-        );
-        assert_eq!(
+                table.len() as u64,
+            )
+        },
+        -1
+    );
+    assert_eq!(
+        // SAFETY: A null descriptor must fail before reading.
+        unsafe {
             myna_tape_text_v1(
                 std::ptr::null(),
                 std::ptr::null_mut(),
                 0,
                 std::ptr::null_mut(),
-                0
-            ),
-            -2
-        );
-    }
+                0,
+            )
+        },
+        -2
+    );
 }
 
 #[test]
@@ -1150,116 +1241,175 @@ fn abi4_allocation_failures_poison_and_recover() {
 }
 
 #[test]
+#[allow(
+    unsafe_code,
+    reason = "test the raw C ABI including rejection of invalid extents"
+)]
 fn batch_text_rejects_bad_descriptors_and_handles_empty_regions() {
     use myna_values::text::{TextEntry, myna_tape_text_v1};
     let arena = Bump::new();
     let mut doc = Document::new(&arena);
     let raw = doc.encode("hello").unwrap().raw();
-    // SAFETY: descriptor borrows a live document; invalid pointer cases below
-    // are rejected by alignment/null checks before any dereference.
-    unsafe {
-        let base = *raw.as_ptr();
-        let query = |view: &RawView| {
-            myna_tape_text_v1(view, std::ptr::null_mut(), 0, std::ptr::null_mut(), 0)
-        };
-        for case in 0..12 {
-            let mut view = base;
-            match case {
-                0 => view.flags = 2,
-                1 => view.node_count = 0,
-                2 => view.node_count = u64::MAX,
-                3 => view.nodes = std::ptr::null(),
-                4 => view.nodes = std::ptr::without_provenance(1),
-                5 => {
-                    view.bytes = std::ptr::null();
-                    view.byte_count = 1;
-                }
-                6 => view.byte_count = u64::MAX,
-                7 => view.region_count = u64::MAX,
-                8 => {
-                    view.regions = std::ptr::null();
-                    view.region_count = 1;
-                }
-                9 => {
-                    view.regions = std::ptr::without_provenance(1);
-                    view.region_count = 1;
-                }
-                10 => view.version = 99,
-                _ => view.version = 2,
+    // SAFETY: raw owns the descriptor and the document is still live.
+    let base = unsafe { *raw.as_ptr() };
+    let query = |view: &RawView| {
+        // SAFETY: The caller supplies live storage or a descriptor rejected before access.
+        unsafe { myna_tape_text_v1(view, std::ptr::null_mut(), 0, std::ptr::null_mut(), 0) }
+    };
+    for case in 0..12 {
+        let mut view = base;
+        match case {
+            0 => view.flags = 2,
+            1 => view.node_count = 0,
+            2 => view.node_count = u64::MAX,
+            3 => view.nodes = std::ptr::null(),
+            4 => view.nodes = std::ptr::without_provenance(1),
+            5 => {
+                view.bytes = std::ptr::null();
+                view.byte_count = 1;
             }
-            assert_eq!(query(&view), -2, "case {case}");
+            6 => view.byte_count = u64::MAX,
+            7 => view.region_count = u64::MAX,
+            8 => {
+                view.regions = std::ptr::null();
+                view.region_count = 1;
+            }
+            9 => {
+                view.regions = std::ptr::without_provenance(1);
+                view.region_count = 1;
+            }
+            10 => view.version = 99,
+            _ => view.version = 2,
         }
-        let mut output = [0xcc; 16];
-        let mut table = [TextEntry::default()];
-        assert_eq!(
-            myna_tape_text_v1(&base, output.as_mut_ptr(), u64::MAX, table.as_mut_ptr(), 1),
-            -2
-        );
-        assert_eq!(
-            myna_tape_text_v1(&base, output.as_mut_ptr(), 16, table.as_mut_ptr(), u64::MAX),
-            -2
-        );
-        assert_eq!(
-            myna_tape_text_v1(&base, std::ptr::null_mut(), 16, table.as_mut_ptr(), 1),
-            -2
-        );
-        assert_eq!(
-            myna_tape_text_v1(&base, output.as_mut_ptr(), 16, std::ptr::null_mut(), 1),
-            -2
-        );
-        assert_eq!(
+        assert_eq!(query(&view), -2, "case {case}");
+    }
+    let mut output = [0xcc; 16];
+    let mut table = [TextEntry::default()];
+    assert_eq!(
+        // SAFETY: The output extent overflows and must be rejected before access.
+        unsafe {
             myna_tape_text_v1(
-                &base,
+                &raw const base,
+                output.as_mut_ptr(),
+                u64::MAX,
+                table.as_mut_ptr(),
+                1,
+            )
+        },
+        -2
+    );
+    assert_eq!(
+        // SAFETY: The table extent overflows and must be rejected before access.
+        unsafe {
+            myna_tape_text_v1(
+                &raw const base,
+                output.as_mut_ptr(),
+                16,
+                table.as_mut_ptr(),
+                u64::MAX,
+            )
+        },
+        -2
+    );
+    assert_eq!(
+        // SAFETY: Null output must fail before writing.
+        unsafe {
+            myna_tape_text_v1(
+                &raw const base,
+                std::ptr::null_mut(),
+                16,
+                table.as_mut_ptr(),
+                1,
+            )
+        },
+        -2
+    );
+    assert_eq!(
+        // SAFETY: Null table must fail before writing.
+        unsafe {
+            myna_tape_text_v1(
+                &raw const base,
+                output.as_mut_ptr(),
+                16,
+                std::ptr::null_mut(),
+                1,
+            )
+        },
+        -2
+    );
+    assert_eq!(
+        // SAFETY: Misaligned table must fail before writing.
+        unsafe {
+            myna_tape_text_v1(
+                &raw const base,
                 output.as_mut_ptr(),
                 16,
                 std::ptr::without_provenance_mut(1),
-                1
-            ),
-            -2
-        );
-        assert_eq!(
-            myna_tape_text_v1(&base, output.as_mut_ptr(), 16, table.as_mut_ptr(), 0),
-            -3
-        );
-        assert!(output.iter().all(|b| *b == 0xcc));
-        let mut node = Node {
-            tag: STRING | REGION_TEXT,
-            len: 0,
-            payload: 0,
-            next: 1,
-        };
-        let mut view = base;
-        view.nodes = &node;
-        view.bytes = std::ptr::null();
-        view.byte_count = 0;
-        assert_eq!(query(&view), 0);
-        assert_eq!(
-            myna_tape_text_v1(&view, std::ptr::null_mut(), 0, table.as_mut_ptr(), 1),
-            0
-        );
-        assert_eq!(table[0].encoding, 1);
-        node.len = 1;
-        view.nodes = &node;
-        assert_eq!(query(&view), -2);
-        node.payload = 1_u64 << 32;
-        view.nodes = &node;
-        assert_eq!(query(&view), -2);
-        let region = Region {
-            data: std::ptr::null(),
-            len: 1,
-        };
-        view.regions = &region;
-        view.region_count = 1;
-        assert_eq!(query(&view), -2);
-        let region = Region {
-            data: std::ptr::null(),
-            len: u64::MAX,
-        };
-        view.regions = &region;
-        assert_eq!(query(&view), -2);
-        node.tag = STRING;
-        node.len = 17;
-        view.nodes = &node;
-        assert_eq!(query(&view), -2);
-    }
+                1,
+            )
+        },
+        -2
+    );
+    assert_eq!(
+        // SAFETY: The live table has zero declared capacity.
+        unsafe {
+            myna_tape_text_v1(
+                &raw const base,
+                output.as_mut_ptr(),
+                16,
+                table.as_mut_ptr(),
+                0,
+            )
+        },
+        -3
+    );
+    assert!(output.iter().all(|b| *b == 0xcc));
+    let mut node = Node {
+        tag: STRING | REGION_TEXT,
+        len: 0,
+        payload: 0,
+        next: 1,
+    };
+    let mut view = base;
+    view.nodes = &raw const node;
+    view.bytes = std::ptr::null();
+    view.byte_count = 0;
+    assert_eq!(query(&view), 0);
+    assert_eq!(
+        // SAFETY: Empty text needs no output buffer and the table has one entry.
+        unsafe {
+            myna_tape_text_v1(
+                &raw const view,
+                std::ptr::null_mut(),
+                0,
+                table.as_mut_ptr(),
+                1,
+            )
+        },
+        0
+    );
+    assert_eq!(table[0].encoding, 1);
+    node.len = 1;
+    view.nodes = &raw const node;
+    assert_eq!(query(&view), -2);
+    node.payload = 1_u64 << 32;
+    view.nodes = &raw const node;
+    assert_eq!(query(&view), -2);
+    let region = Region {
+        data: std::ptr::null(),
+        len: 1,
+    };
+    view.regions = &raw const region;
+    view.region_count = 1;
+    assert_eq!(query(&view), -2);
+    let region = Region {
+        data: std::ptr::null(),
+        len: u64::MAX,
+    };
+    view.regions = &raw const region;
+    assert_eq!(query(&view), -2);
+    node.tag = STRING;
+    node.len = 17;
+    view.nodes = &raw const node;
+    assert_eq!(query(&view), -2);
 }

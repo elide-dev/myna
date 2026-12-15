@@ -79,7 +79,7 @@ artifacts {
 dependencies {
   maven {
     repositories { ["gvm-elide"] = "https://maven.elide.dev/gvm-elide/25.7.0-elide.5" }
-    compileOnly { "org.graalvm.sdk:nativeimage:25.7.0-elide.5"; "org.graalvm.truffle:truffle-api:25.7.0-elide.5" }
+    compileOnly { "org.jspecify:jspecify:1.0.1"; "org.graalvm.sdk:nativeimage:25.7.0-elide.5"; "org.graalvm.truffle:truffle-api:25.7.0-elide.5" }
     processors { "org.graalvm.truffle:truffle-dsl-processor:25.7.0-elide.5" }
     testPackages {
       "org.junit.jupiter:junit-jupiter:6.1.3"

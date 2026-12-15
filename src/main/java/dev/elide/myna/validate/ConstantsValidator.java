@@ -10,6 +10,7 @@ import dev.elide.myna.serialize.Fingerprint;
 import java.math.BigInteger;
 import java.util.*;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Validates named constants, enums and flag sets, the references that annotate fields, parameters
@@ -562,16 +563,19 @@ final class ConstantsValidator {
           where + ": when lines name tag fields " + tagName + " and " + c.tagField() + "; use one");
       Field tag =
           s.fields().stream().filter(x -> x.name().equals(c.tagField())).findFirst().orElse(null);
-      require(tag != null, when + ": struct " + s.name() + " has no field " + c.tagField());
-      require(
-          tag.group() != null && tag.group().kind() == GroupKind.ENUM,
-          when + ": tag field " + c.tagField() + " carries no enum=");
+      if (tag == null)
+        throw new IllegalArgumentException(
+            when + ": struct " + s.name() + " has no field " + c.tagField());
+      if (tag.group() == null || tag.group().kind() != GroupKind.ENUM)
+        throw new IllegalArgumentException(
+            when + ": tag field " + c.tagField() + " carries no enum=");
       EnumGroup e =
           m.enums().stream()
               .filter(g -> g.name().equals(tag.group().name()))
               .findFirst()
               .orElse(null);
-      require(e != null, when + ": undeclared enum: " + tag.group().name());
+      if (e == null)
+        throw new IllegalArgumentException(when + ": undeclared enum: " + tag.group().name());
       require(
           e.values().stream().anyMatch(v -> v.name().equals(c.value())),
           when + ": enum " + e.name() + " declares no value " + c.value());
@@ -594,7 +598,7 @@ final class ConstantsValidator {
       for (Field f : s.fields())
         if (f.count() != null) rust.put(f.name(), "counted field " + f.name());
       for (Field f : s.fields())
-        if (m.narrowed(f.group(), f.type()) != null) {
+        if (f.group() != null && m.narrowed(f.group(), f.type()) != null) {
           // A narrowed field keeps its raw integer and gains <field>_as_<enum>() -> Option<Enum>.
           String owner = "field " + f.name() + " group " + f.group().name();
           String other =
@@ -634,7 +638,7 @@ final class ConstantsValidator {
    * is narrower than the field's integer type when the field's type represents every declared
    * value; the field stays its raw integer. Everything else needs the exact carrier.
    */
-  private static void fieldReference(Module m, String where, GroupRef ref, Type type) {
+  private static void fieldReference(Module m, String where, @Nullable GroupRef ref, Type type) {
     EnumGroup e = ref == null || ref.kind() != GroupKind.ENUM ? null : m.enumGroup(ref.name());
     TargetAbi abi = Seam.targetAbi(m.targetTriple());
     if (e != null
@@ -658,7 +662,8 @@ final class ConstantsValidator {
     reference(m, where, ref, type, "field's type");
   }
 
-  private static void reference(Module m, String where, GroupRef ref, Type type, String what) {
+  private static void reference(
+      Module m, String where, @Nullable GroupRef ref, Type type, String what) {
     if (ref == null) return;
     boolean isEnum = ref.kind() == GroupKind.ENUM;
     String option = (isEnum ? "enum=" : "flags=") + ref.name();

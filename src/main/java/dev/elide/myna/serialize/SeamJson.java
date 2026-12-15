@@ -10,6 +10,7 @@ import dev.elide.myna.model.Seam.Module;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 /** Canonical serialization with explicit provenance; no reflection or host-dependent values. */
 public final class SeamJson {
@@ -457,7 +458,7 @@ public final class SeamJson {
   }
 
   /** Appended only when present: {@code "enum"}/{@code "flags"}, or {@code "returnEnum"} etc. */
-  private static String reference(GroupRef group, String prefix) {
+  private static String reference(@Nullable GroupRef group, String prefix) {
     if (group == null) return "";
     String key = group.kind() == GroupKind.ENUM ? "Enum" : "Flags";
     key = prefix.isEmpty() ? key.toLowerCase(Locale.ROOT) : prefix + key;
@@ -516,7 +517,7 @@ public final class SeamJson {
     return "[" + String.join(",", pieces) + "]";
   }
 
-  public static String quote(String value) {
+  public static String quote(@Nullable String value) {
     if (value == null) return "null";
     boolean escaped = false;
     for (int i = 0; i < value.length(); i++) {

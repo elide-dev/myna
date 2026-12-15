@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 
 from run import current_build
-from support import sha256_file
+from support import jspecify_jar, sha256_file
 
 SOURCE = Path(__file__).resolve().parent
 ROOT = SOURCE.parents[1]
@@ -63,7 +63,7 @@ def build(directory, baseline):
         sources = [*sorted((ROOT / "src/truffle/java").rglob("*.java")), *sorted(SOURCE.glob("*.java")),
                    *sorted(generated.glob("*.java"))]
         sdk = [jdk / "lib/svm" / name for name in ("svm-shared.jar", "svm-guest-staging.jar", "svm-guest.jar")]
-        classpath = os.pathsep.join(map(str, [*sdk, *sorted(jars.glob("*.jar"))]))
+        classpath = os.pathsep.join(map(str, [*sdk, jspecify_jar(), *sorted(jars.glob("*.jar"))]))
         javac = [jdk / "bin/javac", "-processorpath", jars / "truffle-dsl-processor.jar", "-cp", classpath,
                  "-d", classes, *sources]
         paths = dict(stock_jdk=jdk, stock_jars=jars, classes=classes, work=FORK, comparison=directory, clang=clang)

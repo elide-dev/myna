@@ -9,6 +9,7 @@ import dev.elide.myna.serialize.Fingerprint;
 import java.math.BigInteger;
 import java.util.*;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /** Rejects unsupported ABI shapes before any output is written. */
 public final class Validator {
@@ -428,7 +429,8 @@ public final class Validator {
             function.javaTarget() != null
                 && function.javaTarget().matches("(?:[a-zA-Z][\\w]*\\.)+[a-zA-Z][\\w]*"),
             "export requires java=qualified.Class.method");
-        for (String part : function.javaTarget().split("\\.", -1)) identifier(part);
+        for (String part : java.util.Objects.requireNonNull(function.javaTarget()).split("\\.", -1))
+          identifier(part);
         if (function.callback() != null) {
           var signature =
               module.callbacks().stream()
@@ -748,7 +750,7 @@ public final class Validator {
         "type shadows generated name: " + name);
   }
 
-  static void identifier(String name) {
+  static void identifier(@Nullable String name) {
     require(
         name != null
             && IDENTIFIER.matcher(name).matches()

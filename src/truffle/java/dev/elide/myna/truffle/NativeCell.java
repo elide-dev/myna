@@ -5,6 +5,7 @@ package dev.elide.myna.truffle;
 import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.nodes.Node;
 import com.oracle.truffle.api.nodes.UnexpectedResultException;
+import org.jspecify.annotations.Nullable;
 
 /**
  * One native function, callable from guest code. Myna generates a subclass per binding: it owns the
@@ -41,7 +42,7 @@ public abstract class NativeCell extends Node {
    *
    * @throws NativeCellException for wrong arity or an argument outside the declared carrier
    */
-  public abstract Object execute(Object[] arguments);
+  public abstract Object execute(@Nullable Object[] arguments);
 
   /**
    * {@link #execute} for a cell whose guest result is a {@code long}: {@code i64}, {@code u64},
@@ -52,7 +53,7 @@ public abstract class NativeCell extends Node {
    *
    * @throws UnexpectedResultException carrying the result when it is not a {@code Long}
    */
-  public long executeLong(Object[] arguments) throws UnexpectedResultException {
+  public long executeLong(@Nullable Object[] arguments) throws UnexpectedResultException {
     Object result = execute(arguments);
     if (result instanceof Long value) return value;
     throw unexpected(result);
@@ -62,21 +63,21 @@ public abstract class NativeCell extends Node {
    * {@link #execute} for an {@code int} guest result: {@code i8}, {@code i16}, {@code i32}, {@code
    * u8}, {@code u16} and {@code char}. See {@link #executeLong}.
    */
-  public int executeInt(Object[] arguments) throws UnexpectedResultException {
+  public int executeInt(@Nullable Object[] arguments) throws UnexpectedResultException {
     Object result = execute(arguments);
     if (result instanceof Integer value) return value;
     throw unexpected(result);
   }
 
   /** {@link #execute} for a {@code double} guest result: {@code f32} and {@code f64}. */
-  public double executeDouble(Object[] arguments) throws UnexpectedResultException {
+  public double executeDouble(@Nullable Object[] arguments) throws UnexpectedResultException {
     Object result = execute(arguments);
     if (result instanceof Double value) return value;
     throw unexpected(result);
   }
 
   /** {@link #execute} for a {@code bool} guest result. */
-  public boolean executeBoolean(Object[] arguments) throws UnexpectedResultException {
+  public boolean executeBoolean(@Nullable Object[] arguments) throws UnexpectedResultException {
     Object result = execute(arguments);
     if (result instanceof Boolean value) return value;
     throw unexpected(result);
@@ -87,7 +88,7 @@ public abstract class NativeCell extends Node {
     return new UnexpectedResultException(result);
   }
 
-  protected final void checkArity(Object[] arguments) {
+  protected final void checkArity(@Nullable Object[] arguments) {
     if (arguments.length != arity) {
       CompilerDirectives.transferToInterpreter();
       throw NativeCellException.arity(name, arity, arguments.length, this);

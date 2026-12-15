@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 import unittest
 from values_cpp import build_cpp
-from support import BINARY, ROOT, TARGET, main, native_image, run, compile_native
+from support import BINARY, ROOT, TARGET, main, native_image, run, compile_native, jspecify_jar
 LLVM = Path(os.environ.get("LLVM_BIN", "/opt/homebrew/opt/llvm/bin" if sys.platform == "darwin" else "/usr/lib/llvm-23/bin"))
 
 HEADER = ROOT / "tests/header"
@@ -168,7 +168,7 @@ class NativeImageIntegrationTests(unittest.TestCase):
         classes.mkdir(parents=True)
         runtime = ROOT / "src/values/java/dev/elide/myna/values"
         compile_native(classes, generated, generated / "ValueApi.java", generated / "ValueApiDirectives.java",
-            *sorted(runtime.glob("*.java")), fixture / "ValuesMain.java")
+            *sorted(runtime.glob("*.java")), fixture / "ValuesMain.java", classpath=[jspecify_jar()])
         archive = ROOT / "target/release/libmyna_values_fixture.a"
         objects = build_cpp(work)
         linker = [f"-H:NativeLinkerOption={archive}", *[f"-H:NativeLinkerOption={obj}" for obj in objects]]

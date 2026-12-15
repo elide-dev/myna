@@ -15,7 +15,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests"))
-from support import TARGET, native_image, run
+from support import jspecify_jar, TARGET, native_image, run
 SOURCE = Path(__file__).resolve().parent
 WORK = ROOT / "build/comparison"
 COMMANDS = []
@@ -71,7 +71,7 @@ def build():
     shutil.rmtree(generator_classes, ignore_errors=True)
     generator_classes.mkdir()
     generator_sources = sorted((ROOT / "src/main/java").rglob("*.java"))
-    execute("javac", "-d", generator_classes, *generator_sources)
+    execute("javac", "-cp", jspecify_jar(), "-d", generator_classes, *generator_sources)
     shutil.rmtree(generated, ignore_errors=True)
     execute("java", "-cp", generator_classes, "dev.elide.myna.cli.Main",
             "generate", SOURCE / "boundary.seam", "--out", generated, "--target", TARGET, "--jni")

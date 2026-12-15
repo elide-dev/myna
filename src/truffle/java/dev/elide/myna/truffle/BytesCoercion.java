@@ -10,6 +10,7 @@ import com.oracle.truffle.api.interop.InteropLibrary;
 import com.oracle.truffle.api.interop.UnsupportedMessageException;
 import com.oracle.truffle.api.strings.AbstractTruffleString;
 import java.lang.foreign.MemorySegment;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Coerces a guest value to borrowed bytes for a byte-pointer parameter: a {@code ptr<u8>}, {@code
@@ -45,7 +46,7 @@ public final class BytesCoercion extends Coercion {
   @CompilationFinal private int pinThreshold = -1;
 
   /** Inserted on the first guest string, like the interop library on the first interop value. */
-  @Child private GuestText guestText;
+  @Child private @Nullable GuestText guestText;
 
   /**
    * @param nullable whether interop {@code null} lends the null address
@@ -92,7 +93,7 @@ public final class BytesCoercion extends Coercion {
    * site takes it once; were it to produce a second borrow, or pass this one on, the JIT could no
    * longer scalar-replace the borrow on any path.
    */
-  public Borrow execute(Object value) {
+  public Borrow execute(@Nullable Object value) {
     Borrow borrow = new Borrow();
     int seen = this.seen;
     while (true) {
@@ -140,7 +141,7 @@ public final class BytesCoercion extends Coercion {
    * of the heap there too.
    */
   @HostCompilerDirectives.InliningCutoff
-  private int learn(Object value) {
+  private int learn(@Nullable Object value) {
     CompilerDirectives.transferToInterpreterAndInvalidate();
     return this.seen |= kind(value);
   }
@@ -157,7 +158,7 @@ public final class BytesCoercion extends Coercion {
    * <p>Until this call site has lent a segment with a scope to check, compiled code tests for one
    * and returns {@code null}; the first such segment deoptimizes and is checked from then on.
    */
-  public MemorySegment segment(Object value) {
+  public @Nullable MemorySegment segment(@Nullable Object value) {
     if ((seen & NATIVE) == 0 || !(value instanceof NativeBytes bytes)) return null;
     MemorySegment scoped = bytes.scoped;
     if ((seen & SCOPED) == 0) {
@@ -173,9 +174,8 @@ public final class BytesCoercion extends Coercion {
    * of native memory lent in place, and {@code null} for everything else. An FFM cell asks before
    * it borrows; a call whose every buffer comes back from here holds nothing across the call.
    */
-  public NativeBytes scoped(Object value) {
-    if (segment(value) == null) return null;
-    NativeBytes bytes = (NativeBytes) value;
+  public @Nullable NativeBytes scoped(@Nullable Object value) {
+    if (!(value instanceof NativeBytes bytes) || segment(bytes) == null) return null;
     if (writable && !bytes.isWritable()) throw mismatch("writable buffer", value);
     return bytes;
   }
@@ -201,7 +201,7 @@ public final class BytesCoercion extends Coercion {
     return Borrow.emptyAddress();
   }
 
-  private int kind(Object value) {
+  private int kind(@Nullable Object value) {
     if (value instanceof NativeBytes) return NATIVE;
     if (value instanceof HeapBytes) return HEAP;
     if (strings && value instanceof String) return TEXT;
@@ -242,7 +242,7 @@ public final class BytesCoercion extends Coercion {
     return text.toJavaStringUncached();
   }
 
-  private void slow(Object value, Borrow borrow) {
+  private void slow(@Nullable Object value, Borrow borrow) {
     if (value == null) {
       pointer(0, value, borrow);
       return;
@@ -277,7 +277,7 @@ public final class BytesCoercion extends Coercion {
   }
 
   /** A bare pointer has no size, so it cannot supply a derived byte count. */
-  private void pointer(long address, Object value, Borrow borrow) {
+  private void pointer(long address, @Nullable Object value, Borrow borrow) {
     if (address == 0) {
       if (!nullable) throw mismatch(expected(), value);
       return;

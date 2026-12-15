@@ -5,6 +5,7 @@ package dev.elide.myna.truffle;
 import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.interop.InteropLibrary;
 import com.oracle.truffle.api.nodes.Node;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Converts one guest argument to one Myna carrier. Coercions use {@link InteropLibrary} only, so
@@ -17,7 +18,7 @@ public abstract class Coercion extends Node {
 
   protected final String function;
   protected final String parameter;
-  @Child private InteropLibrary interop;
+  @Child private @Nullable InteropLibrary interop;
 
   protected Coercion(String function, String parameter) {
     this.function = function;
@@ -34,11 +35,12 @@ public abstract class Coercion extends Node {
   }
 
   /** A failing coercion is never a fast path: leave compiled code, then build the message. */
-  protected final NativeCellException mismatch(String expected, Object actual) {
+  protected final NativeCellException mismatch(String expected, @Nullable Object actual) {
     return mismatch(expected, actual, null);
   }
 
-  final NativeCellException mismatch(String expected, Object actual, Throwable cause) {
+  final NativeCellException mismatch(
+      String expected, @Nullable Object actual, @Nullable Throwable cause) {
     CompilerDirectives.transferToInterpreter();
     return NativeCellException.type(function, parameter, expected, actual, this, cause);
   }

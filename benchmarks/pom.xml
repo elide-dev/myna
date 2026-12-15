@@ -19,6 +19,7 @@
     <jmh.version>0.2.1</jmh.version>
   </properties>
   <dependencies>
+    <dependency><groupId>org.jspecify</groupId><artifactId>jspecify</artifactId><version>1.0.1</version><scope>provided</scope></dependency>
     <dependency><groupId>io.codspeed.jmh</groupId><artifactId>jmh-core</artifactId><version>${jmh.version}</version></dependency>
     <dependency><groupId>io.codspeed.jmh</groupId><artifactId>jmh-generator-annprocess</artifactId><version>${jmh.version}</version><scope>provided</scope></dependency>
   </dependencies>

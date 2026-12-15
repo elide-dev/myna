@@ -3,6 +3,7 @@
 package dev.elide.myna.serialize;
 
 import dev.elide.myna.model.Seam.Module;
+import org.jspecify.annotations.Nullable;
 
 /**
  * One generation's canonical {@code seam.json} and ABI fingerprint, each computed at most once and
@@ -16,8 +17,8 @@ import dev.elide.myna.model.Seam.Module;
  */
 public final class Fingerprint {
   private final Module module;
-  private String json;
-  private String value;
+  private @Nullable String json;
+  private @Nullable String value;
 
   public Fingerprint(Module module) {
     this.module = java.util.Objects.requireNonNull(module);

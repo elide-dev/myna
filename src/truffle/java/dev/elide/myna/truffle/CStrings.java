@@ -11,6 +11,7 @@ import com.oracle.truffle.api.strings.AbstractTruffleString;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import org.graalvm.nativeimage.ImageInfo;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What an {@code access=cstring} parameter's cell does around its borrow. It takes strings only: a
@@ -28,15 +29,15 @@ public final class CStrings {
    * Returns {@code value} as a string the coercion lends, or throws a guest error for anything that
    * is not a string. A nullable parameter also takes interop {@code null}.
    */
-  public static Object strings(
-      Object value, boolean nullable, String function, String parameter, Node node) {
+  public static @Nullable Object strings(
+      @Nullable Object value, boolean nullable, String function, String parameter, Node node) {
     if (value instanceof AbstractTruffleString || value instanceof String) return value;
     return foreign(value, nullable, function, parameter, node);
   }
 
   @TruffleBoundary
-  private static Object foreign(
-      Object value, boolean nullable, String function, String parameter, Node node) {
+  private static @Nullable Object foreign(
+      @Nullable Object value, boolean nullable, String function, String parameter, Node node) {
     if (value == null) {
       if (nullable) return null;
     } else {

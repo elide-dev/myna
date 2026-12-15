@@ -7,6 +7,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import trufflecheck
+
 version = sys.argv[1]
 if not re.fullmatch(r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)', version):
     raise SystemExit(f'Unsupported release version: {version}')
@@ -36,7 +38,9 @@ fixtures = {'.': 'examples/buffer.seam', 'views': 'examples/views.seam',
             'truffle': 'examples/truffle.seam', 'formats': 'tests/formats/doc.seam'}
 with tempfile.TemporaryDirectory() as temp:
     classes = Path(temp, 'classes')
-    subprocess.run(['javac', '-d', classes, *sorted(Path('src/main/java').rglob('*.java'))], check=True)
+    spec = trufflecheck.PINS["analyzers"]["jspecify"]
+    annotations = trufflecheck.fetch(trufflecheck.cache_dir(), spec["url"], spec["sha256"])
+    subprocess.run(['javac', '-cp', annotations, '-d', classes, *sorted(Path('src/main/java').rglob('*.java'))], check=True)
     for name, fixture in fixtures.items():
         output = Path(temp, 'generated', name if name != '.' else 'buffer')
         subprocess.run(['java', '-cp', classes, 'dev.elide.myna.cli.Main', 'generate',

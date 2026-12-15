@@ -8,6 +8,7 @@ import dev.elide.myna.model.Persisted;
 import dev.elide.myna.model.Seam.Scalar;
 import java.math.BigInteger;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The persisted-format directives of {@link Dsl} (myna#167), kept out of {@link Dsl#parse} so
@@ -28,7 +29,7 @@ final class PersistedDsl {
   private List<Persisted.Member> members = new ArrayList<>();
   private Map<String, Long> limits = new LinkedHashMap<>();
   private List<String> roots = new ArrayList<>();
-  private String headerWord;
+  private @Nullable String headerWord;
 
   /** The source line of each declaration and member; see {@link Persisted.Declarations#lines}. */
   private final Map<String, Integer> lines = new HashMap<>();
@@ -46,7 +47,7 @@ final class PersistedDsl {
    * One persisted-format line, source line {@code line}; {@code header} is the open block's header
    * line, or null.
    */
-  void line(String[] words, String[] header, int line) {
+  void line(String[] words, String @Nullable [] header, int line) {
     if (words.length >= 2) {
       if (header == null) lines.putIfAbsent(words[0] + " " + words[1], line);
       else if (header[0].equals("node") || header[0].equals("element"))
@@ -122,7 +123,7 @@ final class PersistedDsl {
       }
       default -> {
         String family = takeRequired(options, "family");
-        String tag = take(options, "tag", null);
+        String tag = options.remove("tag");
         elements.add(
             new Persisted.Element(header[1], family, tag == null ? null : tag(tag), members));
         empty(options);
@@ -138,12 +139,12 @@ final class PersistedDsl {
       String name,
       Map<String, String> options,
       Map<String, Long> limits,
-      String headerWord,
+      @Nullable String headerWord,
       List<String> roots) {
     String family = takeRequired(options, "family");
     long version = unsigned(takeRequired(options, "version"));
     long magic = unsigned(takeRequired(options, "magic"));
-    String pinned = take(options, "pinned", null);
+    String pinned = options.remove("pinned");
     boolean draft = bool(take(options, "draft", "false"));
     empty(options);
     for (String key : limits.keySet()) require(LIMITS.contains(key), "unknown limit: " + key);
@@ -157,11 +158,11 @@ final class PersistedDsl {
         pinned,
         draft,
         new Persisted.Limits(
-            limits.get("max_bytes"),
-            limits.get("max_nodes"),
-            limits.get("max_strings"),
-            limits.get("max_depth"),
-            limits.get("max_work")),
+            java.util.Objects.requireNonNull(limits.get("max_bytes")),
+            java.util.Objects.requireNonNull(limits.get("max_nodes")),
+            java.util.Objects.requireNonNull(limits.get("max_strings")),
+            java.util.Objects.requireNonNull(limits.get("max_depth")),
+            java.util.Objects.requireNonNull(limits.get("max_work"))),
         headerWord,
         roots);
   }
@@ -211,9 +212,9 @@ final class PersistedDsl {
                   false,
                   max(opts));
       default -> {
-        String type = take(opts, "type", null),
-            element = take(opts, "element", null),
-            union = take(opts, "union", null);
+        String type = opts.remove("type"),
+            element = opts.remove("element"),
+            union = opts.remove("union");
         require(
             (type != null ? 1 : 0) + (element != null ? 1 : 0) + (union != null ? 1 : 0) == 1,
             "list takes exactly one of type=, element= and union=");
@@ -250,8 +251,8 @@ final class PersistedDsl {
     throw new IllegalArgumentException("unknown scalar type: " + text);
   }
 
-  static Long max(Map<String, String> opts) {
-    String max = take(opts, "max", null);
+  static @Nullable Long max(Map<String, String> opts) {
+    String max = opts.remove("max");
     return max == null ? null : unsigned(max);
   }
 

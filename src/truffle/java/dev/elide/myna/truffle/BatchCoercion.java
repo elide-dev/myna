@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.truffle;
 
+import static java.util.Objects.requireNonNull;
+
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.interop.InteropLibrary;
 import com.oracle.truffle.api.interop.InvalidArrayIndexException;
 import com.oracle.truffle.api.interop.UnsupportedMessageException;
 import java.lang.foreign.MemorySegment;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Coerces a guest array of byte buffers or strings to a batch: the pointer and length arrays of a
@@ -80,7 +83,7 @@ public final class BatchCoercion extends Coercion {
   }
 
   /** Lends every element of {@code value} for one call; see the class comment. */
-  public Batch execute(Object value) {
+  public Batch execute(@Nullable Object value) {
     Batch batch = new Batch();
     if (value == null || value instanceof NativeVoid) return batch;
     InteropLibrary interop = interop();
@@ -135,7 +138,7 @@ public final class BatchCoercion extends Coercion {
    * Neither path allocates on the Java heap beyond the arena.
    */
   private long lendScoped(Batch batch, int index, NativeBytes bytes) {
-    MemorySegment segment = bytes.scoped;
+    MemorySegment segment = requireNonNull(bytes.scoped);
     if (leaf && confinedHere(segment)) {
       Borrow lent = element.execute(bytes);
       batch.absorb(index, lent, wide);

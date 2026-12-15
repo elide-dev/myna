@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.truffle;
 
+import static java.util.Objects.requireNonNull;
+
 import com.oracle.truffle.api.interop.ExceptionType;
 import com.oracle.truffle.api.interop.InteropLibrary;
 import com.oracle.truffle.api.interop.InvalidArrayIndexException;
@@ -10,6 +12,7 @@ import com.oracle.truffle.api.interop.UnknownIdentifierException;
 import com.oracle.truffle.api.library.ExportLibrary;
 import com.oracle.truffle.api.library.ExportMessage;
 import com.oracle.truffle.api.nodes.Node;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A resource create reported, through a result its seam does not list as success, that no resource
@@ -26,7 +29,7 @@ public final class NativeStatusException extends NativeCellException {
 
   private final long status;
 
-  NativeStatusException(String message, Node location, long status) {
+  NativeStatusException(String message, @Nullable Node location, long status) {
     super(message, location);
     this.status = status;
   }
@@ -58,7 +61,7 @@ public final class NativeStatusException extends NativeCellException {
 
   @ExportMessage
   Object getExceptionMessage() {
-    return getMessage();
+    return requireNonNull(getMessage());
   }
 
   @ExportMessage

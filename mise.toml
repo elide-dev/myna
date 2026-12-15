@@ -100,7 +100,7 @@ description = "Format maintained primary-language sources"
 run = "python3 scripts/quality.py format"
 
 [tasks."check:java"]
-description = "Compile production Java with all warnings fatal"
+description = "Check production Java with NullAway in JSpecify mode and fatal javac warnings"
 run = "python3 scripts/quality.py java"
 
 [tasks."check:native"]

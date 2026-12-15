@@ -8,6 +8,7 @@ import dev.elide.myna.model.Seam.Module;
 import dev.elide.myna.serialize.SeamJson;
 import java.math.BigInteger;
 import java.util.Locale;
+import org.jspecify.annotations.Nullable;
 
 /**
  * {@code <Class>Constants.java}: the descriptor's consts, enum values and flag masks as literal
@@ -67,7 +68,12 @@ public final class JavaConstants implements Backend {
   }
 
   private static void field(
-      StringBuilder out, String indent, String doc, Scalar type, String name, String literal) {
+      StringBuilder out,
+      String indent,
+      @Nullable String doc,
+      Scalar type,
+      String name,
+      String literal) {
     if (doc != null) out.append(indent).append("/** ").append(doc).append(" */\n");
     out.append(indent)
         .append("public static final ")
