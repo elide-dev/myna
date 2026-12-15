@@ -45,7 +45,10 @@ public final class TruffleCells implements Backend {
   }
 
   /** The resource a pointer type points to, or null when its pointee is not a declared resource. */
-  private static String resourceType(Module m, Type type) {
+  private static String resourceType(Module m, Parameter p) {
+    Fact owner = p.facts().get("truffle_owner");
+    if (owner != null) return owner.enabled() ? owner.value() : null;
+    Type type = p.type();
     if (!(type instanceof Pointer pointer) || !(pointer.pointee() instanceof Named named))
       return null;
     return m.resources().stream().anyMatch(r -> r.name().equals(named.name()))
@@ -607,6 +610,7 @@ public final class TruffleCells implements Backend {
                 .append(" = reuse$.address();\n");
             arguments.add(address(ffm, imports, "address_" + p.name()));
           } else {
+            String resource = resourceType(m, p);
             imports.add(RUNTIME + "PointerCoercion");
             fields
                 .append("        @Node.Child private PointerCoercion ")
@@ -623,7 +627,7 @@ public final class TruffleCells implements Backend {
                 .append(", ")
                 .append(rawPointers)
                 // A pointer to a declared resource takes only an owner of that resource.
-                .append(resourceType(m, t) == null ? "" : ", " + SeamJson.quote(resourceType(m, t)))
+                .append(resource == null ? "" : ", " + SeamJson.quote(resource))
                 .append(");\n");
             String local = "address_" + p.name();
             locals

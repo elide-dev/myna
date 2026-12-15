@@ -743,7 +743,8 @@ public final class Seam {
    * address: a byte pointer with a declared access.
    */
   public static boolean lendsBytes(Parameter parameter) {
-    return parameter.type() instanceof Pointer p
+    return !parameter.facts().containsKey("truffle_owner")
+        && parameter.type() instanceof Pointer p
         && (p.pointee() == Scalar.U8 || p.pointee() == Scalar.I8 || p.pointee() == Scalar.CHAR)
         && (parameter.access() == Access.READ
             || parameter.access() == Access.CSTRING

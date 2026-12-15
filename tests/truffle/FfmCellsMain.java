@@ -127,7 +127,7 @@ public final class FfmCellsMain {
       bytes.fill((byte) 5);
       if (CellApiTruffle.checksum_Cell.invoke(bytes.address(), 4) != 20) throw new AssertionError("invoke checksum");
     }
-    if (CellApiTruffle.CELLS.length != 57) throw new AssertionError("cells: " + CellApiTruffle.CELLS.length);
+    if (CellApiTruffle.CELLS.length != 59) throw new AssertionError("cells: " + CellApiTruffle.CELLS.length);
     // An over-page align fact on a NUL-terminated (C string) byte pointer: an empty native buffer
     // must reach the callee as a real zeroed dummy, so strlen scans "" and returns 0 — not the
     // dangling address 8192 itself, which a NUL scan would dereference and segfault on (myna#186).

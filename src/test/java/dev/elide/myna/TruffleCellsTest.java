@@ -42,6 +42,40 @@ class TruffleCellsTest {
   }
 
   @Test
+  void ownerContractsSelectPointerCoercionWithoutChangingNativeAttributes() throws Exception {
+    String source = Files.readString(Path.of("tests/truffle/cells.seam"));
+    String contract = "truffle_owner=Layout@explicit_contract";
+    String refuse = "truffle_owner=false@explicit_contract";
+    var outputs = generate(source);
+    String cells = outputs.get("CellApiTruffle.java");
+    assertTrue(
+        cells.contains(
+            "new PointerCoercion(\"layoutByteWidth\", \"layout\", false, false, \"Layout\")"));
+    assertTrue(cells.contains("new PointerCoercion(\"layoutRawWidth\", \"layout\", false, false)"));
+    assertFalse(outputs.get("seam.ll").contains("truffle_owner"));
+    assertTrue(outputs.get("seam.json").contains("truffle_owner"));
+    assertNotEquals(
+        outputs.get("seam.abi"), generate(source.replace(contract, "")).get("seam.abi"));
+    for (String invalid :
+        List.of(
+            source.replace(contract, "truffle_owner=Missing@explicit_contract"),
+            source.replace(contract, "truffle_owner=Layout@heuristic"),
+            source.replace(contract, refuse),
+            source.replace(refuse, contract),
+            source.replace(contract, "truffle_buffer=true@explicit_contract " + contract),
+            source.replace("access=read " + contract, "access=write " + contract),
+            source.replace("access=read " + contract, "access=cstring " + contract),
+            source.replace(
+                "layoutByteWidth symbol",
+                "layoutByteWidth truffle_cell=false@explicit_contract symbol"),
+            source.replace(
+                "access=read_write\n  param sum",
+                "access=read_write " + refuse + "\n  param sum"))) {
+      assertThrows(IllegalArgumentException.class, () -> generate(invalid), invalid);
+    }
+  }
+
+  @Test
   void signedUpcallsReuseTheDirectRegistrationAndPreserveUnselectedDescriptors() {
     String callback =
         "callback Reducer return=i64\n  param target type=i64\n  param arena type=i64\nend\n";

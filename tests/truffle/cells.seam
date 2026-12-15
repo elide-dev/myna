@@ -228,6 +228,12 @@ end
 import layoutRelease symbol=cells_layout_release return=void error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
   param layout type=ptr<Layout> nullable=false ownership=transferred_to_callee access=read_write
 end
+import layoutByteWidth symbol=cells_layout_byte_width return=i64 error=no_failure
+  param layout type=ptr<u8> nullable=false ownership=borrowed access=read truffle_owner=Layout@explicit_contract
+end
+import layoutRawWidth symbol=cells_layout_raw_width return=i64 error=no_failure
+  param layout type=ptr<Layout> nullable=false ownership=borrowed access=read truffle_owner=false@explicit_contract
+end
 import layoutWidth symbol=cells_layout_width return=i64 error=no_failure
   param layout type=ptr<Layout> nullable=false ownership=borrowed access=read
 end
