@@ -26,7 +26,15 @@ jobs:
       - uses: ./.github/actions/setup
       - run: mise run build
       - name: Exercise the JVM and the linked Native Image
-        run: mise exec -- python3 tools/graalpy/verify.py
+        run: mise exec -- python3 tools/graalpy/verify.py --bolt
+      - name: Verify the ELF retains file symbols, local code and text relocations
+        run: |
+          readelf --wide --symbols build/graalpy/engine-bolt > build/graalpy/symbols.txt
+          readelf --wide --sections build/graalpy/engine-bolt > build/graalpy/sections.txt
+          grep -Eq 'FILE +LOCAL +.*(capi-table|seam-attach)\.c$' build/graalpy/symbols.txt
+          grep -Eq 'FUNC +LOCAL ' build/graalpy/symbols.txt
+          grep -Eq 'FUNC +.*myna_capi_' build/graalpy/symbols.txt
+          grep -Eq ' \.rela\.text +RELA ' build/graalpy/sections.txt
       - name: Check out the matching GraalPy extension tests
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,7 +47,7 @@ jobs:
             graalpython/com.oracle.graal.python.test/src/tests/cpyext
       - name: Exercise native extension threads, conversions and upcalls
         run: |
-          mise exec -- build/graalpy/engine tools/graalpy/upstream.py build/graalpy-source cpyext bool float tuple list dict long thread
+          mise exec -- build/graalpy/engine-bolt tools/graalpy/upstream.py build/graalpy-source cpyext bool float tuple list dict long thread
           for workload in c-upcall c-upcall-builtin-function c-upcall-slot; do
-            mise exec -- build/graalpy/engine tools/graalpy/upstream.py build/graalpy-source "$workload"
+            mise exec -- build/graalpy/engine-bolt tools/graalpy/upstream.py build/graalpy-source "$workload"
           done

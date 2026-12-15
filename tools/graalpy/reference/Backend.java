@@ -8,5 +8,7 @@ final class Backend {
 
   static void verify() {}
 
+  static void verifyAddress(int id, long address) {}
+
   static void unbind() {}
 }

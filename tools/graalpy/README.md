@@ -38,6 +38,18 @@ omits the substitution, C objects and generated exports. Each runs the
 same smoke checks on the JVM and in a Native Image. Use `--jvm-only` to
 skip the image build. Set `MYNA_BIN` to select an existing CLI.
 
+After C API startup, the smoke test checks both directions of the active
+context's mapping for every builtin, resolves each ID twice, and checks
+the linked symbol in the Native Image adapter. GraalPy shares the
+registry objects. Each context must populate its own lookup tables even
+when two lookups return the same object and address.
+
+Linux verification also runs `--isolated-contexts` on both runtimes with
+`python.IsolateNativeModules=true`. The host closes the first context and
+unbinds before it creates the second one. Both must have distinct C API
+contexts and complete mappings. The pinned release cannot relocate
+Mach-O native extensions, so macOS runs the single-context checks.
+
 For startup timing each sample starts a fresh process, initializes Python,
 enters its context and acquires the GIL. The timer surrounds
 `CApiContext.ensureCapiWasLoaded`. The host verifies the state change from
@@ -53,10 +65,11 @@ use `-Ob`. These measurements are for development.
 Use a trusted checkout of the GraalPy source used for the distribution.
 The pinned release uses revision `3f5740cbcf84c04af1b523a6acc5e5242d1aff46`.
 Set `GRAALPY_SRC` to the root of that checkout. The host enables full
-access for native extension tests. Each invocation owns one process and
+access for native extension tests. Each extension test invocation owns one process and
 one bound isolate. Join every native worker and finish all calls before
-context close. The host unbinds after close and cannot drain outstanding
-callbacks. Do not reuse the host after a failed close.
+context close. The host unbinds after successful close and cannot drain outstanding
+callbacks. A script or close failure terminates the host without unbinding
+or attempting a second context.
 
 ```sh
 mise exec -- build/graalpy/engine tools/graalpy/upstream.py "$GRAALPY_SRC" cpyext bool float tuple list dict long thread
@@ -70,6 +83,16 @@ The wrapper compiles upstream C fixtures in a temporary directory with
 setuptools. It leaves the test bodies unchanged. Each micro workload
 gets its own process because the extension module names collide.
 Use `build/graalpy/reference` to repeat a test on the FFM control.
+
+## Linux profiling builds
+
+Use `mise exec -- python3 tools/graalpy/verify.py --bolt` for a separate
+`build/graalpy/engine-bolt` binary. Add `--reference` for `reference-bolt`.
+These builds keep file and local symbols and linker relocations with
+`-H:-StripDebugInfo -H:-DeleteLocalSymbols -H:NativeLinkerOption=-Wl,--emit-relocs`.
+Keep the executable used for recording with its profile. CI checks for
+ELF file symbols, linked builtin functions and text relocations. It
+does not run a BOLT optimization or measure throughput.
 
 ## Downcall decision
 

@@ -11,11 +11,17 @@ final class Backend {
     if (ImageInfo.inImageRuntimeCode()
         && MynaCApi.bindMynaIsolate(CurrentIsolate.getIsolate()) != 1)
       throw new IllegalStateException("GraalPy isolate already bound");
+    LinkedTable.used = false;
   }
 
   static void verify() {
     if (ImageInfo.inImageRuntimeCode() != LinkedTable.used)
       throw new AssertionError("wrong upcall backend");
+  }
+
+  static void verifyAddress(int id, long address) {
+    if (ImageInfo.inImageRuntimeCode() && LinkedTable.address(id) != address)
+      throw new AssertionError("wrong linked address for builtin " + id);
   }
 
   static void unbind() {

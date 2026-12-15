@@ -27,7 +27,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--reference", action="store_true", help="build a separate unmodified FFM engine")
     parser.add_argument("--jvm-only", action="store_true")
+    parser.add_argument("--bolt", action="store_true", help="retain Linux ELF symbols and relocations for perf2bolt")
     options = parser.parse_args()
+    if options.bolt and (platform.system() != "Linux" or options.jvm_only):
+        parser.error("--bolt requires a Linux Native Image build")
     target = {("Darwin", "arm64"): "aarch64-apple-darwin", ("Linux", "aarch64"): "aarch64-unknown-linux-gnu",
               ("Linux", "x86_64"): "x86_64-unknown-linux-gnu"}[platform.system(), platform.machine()]
     WORK.mkdir(exist_ok=True, parents=True)
@@ -50,6 +53,9 @@ def main():
         sources.extend(["bindings/MynaCApi.java", "bindings/MynaCApiDirectives.java",
                         HERE / "StaticBuiltins.java", HERE / "Backend.java"])
     binary = "reference" if options.reference else "engine"
+    if options.bolt:
+        binary += "-bolt"
+        objects.extend(["-H:-StripDebugInfo", "-H:-DeleteLocalSymbols", "-H:NativeLinkerOption=-Wl,--emit-relocs"])
     classes = WORK / (binary + "-classes")
     if classes.exists():
         shutil.rmtree(classes)
@@ -58,6 +64,8 @@ def main():
     entry = "dev.elide.myna.graalpy.Smoke"
     run(SDK / "java", "--enable-native-access=ALL-UNNAMED", "-cp", cp, entry)
     run(SDK / "java", "--enable-native-access=ALL-UNNAMED", "-cp", cp, entry, "--measure")
+    if platform.system() == "Linux":
+        run(SDK / "java", "--enable-native-access=ALL-UNNAMED", "-cp", cp, entry, "--isolated-contexts")
     if options.jvm_only:
         return
     run(SDK / "native-image", "-Ob", "-H:+AddAllCharsets", "-J-Xmx16g", "-J--enable-native-access=ALL-UNNAMED",
@@ -65,6 +73,8 @@ def main():
         "-H:-UnlockExperimentalVMOptions", "-cp", cp, entry, "-o", binary)
     run(WORK / binary)
     run(WORK / binary, "--measure")
+    if platform.system() == "Linux":
+        run(WORK / binary, "--isolated-contexts")
 
 
 if __name__ == "__main__":

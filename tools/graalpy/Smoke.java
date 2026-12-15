@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.graalpy;
 
+import com.oracle.graal.python.builtins.modules.cext.PythonCextBuiltinRegistry;
 import com.oracle.graal.python.builtins.objects.cext.capi.CApiContext;
 import com.oracle.graal.python.runtime.GilNode;
 import com.oracle.graal.python.runtime.PythonContext;
@@ -28,12 +29,43 @@ public final class Smoke {
     }
   }
 
-  public static void main(String[] args) throws Exception {
+  private static CApiContext checkMappings(Context context, CApiContext previous) {
+    context.enter();
+    try (var gil = GilNode.uncachedAcquire()) {
+      var api = PythonContext.get(null).getCApiContext();
+      if (api == null || api == previous)
+        throw new AssertionError("expected a fresh C API context");
+      var registry = PythonCextBuiltinRegistry.builtins;
+      for (int id = 0; id < registry.length; id++) {
+        var builtin = registry[id];
+        // The registry objects are shared. Require the active context's own forward and
+        // reverse entries before a fresh lookup could populate a missing entry.
+        long address = api.getClosurePointer(builtin);
+        if (address == 0
+            || address == -1
+            || api.getClosureExecutable(address) != builtin
+            || builtin.getNativePointer() != address
+            || builtin.getNativePointer() != address
+            || api.getClosureExecutable(address) != builtin)
+          throw new AssertionError("incorrect C API mapping for " + id + " " + builtin.name());
+        Backend.verifyAddress(id, address);
+      }
+      System.out.println("Checked " + registry.length + " builtin mappings");
+      return api;
+    } finally {
+      context.leave();
+    }
+  }
+
+  private static CApiContext exercise(String[] args, boolean isolated, CApiContext previous)
+      throws Exception {
     Backend.bind();
+    CApiContext checked;
     try (var context =
         Context.newBuilder("python")
             .allowExperimentalOptions(true)
             .option("python.EnableDebuggingBuiltins", "true")
+            .option("python.IsolateNativeModules", Boolean.toString(isolated))
             .allowAllAccess(true)
             .arguments("python", args)
             .build()) {
@@ -42,6 +74,7 @@ public final class Smoke {
       if (measure) System.out.println("C API initialization (ns) " + initializeCApi(context));
       context.eval("python", "import _testcapi");
       Backend.verify();
+      checked = checkMappings(context, previous);
       context.eval(
           "python",
           """
@@ -50,9 +83,18 @@ public final class Smoke {
           _testcapi.test_dict_iteration()
           print("GraalPy C API smoke passed")
           """);
-      if (!measure && args.length > 0) context.eval("python", Files.readString(Path.of(args[0])));
-    } finally {
-      Backend.unbind();
+      if (!measure && !isolated && args.length > 0)
+        context.eval("python", Files.readString(Path.of(args[0])));
     }
+    // Only a successful script and context close establish quiescence in this one-shot host.
+    // On failure terminate the process without unbinding or attempting a second context.
+    Backend.unbind();
+    return checked;
+  }
+
+  public static void main(String[] args) throws Exception {
+    boolean isolated = args.length == 1 && args[0].equals("--isolated-contexts");
+    var first = exercise(args, isolated, null);
+    if (isolated) exercise(args, true, first);
   }
 }
