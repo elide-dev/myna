@@ -38,7 +38,18 @@ Two per-import facts refine the module choice:
   of that import (`bun:ffi` compatibility). By default a pointer argument must be an interop pointer
   or, where the parameter is nullable, interop `null`.
 
-One per-parameter fact refines an import's byte pointers:
+Two parameter facts refine pointer arguments on imports:
+
+- `truffle_owner=Layout@explicit_contract` declares that a borrowed byte pointer
+  (`ptr<u8>`, `ptr<i8>` or `ptr<char>`) is a handle for the declared resource `Layout`.
+  Use read or unspecified access. The cell accepts a live Layout owner or an ordinary
+  pointer and skips string and buffer conversion. A closed owner or a different
+  resource type fails before native entry. The C signature stays unchanged.
+- `truffle_owner=false@explicit_contract` on a borrowed `ptr<Result>` refuses
+  owners even when Result is a declared resource. Use it for an output that
+  overwrites storage without releasing the previous contents. The guest must pass
+  a raw pointer to suitable storage. Both forms are fingerprinted and exclude
+  buffer borrows, `truffle_buffer`, and lifecycle handles.
 
 - `truffle_buffer=true@explicit_contract` on a `ptr<u8>`, `ptr<i8>` or `ptr<char>` parameter with a
   declared access says it is a byte buffer, not a C string. A `borrow` says that too and derives
@@ -175,12 +186,11 @@ through it, and partial evaluation reduces a monomorphic site to a type check or
 | `borrow … lifetime=resource:NAME` buffers | the same values; read access only, and kept until the resource is destroyed (see [below](#borrows-held-by-a-resource)) | — |
 | `void` | — | `NativeVoid.INSTANCE` (interop `null`) |
 
-A resource's owner is accepted only by a parameter typed as a pointer to that resource. Any other
-pointer parameter, whether to a plain struct, a scalar, bytes or `void`, rejects an owner (open or
-closed) with a `NativeCellException` naming the parameter, so guest code cannot hand a live
-resource's internal state to a function not declared to take it. A function that really does take
-a resource as an opaque handle declares the parameter as `ptr<Resource>`. A `NativePointer` carries
-no type and is accepted as before; static `invoke` takes raw addresses and is unaffected.
+By default a parameter accepts an owner only for its declared resource type.
+The `truffle_owner` contract above can refuse owners or name the resource behind
+a byte handle. Unrelated and closed owners raise `NativeCellException` before
+native entry. A `NativePointer` carries no type. Static `invoke` takes raw addresses
+and is unaffected.
 
 Failures raise `NativeCellException`, an `AbstractTruffleException` that guest languages see as an
 ordinary runtime error, with the function, parameter and expected carrier in the message. A failing

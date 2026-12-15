@@ -563,7 +563,19 @@ public final class Seam {
       boolean shared,
       String handle,
       List<Long> success,
-      String reuse) {
+      String reuse,
+      Map<String, String> createHandles) {
+    public Resource(
+        String name,
+        List<String> creates,
+        String destroy,
+        boolean shared,
+        String handle,
+        List<Long> success,
+        String reuse) {
+      this(name, creates, destroy, shared, handle, success, reuse, Map.of());
+    }
+
     public Resource(
         String name,
         List<String> creates,
@@ -576,6 +588,7 @@ public final class Seam {
 
     public Resource {
       creates = List.copyOf(creates);
+      createHandles = Map.copyOf(createHandles);
       success = List.copyOf(success);
     }
 
@@ -598,6 +611,11 @@ public final class Seam {
      */
     public String rustFailureType() {
       return name + "Failure";
+    }
+
+    /** A constructor may name its own output. Reuse keeps the resource default. */
+    public String handleParameter(String function) {
+      return createHandles.getOrDefault(function, handleParameter());
     }
 
     /** The parameter the create function writes through, or null for a returned pointer. */
@@ -743,7 +761,8 @@ public final class Seam {
    * address: a byte pointer with a declared access.
    */
   public static boolean lendsBytes(Parameter parameter) {
-    return parameter.type() instanceof Pointer p
+    return !parameter.facts().containsKey("truffle_owner")
+        && parameter.type() instanceof Pointer p
         && (p.pointee() == Scalar.U8 || p.pointee() == Scalar.I8 || p.pointee() == Scalar.CHAR)
         && (parameter.access() == Access.READ
             || parameter.access() == Access.CSTRING
@@ -1307,7 +1326,7 @@ public final class Seam {
       for (Function f : functions)
         if (r.createdBy(f.name()))
           for (Parameter p : f.parameters())
-            if (p.name().equals(r.handleParameter())) return p.type().equals(slot);
+            if (p.name().equals(r.handleParameter(f.name()))) return p.type().equals(slot);
       return false;
     }
 

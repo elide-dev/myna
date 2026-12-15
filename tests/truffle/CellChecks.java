@@ -986,6 +986,9 @@ public final class CellChecks {
       check(layout instanceof NativeResource r && r.type().equals("Layout"), "layout owner");
       check(result.get(ValueLayout.JAVA_LONG, 0) == 2, "count beside the handle");
       check(result.get(ValueLayout.JAVA_LONG, 16) == 4, "capacity beside the handle");
+      check(call(cells, "layoutByteWidth", layout).equals(5L), "byte handle accepts its owner");
+      rejects(cells, "layoutRawWidth", layout);
+      check(call(cells, "layoutRawWidth", NativePointer.of(((NativeResource) layout).address())).equals(5L), "raw pointer accepted");
       check(call(cells, "layoutWidth", layout).equals(5L), "layout usable");
       check(call(cells, "counterLive").equals(1L), "one live layout");
       // Every listed status is success.
@@ -1016,6 +1019,7 @@ public final class CellChecks {
       rejects(cells, "layoutWidth", NativeVoid.INSTANCE);
       check(call(cells, "layoutRelease", layout) == NativeVoid.INSTANCE, "layout released");
       rejects(cells, "layoutWidth", layout);
+      rejects(cells, "layoutByteWidth", layout);
       // A result initialized in place: the struct is the resource and release takes it back.
       MemorySegment view = arena.allocate(16);
       Object memory = NativeBytes.of(view, true);
@@ -1030,7 +1034,7 @@ public final class CellChecks {
       // again makes a second, independent resource instead of a second owner of the first.
       view.fill((byte) 0x5a);
       check(call(cells, "viewSum", owned).equals(6L), "the resource is out of the guest's reach");
-      Object again = call(cells, "viewInit", new HeapBytes(new byte[] {7}, false), memory);
+      Object again = call(cells, "viewSingle", 7, memory);
       check(call(cells, "viewSum", again).equals(7L) && call(cells, "viewSum", owned).equals(6L), "independent resources");
       check(call(cells, "counterLive").equals(2L), "two live views");
       rejects(cells, "viewReuse", NativePointer.of(view.address()), 8L);

@@ -24,7 +24,8 @@ public final class Validator {
           "noalias",
           "align",
           "dereferenceable",
-          "truffle_buffer");
+          "truffle_buffer",
+          "truffle_owner");
   private static final Set<String> FUNCTION_FACTS =
       Set.of(
           "nounwind",
@@ -566,6 +567,8 @@ public final class Validator {
                 && module.flagSets().isEmpty()),
         "Truffle cell constants collides with the generated constants() accessor");
     for (Parameter parameter : function.parameters()) {
+      Fact owner = parameter.facts().get("truffle_owner");
+      if (owner != null) truffleOwner(module, function, parameter, owner);
       Fact buffer = parameter.facts().get("truffle_buffer");
       if (buffer == null) continue;
       require(configured, "truffle_buffer requires module truffle_cells=true");
@@ -656,10 +659,43 @@ public final class Validator {
     else require(allowVoid || type != Scalar.VOID, "void parameter or field");
   }
 
+  private static void truffleOwner(Module module, Function f, Parameter p, Fact owner) {
+    require(Seam.truffleCell(module, f), "truffle_owner requires an enabled import cell");
+    require(owner.approved(), "truffle_owner requires explicit_contract or compiler_proven");
+    require(
+        p.ownership() == Ownership.BORROWED
+            && !p.facts().containsKey("truffle_buffer")
+            && module.borrows().stream()
+                .noneMatch(b -> b.function().equals(f.name()) && b.parameter().equals(p.name()))
+            && module.resources().stream()
+                .noneMatch(r ->
+                    r.destroy().equals(f.name())
+                        || ((r.createdBy(f.name()) || f.name().equals(r.reuse()))
+                            && p.name().equals(r.handleParameter(f.name())))),
+        "truffle_owner requires a borrowed pointer outside buffer and lifecycle handles");
+    if (owner.enabled()) {
+      require(
+          p.type() instanceof Pointer ptr
+              && (ptr.pointee() == Scalar.U8
+                  || ptr.pointee() == Scalar.I8
+                  || ptr.pointee() == Scalar.CHAR)
+              && (p.access() == Access.READ || p.access() == Access.UNSPECIFIED)
+              && module.resources().stream().anyMatch(r -> r.name().equals(owner.value())),
+          "truffle_owner must name a declared resource on a byte handle with read or unspecified"
+              + " access");
+    } else {
+      require(
+          p.type() instanceof Pointer ptr
+              && ptr.pointee() instanceof Named named
+              && module.resources().stream().anyMatch(r -> r.name().equals(named.name())),
+          "truffle_owner=false requires a pointer to a declared resource");
+    }
+  }
+
   private static void facts(Map<String, Fact> facts, Set<String> allowed, boolean strict) {
     facts.forEach((key, fact) -> {
       require(allowed.contains(key), "unknown or unsupported contract: " + key);
-      if (!key.equals("align") && !key.equals("dereferenceable"))
+      if (!key.equals("align") && !key.equals("dereferenceable") && !key.equals("truffle_owner"))
         require(
             fact.value().equals("true") || fact.value().equals("false"),
             "boolean contract required for " + key);

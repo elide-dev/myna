@@ -196,6 +196,8 @@ int32_t cells_layout_compile(const uint8_t *schema, uint64_t length, LayoutResul
   return schema[0] == 2 ? 2 : 0;
 }
 void cells_layout_release(Layout *layout) { free(layout); live--; }
+int64_t cells_layout_byte_width(const uint8_t *layout) { return ((const Layout *)layout)->width; }
+int64_t cells_layout_raw_width(const Layout *layout) { return layout->width; }
 int64_t cells_layout_width(const Layout *layout) { return layout->width; }
 // A result initialized in place: the caller's struct is the resource, and release takes it back.
 typedef struct View { int64_t sum; uint8_t *scratch; } View;
@@ -208,6 +210,7 @@ int32_t cells_view_init(const uint8_t *data, uint64_t length, View *view) {
   live++;
   return 0;
 }
+int32_t cells_view_single(uint8_t view, View *output) { return cells_view_init(&view, 1, output); }
 void cells_view_release(View *view) { free(view->scratch); view->scratch = NULL; live--; }
 int32_t cells_view_reuse(View *view, int64_t sum) {
   if (sum < 0) {

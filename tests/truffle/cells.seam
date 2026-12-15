@@ -228,6 +228,12 @@ end
 import layoutRelease symbol=cells_layout_release return=void error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
   param layout type=ptr<Layout> nullable=false ownership=transferred_to_callee access=read_write
 end
+import layoutByteWidth symbol=cells_layout_byte_width return=i64 error=no_failure
+  param layout type=ptr<u8> nullable=false ownership=borrowed access=read truffle_owner=Layout@explicit_contract
+end
+import layoutRawWidth symbol=cells_layout_raw_width return=i64 error=no_failure
+  param layout type=ptr<Layout> nullable=false ownership=borrowed access=read truffle_owner=false@explicit_contract
+end
 import layoutWidth symbol=cells_layout_width return=i64 error=no_failure
   param layout type=ptr<Layout> nullable=false ownership=borrowed access=read
 end
@@ -235,12 +241,16 @@ struct View size=16 align=8
   field sum type=i64 offset=0
   field scratch type=ptr<u8> offset=8
 end
-resource View representation=native threading=confined create=viewInit destroy=viewRelease handle=view success=0 reuse=viewReuse
+resource View representation=native threading=confined create=viewInit,viewSingle:output destroy=viewRelease handle=view success=0 reuse=viewReuse
 borrow viewInit data length=length lifetime=call
 import viewInit symbol=cells_view_init return=i32 error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
   param data type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
   param length type=u64
   param view type=ptr<View> nullable=false ownership=borrowed access=write
+end
+import viewSingle symbol=cells_view_single return=i32 error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
+  param view type=u8
+  param output type=ptr<View> nullable=false ownership=borrowed access=write
 end
 import viewReuse symbol=cells_view_reuse return=i32 error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
   param view type=ptr<View> nullable=false ownership=borrowed access=read_write

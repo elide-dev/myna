@@ -74,6 +74,7 @@ public final class Llvm implements Backend {
       if (name.equals("native_leaf")
           || name.equals("truffle_cell")
           || name.equals("truffle_raw_pointers")
+          || name.equals("truffle_owner")
           || name.equals("truffle_buffer")) return;
       attrs.add(
           switch (name) {

@@ -155,6 +155,17 @@ public final class SeamJson {
                                       + "]")
                               + ",\"destroy\":"
                               + quote(r.destroy())
+                              + (r.createHandles().isEmpty()
+                                  ? ""
+                                  : ",\"createHandles\":{"
+                                      + String.join(
+                                          ",",
+                                          r.createHandles().entrySet().stream()
+                                              .sorted(Map.Entry.comparingByKey())
+                                              .map(e ->
+                                                  quote(e.getKey()) + ":" + quote(e.getValue()))
+                                              .toList())
+                                      + "}")
                               + (r.reuse() == null ? "" : ",\"reuse\":" + quote(r.reuse()))
                               + (r.handle() == null
                                   ? ""
