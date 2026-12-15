@@ -287,9 +287,7 @@ public final class Dsl {
           case "varargs" -> {
             require(
                 header != null && header[0].equals("import"), "varargs requires an import block");
-            require(
-                fixedCount == 0 && !options.containsKey("variadic_after"),
-                "declare the variadic boundary only once");
+            require(fixedCount == 0, "declare the variadic boundary only once");
             require(
                 words.length == 2 && words[1].matches("fixed=[1-9][0-9]{0,8}"),
                 "expected varargs fixed=N with a positive parameter count");
@@ -384,6 +382,13 @@ public final class Dsl {
                       fields));
               empty(options);
             } else {
+              if (fixedCount != 0) {
+                require(
+                    !options.containsKey("variadic_after"),
+                    "declare the variadic boundary only once");
+                require(fixedCount < parameters.size(), "varargs requires a trailing argument");
+                options.put("variadic_after", parameters.get(fixedCount - 1).name());
+              }
               String symbol = take(options, "symbol", header[1]);
               var returns = Seam.type(takeRequired(options, "return"));
               var error =
@@ -402,10 +407,6 @@ public final class Dsl {
               require(cc.equals("c"), "only cc=c is supported");
               var returnsGroup = group(options);
               String variadicAfter = take(options, "variadic_after", null);
-              if (fixedCount != 0) {
-                require(fixedCount < parameters.size(), "varargs requires a trailing argument");
-                variadicAfter = parameters.get(fixedCount - 1).name();
-              }
               functions.add(
                   new Function(
                       header[1],
