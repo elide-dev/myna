@@ -25,6 +25,14 @@ class FeatureTest {
       System.setProperty("myna.output", temp.toString());
       feature.beforeAnalysis(null);
       assertTrue(Files.readString(temp.resolve("seam.ll")).contains("!myna.contract"));
+      Files.writeString(temp.resolve("tape.seam"), IncludeTest.TAPE);
+      Files.writeString(
+          temp.resolve("json.seam"), IncludeTest.HEAD + "include tape.seam\n" + IncludeTest.STRUCT);
+      Path included = temp.resolve("included");
+      System.setProperty("myna.input", temp.resolve("json.seam").toString());
+      System.setProperty("myna.output", included.toString());
+      feature.beforeAnalysis(null);
+      assertTrue(Files.readString(included.resolve("seam.json")).contains("TAPE_VERSION"));
       System.setProperty("myna.input", temp.resolve("missing").toString());
       assertThrows(IllegalStateException.class, () -> feature.beforeAnalysis(null));
     } finally {

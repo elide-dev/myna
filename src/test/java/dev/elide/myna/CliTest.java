@@ -56,11 +56,18 @@ class CliTest {
       assertEquals(
           List.of("ConstsConstants.java"), files.map(p -> p.getFileName().toString()).toList());
     }
+    compileAndRun(
+        temp,
+        temp.resolve("shared/tape/ConstsConstants.java"),
+        "if (!shared.tape.ConstsConstants.Kind.name((byte) 0).equals(\"plain\")) throw new"
+            + " AssertionError();");
+  }
+
+  /** Compiles a constants class with a plain JDK beside a consumer whose main runs {@code body}. */
+  static void compileAndRun(Path root, Path constants, String body) throws Exception {
     Files.writeString(
-        temp.resolve("Consumer.java"),
-        "class Consumer { public static void main(String[] args) { if"
-            + " (!shared.tape.ConstsConstants.Kind.name((byte) 0).equals(\"plain\")) throw new"
-            + " AssertionError(); } }");
+        root.resolve("Consumer.java"),
+        "class Consumer { public static void main(String[] args) { " + body + " } }");
     assertEquals(
         0,
         javax.tools.ToolProvider.getSystemJavaCompiler()
@@ -69,21 +76,77 @@ class CliTest {
                 null,
                 null,
                 "-classpath",
-                temp.toString(),
+                root.toString(),
                 "-d",
-                temp.toString(),
-                temp.resolve("shared/tape/ConstsConstants.java").toString(),
-                temp.resolve("Consumer.java").toString()));
+                root.toString(),
+                constants.toString(),
+                root.resolve("Consumer.java").toString()));
     assertEquals(
         0,
         new ProcessBuilder(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-cp",
-                temp.toString(),
+                root.toString(),
                 "Consumer")
             .inheritIO()
             .start()
             .waitFor());
+  }
+
+  void writeIncludingSeams() throws IOException {
+    Files.writeString(temp.resolve("tape.seam"), IncludeTest.TAPE);
+    Files.writeString(
+        temp.resolve("json.seam"), IncludeTest.HEAD + "include tape.seam\n" + IncludeTest.STRUCT);
+  }
+
+  @Test
+  void includeThroughGenerateAndValidate() throws IOException {
+    writeIncludingSeams();
+    String seam = temp.resolve("json.seam").toString();
+    Path out = temp.resolve("out");
+    assertEquals(0, run("validate", seam).code());
+    assertEquals(0, run("generate", seam, "--out", out.toString()).code());
+    assertTrue(Files.readString(out.resolve("seam.json")).contains("\"TAPE_VERSION\""));
+    try (var files = Files.walk(out).filter(Files::isRegularFile)) {
+      for (Path file : files.toList())
+        assertFalse(Files.readString(file).contains("tape.seam"), file.toString());
+    }
+  }
+
+  @Test
+  void checkFailsWhenTheSharedSeamChanges() throws IOException {
+    writeIncludingSeams();
+    String seam = temp.resolve("json.seam").toString(), out = temp.resolve("out").toString();
+    assertEquals(0, run("generate", seam, "--out", out).code());
+    assertEquals(0, run("generate", seam, "--out", out, "--check").code());
+    Path tape = temp.resolve("tape.seam");
+    Files.writeString(tape, Files.readString(tape).replace("value retry = 2", "value retry = 3"));
+    assertNotEquals(0, run("generate", seam, "--out", out, "--check").code());
+  }
+
+  @Test
+  void sharedSeamGeneratesStandaloneConstants() throws Exception {
+    writeIncludingSeams();
+    Path out = temp.resolve("c");
+    assertEquals(
+        0,
+        run(
+                "generate",
+                temp.resolve("tape.seam").toString(),
+                "--out",
+                out.toString(),
+                "--constants-only",
+                "shared.tape")
+            .code());
+    try (var files = Files.walk(out).filter(Files::isRegularFile)) {
+      Path constants = files.findFirst().orElseThrow();
+      compileAndRun(
+          out,
+          constants,
+          "if (!shared.tape."
+              + constants.getFileName().toString().replace(".java", "")
+              + ".Status.name((byte) 2).equals(\"retry\")) throw new AssertionError();");
+    }
   }
 
   @Test
