@@ -129,6 +129,14 @@ public final class Sites {
       long[] raw = new long[count];
       for (int j = 0; j < count; j++) raw[j] = Long.parseUnsignedLong(parts[3 + j]);
       long expected = Long.parseUnsignedLong(parts[2]);
+      if (name.equals("reenter")) {
+        // Stay out of the leaf matrix even if this signature changes.
+        reject(() -> DynCall.Plan.boundedLeaf(descriptor));
+        long[] frame =
+            Arrays.stream(parts, 3 + count, parts.length).mapToLong(Long::parseLong).toArray();
+        new Reentry(plan, target).run(raw, expected, frame);
+        continue;
+      }
       if (name.equals("echo")) expected = raw[0] = target;
       if (i == 0) {
         invalid(descriptor, target);
@@ -171,11 +179,11 @@ public final class Sites {
             Arrays.stream(parts, 3 + count, parts.length).mapToLong(Long::parseLong).toArray();
         if (!Arrays.equals(reference, scratch)) throw new AssertionError(name + " frame mismatch");
       }
-      if (descriptor[5] == 0) {
+      if (descriptor[5] != 0) {
+        reject(() -> DynCall.Plan.boundedLeaf(descriptor));
+      } else if (descriptor[8] == -1) { // Exclude variadics, including empty tails.
         if (DynCall.Plan.boundedLeaf(descriptor).call(target, raw, scratch) != expected)
           throw new AssertionError(name + " leaf");
-      } else {
-        reject(() -> DynCall.Plan.boundedLeaf(descriptor));
       }
     }
     if (image) {

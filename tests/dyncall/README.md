@@ -76,5 +76,15 @@ currently supports scalars and pointers only.
 
 After `mise run build`, run `mise run test:dyncall` on Linux x86-64 or
 arm64, or on Apple arm64. The integration fixture checks Rust descriptors
-and frames, JVM FFM, Native Image and compiled Truffle. See the
-[call floor](../../benchmarks/floor/README.md) for matched timings.
+and frames, JVM FFM, Native Image and compiled Truffle. A packed call
+re-enters Java on the same thread through a linked Native Image entry
+point or a JVM FFM callback. It reuses the plan with fresh scratch and
+checks that the outer frame survives. This case and the variadic fixtures,
+including the empty tail after a named double, run with normal transitions
+only. See the [call floor](../../benchmarks/floor/README.md) for matched timings.
+
+On a Windows x64 developer command prompt, set `GRAALVM_HOME` to the
+pinned SDK and run `python tests/dyncall/windows.py`. The test reads the
+same [named-double descriptors](../../crates/myna-dyncall/tests/named-double.tsv)
+as Rust and the Unix integration fixture. It invokes both prototypes on the
+JVM and requires explicit rejection of the variadic FP plan in Native Image.

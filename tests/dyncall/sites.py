@@ -48,16 +48,28 @@ def cases():
     yield "spill", "l", "l"*9, list(range(1, 10)), 45, 8, gp(9)
     yield "asdouble", "d", "l", [7], bits(7.5), 0, gp(1)
     yield "varword", "l", "l:l", [1, 8], 9, 8 if ABI == 2 else 0, gp(1) + stack(0) if ABI == 2 else gp(2)
+    # Outer sum 282 plus the nested result (-3 from the packed stack, plus 42).
+    outer = [0, 0, *range(3, 9), 255, 255, 65534, 4294967293]
+    yield "reenter", "l", "pp" + "l"*6 + "bBhi", outer, 321, 8, gp(8) + stack(*offsets)
+    yield "fixed_double", "d", "d", [bits(1.25)], bits(2.25), 0, [f0]
+    yield "empty_tail", "d", "d:", [bits(1.25)], bits(3.25), 0, [f0]
 
 
 def descriptors():
     rows, requests = [], []
+    pairs = ROOT / "crates/myna-dyncall/tests/named-double.tsv"
+    by_abi = {int(index): {"fixed_double": fixed, "empty_tail": empty}
+              for index, fixed, empty in (line.split("\t") for line in pairs.read_text().splitlines())}
+    named_double = by_abi[ABI]
     for name, result, signature, args, expected, k, locations in cases():
         fixed = signature.index(":") if ":" in signature else 255
         header = b"MDC\x01" + bytes([ABI, k, 0, 0, fixed, len(args), CODES.index(result), 0])
         moves = b"".join(bytes([CODES.index(t), bank, index, 0]) for t, (bank, index)
                          in zip(signature.replace(":", ""), locations, strict=True))
-        rows.append([name, (header + moves).hex(), str(expected), *map(str, args)])
+        encoded = (header + moves).hex()
+        if name in named_double and encoded != named_double[name]:
+            raise AssertionError(f"{name} disagrees with {pairs}")
+        rows.append([name, encoded, str(expected), *map(str, args)])
         requests.append(" ".join([result, signature or "void", *map(str, args)]))
     # Compare the independent descriptors with the Rust encoder and its reference frames.
     output = subprocess.check_output(
@@ -94,12 +106,13 @@ def main():
                                        "collections", "nativeimage", "word", "jniutils", "nativebridge")]
     classes = WORK / "classes"
     compile_native(classes, generated, generated / "DynCall.java", WORK / "other/Other.java",
-                   HERE / "Sites.java", classpath=modules)
+                   HERE / "Sites.java", HERE / "Reentry.java", classpath=modules)
     cp = os.pathsep.join(map(str, [classes, *modules]))
     print(run("java", "--enable-native-access=ALL-UNNAMED", "-cp", cp, "fixture.Sites", specs, library).stdout, flush=True)
     app = WORK / "sites"
     build = native_image("-O2", "--macro:truffle-svm", "--enable-native-access=ALL-UNNAMED",
-                         "--initialize-at-build-time=fixture.Sites$CallRoot", "--module-path", os.pathsep.join(map(str, modules)),
+                         "--initialize-at-build-time=fixture.Sites$CallRoot,fixture.Reentry$Literal",
+                         "--module-path", os.pathsep.join(map(str, modules)),
                          "-H:+UnlockExperimentalVMOptions", "-H:+PrintRuntimeCompileMethods",
                          f"-H:NativeLinkerOption={obj}", "-H:-UnlockExperimentalVMOptions",
                          "-cp", classes, "fixture.Sites", "-o", app)

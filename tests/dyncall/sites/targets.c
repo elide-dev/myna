@@ -63,6 +63,17 @@ int64_t dc_varword(int64_t first, ...) {
   return first + second;
 }
 
+// The nested invocation has a null callback. Use the spilled arguments again after it returns.
+int64_t dc_reenter(int64_t (*callback)(void *, int64_t), void *thread, int64_t c, int64_t d,
+                   int64_t e, int64_t f, int64_t g, int64_t h, int8_t i, uint8_t j, int16_t k,
+                   int32_t l) {
+  int64_t nested = callback ? callback(thread, l) : 0;
+  return dc_packed(nested, 0, c, d, e, f, g, h, i, j, k, l);
+}
+
+double dc_fixed_double(double x) { return x + 1; }
+double dc_empty_tail(double x, ...) { return x + 2; }
+
 // The executable and shared library use identical C callees. Resolve only at runtime.
 uintptr_t dc_address(int index) {
   switch (index) {
@@ -90,6 +101,12 @@ uintptr_t dc_address(int index) {
     return (uintptr_t)&dc_asdouble;
   case 11:
     return (uintptr_t)&dc_varword;
+  case 12:
+    return (uintptr_t)&dc_reenter;
+  case 13:
+    return (uintptr_t)&dc_fixed_double;
+  case 14:
+    return (uintptr_t)&dc_empty_tail;
   default:
     return 0;
   }
