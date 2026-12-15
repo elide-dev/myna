@@ -1,0 +1,45 @@
+name: GraalPy C API upcalls
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tools/graalpy/**'
+      - 'tools/graalvm.json'
+      - 'src/main/java/dev/elide/myna/backend/AttachExports.java'
+      - '.github/workflows/graalpy.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  upcalls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: mise run build
+      - name: Exercise the JVM and the linked Native Image
+        run: mise exec -- python3 tools/graalpy/verify.py
+      - name: Check out the matching GraalPy extension tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: elide-dev/graalpython
+          ref: 3f5740cbcf84c04af1b523a6acc5e5242d1aff46
+          persist-credentials: false
+          path: build/graalpy-source
+          sparse-checkout: |
+            graalpython/com.oracle.graal.python.benchmarks/python/micro
+            graalpython/com.oracle.graal.python.test/src/tests/cpyext
+      - name: Exercise native extension threads, conversions and upcalls
+        run: |
+          mise exec -- build/graalpy/engine tools/graalpy/upstream.py build/graalpy-source cpyext bool float tuple list dict long thread
+          for workload in c-upcall c-upcall-builtin-function c-upcall-slot; do
+            mise exec -- build/graalpy/engine tools/graalpy/upstream.py build/graalpy-source "$workload"
+          done
