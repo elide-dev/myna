@@ -11,7 +11,7 @@ use myna_dyncall::{
     Abi::{Aapcs64, AppleArm64, SysV, WindowsX64},
     Location,
     Location::{Fp, Gp},
-    Scalar::{F32, F64, I8, I32, I64},
+    Scalar::{F32, F64, I8, I32, I64, U8},
 };
 use std::io::Write;
 use std::path::PathBuf;
@@ -321,6 +321,63 @@ fn clang_carriers() -> Test {
                 X87 => assert!(ret.ends_with("x86_fp80")),
                 _ => assert!(ret.ends_with("void")),
             }
+        }
+    }
+    Ok(())
+}
+
+/// Return only the trailing scalar so the optimized callee exposes its stack offset.
+#[test]
+fn arm_spilled_records_match_clang() -> Test {
+    let source = br#"
+        struct Floats { float values[3]; };
+        struct Bytes { unsigned char values[3]; };
+        float tail_float(double a, double b, double c, double d, double e, double f,
+                         double g, double h, struct Floats record, float tail) { return tail; }
+        unsigned char tail_byte(int a, int b, int c, int d, int e, int f,
+                                int g, int h, struct Bytes record, unsigned char tail) { return tail; }
+    "#;
+    for (abi, triple, float_offset) in [
+        (AppleArm64, "arm64-apple-darwin", 12),
+        (Aapcs64, "aarch64-unknown-linux-gnu", 16),
+    ] {
+        for (leading, trailing, offset) in [(F64, F32, float_offset), (I32, U8, 8)] {
+            let first = Type::scalar(abi, leading);
+            let tail = Type::scalar(abi, trailing);
+            let record = Type::record(abi, Struct, &[&tail.array(3)?], None)?;
+            let mut args = vec![&first; 8];
+            args.extend([&record, &tail]);
+            let sig = Signature::classify(abi, &args, Some(&tail))?;
+            assert_eq!(sig.arguments[8..], [Stack(0), Stack(offset)]);
+        }
+        let Some(root) = std::env::var_os("ELIDE_TOOLCHAIN_HOME") else {
+            continue;
+        };
+        let mut child = Command::new(PathBuf::from(root).join("bin/clang"))
+            .args(["--no-default-config", "-target", triple, "-x", "c"])
+            .args(["-O2", "-S", "-o", "-", "-"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()?;
+        child
+            .stdin
+            .take()
+            .ok_or("missing clang stdin")?
+            .write_all(source)?;
+        let output = child.wait_with_output()?;
+        assert!(output.status.success(), "{triple}");
+        let code = String::from_utf8(output.stdout)?;
+        for (name, offset) in [("tail_float", float_offset), ("tail_byte", 8)] {
+            let (_, body) = code
+                .split_once(&format!("{name}:"))
+                .ok_or("missing callee")?;
+            let (body, _) = body
+                .split_once(".cfi_endproc")
+                .ok_or("missing end of callee")?;
+            assert!(
+                body.contains(&format!("[sp, #{offset}]")),
+                "{triple} {name} {body}"
+            );
         }
     }
     Ok(())
