@@ -30,11 +30,12 @@ class BuildPolicyTest(unittest.TestCase):
         version = Path(pin["url"]).parent.name
         compile_only = (ROOT / "elide.pkl").read_text().split("compileOnly {", 1)[1].split("}", 1)[0]
         self.assertIn(f'"org.jspecify:jspecify:{version}"', compile_only)
-        pom = ET.parse(ROOT / "pom.xml")
-        dep = pom.find("./{*}dependencies/{*}dependency[{*}groupId='org.jspecify'][{*}artifactId='jspecify']")
-        self.assertIsNotNone(dep)
-        self.assertEqual(version, dep.findtext("{*}version"))
-        self.assertEqual("provided", dep.findtext("{*}scope"))
+        for path in ("pom.xml", "benchmarks/pom.xml"):
+            pom = ET.parse(ROOT / path)
+            dep = pom.find("./{*}dependencies/{*}dependency[{*}groupId='org.jspecify'][{*}artifactId='jspecify']")
+            self.assertIsNotNone(dep)
+            self.assertEqual(version, dep.findtext("{*}version"))
+            self.assertEqual("provided", dep.findtext("{*}scope"))
 
     def test_release_preparation_retries_existing_pr(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
