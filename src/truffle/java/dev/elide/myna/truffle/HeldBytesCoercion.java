@@ -125,7 +125,7 @@ public final class HeldBytesCoercion extends Coercion {
       }
     } catch (UnsupportedMessageException e) {
       // A value that stops answering what it claimed (a buffer without a size) is a guest error.
-      throw mismatch(expected(), value);
+      throw mismatch(expected(), value, e);
     } catch (IllegalArgumentException e) {
       CompilerDirectives.transferToInterpreter();
       throw NativeCellException.of(this, function, ": parameter ", parameter, ": ", e.getMessage());

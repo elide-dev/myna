@@ -85,10 +85,26 @@ public final class NativeStruct {
     if (!takes(guest, size))
       throw NativeCellException.type(
           function, parameter, "writable buffer of at least " + size + " bytes", guest, node);
-    if (IMAGE) return new NativeStruct(Borrow.Malloc.zeroed(size), size, null, null);
-    Arena arena = shared ? Arena.ofShared() : Arena.ofConfined();
-    MemorySegment segment = arena.allocate(size, 16);
-    return new NativeStruct(segment.address(), size, arena, segment);
+    if (IMAGE) {
+      long address = Borrow.Malloc.zeroed(size);
+      try {
+        return new NativeStruct(address, size, null, null);
+      } catch (RuntimeException | Error failure) {
+        Borrow.Malloc.free(address);
+        throw failure;
+      }
+    }
+    // On success the struct owns the arena until free().
+    Arena arena;
+    if (shared) arena = Arena.ofShared();
+    else arena = Arena.ofConfined();
+    try {
+      MemorySegment segment = arena.allocate(size, 16);
+      return new NativeStruct(segment.address(), size, arena, segment);
+    } catch (RuntimeException | Error failure) {
+      arena.close();
+      throw failure;
+    }
   }
 
   private static boolean takes(Object guest, long size) {
@@ -164,7 +180,8 @@ public final class NativeStruct {
     try {
       for (long i = 0; i < size; i++) interop.writeBufferByte(guest, i, byteAt(i));
     } catch (InvalidBufferOffsetException | UnsupportedMessageException e) {
-      throw NativeCellException.of(null, "buffer stopped taking the struct a create wrote");
+      throw NativeCellException.causedBy(
+          null, e, "buffer stopped taking the struct a create wrote");
     }
   }
 

@@ -231,7 +231,7 @@ public final class BytesCoercion extends Coercion {
     GuestText node = guestText;
     if (node == null) {
       CompilerDirectives.transferToInterpreterAndInvalidate();
-      guestText = node = insert(new GuestText());
+      node = guestText = insert(new GuestText());
     }
     Borrow.Scratch pushed = node.push(text);
     return pushed != null ? pushed : javaString(text);

@@ -91,7 +91,7 @@ public final class Borrow {
   // allocating it, whichever kinds of value a call site has seen. Anything that must leave
   // compiled code (the scratch push, an arena copy, write-back) takes and returns existing objects
   // and primitives only.
-  private int kind;
+  private int kind = LENT;
   private long address;
   private long length;
 
@@ -420,9 +420,12 @@ public final class Borrow {
       return;
     }
     released = true;
-    java.lang.ref.Reference.reachabilityFence(owner);
-    if (kind == PINNED) Pins.unpin(owner);
-    else if (kind == COPIED) Copy.release((Copy) owner, array, interopSource);
+    try {
+      if (kind == PINNED) Pins.unpin(owner);
+      else if (kind == COPIED) Copy.release((Copy) owner, array, interopSource);
+    } finally {
+      java.lang.ref.Reference.reachabilityFence(owner);
+    }
   }
 
   /** Copies the native bytes back into the borrowed array, then into its interop source. */
@@ -449,8 +452,8 @@ public final class Borrow {
       throw NativeCellException.of(
           null, "borrowed buffer shrank before write-back of byte ", e.getByteOffset());
     } catch (UnsupportedMessageException e) {
-      throw NativeCellException.of(
-          null, "borrowed buffer stopped accepting writes before write-back");
+      throw NativeCellException.causedBy(
+          null, e, "borrowed buffer stopped accepting writes before write-back");
     }
   }
 
@@ -518,39 +521,51 @@ public final class Borrow {
       return Math.max(align, Scratch.ALIGNMENT);
     }
 
+    /** Ownership passes to the returned copy only after allocation succeeds. */
+    private static Copy allocate(Arena arena, long size, long alignment) {
+      try {
+        return new Copy(arena, arena.allocate(size, alignment));
+      } catch (RuntimeException | Error failure) {
+        arena.close();
+        throw failure;
+      }
+    }
+
     /** Room for a batch's arrays that the scratch stack cannot take. */
     @TruffleBoundary
     static Copy region(long size) {
-      Arena arena = Arena.ofConfined();
-      return new Copy(arena, arena.allocate(size, Scratch.ALIGNMENT));
+      return allocate(Arena.ofConfined(), size, Scratch.ALIGNMENT);
     }
 
-    /**
-     * A copy of guest native memory too large for the scratch stack, read through its segment: a
-     * scope-checked access. Returns {@code null}, allocating nothing, when the segment is closed or
-     * confined to another thread.
-     */
+    /** Read through the source scope, propagating a closed or foreign arena to the caller. */
     @TruffleBoundary
     static Copy ofSegment(MemorySegment segment) {
-      Arena arena = Arena.ofConfined();
-      MemorySegment copy = arena.allocate(segment.byteSize(), Scratch.ALIGNMENT);
+      Copy copy = region(segment.byteSize());
       try {
-        MemorySegment.copy(segment, 0, copy, 0, segment.byteSize());
-      } catch (IllegalStateException | WrongThreadException e) {
-        arena.close();
-        return null;
+        MemorySegment.copy(segment, 0, copy.segment, 0, segment.byteSize());
+        return copy;
+      } catch (RuntimeException | Error failure) {
+        release(copy, null, null);
+        throw failure;
       }
-      return new Copy(arena, copy);
     }
 
     @TruffleBoundary
     static Copy of(byte[] bytes, boolean nulTerminated, long align) {
-      Arena arena = Arena.ofConfined();
-      MemorySegment segment =
-          arena.allocate(Math.max(bytes.length + (nulTerminated ? 1L : 0L), 1), alignment(align));
-      MemorySegment.copy(bytes, 0, segment, ValueLayout.JAVA_BYTE, 0, bytes.length);
-      if (nulTerminated) segment.set(ValueLayout.JAVA_BYTE, bytes.length, (byte) 0);
-      return new Copy(arena, segment);
+      long size = Math.max(bytes.length + (nulTerminated ? 1L : 0L), 1);
+      Copy copy = allocate(Arena.ofConfined(), size, alignment(align));
+      return fill(copy, bytes, nulTerminated);
+    }
+
+    private static Copy fill(Copy copy, byte[] bytes, boolean nulTerminated) {
+      try {
+        MemorySegment.copy(bytes, 0, copy.segment, ValueLayout.JAVA_BYTE, 0, bytes.length);
+        if (nulTerminated) copy.segment.set(ValueLayout.JAVA_BYTE, bytes.length, (byte) 0);
+        return copy;
+      } catch (RuntimeException | Error failure) {
+        release(copy, null, null);
+        throw failure;
+      }
     }
 
     /**
@@ -569,14 +584,17 @@ public final class Borrow {
       if (ImageInfo.inImageRuntimeCode()) {
         // Over-allocate and round up, so the guarantee does not rest on malloc's own alignment.
         long raw = Malloc.allocate(size + alignment);
-        MemorySegment at = MemorySegment.ofAddress(Scratch.roundUp(raw, alignment));
-        copy = new Copy(null, at.reinterpret(size), raw);
+        try {
+          MemorySegment at = MemorySegment.ofAddress(Scratch.roundUp(raw, alignment));
+          copy = new Copy(null, at.reinterpret(size), raw);
+        } catch (RuntimeException | Error failure) {
+          Malloc.free(raw);
+          throw failure;
+        }
       } else {
-        Arena arena = Arena.ofShared();
-        copy = new Copy(arena, arena.allocate(size, alignment));
+        copy = allocate(Arena.ofShared(), size, alignment);
       }
-      MemorySegment.copy(bytes, 0, copy.segment, ValueLayout.JAVA_BYTE, 0, bytes.length);
-      return copy;
+      return fill(copy, bytes, false);
     }
 
     @TruffleBoundary
@@ -891,7 +909,7 @@ public final class Borrow {
             byte[] bytes = (byte[]) source;
             from = offset + 2 * done;
             for (int i = 0; i < chunk; i++, from += 2)
-              chars[i] = (char) (bytes[from] & 0xff | bytes[from + 1] << 8);
+              chars[i] = (char) ((bytes[from] & 0xff) | (bytes[from + 1] << 8));
           }
           default -> {}
         }
@@ -903,19 +921,19 @@ public final class Borrow {
             Memory.putByte(base, block, at++, (byte) c);
           } else if (c < 0x800) {
             Memory.putByte(base, block, at++, (byte) (0xc0 | c >> 6));
-            Memory.putByte(base, block, at++, (byte) (0x80 | c & 0x3f));
+            Memory.putByte(base, block, at++, (byte) (0x80 | (c & 0x3f)));
           } else if (!Character.isSurrogate(c)) {
             Memory.putByte(base, block, at++, (byte) (0xe0 | c >> 12));
-            Memory.putByte(base, block, at++, (byte) (0x80 | c >> 6 & 0x3f));
-            Memory.putByte(base, block, at++, (byte) (0x80 | c & 0x3f));
+            Memory.putByte(base, block, at++, (byte) (0x80 | (c >> 6 & 0x3f)));
+            Memory.putByte(base, block, at++, (byte) (0x80 | (c & 0x3f)));
           } else if (i + 1 < chunk
               && Character.isHighSurrogate(c)
               && Character.isLowSurrogate(chars[i + 1])) {
             int point = Character.toCodePoint(c, chars[++i]);
             Memory.putByte(base, block, at++, (byte) (0xf0 | point >> 18));
-            Memory.putByte(base, block, at++, (byte) (0x80 | point >> 12 & 0x3f));
-            Memory.putByte(base, block, at++, (byte) (0x80 | point >> 6 & 0x3f));
-            Memory.putByte(base, block, at++, (byte) (0x80 | point & 0x3f));
+            Memory.putByte(base, block, at++, (byte) (0x80 | (point >> 12 & 0x3f)));
+            Memory.putByte(base, block, at++, (byte) (0x80 | (point >> 6 & 0x3f)));
+            Memory.putByte(base, block, at++, (byte) (0x80 | (point & 0x3f)));
           } else {
             Memory.putByte(base, block, at++, (byte) '?');
           }

@@ -60,9 +60,14 @@ public sealed class NativeCellException extends AbstractTruffleException
   /** Builds the message behind a boundary, so no string work reaches compiled code. */
   @TruffleBoundary
   public static NativeCellException of(Node location, Object... parts) {
+    return causedBy(location, null, parts);
+  }
+
+  @TruffleBoundary
+  static NativeCellException causedBy(Node location, Throwable cause, Object... parts) {
     var message = new StringBuilder();
     for (Object part : parts) message.append(part);
-    return new NativeCellException(message.toString(), location);
+    return new NativeCellException(message.toString(), cause, location);
   }
 
   @TruffleBoundary
@@ -73,7 +78,18 @@ public sealed class NativeCellException extends AbstractTruffleException
   @TruffleBoundary
   public static NativeCellException type(
       String function, String parameter, String expected, Object actual, Node node) {
-    return create(
+    return type(function, parameter, expected, actual, node, null);
+  }
+
+  @TruffleBoundary
+  static NativeCellException type(
+      String function,
+      String parameter,
+      String expected,
+      Object actual,
+      Node node,
+      Throwable cause) {
+    return new NativeCellException(
         function
             + ": parameter "
             + parameter
@@ -81,6 +97,7 @@ public sealed class NativeCellException extends AbstractTruffleException
             + expected
             + ", got "
             + describe(actual),
+        cause,
         node);
   }
 

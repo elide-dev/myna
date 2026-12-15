@@ -28,16 +28,19 @@ public abstract class Coercion extends Node {
     InteropLibrary library = interop;
     if (library == null) {
       CompilerDirectives.transferToInterpreterAndInvalidate();
-      library = insert(InteropLibrary.getFactory().createDispatched(INTEROP_LIMIT));
-      interop = library;
+      library = interop = insert(InteropLibrary.getFactory().createDispatched(INTEROP_LIMIT));
     }
     return library;
   }
 
   /** A failing coercion is never a fast path: leave compiled code, then build the message. */
   protected final NativeCellException mismatch(String expected, Object actual) {
+    return mismatch(expected, actual, null);
+  }
+
+  final NativeCellException mismatch(String expected, Object actual, Throwable cause) {
     CompilerDirectives.transferToInterpreter();
-    return NativeCellException.type(function, parameter, expected, actual, this);
+    return NativeCellException.type(function, parameter, expected, actual, this, cause);
   }
 
   /**

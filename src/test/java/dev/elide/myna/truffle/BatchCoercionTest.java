@@ -165,6 +165,7 @@ class BatchCoercionTest {
     assertTrue(tooLong.getMessage().contains("element 0 has 3 bytes"), tooLong.getMessage());
     NativeCellException shrank =
         assertThrows(NativeCellException.class, () -> coercion.execute(new Shrinking()));
+    assertInstanceOf(InvalidArrayIndexException.class, shrank.getCause());
     assertTrue(shrank.getMessage().contains("element 1 cannot be read"), shrank.getMessage());
     assertEquals(top, top());
     // An untrusted size outside 0 to MAX_COUNT (now a memory budget, not just an int fit) is
@@ -367,9 +368,9 @@ class BatchCoercionTest {
         };
     local.set("parent");
     try {
-      Thread sentinel = BatchCoercion.Sentinel.create();
+      Thread sentinel = NativeBytes.Sentinel.THREAD;
       assertEquals(Thread.State.NEW, sentinel.getState());
-      assertNotNull(BatchCoercion.Sentinel.THREAD);
+      assertNull(sentinel.getContextClassLoader());
       assertEquals(0, calls.get());
     } finally {
       local.remove();
@@ -420,6 +421,7 @@ class BatchCoercionTest {
           assertThrows(
               NativeCellException.class,
               () -> coercion.execute(BufferArray.of(NativeBytes.of(big, false))));
+      assertInstanceOf(IllegalStateException.class, refused.getCause());
       assertTrue(refused.getMessage().contains("closed or confined"), refused.getMessage());
     }
     var elsewhere = new java.util.concurrent.atomic.AtomicReference<MemorySegment>();
@@ -430,6 +432,7 @@ class BatchCoercionTest {
         assertThrows(
             NativeCellException.class,
             () -> leaf.execute(BufferArray.of(NativeBytes.of(elsewhere.get(), false))));
+    assertInstanceOf(WrongThreadException.class, foreign.getCause());
     assertTrue(foreign.getMessage().contains("closed or confined"), foreign.getMessage());
     assertEquals(top, top());
     assertEquals(0, copying.execute(new TruffleRuntimeTest.ForeignNull()).length());

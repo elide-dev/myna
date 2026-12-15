@@ -96,7 +96,7 @@ public final class BatchCoercion extends Coercion {
       count = (int) size;
     } catch (UnsupportedMessageException e) {
       // An array that has elements but no size is no array a batch can take.
-      throw mismatch("array of buffers or strings, or null", value);
+      throw mismatch("array of buffers or strings, or null", value, e);
     }
     if (count == 0) return batch;
     try {
@@ -106,7 +106,7 @@ public final class BatchCoercion extends Coercion {
         try {
           item = interop.readArrayElement(value, i);
         } catch (InvalidArrayIndexException | UnsupportedMessageException e) {
-          throw unreadable(i);
+          throw unreadable(i, e);
         }
         long length;
         if (scoped && item instanceof NativeBytes bytes && bytes.scoped != null)
@@ -147,17 +147,16 @@ public final class BatchCoercion extends Coercion {
     Borrow.Scratch scratch;
     try {
       scratch = Borrow.Scratch.pushSegment(segment);
+      if (scratch == null) {
+        Borrow.Copy copy = Borrow.Copy.ofSegment(segment);
+        batch.absorbCopy(index, copy, length, wide);
+        return length;
+      }
     } catch (IllegalStateException | WrongThreadException e) {
-      throw unavailable(index);
+      throw unavailable(index, e);
     }
-    if (scratch != null) {
-      batch.absorbScratch(
-          index, scratch.base + scratch.top - Borrow.Scratch.reservation(length), length, wide);
-      return length;
-    }
-    Borrow.Copy copy = Borrow.Copy.ofSegment(segment);
-    if (copy == null) throw unavailable(index);
-    batch.absorbCopy(index, copy, length, wide);
+    batch.absorbScratch(
+        index, scratch.base + scratch.top - Borrow.Scratch.reservation(length), length, wide);
     return length;
   }
 
@@ -169,23 +168,7 @@ public final class BatchCoercion extends Coercion {
   private static boolean confinedHere(MemorySegment segment) {
     return segment.scope().isAlive()
         && segment.isAccessibleBy(Thread.currentThread())
-        && !segment.isAccessibleBy(Sentinel.THREAD);
-  }
-
-  /**
-   * A thread that never starts, in a run-time-initialized holder so that no {@code Thread} is
-   * created at image build time.
-   */
-  static final class Sentinel {
-    static final Thread THREAD = create();
-
-    /**
-     * Never inherits the creating thread's inheritable thread-locals: nothing of whichever thread
-     * first lends a batch is copied into it, and no {@code childValue} runs.
-     */
-    static Thread create() {
-      return Thread.ofPlatform().inheritInheritableThreadLocals(false).unstarted(() -> {});
-    }
+        && !segment.isAccessibleBy(NativeBytes.Sentinel.THREAD);
   }
 
   @TruffleBoundary
@@ -202,15 +185,16 @@ public final class BatchCoercion extends Coercion {
   }
 
   @TruffleBoundary
-  private NativeCellException unreadable(int index) {
-    return NativeCellException.of(
-        this, function, ": parameter ", parameter, ": element ", index, " cannot be read");
+  private NativeCellException unreadable(int index, Throwable cause) {
+    return NativeCellException.causedBy(
+        this, cause, function, ": parameter ", parameter, ": element ", index, " cannot be read");
   }
 
   @TruffleBoundary
-  private NativeCellException unavailable(int index) {
-    return NativeCellException.of(
+  private NativeCellException unavailable(int index, Throwable cause) {
+    return NativeCellException.causedBy(
         this,
+        cause,
         function,
         ": parameter ",
         parameter,

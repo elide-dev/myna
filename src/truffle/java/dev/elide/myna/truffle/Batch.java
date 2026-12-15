@@ -197,7 +197,14 @@ public final class Batch {
    *     the one that lent it; the batch and the stack are left as they were
    */
   public void release() {
-    java.lang.ref.Reference.reachabilityFence(this);
+    try {
+      releaseStorage();
+    } finally {
+      java.lang.ref.Reference.reachabilityFence(this);
+    }
+  }
+
+  private void releaseStorage() {
     if (released || count == 0) return;
     Borrow.Scratch scratch = this.scratch;
     scratch.check((int) mark, top);
