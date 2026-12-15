@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.26.0](https://github.com/elide-dev/myna/compare/v0.25.0...v0.26.0) (2026-12-15)
+
+
+### Features
+
+* **cli:** verify-hardening checks protection marks and writes a manifest ([e87e87e](https://github.com/elide-dev/myna/commit/e87e87e5e3db52613b606c61355777c85e4a779f))
+* **dsl:** share constants across seams with include ([#251](https://github.com/elide-dev/myna/issues/251)) ([156b06a](https://github.com/elide-dev/myna/commit/156b06a6f89e8474c74f4c8b05512c4d4a1e656e)), refs [#159](https://github.com/elide-dev/myna/issues/159)
+* **hardening:** bound each bitcode read in verify-hardening ([c4b8517](https://github.com/elide-dev/myna/commit/c4b851778463b936960e251f856f171244d39676))
+* **truffle:** declare owner acceptance and per-constructor outputs ([#259](https://github.com/elide-dev/myna/issues/259)) ([2dbc55a](https://github.com/elide-dev/myna/commit/2dbc55ab24e7cd310a7babc354ed2aa2dc8a80a5))
+
+
+### Bug Fixes
+
+* **cli:** verify-hardening bounds note sizes before rounding to the file's alignment ([e27e890](https://github.com/elide-dev/myna/commit/e27e890d6d2265719779bd048bb4aaccf715b69b))
+* **cli:** verify-hardening counts bitcode flags only for the module's architecture ([9044170](https://github.com/elide-dev/myna/commit/9044170917fae0c796c159940618e673a5cd4dc6))
+* **cli:** verify-hardening exits 2 on bitcode that crashes the reader or has non-integer flags ([cef7272](https://github.com/elide-dev/myna/commit/cef7272f55fffd609e815adf63d1e2dd959865f4))
+* **cli:** verify-hardening reads marks only where the linker and loader do ([e2502f2](https://github.com/elide-dev/myna/commit/e2502f286ac3f4f8636dfcb5ec5e7b42957826a4))
+* **cli:** verify-hardening reads PT_GNU_PROPERTY where the loader maps it ([0ce86af](https://github.com/elide-dev/myna/commit/0ce86af0294612289108196879c72c7a03612710))
+* **release:** publish verified drafts independently of Linux symbols ([#239](https://github.com/elide-dev/myna/issues/239)) ([b2b4d3d](https://github.com/elide-dev/myna/commit/b2b4d3d533e5b50eb1a13ceaea65cb56d1f37cdc))
+* **release:** reconcile open release PRs after a no-op Release Please run ([#260](https://github.com/elide-dev/myna/issues/260)) ([218d109](https://github.com/elide-dev/myna/commit/218d109bf90d54a4a09778f46ee618ce602f4f13))
+* **release:** reject stale checkouts before regenerating the release PR ([#258](https://github.com/elide-dev/myna/issues/258)) ([a5b7d8b](https://github.com/elide-dev/myna/commit/a5b7d8b0fd9cfba2407c4e1a1623249eca05ee85))
+* **truffle:** accept raw BigInteger arguments for floating parameters ([1a94fec](https://github.com/elide-dev/myna/commit/1a94fecf8c9ba70b09a751c415148c9e1bf0f115)), refs [#217](https://github.com/elide-dev/myna/issues/217)
+* **truffle:** lend a real zeroed dummy for an empty C string under an over-page align fact ([#248](https://github.com/elide-dev/myna/issues/248)) ([d20cae8](https://github.com/elide-dev/myna/commit/d20cae86a7eba15a85a11b5be488e396f27da9dc))
+* **truffle:** scope-check empty NativeBytes coerced as a pointer parameter ([#249](https://github.com/elide-dev/myna/issues/249)) ([ad9141d](https://github.com/elide-dev/myna/commit/ad9141df3d16a61ee0d149593f7b267adce64740))
+* **validate:** reject by-value struct returns beside C string parameters ([#247](https://github.com/elide-dev/myna/issues/247)) ([7940351](https://github.com/elide-dev/myna/commit/79403516ee72a979dee45c0a425ea997fb897f5b))
+* **validate:** reject flag bits whose Java predicates collide ([767ff41](https://github.com/elide-dev/myna/commit/767ff41a14078e28f6456fc1d034c34c6246f332)), refs [#210](https://github.com/elide-dev/myna/issues/210)
+* **validate:** reserve ownership for enums and flag sets too ([602b917](https://github.com/elide-dev/myna/commit/602b917be00778864bb9ff06505702ca18a5584e)), refs [#209](https://github.com/elide-dev/myna/issues/209)
+* **validate:** reserve the Java writer's own names in persisted formats ([eecb01a](https://github.com/elide-dev/myna/commit/eecb01a92aca51afb2f54eee11079b6a1756526d)), refs [#246](https://github.com/elide-dev/myna/issues/246) [#241](https://github.com/elide-dev/myna/issues/241)
+
 ## [0.25.0](https://github.com/elide-dev/myna/compare/v0.24.0...v0.25.0) (2026-12-07)
 
 
