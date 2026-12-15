@@ -57,7 +57,7 @@ public final class RustFormats {
     out.append(CORE);
     tables(out, l);
     for (Node n : l.nodes) nodeView(out, l, n);
-    for (Element e : l.elements) elementView(out, l, e);
+    for (Element e : l.elements) elementView(out, e);
     for (Kind k : l.kinds) kindEnum(out, l, k.name(), k.nodes());
     kindEnum(out, l, "AnyNode", l.nodes.stream().map(Node::name).toList());
     for (Union u : l.unions) unionEnum(out, l, u);
@@ -198,8 +198,7 @@ public final class RustFormats {
   }
 
   /** Accessors of scalar, string and ref members at fixed offsets from {@code self.at}. */
-  private void fixedAccessors(
-      StringBuilder out, PersistedLayout l, List<Member> members, int[] offsets) {
+  private void fixedAccessors(StringBuilder out, List<Member> members, int[] offsets) {
     for (int i = 0; i < members.size(); i++) {
       Member m = members.get(i);
       String at = "self.at + " + offsets[i];
@@ -281,7 +280,7 @@ public final class RustFormats {
             + "        pub const fn index(&self) -> u32 {\n"
             + "            self.index\n"
             + "        }\n");
-    fixedAccessors(out, l, members, offsets);
+    fixedAccessors(out, members, offsets);
     if (!variable.isEmpty()) {
       out.append("\n        fn payloads(&self) -> [usize; ")
           .append(variable.size())
@@ -428,7 +427,7 @@ public final class RustFormats {
     };
   }
 
-  private void elementView(StringBuilder out, PersistedLayout l, Element e) {
+  private void elementView(StringBuilder out, Element e) {
     String name = e.name();
     out.append("\n    /// An inline `")
         .append(name)
@@ -445,8 +444,7 @@ public final class RustFormats {
     out.append("        fn from_raw(raw: Raw<'a>, at: usize) -> Self {\n            ")
         .append(name)
         .append(" { raw, at }\n        }\n");
-    fixedAccessors(
-        out, l, e.members(), PersistedLayout.offsets(e.members(), e.tag() == null ? 0 : 4));
+    fixedAccessors(out, e.members(), PersistedLayout.offsets(e.members(), e.tag() == null ? 0 : 4));
     out.append("    }\n");
   }
 

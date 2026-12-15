@@ -356,18 +356,7 @@ impl<A: Allocator + Clone> Document<A> {
     // Use one bulk copy after fallible reservation, avoiding per-byte growth checks.
     fn append_reserved_bytes(&mut self, bytes: &[u8]) {
         let old_len = self.bytes.len();
-        assert!(bytes.len() <= self.bytes.capacity() - old_len);
-        // SAFETY: callers reserved sufficient capacity. The destination is in
-        // uninitialized spare capacity, disjoint from the immutable input slice.
-        // u8 has alignment 1 and every copied byte is initialized. No operation
-        // can panic between the copy and publishing the initialized length.
-        unsafe {
-            std::ptr::copy_nonoverlapping(
-                bytes.as_ptr(),
-                self.bytes.as_mut_ptr().wrapping_add(old_len),
-                bytes.len(),
-            );
-        }
+        self.bytes.spare_capacity_mut()[..bytes.len()].write_copy_of_slice(bytes);
         // SAFETY: the preceding copy initialized precisely the reserved suffix.
         unsafe {
             self.bytes.set_len(old_len + bytes.len());
