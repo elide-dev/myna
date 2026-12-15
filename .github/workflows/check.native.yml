@@ -165,7 +165,7 @@ jobs:
           - os: ubuntu-24.04
           - os: macos-15
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - name: "Setup: Harden Runner"
         if: runner.os == 'Linux'
@@ -188,6 +188,7 @@ jobs:
       - name: Build native CLI and object applicator
         run: mise run build:llvm
       - run: mise run test:native-image
+      - run: mise run test:dyncall
       - name: Measure SVM text crossover
         run: mise exec -- python3 benchmarks/text/run.py --output build/reports/text-crossover.json
       - name: Upload Native Image test results to Codecov

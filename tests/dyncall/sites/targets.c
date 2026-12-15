@@ -1,0 +1,75 @@
+// Copyright the Myna contributors.
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+#include <stdarg.h>
+#include <stdint.h>
+
+int64_t dc_inc(int64_t n) { return n + 1; }
+int64_t dc_dec(int64_t n) { return n - 1; }
+
+double dc_mixed(int8_t a, uint8_t b, int16_t c, uint16_t d, int32_t e, uint32_t f, double g,
+                float h) {
+  if (a != -1)
+    return -1;
+  if (b != 255)
+    return -2;
+  if (c != -2)
+    return -3;
+  if (d != 65535)
+    return -4;
+  if (e != -3)
+    return -5;
+  if (f != UINT32_MAX)
+    return -6;
+  return g + h;
+}
+
+float dc_single(float x) { return -x; }
+void *dc_echo(void *x) { return x; }
+void dc_nothing(void) {}
+
+int64_t dc_packed(int64_t a, int64_t b, int64_t c, int64_t d, int64_t e, int64_t f, int64_t g,
+                  int64_t h, int8_t i, uint8_t j, int16_t k, int32_t l) {
+  return a + b + c + d + e + f + g + h + i + j + k + l;
+}
+
+int64_t dc_wide(int64_t a, int64_t b, int64_t c, int64_t d, int64_t e, int64_t f, int64_t g,
+                int64_t h, int64_t i, int64_t j, int64_t k, int64_t l, int64_t m, int64_t n,
+                int64_t o, int64_t p, int64_t q, int64_t r) {
+  return a + b + c + d + e + f + g + h + i + j + k + l + m + n + o + p + q + r;
+}
+
+double dc_variadic(double x, ...) {
+  va_list ap;
+  va_start(ap, x);
+  int64_t y = va_arg(ap, int64_t);
+  double z = va_arg(ap, double);
+  int w = va_arg(ap, int);
+  va_end(ap);
+  return x + y + z + w;
+}
+
+// The executable and shared library use identical C callees. Resolve only at runtime.
+uintptr_t dc_address(int index) {
+  switch (index) {
+  case 0:
+    return (uintptr_t)&dc_inc;
+  case 1:
+    return (uintptr_t)&dc_dec;
+  case 2:
+    return (uintptr_t)&dc_mixed;
+  case 3:
+    return (uintptr_t)&dc_single;
+  case 4:
+    return (uintptr_t)&dc_echo;
+  case 5:
+    return (uintptr_t)&dc_nothing;
+  case 6:
+    return (uintptr_t)&dc_packed;
+  case 7:
+    return (uintptr_t)&dc_wide;
+  case 8:
+    return (uintptr_t)&dc_variadic;
+  default:
+    return 0;
+  }
+}

@@ -26,7 +26,26 @@ class NativeImageNamesTest {
     var imported = new TreeSet<String>();
     var pattern = java.util.regex.Pattern.compile("(?m)^import ([\\w.]+)\\.(\\w+);$");
     for (Path seam : seams) {
-      var module = Dsl.parse(Files.readString(seam));
+      var source = Files.readString(seam);
+      var calls = dev.elide.myna.backend.DynamicCalls.read(source, java.util.Optional.empty());
+      if (calls.isPresent()) {
+        String generated =
+            calls.get().generate().entrySet().stream()
+                .filter(e -> e.getKey().endsWith(".java"))
+                .findFirst()
+                .orElseThrow()
+                .getValue();
+        var match = pattern.matcher(generated);
+        while (match.find()) {
+          String collision = source.replaceFirst("java_class=\\w+", "java_class=" + match.group(2));
+          assertThrows(
+              IllegalArgumentException.class,
+              () ->
+                  dev.elide.myna.backend.DynamicCalls.read(collision, java.util.Optional.empty()));
+        }
+        continue;
+      }
+      var module = Dsl.parse(source);
       if (module.formatsOnly()) continue; // no Native Image bindings
       var matcher =
           pattern.matcher(

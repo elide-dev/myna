@@ -1,0 +1,173 @@
+// Copyright the Myna contributors.
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+package fixture;
+
+import com.oracle.truffle.api.CompilerDirectives;
+import com.oracle.truffle.api.frame.VirtualFrame;
+import com.oracle.truffle.api.nodes.RootNode;
+import java.lang.foreign.Arena;
+import java.lang.foreign.SymbolLookup;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.HexFormat;
+import org.graalvm.nativeimage.ImageInfo;
+import org.graalvm.nativeimage.c.function.CFunction;
+import org.graalvm.polyglot.Context;
+
+public final class Sites {
+  @CFunction("dc_address")
+  static native long address(int index);
+
+  static final class CallRoot extends RootNode {
+    @Child private DynCall.DynCallNode call;
+
+    CallRoot(DynCall.Plan plan) {
+      super(null);
+      call = new DynCall.DynCallNode(plan);
+    }
+
+    @Override
+    public Object execute(VirtualFrame frame) {
+      Object[] args = frame.getArguments();
+      long result = call.execute((long) args[0], (long[]) args[1], (long[]) args[2]);
+      return CompilerDirectives.inCompiledCode() ? Long.valueOf(result) : Boolean.FALSE;
+    }
+  }
+
+  static void compiled(DynCall.Plan plan, long inc, long dec) {
+    var target = new CallRoot(plan).getCallTarget();
+    long[] scratch = new long[plan.scratchWords()];
+    long[] args = new long[1];
+    for (int i = 0; i < 1024; i++) {
+      args[0] = i;
+      boolean plus = (i & 1) == 0;
+      Object actual = target.call(plus ? inc : dec, args, scratch);
+      if (i < 10 && Boolean.FALSE.equals(actual)) continue;
+      if (!Long.valueOf(plus ? i + 1 : i - 1).equals(actual))
+        throw new AssertionError("compiled call " + i + " got " + actual);
+    }
+  }
+
+  static void reject(Runnable operation) {
+    try {
+      operation.run();
+    } catch (IllegalArgumentException expected) {
+      return;
+    }
+    throw new AssertionError("invalid input accepted");
+  }
+
+  static void invalid(byte[] descriptor, long address) {
+    for (int i = 0; i < descriptor.length; i++) {
+      byte[] malformed = descriptor.clone();
+      malformed[i] ^= (byte) 0x80;
+      reject(() -> DynCall.Plan.decode(malformed));
+    }
+    reject(() -> DynCall.Plan.decode(Arrays.copyOf(descriptor, 11)));
+    byte[] wrong = descriptor.clone();
+    wrong[4] = (byte) (descriptor[4] == 0 ? 2 : 0);
+    reject(() -> Other.Plan.decode(wrong));
+    var plan = DynCall.Plan.decode(descriptor);
+    long[] scratch = new long[plan.scratchWords()];
+    reject(() -> plan.call(0, new long[1], scratch));
+    reject(() -> plan.call(address, new long[0], scratch));
+    reject(() -> plan.call(address, new long[1], new long[scratch.length - 1]));
+  }
+
+  static void largeApplePlan(boolean image) {
+    // Eight register arguments and 247 one-byte stack arguments fit in K=32.
+    byte[] descriptor = new byte[12 + 4 * 255];
+    byte[] header = {'M', 'D', 'C', 1, 2, 32, 0, 0, -1, -1, 0, 0};
+    System.arraycopy(header, 0, descriptor, 0, header.length);
+    for (int i = 0; i < 255; i++) {
+      descriptor[12 + 4 * i] = 2;
+      descriptor[13 + 4 * i] = (byte) (i < 8 ? 0 : 3);
+      descriptor[14 + 4 * i] = (byte) (i < 8 ? i : i - 8);
+    }
+    try {
+      if (DynCall.Plan.decode(descriptor).arity() != 255 || !image)
+        throw new AssertionError("unexpected arity support");
+    } catch (UnsupportedOperationException expected) {
+      if (image || !expected.getMessage().contains("arity limit")) throw expected;
+    }
+  }
+
+  @SuppressWarnings("restricted")
+  public static void main(String[] args) throws Exception {
+    boolean image = ImageInfo.inImageRuntimeCode();
+    SymbolLookup lookup =
+        image ? null : SymbolLookup.libraryLookup(Path.of(args[1]), Arena.global());
+    var cases = Files.readAllLines(Path.of(args[0]));
+    byte[] inc = null;
+    for (int i = 0; i < cases.size(); i++) {
+      String[] parts = cases.get(i).split(" ", -1);
+      String name = parts[0];
+      long target = image ? address(i) : lookup.find("dc_" + name).orElseThrow().address();
+      byte[] descriptor = HexFormat.of().parseHex(parts[1]);
+      var plan = DynCall.Plan.decode(descriptor);
+      int count = plan.arity();
+      long[] raw = new long[count];
+      for (int j = 0; j < count; j++) raw[j] = Long.parseUnsignedLong(parts[3 + j]);
+      long expected = Long.parseUnsignedLong(parts[2]);
+      if (name.equals("echo")) expected = raw[0] = target;
+      if (i == 0) {
+        invalid(descriptor, target);
+        if (descriptor[4] == 2) largeApplePlan(image);
+        inc = descriptor;
+      }
+      long[] scratch = new long[plan.scratchWords()];
+      Arrays.fill(scratch, -1);
+      long result = plan.call(target, raw, scratch);
+      if (result != expected)
+        throw new AssertionError(name + " got " + result + " expected " + expected);
+      // A successful C call only proves what the callee read. Check the unused
+      // register words, narrow extensions and stack packing independently too.
+      if (image && name.equals("mixed")) {
+        int gp = descriptor[4] == 0 ? 6 : 8;
+        long[] reference = new long[plan.scratchWords()];
+        long[] integers = {-1, 255, -2, 65535, -3, 4294967295L};
+        System.arraycopy(integers, 0, reference, 0, integers.length);
+        reference[gp] = raw[6];
+        reference[gp + 1] = raw[7];
+        if (!Arrays.equals(reference, scratch)) throw new AssertionError("prepared registers");
+      }
+      if (image
+          && descriptor[4] == 2
+          && name.equals("packed")
+          && scratch[16] != 0xfffffffdfffeffffL)
+        throw new AssertionError("Apple arm64 packed stack");
+      if (image && parts.length > 3 + count && !name.equals("echo")) {
+        long[] reference =
+            Arrays.stream(parts, 3 + count, parts.length).mapToLong(Long::parseLong).toArray();
+        if (!Arrays.equals(reference, scratch)) throw new AssertionError(name + " frame mismatch");
+      }
+      if (descriptor[5] == 0) {
+        if (DynCall.Plan.boundedLeaf(descriptor).call(target, raw, scratch) != expected)
+          throw new AssertionError(name + " leaf");
+      } else {
+        reject(() -> DynCall.Plan.boundedLeaf(descriptor));
+      }
+    }
+    if (image) {
+      try (Context context =
+          Context.newBuilder()
+              .allowExperimentalOptions(true)
+              .option("engine.CompileImmediately", "true")
+              .option("engine.BackgroundCompilation", "false")
+              .option("engine.MultiTier", "false")
+              .option("engine.CompilationFailureAction", "Throw")
+              .build()) {
+        context.enter();
+        try {
+          compiled(DynCall.Plan.decode(inc), address(0), address(1));
+          compiled(DynCall.Plan.boundedLeaf(inc), address(0), address(1));
+        } finally {
+          context.leave();
+        }
+      }
+    }
+    System.out.println(
+        image ? "Native Image and compiled Truffle sites passed" : "JVM sites passed");
+  }
+}

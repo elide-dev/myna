@@ -21,6 +21,7 @@ for runtime in ('native','svm'):
         symbol=name.lstrip('_')
         wanted=(runtime=='native' and (symbol.startswith(('identity_','myna_bench_identity','direct','indirect')))) or (
             runtime=='svm' and ('Identity_leaf_' in symbol or 'Generated_leaf_' in symbol
+                               or 'Dynamic_invoke_' in symbol or 'Dynamic$Plan_call_' in symbol or 'Floor_spill_' in symbol
                                or 'Floor_leaf_' in symbol or 'Floor_identity_' in symbol or 'Floor_javaBatch' in symbol or ('Floor$$' in symbol and '_run_' in symbol)))
         if wanted:
             instructions=[l for l in block.splitlines()[1:] if re.match(r'\s*[0-9a-f]+:',l)]

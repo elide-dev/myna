@@ -15,3 +15,12 @@ BATCH(256)
 int64_t (*myna_leaf_address(void))(int64_t) { return myna_bench_leaf; }
 __attribute__((noinline,visibility("default"))) int64_t myna_bench_identity(int64_t x) { return x; }
 int64_t (*myna_bench_identity_address(void))(int64_t) { return myna_bench_identity; }
+
+// Nine integer parameters force at least one real stack argument on every floor target.
+__attribute__((noinline,visibility("default")))
+int64_t myna_bench_spill(int64_t a, int64_t b, int64_t c, int64_t d, int64_t e, int64_t f,
+                         int64_t g, int64_t h, int64_t x) {
+  uint64_t input = (uint64_t)x ^ a ^ b ^ c ^ d ^ e ^ f ^ g ^ h;
+  return (int64_t)(input * UINT64_C(1664525) + UINT64_C(1013904223));
+}
+uintptr_t myna_bench_spill_address(void) { return (uintptr_t)&myna_bench_spill; }

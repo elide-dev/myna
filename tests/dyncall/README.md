@@ -23,3 +23,55 @@ XMM0 and RCX before and after a typed C call to a variadic function with a
 named double. This verifies the compiler's register copies. A general
 runtime adapter for these signatures remains open. The call probes cover
 scalar arguments and integer and double returns.
+
+## Generated scalar call sites
+
+Use the CLI to generate a module for the host target. For example, the
+[fixture](sites/sites.seam) requests all three stack capacities on Apple arm64.
+
+```text
+module dc kind=dyncall target=aarch64-apple-darwin java_package=fixture java_class=DynCall abi=1 truffle_cells=true
+stack_words 0 8 32
+end
+```
+
+Run `myna generate tests/dyncall/sites/sites.seam --out build/sites`. Use
+`--target` for a different triple. Keep the generated Native Image properties
+with the classes. The target, stack capacities, Truffle setting and format
+version contribute to the module fingerprint. An increasing subset of
+`0 8 32` limits the emitted interfaces. K is the smallest supported capacity
+for the plan, even if the module omits that capacity.
+
+Encode an immutable scalar plan with Rust's `Plan::encode()`. Decode it
+once at runtime. Supply the native address at the point of use.
+
+```java
+var plan = DynCall.Plan.decode(bytes);
+long[] scratch = new long[plan.scratchWords()];
+long bits = plan.call(address, rawArguments, scratch);
+```
+
+Each input word holds one argument in declaration order. Use raw IEEE bits
+for floats and doubles, the low bits for narrow integers, and native
+addresses for pointers. Signed results are sign extended. Void returns zero.
+The caller must keep the function, library and pointed-to memory alive,
+supply the correct signature and use separate scratch storage per active
+call. Descriptor validation cannot check the signature of an address.
+
+Normal transitions permit blocking and re-entry. Use `Plan.boundedLeaf(bytes)`
+only for K=0 callees guaranteed to be short, bounded and nonblocking, with
+no re-entry or safepoints. Truffle callers can adopt a
+`new DynCall.DynCallNode(plan)` child and call
+`execute(address, rawArguments, scratch)`. The plan is constant for the
+node. The address can change on every call.
+
+On the JVM, each plan uses a cached FFM method handle. Very large Apple
+signatures may exceed the JVM method-handle limit. Native Image uses
+precompiled function-pointer calls. It rejects Windows variadic plans
+requiring floating-point register duplication. The executable format
+currently supports scalars and pointers only.
+
+After `mise run build`, run `mise run test:dyncall` on Linux x86-64 or
+arm64, or on Apple arm64. The integration fixture checks Rust descriptors
+and frames, JVM FFM, Native Image and compiled Truffle. See the
+[call floor](../../benchmarks/floor/README.md) for matched timings.

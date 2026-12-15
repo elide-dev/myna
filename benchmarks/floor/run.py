@@ -37,7 +37,7 @@ def build():
         shutil.rmtree(p,ignore_errors=True);p.mkdir()
     generator_sources=sorted((ROOT/'src/main/java').rglob('*.java'))
     execute('javac','-d',genclasses,*generator_sources)
-    for seam in (ROOT/'benchmarks/comparison/boundary.seam', SOURCE/'batch.seam',SOURCE/'identity.seam',ROOT/'examples/leaf-pointer/leaf-pointer.seam'):
+    for seam in (ROOT/'benchmarks/comparison/boundary.seam', SOURCE/'batch.seam',SOURCE/'identity.seam',SOURCE/'dynamic.seam',ROOT/'examples/leaf-pointer/leaf-pointer.seam'):
         destination=generated/seam.stem
         execute('java','-cp',genclasses,'dev.elide.myna.cli.Main','generate',seam,'--out',destination,'--target',TARGET)
     cpu_flags=['-march=armv8-a'] if sys.platform=='linux' and platform.machine()=='aarch64' else []
@@ -47,10 +47,11 @@ def build():
         execute(cc,*flags,'-c',source,'-o',WORK/output)
     execute(cc,WORK/'caller.o',WORK/'kernel.o',WORK/'batch.o','-o',WORK/'native')
     # Generator names its direct binding according to java_class, not the filename suffix.
-    java_sources=[SOURCE/'Floor.java',SOURCE/'FloorMeasure.java',ROOT/'benchmarks/comparison/Measure.java',generated/'boundary/Generated.java',generated/'batch/Batch.java',generated/'identity/Identity.java',generated/'leaf-pointer/LeafBindings.java',generated/'boundary/GeneratedDirectives.java',generated/'batch/BatchDirectives.java',generated/'identity/IdentityDirectives.java',generated/'leaf-pointer/LeafBindingsDirectives.java',ROOT/'examples/leaf-pointer/LongLeaf.java']
+    java_sources=[generated/'dynamic/Dynamic.java',SOURCE/'Floor.java',SOURCE/'FloorMeasure.java',ROOT/'benchmarks/comparison/Measure.java',generated/'boundary/Generated.java',generated/'batch/Batch.java',generated/'identity/Identity.java',generated/'leaf-pointer/LeafBindings.java',generated/'boundary/GeneratedDirectives.java',generated/'batch/BatchDirectives.java',generated/'identity/IdentityDirectives.java',generated/'leaf-pointer/LeafBindingsDirectives.java',ROOT/'examples/leaf-pointer/LongLeaf.java']
     sdk = [home/'lib/svm'/name for name in ('svm-shared.jar','svm-guest-staging.jar','svm-guest.jar')]
     execute('javac','-cp',os.pathsep.join(map(str,sdk)),'-d',classes,*java_sources)
     for directory in generated.iterdir():
+        if directory.name=='dynamic': continue
         shutil.copytree(directory/'META-INF',classes/'META-INF',dirs_exist_ok=True)
     args=['-O3','-march=compatibility','--initialize-at-build-time=bench.Generated','-cp',str(classes),
           '-H:+UnlockExperimentalVMOptions','-H:-DeleteLocalSymbols',
@@ -86,7 +87,7 @@ def measure(args):
             if digest(ROOT/name)!=expected: raise RuntimeError('Changed since build: '+name)
     batches=['batch-'+str(n) for n in (4,16,64,256)]
     cases={'native':['control','direct','indirect','identity-direct','identity-indirect','identity-direct-unrolled4','identity-indirect-unrolled4',*batches],
-           'svm':['control','generated-normal','generated-leaf','manual-leaf','inline-pointer','inline-pointer-u4','inline-pointer-u16','identity-inline-pointer-u4','identity-inline-pointer-u16','identity-generated','identity-manual','identity-inline-pointer',*batches,*['java-'+b for b in batches]]}
+           'svm':['control','generated-normal','manual-normal','dyncall-k0','dyncall-k0-leaf','manual-spill','dyncall-k8','generated-leaf','manual-leaf','inline-pointer','inline-pointer-u4','inline-pointer-u16','identity-inline-pointer-u4','identity-inline-pointer-u16','identity-generated','identity-manual','identity-inline-pointer',*batches,*['java-'+b for b in batches]]}
     results=[];schedule=[(mode,name) for mode,names in cases.items() for name in names]
     random.Random(args.seed).shuffle(schedule)
     logs=args.output.parent/(args.output.stem+'-logs');logs.mkdir(parents=True,exist_ok=True)

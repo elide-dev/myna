@@ -63,6 +63,10 @@ run = ["scripts/python.sh tests/llvm_integration.py", "scripts/python.sh tests/h
 [tasks."test:native-image"]
 run = "scripts/python.sh tests/native_image_integration.py"
 
+[tasks."test:dyncall"]
+description = "Exercise scalar plans on the JVM, Native Image and runtime-compiled Truffle"
+run = "python3 tests/dyncall/sites.py"
+
 [tasks."test:truffle"]
 description = "Run generated Truffle cells on HotSpot (FFM) and from runtime-compiled Native Image code"
 run = "scripts/python.sh tests/truffle_integration.py"

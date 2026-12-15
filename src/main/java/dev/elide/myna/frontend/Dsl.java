@@ -31,7 +31,12 @@ public final class Dsl {
   /** Parses the seam in {@code file}, resolving each {@code include} against its directory. */
   public static Module parse(Path file) throws IOException {
     // Read as given: lexical normalization would drop "link/.." without following the link.
-    return parse(Files.readString(file), file.toAbsolutePath().getParent(), false);
+    return parse(file, Files.readString(file));
+  }
+
+  /** Parse an already read input with the same include base as parse(Path). */
+  public static Module parse(Path file, String source) {
+    return parse(source, file.toAbsolutePath().getParent(), false);
   }
 
   /**
