@@ -56,7 +56,10 @@ for floats and doubles, the low bits for narrow integers, and native
 addresses for pointers. Signed results are sign extended. Void returns zero.
 The caller must keep the function, library and pointed-to memory alive,
 supply the correct signature and use separate scratch storage per active
-call. Descriptor validation cannot check the signature of an address.
+call. Plans with contiguous 64-bit integer or pointer arguments pass the
+input words directly and report zero scratch words. Always allocate
+according to the decoded plan and treat scratch contents as unspecified.
+Descriptor validation cannot check the signature of an address.
 
 Normal transitions permit blocking and re-entry. Use `Plan.boundedLeaf(bytes)`
 only for K=0 callees guaranteed to be short, bounded and nonblocking, with

@@ -138,35 +138,54 @@ public final class DynamicCalls {
               + api
               + "$DynCallNode\n");
     }
-    var dispatch =
-        new StringBuilder(
-            "  private static long invoke(int site, long address, long[] a) {\n"
-                + "    return switch (site) {\n");
+    var dispatch = dispatcher("invoke");
+    var words = dispatcher("invokeWords");
     for (int mask = 0; mask < (abi == 3 ? 16 : 1); mask++)
       for (int size : sizes)
         for (int fp = 0; fp < 2; fp++)
           for (int leaf = 0; leaf <= (size == 0 ? 1 : 0); leaf++)
-            site(source, dispatch, mask, size, fp == 1, leaf == 1);
-    source
-        .append(dispatch)
-        .append(
-            "      default -> throw new IllegalArgumentException(\"unknown call site\");\n"
-                + "    };\n"
-                + "  }\n"
-                + "}\n");
+            site(source, dispatch, words, mask, size, fp == 1, leaf == 1);
+    for (var method : List.of(dispatch, words)) {
+      source
+          .append(method)
+          .append(
+              "      default -> throw new IllegalArgumentException(\"unknown call site\");\n"
+                  + "    };\n"
+                  + "  }\n");
+    }
+    source.append("}\n");
     out.put(api + ".java", source.toString());
     return out;
   }
 
+  private static StringBuilder dispatcher(String name) {
+    return new StringBuilder(
+        "  private static long "
+            + name
+            + "(int site, long address, long[] a) {\n"
+            + "    return switch (site) {\n");
+  }
+
   private void site(
-      StringBuilder code, StringBuilder dispatch, int mask, int size, boolean fp, boolean leaf) {
+      StringBuilder code,
+      StringBuilder dispatch,
+      StringBuilder words,
+      int mask,
+      int size,
+      boolean fp,
+      boolean leaf) {
     int key = (mask * 33 + size) * 4 + (fp ? 2 : 0) + (leaf ? 1 : 0);
     int regs = abi == 0 ? 14 : abi == 3 ? 4 : 16;
     var params = new StringJoiner(", ");
     var args = new StringJoiner(", ");
+    var direct = new StringJoiner(", ");
     for (int i = 0; i < regs + size; i++) {
       boolean d = i < regs && (abi == 3 ? (mask & (1 << i)) != 0 : i >= regs - 8);
       params.add((d ? "double" : "long") + " p" + i);
+      if (mask == 0) {
+        int index = i >= regs && abi != 3 ? i - 8 : i;
+        direct.add(d ? "0d" : "(a.length > " + index + " ? a[" + index + "] : 0L)");
+      }
       args.add(d ? "Double.longBitsToDouble(a[" + i + "])" : "a[" + i + "]");
     }
     code.append("  interface Site")
@@ -178,6 +197,11 @@ public final class DynamicCalls {
         .append(" call(")
         .append(params)
         .append(");\n  }\n");
+    addCase(dispatch, key, fp, args);
+    if (mask == 0) addCase(words, key, fp, direct);
+  }
+
+  private static void addCase(StringBuilder dispatch, int key, boolean fp, StringJoiner args) {
     String call = "((Site" + key + ") WordFactory.pointer(address)).call(" + args + ")";
     dispatch
         .append("      case ")
@@ -238,6 +262,7 @@ public final class DynamicCalls {
                 fixed == 0 || (fixed != 255 && fixed > count) || (leaf && k!=0)) throw invalid();
             switch (k) { case @SIZES@ -> {} default -> throw invalid(); }
             int gp=0, fp=0, stack=0, mask=0;
+            boolean direct=true;
             moves=new int[count];
             for(int i=0;i<count;i++) {
               int j=12+i*4, t=bytes[j], size=width(t);
@@ -262,6 +287,9 @@ public final class DynamicCalls {
                 stack+=alignment;
               }
               if (bytes[j+1]!=bank || (bytes[j+2]&255)!=index) throw invalid();
+              // Word-sized GP arguments already occupy their final order in the input array.
+              // Apple variadic tails may leave a gap between the last GP argument and the stack.
+              direct &= t>=7 && t<=9 && destination==(i<GP ? i : REGISTERS+i-GP);
               moves[i]=t | destination<<8 | shift<<16;
             }
             if(stack>256 || (stack==0?0:stack<=64?8:32)!=k || mask!=bytes[6]
@@ -278,7 +306,7 @@ public final class DynamicCalls {
               default -> x64 && os.startsWith("Windows");
             })) throw new IllegalArgumentException("wrong host for generated call sites");
             site=(mask*33+k)*4+(result>=10?2:0)+(leaf?1:0);
-            words=REGISTERS+k;
+            words=direct?0:REGISTERS+k;
             gpUsed=ABI==3?Math.min(count,4):gp;
             fpUsed=fp;
             stackUsed=(stack+7)>>>3;
@@ -310,6 +338,7 @@ public final class DynamicCalls {
             if(address==0 || raw.length!=moves.length || scratch.length<words || raw==scratch)
               throw new IllegalArgumentException("bad dynamic call frame");
             if(!ImageInfo.inImageCode()) return jvmCall(address,raw);
+            if(words==0) return extend(result,invokeWords(site,address,raw));
             // Moves overwrite all used words. Padding must not leak stale scratch contents.
             for(int i=gpUsed;i<GP;i++) scratch[i]=0;
             for(int i=GP+fpUsed;i<REGISTERS;i++) scratch[i]=0;

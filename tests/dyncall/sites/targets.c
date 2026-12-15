@@ -48,6 +48,21 @@ double dc_variadic(double x, ...) {
   return x + y + z + w;
 }
 
+int64_t dc_spill(int64_t a, int64_t b, int64_t c, int64_t d, int64_t e, int64_t f, int64_t g,
+                 int64_t h, int64_t i) {
+  return a + b + c + d + e + f + g + h + i;
+}
+
+double dc_asdouble(int64_t n) { return n + 0.5; }
+
+int64_t dc_varword(int64_t first, ...) {
+  va_list ap;
+  va_start(ap, first);
+  int64_t second = va_arg(ap, int64_t);
+  va_end(ap);
+  return first + second;
+}
+
 // The executable and shared library use identical C callees. Resolve only at runtime.
 uintptr_t dc_address(int index) {
   switch (index) {
@@ -69,6 +84,12 @@ uintptr_t dc_address(int index) {
     return (uintptr_t)&dc_wide;
   case 8:
     return (uintptr_t)&dc_variadic;
+  case 9:
+    return (uintptr_t)&dc_spill;
+  case 10:
+    return (uintptr_t)&dc_asdouble;
+  case 11:
+    return (uintptr_t)&dc_varword;
   default:
     return 0;
   }

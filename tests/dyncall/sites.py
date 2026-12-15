@@ -45,6 +45,9 @@ def cases():
     yield "wide", "l", "l"*18, list(range(1, 19)), 171, 32, gp(18)
     tail = stack(0, 8, 16) if ABI == 2 else [(0, 0), f1, (0, 1)]
     yield "variadic", "d", "d:ldi", [bits(1.25), 2, bits(3.5), 4], bits(10.75), 8 if ABI == 2 else 0, [f0] + tail
+    yield "spill", "l", "l"*9, list(range(1, 10)), 45, 8, gp(9)
+    yield "asdouble", "d", "l", [7], bits(7.5), 0, gp(1)
+    yield "varword", "l", "l:l", [1, 8], 9, 8 if ABI == 2 else 0, gp(1) + stack(0) if ABI == 2 else gp(2)
 
 
 def descriptors():
@@ -56,16 +59,15 @@ def descriptors():
                          in zip(signature.replace(":", ""), locations, strict=True))
         rows.append([name, (header + moves).hex(), str(expected), *map(str, args)])
         requests.append(" ".join([result, signature or "void", *map(str, args)]))
-    # Keep the fixtures runnable in checkouts without the separate Rust plan crate.
-    if (ROOT / "crates/myna-dyncall/examples/frames.rs").is_file():
-        output = subprocess.check_output(
-            ["cargo", "run", "--quiet", "--locked", "-p", "myna-dyncall", "--example", "frames", "--",
-             ("sysv", "aapcs", "apple")[ABI]], cwd=ROOT, input="\n".join(requests) + "\n", text=True)
-        for line, row in zip(output.splitlines(), rows, strict=True):
-            descriptor, *frame = line.split()
-            if descriptor != row[1]:
-                raise AssertionError(f"{row[0]} descriptor mismatch: {descriptor} vs {row[1]}")
-            row.extend(frame)
+    # Compare the independent descriptors with the Rust encoder and its reference frames.
+    output = subprocess.check_output(
+        ["cargo", "run", "--quiet", "--locked", "-p", "myna-dyncall", "--example", "frames", "--",
+         ("sysv", "aapcs", "apple")[ABI]], cwd=ROOT, input="\n".join(requests) + "\n", text=True)
+    for line, row in zip(output.splitlines(), rows, strict=True):
+        descriptor, *frame = line.split()
+        if descriptor != row[1]:
+            raise AssertionError(f"{row[0]} descriptor mismatch: {descriptor} vs {row[1]}")
+        row.extend(frame)
     path = WORK / "cases"
     path.write_text("".join(" ".join(row) + "\n" for row in rows))
     return path
@@ -102,7 +104,7 @@ def main():
                          f"-H:NativeLinkerOption={obj}", "-H:-UnlockExperimentalVMOptions",
                          "-cp", classes, "fixture.Sites", "-o", app)
     (WORK / "build.log").write_text(build.stdout + build.stderr)
-    for method in ("DynCall$DynCallNode.execute", "DynCall$Plan.call", "DynCall.invoke"):
+    for method in ("DynCall$DynCallNode.execute", "DynCall$Plan.call", "DynCall.invoke", "DynCall.invokeWords"):
         if f"fixture.{method}%%R(" not in build.stdout:
             raise AssertionError(f"{method} unavailable to runtime compilation")
     print(run(app, specs).stdout, flush=True)

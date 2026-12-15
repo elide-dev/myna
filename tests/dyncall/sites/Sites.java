@@ -49,6 +49,19 @@ public final class Sites {
     }
   }
 
+  static void compiledFloat(DynCall.Plan plan, long targetAddress) {
+    var target = new CallRoot(plan).getCallTarget();
+    long[] scratch = new long[plan.scratchWords()];
+    long[] args = new long[1];
+    for (int i = 0; i < 64; i++) {
+      args[0] = Float.floatToRawIntBits(i + 0.5f);
+      Object actual = target.call(targetAddress, args, scratch);
+      if (i < 10 && Boolean.FALSE.equals(actual)) continue;
+      long expected = Integer.toUnsignedLong(Float.floatToRawIntBits(-i - 0.5f));
+      if (!Long.valueOf(expected).equals(actual)) throw new AssertionError("compiled float " + i);
+    }
+  }
+
   static void reject(Runnable operation) {
     try {
       operation.run();
@@ -72,7 +85,8 @@ public final class Sites {
     long[] scratch = new long[plan.scratchWords()];
     reject(() -> plan.call(0, new long[1], scratch));
     reject(() -> plan.call(address, new long[0], scratch));
-    reject(() -> plan.call(address, new long[1], new long[scratch.length - 1]));
+    long[] alias = new long[1];
+    reject(() -> plan.call(address, alias, alias));
   }
 
   static void largeApplePlan(boolean image) {
@@ -99,13 +113,18 @@ public final class Sites {
     SymbolLookup lookup =
         image ? null : SymbolLookup.libraryLookup(Path.of(args[1]), Arena.global());
     var cases = Files.readAllLines(Path.of(args[0]));
-    byte[] inc = null;
+    byte[] inc = null, single = null;
+    long singleAddress = 0;
     for (int i = 0; i < cases.size(); i++) {
       String[] parts = cases.get(i).split(" ", -1);
       String name = parts[0];
       long target = image ? address(i) : lookup.find("dc_" + name).orElseThrow().address();
       byte[] descriptor = HexFormat.of().parseHex(parts[1]);
       var plan = DynCall.Plan.decode(descriptor);
+      if (name.equals("single")) {
+        single = descriptor;
+        singleAddress = target;
+      }
       int count = plan.arity();
       long[] raw = new long[count];
       for (int j = 0; j < count; j++) raw[j] = Long.parseUnsignedLong(parts[3 + j]);
@@ -117,6 +136,16 @@ public final class Sites {
         inc = descriptor;
       }
       long[] scratch = new long[plan.scratchWords()];
+      if (name.equals("mixed")) {
+        reject(() -> plan.call(target, raw, new long[scratch.length - 1]));
+      }
+      boolean direct =
+          switch (name) {
+            case "inc", "dec", "echo", "nothing", "wide", "spill", "asdouble" -> true;
+            case "varword" -> descriptor[4] != 2;
+            default -> false;
+          };
+      if (direct != (scratch.length == 0)) throw new AssertionError(name + " scratch size");
       Arrays.fill(scratch, -1);
       long result = plan.call(target, raw, scratch);
       if (result != expected)
@@ -137,7 +166,7 @@ public final class Sites {
           && name.equals("packed")
           && scratch[16] != 0xfffffffdfffeffffL)
         throw new AssertionError("Apple arm64 packed stack");
-      if (image && parts.length > 3 + count && !name.equals("echo")) {
+      if (image && !direct && parts.length > 3 + count) {
         long[] reference =
             Arrays.stream(parts, 3 + count, parts.length).mapToLong(Long::parseLong).toArray();
         if (!Arrays.equals(reference, scratch)) throw new AssertionError(name + " frame mismatch");
@@ -162,6 +191,8 @@ public final class Sites {
         try {
           compiled(DynCall.Plan.decode(inc), address(0), address(1));
           compiled(DynCall.Plan.boundedLeaf(inc), address(0), address(1));
+          compiledFloat(DynCall.Plan.decode(single), singleAddress);
+          compiledFloat(DynCall.Plan.boundedLeaf(single), singleAddress);
         } finally {
           context.leave();
         }
