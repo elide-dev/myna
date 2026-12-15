@@ -1,0 +1,46 @@
+// Copyright the Myna contributors.
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.graalvm.nativeimage.c.function.*;
+import org.graalvm.word.WordFactory;
+
+public class Probe {
+  @CFunction("probe_address") static native long target(int index);
+  @CFunction("probe_expected") static native double expected(int index);
+
+  /*interfaces*/
+
+  static double invoke(int key, long address, long[] a) {
+    switch (key) {
+      /*calls*/
+      default: throw new AssertionError(key);
+    }
+  }
+
+  public static void main(String[] args) throws Exception {
+    int failures = 0;
+    var frames = Files.readAllLines(Path.of("frames"));
+    for (String frame : frames) {
+      var fields = frame.split(" ");
+      int index = Integer.parseInt(fields[0]);
+      int key = Integer.parseInt(fields[1]);
+      long[] words = new long[fields.length - 3];
+      for (int i = 0; i < words.length; i++) words[i] = Long.parseLong(fields[i + 3]);
+      if (index == -1) {
+        double raw = invoke(key, target(-1), words);
+        double adapted = invoke(key, target(-2), words);
+        System.out.println("Windows fixed double duplicated in RCX and XMM0: raw=" + raw + " adapter=" + adapted);
+        if (adapted != 1) throw new AssertionError("variadic register adapter");
+        continue;
+      }
+      double ref = expected(index);
+      double actual = invoke(key, target(index), words);
+      if (actual != ref || ref < 0) {
+        if (++failures <= 10) System.err.println(fields[2] + " site " + key + " expected " + ref + " got " + actual);
+      }
+    }
+    System.out.println(failures + " failures in " + frames.size() + " calls");
+    if (failures != 0) throw new AssertionError(failures);
+  }
+}

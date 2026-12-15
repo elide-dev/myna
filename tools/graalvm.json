@@ -1,6 +1,7 @@
 {
   "version": "25.7.0-elide.5",
   "edition": "ce",
+  "windowsSha256": "9253a419644a59375a20f67edf740105064bba2cb61e7f923a24f910fefd1883",
   "platforms": {
     "Darwin-arm64": {
       "archive": "macos-aarch64",

@@ -23,7 +23,7 @@ Prefer the direct Native Image backend for guest-facing hot calls: it is the fas
 ## Known issues
 
 - **Compiling in isolates** (Native Image's default with `--macro:truffle`) can abort while installing code for typed Truffle entries ([graal#194](https://github.com/elide-dev/graal/issues/194); fix in progress). It is unrelated to Myna's bindings. Until it is fixed, images that hit it can build with `-H:+UnlockExperimentalVMOptions -H:-SupportCompileInIsolates`.
-- **Dynamic calls through Truffle NFI** (for example GraalPy `ctypes`) don't go through Myna. 25.5.5-elide.26 makes them about 45% faster for primitive arguments and 3.8 times faster for strings ([graal#190](https://github.com/elide-dev/graal/pull/190)), but they remain about 24 ns per call. Use Myna bindings for hot paths.
+- **Dynamic calls through Truffle NFI** don't go through Myna. 25.5.5-elide.26 makes them about 45% faster for primitive arguments and 3.8 times faster for strings ([graal#190](https://github.com/elide-dev/graal/pull/190)), but they remain about 24 ns per call. Use Myna bindings for hot paths. GraalPy 25.7 uses FFM for `ctypes`, so the NFI timings do not describe that path.
 
 ## ThinLTO
 
