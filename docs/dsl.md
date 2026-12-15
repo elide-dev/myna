@@ -405,7 +405,12 @@ The CLI's optional `--jni` flag projects imports into static SVM JNI methods. It
 
 ### Variadic imports for Rust callers
 
-Use `variadic_after` to name the final fixed parameter. Each import declares one
+Use `variadic_after` to name the final fixed parameter, or add a
+`varargs fixed=N` line inside the import block to count the fixed parameters.
+In the example below, replacing `variadic_after=op` with a separate
+`varargs fixed=2` line produces identical artifacts and the same fingerprint.
+Declare the boundary once. At least one fixed parameter and one promoted
+trailing argument are required. Each import declares one
 call shape. Several shapes can name the same native symbol when their fixed
 parameters and return type agree.
 

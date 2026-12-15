@@ -60,6 +60,7 @@ public final class Dsl {
     String[] header = null;
     Map<String, String> options = null;
     var parameters = new ArrayList<Parameter>();
+    int fixedCount = 0;
     var fields = new ArrayList<Field>();
     PersistedDsl persisted = null; // created by the first persisted-format directive
     var lines = source.split("\\R");
@@ -242,6 +243,7 @@ public final class Dsl {
             header = words;
             options = options(words, 2);
             parameters.clear();
+            fixedCount = 0;
             fields.clear();
             enumValues.clear();
             flagBits.clear();
@@ -281,6 +283,17 @@ public final class Dsl {
             flagRanges.add(
                 new FlagRange(
                     words[1], Integer.parseInt(bounds[0]), Integer.parseInt(bounds[1]), enumName));
+          }
+          case "varargs" -> {
+            require(
+                header != null && header[0].equals("import"), "varargs requires an import block");
+            require(
+                fixedCount == 0 && !options.containsKey("variadic_after"),
+                "declare the variadic boundary only once");
+            require(
+                words.length == 2 && words[1].matches("fixed=[1-9][0-9]{0,8}"),
+                "expected varargs fixed=N with a positive parameter count");
+            fixedCount = Integer.parseInt(words[1].substring("fixed=".length()));
           }
           case "param" -> {
             require(
@@ -389,6 +402,10 @@ public final class Dsl {
               require(cc.equals("c"), "only cc=c is supported");
               var returnsGroup = group(options);
               String variadicAfter = take(options, "variadic_after", null);
+              if (fixedCount != 0) {
+                require(fixedCount < parameters.size(), "varargs requires a trailing argument");
+                variadicAfter = parameters.get(fixedCount - 1).name();
+              }
               functions.add(
                   new Function(
                       header[1],
