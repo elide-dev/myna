@@ -6,6 +6,7 @@ import dev.elide.myna.model.Seam;
 import dev.elide.myna.model.Seam.*;
 import dev.elide.myna.model.Seam.Module;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Counted element views: a {@code ptr<T>} field whose {@code count=} names the integer field of the
@@ -43,7 +44,7 @@ record Views(
     return views;
   }
 
-  private static Struct struct(Module m, Type type) {
+  private static @Nullable Struct struct(Module m, Type type) {
     if (!(type instanceof Named n)) return null;
     return m.structs().stream().filter(e -> e.name().equals(n.name())).findFirst().orElse(null);
   }

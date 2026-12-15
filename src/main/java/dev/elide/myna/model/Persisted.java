@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.model;
 
+import static java.util.Objects.requireNonNull;
+
 import dev.elide.myna.model.Seam.GroupRef;
 import dev.elide.myna.model.Seam.Scalar;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Persisted formats (myna#167): versioned byte layouts of tagged nodes with backward references,
@@ -33,10 +36,10 @@ public final class Persisted {
       String family,
       long version,
       long magic,
-      String pinned,
+      @Nullable String pinned,
       boolean draft,
       Limits limits,
-      String headerWord,
+      @Nullable String headerWord,
       List<String> roots) {
     public Format {
       roots = List.copyOf(roots);
@@ -98,11 +101,21 @@ public final class Persisted {
   public record Member(
       String name,
       MemberKind kind,
-      Scalar scalar,
-      GroupRef group,
-      String target,
+      @Nullable Scalar scalar,
+      @Nullable GroupRef group,
+      @Nullable String target,
       boolean optional,
-      Long max) {}
+      @Nullable Long max) {
+    /** The declared scalar for a field or scalar list. */
+    public Scalar requireScalar() {
+      return requireNonNull(scalar, "expected a scalar member");
+    }
+
+    /** The referenced declaration for a reference or inline element list. */
+    public String requireTarget() {
+      return requireNonNull(target, "expected a member with a target");
+    }
+  }
 
   public record Node(String name, String family, int tag, Sharing sharing, List<Member> members) {
     public Node {
@@ -113,7 +126,7 @@ public final class Persisted {
   /**
    * An inline element; {@code tag} is null for an element used untagged through {@code element=}.
    */
-  public record Element(String name, String family, Integer tag, List<Member> members) {
+  public record Element(String name, String family, @Nullable Integer tag, List<Member> members) {
     public Element {
       members = List.copyOf(members);
     }
@@ -166,7 +179,7 @@ public final class Persisted {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
       return o instanceof Declarations d
           && families.equals(d.families)
           && formats.equals(d.formats)

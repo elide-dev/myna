@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.backend;
 
+import static java.util.Objects.requireNonNull;
+
 import dev.elide.myna.model.Seam.*;
 import dev.elide.myna.model.Seam.Module;
 import dev.elide.myna.serialize.Fingerprint;
@@ -134,7 +136,10 @@ public final class StaticJni {
               String.join(
                   ", ",
                   method.arguments().stream()
-                      .map(a -> a.carrier().llvmArgument(m.targetTriple()) + " %" + a.name())
+                      .map(a ->
+                          a.carrier().llvmArgument(requireNonNull(m.targetTriple()))
+                              + " %"
+                              + a.name())
                       .toList()))
           .append(")\n");
     }

@@ -1,6 +1,7 @@
 # Copyright the Myna contributors.
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 """Build and execute real Native Image C API glue and the hosted Feature."""
+import json
 import os
 import re
 import shutil
@@ -167,8 +168,11 @@ class NativeImageIntegrationTests(unittest.TestCase):
             shutil.rmtree(classes)
         classes.mkdir(parents=True)
         runtime = ROOT / "src/values/java/dev/elide/myna/values"
+        pin = json.loads((ROOT / "tools/trufflecheck.json").read_text())["analyzers"]["jspecify"]
+        artifact = Path(pin["url"])
+        annotations = ROOT / ".dev/dependencies/m2/org/jspecify/jspecify" / artifact.parent.name / artifact.name
         compile_native(classes, generated, generated / "ValueApi.java", generated / "ValueApiDirectives.java",
-            *sorted(runtime.glob("*.java")), fixture / "ValuesMain.java")
+            *sorted(runtime.glob("*.java")), fixture / "ValuesMain.java", classpath=[annotations])
         archive = ROOT / "target/release/libmyna_values_fixture.a"
         objects = build_cpp(work)
         linker = [f"-H:NativeLinkerOption={archive}", *[f"-H:NativeLinkerOption={obj}" for obj in objects]]

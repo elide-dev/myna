@@ -1,10 +1,22 @@
 # trufflecheck baseline
 
-This is the first report from [trufflecheck](https://github.com/elide-dev/trufflecheck) over Myna. Nothing has
-been fixed yet. The report records where the code stands, which findings are real, and the order in which to work
-through them. Run it again with `mise run check:trufflecheck` (see [Running the check](#running-the-check)).
+## Current checks
 
-## What was run
+Run `mise run check:java` after building the JVM artifacts. It enforces explicit nullness marking
+and runs NullAway in JSpecify mode over the compiler, Native Image feature, value readers and
+Truffle runtime. All ten maintained packages use `@NullMarked`. Mark optional inputs, results and
+fields with `@Nullable`. The Truffle DSL processor still runs, with its generated sources excluded
+from this check. JSpecify is a compile-only dependency.
+
+Run `mise run test:rust` for the Rust tests and Clippy. The values crate denies unsafe code by
+default. Each exception gives a local reason, and unsafe blocks document the guarantees their
+callers rely on. Test and benchmark helpers that intentionally panic on invalid fixtures explain
+that choice at the call site or function.
+
+Use `mise run check:trufflecheck` for the wider advisory report (see [Running the check](#running-the-check)).
+The measurements and proposed fixes below record the original 0.1.1 baseline.
+
+## What was run for the original baseline
 
 - **Tree measured:** an unpushed local branch that merges `origin/stack/batch-borrows` (#143, `d720aaf`) with
   `origin/stack/truffle-batch-cells` (`6dd8798`), `origin/stack/nativebytes-scope` (`bf04de2`),
@@ -144,10 +156,8 @@ for generated code. Line numbers are from `d546dad`.
 **Warnings:**
 
 - Nullness, 63 in total: `RequireExplicitNullMarking`, `ReturnMissingNullable` and `FieldMissingNullable`.
-  - **TP, adoption backlog.** Myna has no `@NullMarked` code, so NullAway (`OnlyNullMarked=true`) checks nothing
-    yet.
-  - Mark `dev.elide.myna.truffle` `@NullMarked` in `package-info.java` before fixing these one by one. JSpecify
-    would become a compile-only dependency.
+  - **Resolved.** At baseline, no package opted in to NullAway. All production packages now declare
+    `@NullMarked` in `package-info.java`.
 - `OperatorPrecedence`, `Borrow.java:874-898` (7): **TP, style.** These are mixed `&`/`|`/shift expressions in the
   scratch-offset arithmetic. Parenthesize them.
 - `UnusedException` (6), at `BatchCoercion.java:87,98,138`, `Borrow.java:431`, `HeldBytesCoercion.java:126` and

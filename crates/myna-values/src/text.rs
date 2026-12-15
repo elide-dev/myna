@@ -9,6 +9,7 @@ use serde::{Serialize, Serializer};
 #[derive(Clone, Copy, Debug)]
 pub struct Utf8<'a>(&'a str);
 impl<'a> Utf8<'a> {
+    #[allow(unsafe_code, reason = "simdutf has already validated this exact slice")]
     pub fn from_bytes(bytes: &'a [u8]) -> Result<Self, Error> {
         if bytes.len() < 64 {
             return std::str::from_utf8(bytes)
@@ -46,6 +47,10 @@ impl<'a> StringValue<'a> {
     pub(crate) fn borrowed(value: &'a str) -> Self {
         Self(Storage::Borrowed(value))
     }
+    #[allow(
+        clippy::expect_used,
+        reason = "inline bytes come only from validated strings or exact decimal tokens"
+    )]
     pub fn as_str(&self) -> &str {
         match &self.0 {
             Storage::Inline(bytes, len) => {
@@ -58,6 +63,10 @@ impl<'a> StringValue<'a> {
 
 /// Convert valid Rust text into a caller-owned UTF-16 buffer. No allocation.
 /// Short input uses Rust's local iterator; bulk conversion uses simdutf.
+#[allow(
+    unsafe_code,
+    reason = "the bulk converter takes raw pointers to the input and caller buffer"
+)]
 pub fn to_utf16(value: &str, output: &mut [u16]) -> Result<usize, Error> {
     if value.len() < 64 {
         // A UTF-8 byte per output unit is a conservative capacity bound. Count
@@ -90,6 +99,10 @@ pub fn to_utf16(value: &str, output: &mut [u16]) -> Result<usize, Error> {
 /// # Safety
 /// Input/output must be live, nonoverlapping allocations for the supplied
 /// extents; output is writable and u16-aligned. Neither pointer is retained.
+#[allow(
+    unsafe_code,
+    reason = "export the C ABI and call simdutf on caller-provided storage"
+)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn myna_utf8_to_utf16_v2(
     input: *const u8,
@@ -130,6 +143,10 @@ pub struct TextEntry {
     pub reserved: u32,
 }
 
+#[allow(
+    unsafe_code,
+    reason = "read the checked extent of a borrowed tape region"
+)]
 unsafe fn tape_text<'a>(
     view: &crate::RawView,
     node: &crate::Node,
@@ -183,6 +200,10 @@ unsafe fn tape_text<'a>(
 /// immutable allocations for this call. Nonempty pointers must be aligned for
 /// their types. Output and table must be writable for their supplied capacities
 /// and disjoint from one another and all input allocations. No pointers are retained.
+#[allow(
+    unsafe_code,
+    reason = "the C ABI reads a borrowed tape and writes caller-owned buffers"
+)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn myna_tape_text_v1(
     descriptor: *const crate::RawView,

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.validate;
 
+import static java.util.Objects.requireNonNull;
+
 import dev.elide.myna.model.Names;
 import dev.elide.myna.model.Persisted.*;
 import dev.elide.myna.model.PersistedLayout;
@@ -197,7 +199,7 @@ final class PersistedValidator {
     try {
       check.run();
     } catch (IllegalArgumentException e) {
-      String message = e.getMessage();
+      String message = java.util.Objects.toString(e.getMessage(), what);
       if (message.startsWith("line ")) throw e;
       if (!message.contains(name)) message = what + " " + name + ": " + message;
       int line = d.line(what + " " + name);
@@ -311,7 +313,9 @@ final class PersistedValidator {
             var names = new HashSet<String>();
             for (String name : u.elements()) {
               Element e = layout.element(name);
-              require(e != null, "union " + u.name() + ": unknown element " + name);
+              if (e == null)
+                throw new IllegalArgumentException(
+                    "union " + u.name() + ": unknown element " + name);
               require(names.add(name), "union " + u.name() + " lists " + name + " twice");
               require(e.tag() != null, "union " + u.name() + ": element " + name + " has no tag");
               String other = seen.putIfAbsent(e.tag(), name);
@@ -331,7 +335,7 @@ final class PersistedValidator {
     for (Node n : layout.nodes)
       for (Member m : n.members())
         if (m.kind() == MemberKind.ELEMENT_LIST) {
-          Element e = layout.element(m.target());
+          Element e = requireNonNull(layout.element(m.requireTarget()));
           at(
               d,
               "node " + n.name() + " member",
@@ -435,44 +439,53 @@ final class PersistedValidator {
       switch (m.kind()) {
         case FIELD -> {
           require(
-              FIELD_SCALARS.contains(m.scalar()),
-              at + ": unsupported field type " + m.scalar().text());
+              FIELD_SCALARS.contains(m.requireScalar()),
+              at + ": unsupported field type " + m.requireScalar().text());
           if (m.group() != null) {
             require(
-                m.scalar() != Scalar.BOOL && m.scalar() != Scalar.F32 && m.scalar() != Scalar.F64,
+                m.requireScalar() != Scalar.BOOL
+                    && m.requireScalar() != Scalar.F32
+                    && m.requireScalar() != Scalar.F64,
                 at + ": enum= and flags= need an integer field");
             if (m.group().kind() == GroupKind.ENUM) {
               EnumGroup e = layout.enumGroup(m.group().name());
-              require(e != null, at + ": unknown enum " + m.group().name());
+              if (e == null)
+                throw new IllegalArgumentException(at + ": unknown enum " + m.group().name());
               require(
-                  e.type() == m.scalar(),
+                  e.type() == m.requireScalar(),
                   at + ": enum " + e.name() + " is carried as " + e.type().text());
             } else {
               FlagSet fs = layout.flagSet(m.group().name());
-              require(fs != null, at + ": unknown flags " + m.group().name());
+              if (fs == null)
+                throw new IllegalArgumentException(at + ": unknown flags " + m.group().name());
               require(
-                  fs.type() == m.scalar(),
+                  fs.type() == m.requireScalar(),
                   at + ": flags " + fs.name() + " are carried as " + fs.type().text());
             }
           }
         }
         case REF, REFS ->
             require(
-                m.target().equals("any")
-                    || layout.node(m.target()) != null
-                    || layout.kind(m.target()) != null,
+                m.requireTarget().equals("any")
+                    || layout.node(m.requireTarget()) != null
+                    || layout.kind(m.requireTarget()) != null,
                 at
                     + ": node= names no node or kind of family "
                     + layout.family.name()
                     + ": "
-                    + m.target());
+                    + m.requireTarget());
         case SCALAR_LIST ->
             require(
-                LIST_SCALARS.contains(m.scalar()), at + ": list type must be an integer scalar");
+                LIST_SCALARS.contains(m.requireScalar()),
+                at + ": list type must be an integer scalar");
         case ELEMENT_LIST ->
-            require(layout.element(m.target()) != null, at + ": unknown element " + m.target());
+            require(
+                layout.element(m.requireTarget()) != null,
+                at + ": unknown element " + m.requireTarget());
         case UNION_LIST ->
-            require(layout.union(m.target()) != null, at + ": unknown union " + m.target());
+            require(
+                layout.union(m.requireTarget()) != null,
+                at + ": unknown union " + m.requireTarget());
         default -> {}
       }
       if (m.max() != null)

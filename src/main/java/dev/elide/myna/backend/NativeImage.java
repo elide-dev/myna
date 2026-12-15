@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.backend;
 
+import static java.util.Objects.requireNonNull;
+
 import dev.elide.myna.model.Names;
 import dev.elide.myna.model.Seam;
 import dev.elide.myna.model.Seam.*;
@@ -9,6 +11,7 @@ import dev.elide.myna.model.Seam.Module;
 import dev.elide.myna.serialize.Fingerprint;
 import dev.elide.myna.serialize.SeamJson;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 public final class NativeImage implements Backend {
   public String filename(Module module) {
@@ -734,7 +737,7 @@ public final class NativeImage implements Backend {
   }
 
   /** The {@code c_bitfields=true} flag set annotating a field, or null. */
-  private static FlagSet bitfields(Module m, Field f) {
+  private static @Nullable FlagSet bitfields(Module m, Field f) {
     if (f.group() == null || f.group().kind() != GroupKind.FLAGS) return null;
     return m.flagSets().stream()
         .filter(set -> set.name().equals(f.group().name()) && set.cBitfields())
@@ -757,7 +760,9 @@ public final class NativeImage implements Backend {
     for (FlagRange r : set.ranges()) {
       String type = carrier;
       if (r.enumName() != null)
-        type = Types.java(enumGroup(m, new GroupRef(GroupKind.ENUM, r.enumName())).type());
+        type =
+            Types.java(
+                requireNonNull(enumGroup(m, new GroupRef(GroupKind.ENUM, r.enumName()))).type());
       bitfieldAccessor(f, r.name(), type, out);
     }
   }
@@ -779,7 +784,7 @@ public final class NativeImage implements Backend {
         .append(" value);\n");
   }
 
-  private static EnumGroup enumGroup(Module m, GroupRef ref) {
+  private static @Nullable EnumGroup enumGroup(Module m, @Nullable GroupRef ref) {
     if (ref == null || ref.kind() != GroupKind.ENUM) return null;
     return m.enums().stream().filter(e -> e.name().equals(ref.name())).findFirst().orElseThrow();
   }
@@ -895,7 +900,7 @@ public final class NativeImage implements Backend {
     var ps = publicParameters(f);
     String args = String.join(", ", ps.stream().map(Parameter::name).toList());
     if (forms.contains("return")) {
-      EnumGroup e = enumGroup(m, f.returnsGroup());
+      EnumGroup e = requireNonNull(enumGroup(m, f.returnsGroup()));
       out.append("    /** {@code ")
           .append(f.name())
           .append("} as enum ")

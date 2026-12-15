@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.truffle;
 
+import static java.util.Objects.requireNonNull;
+
 import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.interop.InteropLibrary;
@@ -13,6 +15,7 @@ import com.oracle.truffle.api.library.ExportLibrary;
 import com.oracle.truffle.api.library.ExportMessage;
 import java.lang.ref.Cleaner;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A guest-visible owner of one unique native allocation declared with Myna's {@code resource}
@@ -52,12 +55,17 @@ public final class NativeResource implements TruffleObject {
     final AtomicInteger holds = new AtomicInteger();
 
     /** What must stay reachable while the allocation lives; dropped when it is freed. */
-    volatile Object kept;
+    volatile @Nullable Object kept;
 
     /** Borrows the create made this resource with and the native side keeps; ended once freed. */
-    volatile Borrow[] borrows;
+    volatile @Nullable Borrow @Nullable [] borrows;
 
-    State(long address, Destructor destructor, State[] parents, Object kept, Borrow[] borrows) {
+    State(
+        long address,
+        Destructor destructor,
+        State[] parents,
+        @Nullable Object kept,
+        @Nullable Borrow @Nullable [] borrows) {
       this.address = address;
       this.destructor = destructor;
       this.parents = parents;
@@ -122,8 +130,8 @@ public final class NativeResource implements TruffleObject {
       }
     }
 
-    static void end(Borrow[] borrows) {
-      if (borrows != null) for (Borrow borrow : borrows) if (borrow != null) borrow.end();
+    static void end(@Nullable Borrow @Nullable [] borrows) {
+      if (borrows != null) for (@Nullable Borrow borrow : borrows) if (borrow != null) borrow.end();
     }
 
     /**
@@ -148,7 +156,7 @@ public final class NativeResource implements TruffleObject {
       Object memory = kept;
       kept = null;
       if (memory instanceof NativeStruct struct) struct.free();
-      Borrow[] held = borrows;
+      @Nullable Borrow @Nullable [] held = borrows;
       borrows = null;
       try {
         end(held);
@@ -162,7 +170,7 @@ public final class NativeResource implements TruffleObject {
 
   private final String type;
   private final State state;
-  private final Thread requiredThread;
+  private final @Nullable Thread requiredThread;
 
   /**
    * @param type the resource's declared name, for diagnostics
@@ -171,7 +179,8 @@ public final class NativeResource implements TruffleObject {
    * @param requiredThread the only thread that may access or close a confined resource; null for a
    *     shared resource
    */
-  public NativeResource(String type, long address, Destructor destructor, Thread requiredThread) {
+  public NativeResource(
+      String type, long address, Destructor destructor, @Nullable Thread requiredThread) {
     this(type, address, destructor, requiredThread, null);
   }
 
@@ -182,7 +191,11 @@ public final class NativeResource implements TruffleObject {
    *     resource takes it over and gives it up when it is released
    */
   public NativeResource(
-      String type, long address, Destructor destructor, Thread requiredThread, Object hold) {
+      String type,
+      long address,
+      Destructor destructor,
+      @Nullable Thread requiredThread,
+      @Nullable Object hold) {
     this(type, address, destructor, requiredThread, hold, null);
   }
 
@@ -196,9 +209,9 @@ public final class NativeResource implements TruffleObject {
       String type,
       long address,
       Destructor destructor,
-      Thread requiredThread,
-      Object hold,
-      Object kept) {
+      @Nullable Thread requiredThread,
+      @Nullable Object hold,
+      @Nullable Object kept) {
     this(type, address, destructor, requiredThread, hold, kept, (Borrow[]) null);
   }
 
@@ -208,14 +221,16 @@ public final class NativeResource implements TruffleObject {
    * @param borrows the {@linkplain Borrow#keep() kept} borrows, which this resource ends exactly
    *     once, after its destroy has returned; null or absent elements are allowed
    */
+  // Unannotated callers can violate the destructor contract. End their borrows before rejecting it.
+  @SuppressWarnings("RedundantNullCheck")
   public NativeResource(
       String type,
       long address,
       Destructor destructor,
-      Thread requiredThread,
-      Object hold,
-      Object kept,
-      Borrow... borrows) {
+      @Nullable Thread requiredThread,
+      @Nullable Object hold,
+      @Nullable Object kept,
+      @Nullable Borrow @Nullable ... borrows) {
     if (address == 0 || destructor == null) {
       // Nothing was adopted, so nothing keeps the borrows: they end here.
       State.end(borrows);
@@ -235,7 +250,7 @@ public final class NativeResource implements TruffleObject {
    * @throws NativeCellException if one of the resources is already closed; nothing stays held
    */
   @TruffleBoundary
-  public static Object hold(Object... candidates) {
+  public static Object hold(@Nullable Object... candidates) {
     int count = 0;
     for (Object candidate : candidates) if (candidate instanceof NativeResource) count++;
     State[] held = new State[count];
@@ -261,7 +276,7 @@ public final class NativeResource implements TruffleObject {
    */
   @TruffleBoundary
   public static RuntimeException closeAfterFailure(
-      NativeResource created, RuntimeException failure) {
+      @Nullable NativeResource created, RuntimeException failure) {
     if (created != null)
       try {
         created.close();
@@ -281,7 +296,7 @@ public final class NativeResource implements TruffleObject {
     return type;
   }
 
-  public Thread requiredThread() {
+  public @Nullable Thread requiredThread() {
     return requiredThread;
   }
 
@@ -367,7 +382,7 @@ public final class NativeResource implements TruffleObject {
         null,
         type,
         " is confined to ",
-        requiredThread.getName(),
+        requireNonNull(requiredThread).getName(),
         "; accessed from ",
         Thread.currentThread().getName());
   }

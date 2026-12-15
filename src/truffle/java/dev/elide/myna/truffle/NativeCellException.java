@@ -5,6 +5,7 @@ package dev.elide.myna.truffle;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.exception.AbstractTruffleException;
 import com.oracle.truffle.api.nodes.Node;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A guest-visible error raised by a native cell: wrong arity, an argument that does not coerce to
@@ -16,11 +17,11 @@ public sealed class NativeCellException extends AbstractTruffleException
     permits NativeStatusException {
   private static final long serialVersionUID = 1L;
 
-  NativeCellException(String message, Node location) {
+  NativeCellException(String message, @Nullable Node location) {
     super(message, location);
   }
 
-  private NativeCellException(String message, Throwable cause, Node location) {
+  private NativeCellException(String message, @Nullable Throwable cause, @Nullable Node location) {
     super(message, cause, UNLIMITED_STACK_TRACE, location);
   }
 
@@ -38,14 +39,15 @@ public sealed class NativeCellException extends AbstractTruffleException
    * boundary and without leaving compiled code: a failed create is an ordinary outcome.
    */
   @TruffleBoundary
-  public static NativeStatusException status(String function, long status, Node location) {
+  public static NativeStatusException status(
+      String function, long status, @Nullable Node location) {
     return new NativeStatusException(
         function + " created no resource: status " + status, location, status);
   }
 
   /** A resource create reported success and wrote no resource. */
   @TruffleBoundary
-  public static NativeCellException noResource(String function, Node location) {
+  public static NativeCellException noResource(String function, @Nullable Node location) {
     return create(function + " reported success but wrote no resource", location);
   }
 
@@ -53,31 +55,37 @@ public sealed class NativeCellException extends AbstractTruffleException
    * Callers leave compiled code before reaching the boundary factories here, since a directive
    * inside a boundary is a no-op: see {@code Coercion.mismatch} and {@code NativeCell.checkArity}.
    */
-  public static NativeCellException create(String message, Node location) {
+  public static NativeCellException create(String message, @Nullable Node location) {
     return new NativeCellException(message, location);
   }
 
   /** Builds the message behind a boundary, so no string work reaches compiled code. */
   @TruffleBoundary
-  public static NativeCellException of(Node location, Object... parts) {
+  public static NativeCellException of(@Nullable Node location, @Nullable Object... parts) {
     return causedBy(location, null, parts);
   }
 
   @TruffleBoundary
-  static NativeCellException causedBy(Node location, Throwable cause, Object... parts) {
+  static NativeCellException causedBy(
+      @Nullable Node location, @Nullable Throwable cause, @Nullable Object... parts) {
     var message = new StringBuilder();
     for (Object part : parts) message.append(part);
     return new NativeCellException(message.toString(), cause, location);
   }
 
   @TruffleBoundary
-  public static NativeCellException arity(String function, int expected, int actual, Node node) {
+  public static NativeCellException arity(
+      String function, int expected, int actual, @Nullable Node node) {
     return create(function + " expects " + expected + " arguments, got " + actual, node);
   }
 
   @TruffleBoundary
   public static NativeCellException type(
-      String function, String parameter, String expected, Object actual, Node node) {
+      String function,
+      String parameter,
+      String expected,
+      @Nullable Object actual,
+      @Nullable Node node) {
     return type(function, parameter, expected, actual, node, null);
   }
 
@@ -86,9 +94,9 @@ public sealed class NativeCellException extends AbstractTruffleException
       String function,
       String parameter,
       String expected,
-      Object actual,
-      Node node,
-      Throwable cause) {
+      @Nullable Object actual,
+      @Nullable Node node,
+      @Nullable Throwable cause) {
     return new NativeCellException(
         function
             + ": parameter "
@@ -102,7 +110,7 @@ public sealed class NativeCellException extends AbstractTruffleException
   }
 
   /** Describes a value without invoking guest behavior. */
-  static String describe(Object value) {
+  static String describe(@Nullable Object value) {
     if (value == null) return "null";
     if (value instanceof Number || value instanceof Boolean || value instanceof Character)
       return value.getClass().getSimpleName() + " " + value;

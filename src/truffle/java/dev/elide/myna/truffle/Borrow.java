@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.truffle;
 
+import static java.util.Objects.requireNonNull;
+
 import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.interop.InteropLibrary;
@@ -16,6 +18,7 @@ import org.graalvm.nativeimage.PinnedObject;
 import org.graalvm.nativeimage.UnmanagedMemory;
 import org.graalvm.word.PointerBase;
 import org.graalvm.word.WordFactory;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Native bytes lent to one call: the address and byte length a cell passes, plus whatever must be
@@ -99,13 +102,13 @@ public final class Borrow {
    * A {@code PinnedObject}, the thread's {@link Scratch}, the {@link Copy} of a large copy or of a
    * held borrow, or the native memory a call or held borrow lends in place.
    */
-  private Object owner;
+  private @Nullable Object owner;
 
   /** The array a writable copy is written back to on release; {@code null} for read-only copies. */
-  private byte[] array;
+  private byte @Nullable [] array;
 
   /** The interop buffer a writable copy came from, written back after {@link #array}. */
-  private Object interopSource;
+  private @Nullable Object interopSource;
 
   /** Where a scratch copy starts in its thread's block. */
   private int offset;
@@ -318,7 +321,8 @@ public final class Borrow {
    * Copies into the current thread's scratch stack when the copy fits, otherwise into an arena of
    * its own. The copy is pushed only once it is complete, so a failure leaves the stack unchanged.
    */
-  private void lendCopy(byte[] bytes, Object source, boolean writable, boolean nulTerminated) {
+  private void lendCopy(
+      byte[] bytes, @Nullable Object source, boolean writable, boolean nulTerminated) {
     long size = (long) bytes.length + (nulTerminated ? 1 : 0);
     Scratch scratch = size <= Scratch.LARGEST ? Scratch.push(bytes, nulTerminated) : null;
     if (scratch != null) {
@@ -346,7 +350,7 @@ public final class Borrow {
    * are 16-byte aligned, so only a stricter fact takes an arena of its own.
    */
   private void lendAlignedCopy(
-      byte[] bytes, Object source, boolean writable, boolean nulTerminated, long align) {
+      byte[] bytes, @Nullable Object source, boolean writable, boolean nulTerminated, long align) {
     Copy copy = Copy.of(bytes, nulTerminated, align);
     own(COPIED, copy, copy.address, bytes.length);
     if (writable) {
@@ -361,7 +365,7 @@ public final class Borrow {
    * apart from the scratch stack, which pops with the batch. The borrow is released as far as
    * {@link #release()} is concerned. A batch lends read-only elements, which have no copy-back.
    */
-  Object handOver() {
+  @Nullable Object handOver() {
     assert array == null : "a batch element has no copy-back";
     released = true;
     return kind == PINNED || kind == COPIED ? owner : null;
@@ -396,7 +400,7 @@ public final class Borrow {
   void end() {
     Object owner = this.owner;
     this.owner = null;
-    if (kind == COPIED) Copy.release((Copy) owner, null, null);
+    if (kind == COPIED) Copy.release((Copy) requireNonNull(owner), null, null);
   }
 
   /**
@@ -412,7 +416,7 @@ public final class Borrow {
     if (released) return;
     int kind = this.kind;
     if (kind == SCRATCH) {
-      Scratch scratch = (Scratch) owner;
+      Scratch scratch = (Scratch) requireNonNull(owner);
       scratch.check(offset, offset + Scratch.reservation(length + (terminated ? 1 : 0)));
       released = true;
       if (array != null) Scratch.writeBackAndPop(scratch, offset, array, interopSource);
@@ -421,15 +425,16 @@ public final class Borrow {
     }
     released = true;
     try {
-      if (kind == PINNED) Pins.unpin(owner);
-      else if (kind == COPIED) Copy.release((Copy) owner, array, interopSource);
+      if (kind == PINNED) Pins.unpin(requireNonNull(owner));
+      else if (kind == COPIED) Copy.release((Copy) requireNonNull(owner), array, interopSource);
     } finally {
       java.lang.ref.Reference.reachabilityFence(owner);
     }
   }
 
   /** Copies the native bytes back into the borrowed array, then into its interop source. */
-  private static void writeBack(MemorySegment copy, long offset, byte[] array, Object source) {
+  private static void writeBack(
+      MemorySegment copy, long offset, byte[] array, @Nullable Object source) {
     MemorySegment.copy(copy, ValueLayout.JAVA_BYTE, offset, array, 0, array.length);
     if (source != null) writeBackInterop(array, source);
   }
@@ -440,7 +445,7 @@ public final class Borrow {
    * be written back: that is a guest error, reported after every surviving byte has been written,
    * not an internal one.
    */
-  private static void writeBackInterop(byte[] array, Object source) {
+  private static void writeBackInterop(byte[] array, @Nullable Object source) {
     if (source instanceof NativeBytes bytes) {
       writeBackNative(array, bytes);
       return;
@@ -495,7 +500,7 @@ public final class Borrow {
    */
   static final class Copy {
     /** The arena, or {@code null} for a held copy {@code malloc}ed in a Native Image. */
-    final Arena arena;
+    final @Nullable Arena arena;
 
     final MemorySegment segment;
     final long address;
@@ -509,7 +514,7 @@ public final class Borrow {
       this(arena, segment, segment.address());
     }
 
-    private Copy(Arena arena, MemorySegment segment, long raw) {
+    private Copy(@Nullable Arena arena, MemorySegment segment, long raw) {
       this.arena = arena;
       this.segment = segment;
       this.address = segment.address();
@@ -533,6 +538,7 @@ public final class Borrow {
 
     /** Room for a batch's arrays that the scratch stack cannot take. */
     @TruffleBoundary
+    @SuppressWarnings("MustBeClosedChecker") // Copy.release closes the arena after the batch.
     static Copy region(long size) {
       return allocate(Arena.ofConfined(), size, Scratch.ALIGNMENT);
     }
@@ -551,6 +557,7 @@ public final class Borrow {
     }
 
     @TruffleBoundary
+    @SuppressWarnings("MustBeClosedChecker") // Copy.release closes the arena after write-back.
     static Copy of(byte[] bytes, boolean nulTerminated, long align) {
       long size = Math.max(bytes.length + (nulTerminated ? 1L : 0L), 1);
       Copy copy = allocate(Arena.ofConfined(), size, alignment(align));
@@ -577,6 +584,8 @@ public final class Borrow {
      * guest's later writes to the array would reach the native side.
      */
     @TruffleBoundary
+    @SuppressWarnings(
+        "MustBeClosedChecker") // Copy.release closes the arena after resource destruction.
     static Copy held(byte[] bytes, long align) {
       long size = bytes.length;
       long alignment = alignment(align);
@@ -598,7 +607,7 @@ public final class Borrow {
     }
 
     @TruffleBoundary
-    static void release(Copy copy, byte[] array, Object source) {
+    static void release(Copy copy, byte @Nullable [] array, @Nullable Object source) {
       try {
         if (array != null) writeBack(copy.segment, 0, array, source);
       } finally {
@@ -643,6 +652,9 @@ public final class Borrow {
    * address, is created at build time or reaches the image heap.
    */
   private static final class Scratches {
+    // The LIFO allocator belongs to the host thread, independent of guest context.
+    // Nested calls reserve disjoint regions and release them in reverse order.
+    @SuppressWarnings("TruffleStaticContextState")
     static final ThreadLocal<Scratch> CURRENT = ThreadLocal.withInitial(Scratch::new);
   }
 
@@ -679,7 +691,7 @@ public final class Borrow {
     static final long ALIGNMENT = 16;
 
     private final Thread thread = Thread.currentThread();
-    MemorySegment block;
+    @Nullable MemorySegment block;
     private long wanted = INITIAL;
 
     /** The address of {@link #block}, read by compiled code after a push. */
@@ -711,7 +723,7 @@ public final class Borrow {
     }
 
     /** The block to copy {@code size} bytes into at {@link #top}, or {@code null} if it is full. */
-    MemorySegment reserve(long size) {
+    @Nullable MemorySegment reserve(long size) {
       long end = top + reservation(size);
       wanted = Math.max(wanted, end);
       if (top == 0 && (block == null || block.byteSize() < wanted)) {
@@ -722,7 +734,7 @@ public final class Borrow {
           base = block.address();
         }
       }
-      return end <= block.byteSize() ? block : null;
+      return end <= requireNonNull(block).byteSize() ? block : null;
     }
 
     /** The current thread's stack. */
@@ -738,7 +750,7 @@ public final class Borrow {
      * they were.
      */
     @TruffleBoundary
-    static Scratch region(long size) {
+    static @Nullable Scratch region(long size) {
       if (size > LARGEST) return null;
       Scratch scratch = Scratches.CURRENT.get();
       if (scratch.reserve(size) == null) return null;
@@ -753,7 +765,7 @@ public final class Borrow {
      * throws, pushing nothing, when the segment is closed or confined to another thread.
      */
     @TruffleBoundary
-    static Scratch pushSegment(MemorySegment segment) {
+    static @Nullable Scratch pushSegment(MemorySegment segment) {
       long size = segment.byteSize();
       if (size > LARGEST) return null;
       Scratch scratch = Scratches.CURRENT.get();
@@ -770,7 +782,7 @@ public final class Borrow {
      * result is an existing object, so the caller's borrow stays out of this call.
      */
     @TruffleBoundary
-    static Scratch push(byte[] bytes, boolean nulTerminated) {
+    static @Nullable Scratch push(byte[] bytes, boolean nulTerminated) {
       Scratch scratch = Scratches.CURRENT.get();
       long size = (long) bytes.length + (nulTerminated ? 1 : 0);
       MemorySegment block = scratch.reserve(size);
@@ -788,7 +800,7 @@ public final class Borrow {
      * too long or does not fit. Nothing is pushed in that case.
      */
     @TruffleBoundary
-    static Scratch pushText(String text) {
+    static @Nullable Scratch pushText(String text) {
       int length = text.length();
       if (length >= LARGEST) return null;
       Scratch scratch = Scratches.CURRENT.get();
@@ -838,7 +850,7 @@ public final class Borrow {
      * string knew about itself; a string made from a Java string does not know until asked.
      */
     @TruffleBoundary
-    static Scratch pushUnits(byte[] units, int offset, int length, int form) {
+    static @Nullable Scratch pushUnits(byte[] units, int offset, int length, int form) {
       Scratch scratch = Scratches.CURRENT.get();
       if (form == UTF_16) return scratch.encode(units, offset, length >> 1, UTF_16);
       MemorySegment block = length < LARGEST ? scratch.reserve(length + 1L) : null;
@@ -888,7 +900,7 @@ public final class Borrow {
      * length. Returns {@code null}, pushing nothing, when the worst case exceeds {@link #LARGEST}
      * or does not fit beside outstanding copies.
      */
-    private Scratch encode(Object source, int offset, int count, int form) {
+    private @Nullable Scratch encode(@Nullable Object source, int offset, int count, int form) {
       long worst = (form == LATIN_1 ? 2L : 3L) * count + 1;
       MemorySegment block = worst <= LARGEST ? reserve(worst) : null;
       if (block == null) return null;
@@ -900,13 +912,13 @@ public final class Borrow {
         int chunk = Math.min(count - done, SHORT_TEXT);
         int from = offset + done;
         switch (form) {
-          case STRING -> ((String) source).getChars(from, from + chunk, chars, 0);
+          case STRING -> ((String) requireNonNull(source)).getChars(from, from + chunk, chars, 0);
           case LATIN_1 -> {
-            byte[] bytes = (byte[]) source;
+            byte[] bytes = (byte[]) requireNonNull(source);
             for (int i = 0; i < chunk; i++) chars[i] = (char) (bytes[from + i] & 0xff);
           }
           case UTF_16 -> {
-            byte[] bytes = (byte[]) source;
+            byte[] bytes = (byte[]) requireNonNull(source);
             from = offset + 2 * done;
             for (int i = 0; i < chunk; i++, from += 2)
               chars[i] = (char) ((bytes[from] & 0xff) | (bytes[from + 1] << 8));
@@ -948,9 +960,9 @@ public final class Borrow {
 
     /** Writes the copy at {@code start} back, then pops it whether or not that succeeded. */
     @TruffleBoundary
-    static void writeBackAndPop(Scratch scratch, int start, byte[] array, Object source) {
+    static void writeBackAndPop(Scratch scratch, int start, byte[] array, @Nullable Object source) {
       try {
-        writeBack(scratch.block, start, array, source);
+        writeBack(requireNonNull(scratch.block), start, array, source);
       } finally {
         scratch.top = start;
       }

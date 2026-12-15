@@ -15,6 +15,7 @@ import tempfile
 import unittest
 import unittest.mock
 import tomllib
+import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +25,17 @@ spec.loader.exec_module(native_image)
 
 
 class BuildPolicyTest(unittest.TestCase):
+    def test_jspecify_compile_only_matches_analyzer(self):
+        pin = json.loads((ROOT / "tools/trufflecheck.json").read_text())["analyzers"]["jspecify"]
+        version = Path(pin["url"]).parent.name
+        compile_only = (ROOT / "elide.pkl").read_text().split("compileOnly {", 1)[1].split("}", 1)[0]
+        self.assertIn(f'"org.jspecify:jspecify:{version}"', compile_only)
+        pom = ET.parse(ROOT / "pom.xml")
+        dep = pom.find("./{*}dependencies/{*}dependency[{*}groupId='org.jspecify'][{*}artifactId='jspecify']")
+        self.assertIsNotNone(dep)
+        self.assertEqual(version, dep.findtext("{*}version"))
+        self.assertEqual("provided", dep.findtext("{*}scope"))
+
     def test_release_preparation_retries_existing_pr(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
         job = workflow.split("  prepare-release-pr:", 1)[1].split("  artifacts:", 1)[0]

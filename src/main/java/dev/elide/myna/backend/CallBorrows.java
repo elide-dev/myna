@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.backend;
 
+import static java.util.Objects.requireNonNull;
+
 import dev.elide.myna.model.Seam.*;
 import dev.elide.myna.model.Seam.Module;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The call borrows of one function: which parameters are byte buffers and which carry their
@@ -46,20 +49,20 @@ record CallBorrows(Function function, List<BufferBorrow> borrows) {
   }
 
   /** The borrow whose buffer is {@code p}, or null. */
-  BufferBorrow buffer(Parameter p) {
+  @Nullable BufferBorrow buffer(Parameter p) {
     for (BufferBorrow b : borrows) if (b.parameter().equals(p.name())) return b;
     return null;
   }
 
   /** The borrow whose length is {@code p}, or null. */
-  BufferBorrow length(Parameter p) {
+  @Nullable BufferBorrow length(Parameter p) {
     for (BufferBorrow b : borrows) if (b.length().equals(p.name())) return b;
     return null;
   }
 
   /** The batch whose count is {@code p}, or null. */
-  BufferBorrow count(Parameter p) {
-    for (BufferBorrow b : borrows) if (b.batch() && b.count().equals(p.name())) return b;
+  @Nullable BufferBorrow count(Parameter p) {
+    for (BufferBorrow b : borrows) if (b.batch() && p.name().equals(b.count())) return b;
     return null;
   }
 
@@ -80,7 +83,7 @@ record CallBorrows(Function function, List<BufferBorrow> borrows) {
 
   /** The scalar type of a batch's count. */
   Scalar countType(BufferBorrow b) {
-    return (Scalar) parameter(b.count()).type();
+    return (Scalar) parameter(requireNonNull(b.count())).type();
   }
 
   /** The largest value a 32-bit integer type carries, as a Java {@code long} literal. */
