@@ -118,7 +118,13 @@ public final class Dsl {
             require(
                 threading.equals("confined") || threading.equals("shared"),
                 "threading must be confined or shared");
-            String create = takeRequired(opts, "create");
+            var creates = new ArrayList<String>();
+            var createHandles = new TreeMap<String, String>();
+            for (String entry : takeRequired(opts, "create").split(",", -1)) {
+              String[] parts = entry.split(":", 2);
+              creates.add(parts[0]);
+              if (parts.length == 2) createHandles.put(parts[0], parts[1]);
+            }
             String destroy = takeRequired(opts, "destroy");
             String handle = take(opts, "handle", null);
             var success = new ArrayList<Long>();
@@ -135,12 +141,13 @@ public final class Dsl {
                 new Resource(
                     words[1],
                     // Several constructors are a comma-separated list, each an import's name.
-                    List.of(create.split(",", -1)),
+                    creates,
                     destroy,
                     threading.equals("shared"),
                     handle,
                     success,
-                    take(opts, "reuse", null)));
+                    take(opts, "reuse", null),
+                    createHandles));
             empty(opts);
           }
           case "borrow" -> {

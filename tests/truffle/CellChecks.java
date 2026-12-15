@@ -1034,7 +1034,7 @@ public final class CellChecks {
       // again makes a second, independent resource instead of a second owner of the first.
       view.fill((byte) 0x5a);
       check(call(cells, "viewSum", owned).equals(6L), "the resource is out of the guest's reach");
-      Object again = call(cells, "viewInit", new HeapBytes(new byte[] {7}, false), memory);
+      Object again = call(cells, "viewSingle", 7, memory);
       check(call(cells, "viewSum", again).equals(7L) && call(cells, "viewSum", owned).equals(6L), "independent resources");
       check(call(cells, "counterLive").equals(2L), "two live views");
       rejects(cells, "viewReuse", NativePointer.of(view.address()), 8L);

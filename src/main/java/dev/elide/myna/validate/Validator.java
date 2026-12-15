@@ -671,7 +671,7 @@ public final class Validator {
                 .noneMatch(r ->
                     r.destroy().equals(f.name())
                         || ((r.createdBy(f.name()) || f.name().equals(r.reuse()))
-                            && p.name().equals(r.handleParameter()))),
+                            && p.name().equals(r.handleParameter(f.name())))),
         "truffle_owner requires a borrowed pointer outside buffer and lifecycle handles");
     if (owner.enabled()) {
       require(

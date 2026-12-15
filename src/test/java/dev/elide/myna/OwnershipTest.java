@@ -24,6 +24,33 @@ class OwnershipTest {
   }
 
   @Test
+  void inPlaceConstructorsMayOverrideTheOutputParameter() throws Exception {
+    String source = Files.readString(Path.of("tests/truffle/cells.seam"));
+    String override = "viewSingle:output";
+    var outputs = Generator.generate(Dsl.parse(source), true);
+    assertTrue(outputs.get("seam.json").contains("\"createHandles\":{\"viewSingle\":\"output\"}"));
+    String shared =
+        source
+            .replace(override, "viewSingle")
+            .replace("param view type=u8", "param input type=u8")
+            .replace("param output type=ptr<View>", "param view type=ptr<View>");
+    assertFalse(
+        Generator.generate(Dsl.parse(shared), true).get("seam.json").contains("createHandles"));
+    for (String invalid :
+        List.of(
+            source.replace(override, "viewSingle"),
+            source.replace(override, "viewSingle:"),
+            source.replace(override, "viewSingle:missing"),
+            source.replace(override, "viewSingle:output:data"),
+            source.replace(override, "viewSingle:output,viewSingle:view"),
+            source.replace("create=counterCreate ", "create=counterCreate:output "),
+            source.replace("create=layoutCompile ", "create=layoutCompile:result "))) {
+      assertThrows(
+          IllegalArgumentException.class, () -> Generator.generate(Dsl.parse(invalid), true));
+    }
+  }
+
+  @Test
   void reuseRequiresAnExclusiveInPlaceStatusContract() throws Exception {
     String source = Files.readString(Path.of("tests/truffle/cells.seam"));
     assertTrue(SeamJson.canonical(Dsl.parse(source)).contains("\"reuse\":\"viewReuse\""));

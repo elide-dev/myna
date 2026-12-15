@@ -86,6 +86,11 @@ final class OwnershipValidator {
       // A resource written through a ptr<ptr<R>> out-parameter may be either.
       boolean outPointer = m.outPointer(r);
       boolean inPlace = r.handle() != null && r.handleField() == null && !outPointer;
+      require(
+          r.createHandles().isEmpty()
+              || (inPlace && r.creates().containsAll(r.createHandles().keySet())),
+          "per-constructor handles require named constructors of an in-place resource: "
+              + r.name());
       if (outPointer)
         require(
             m.opaqueTypes().contains(r.name())
@@ -532,7 +537,7 @@ final class OwnershipValidator {
             + create.name()
             + " needs one: "
             + form);
-    String parameter = r.handleParameter();
+    String parameter = r.handleParameter(create.name());
     String field = r.handleField();
     require(
         !parameter.isEmpty() && (field == null || (!field.isEmpty() && !field.contains("."))),

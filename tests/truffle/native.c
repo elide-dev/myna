@@ -210,6 +210,7 @@ int32_t cells_view_init(const uint8_t *data, uint64_t length, View *view) {
   live++;
   return 0;
 }
+int32_t cells_view_single(uint8_t view, View *output) { return cells_view_init(&view, 1, output); }
 void cells_view_release(View *view) { free(view->scratch); view->scratch = NULL; live--; }
 int32_t cells_view_reuse(View *view, int64_t sum) {
   if (sum < 0) {

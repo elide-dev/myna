@@ -26,10 +26,10 @@ opaque Parsed
 resource Parsed representation=native threading=shared create=parse,analyze destroy=release
 ```
 
-Each constructor is validated and projected exactly as a single create is: it returns the resource
-pointer (or, with `handle=`, reports a status and writes it through the named parameter, which every
-constructor must then have), it is a returning `no_failure` native import with approved `nounwind`,
-and it takes scalars and pointers only. A function constructs at most one resource and is never
+Each constructor is a returning `no_failure` native import with approved `nounwind`.
+It takes only scalars and pointers. It returns the resource pointer or, with `handle=`,
+reports a status and writes the resource through the designated parameter.
+A function constructs at most one resource and is never
 also a destroy. The ownership APIs name each constructor's wrapper after its import:
 `Parsed::parse(..)` and `Parsed::analyze(..)` in Rust, `Parsed.parse(factory, ..)` and
 `Parsed.analyze(factory, ..)` in Java; such an import cannot be named after a member every owner
@@ -37,6 +37,19 @@ already has (`adoptUnsafe`, `DESTRUCTOR`, `from_raw`, `into_raw`, `borrow`, `poi
 A resource with exactly one constructor keeps the name `create` and generates what it always has,
 and `seam.json` keeps its string form; several constructors are a list there, and therefore in the
 fingerprint. Each constructor's Truffle cell returns an owner, as a single create's does.
+
+For an in-place struct, a constructor may name a different output parameter.
+For example, the following declaration lets `decode` write through `result` and
+`copyResult` read from `result` while initializing `output`.
+
+```text
+resource Result representation=native threading=confined create=decode,copyResult:output destroy=release handle=result success=0
+```
+
+Each output must be a non-null writable `ptr<Result>`. The constructors share
+the success codes and destructor. A `reuse` function still uses `handle=result`.
+The descriptor records overrides in `createHandles` and omits the key when there
+are none. Field handles and pointer-to-pointer slots retain one shared name.
 
 ### Constructors with call-scoped buffers
 

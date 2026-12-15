@@ -450,7 +450,7 @@ public final class TruffleCells implements Backend {
         String field = "coerce_" + p.name();
         String argument = "arguments[" + index++ + "]";
         guest.put(p.name(), argument);
-        if (cell.creates() != null && p.name().equals(cell.creates().handleParameter())) {
+        if (cell.creates() != null && p.name().equals(cell.creates().handleParameter(f.name()))) {
           // The create writes through this parameter into a struct the runtime owns; the guest's
           // buffer is checked when that struct is allocated and receives a copy afterwards.
           arguments.add(address(ffm, imports, "out.address()"));
@@ -959,7 +959,7 @@ public final class TruffleCells implements Backend {
         // The very expression the parameter was coerced from, never a recomputed position.
         // A held buffer is kept by its borrow, not by holding a resource open.
         if (p.type() instanceof Pointer
-            && !p.name().equals(cell.creates().handleParameter())
+            && !p.name().equals(cell.creates().handleParameter(f.name()))
             && !cell.isHeld(p)
             && !(dropped != null && dropped.enabled() && dropped.approved()))
           retained.add(guest.get(p.name()));
@@ -984,7 +984,7 @@ public final class TruffleCells implements Backend {
         imports.add(RUNTIME + "NativeCellException");
         Parameter parameter =
             f.parameters().stream()
-                .filter(p -> p.name().equals(cell.creates().handleParameter()))
+                .filter(p -> p.name().equals(cell.creates().handleParameter(f.name())))
                 .findFirst()
                 .orElseThrow();
         // A ptr<ptr<R>> out-parameter is a one-word struct with the handle at offset 0.
