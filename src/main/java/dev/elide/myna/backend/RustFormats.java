@@ -169,7 +169,7 @@ public final class RustFormats {
 
   // ---------------------------------------------------------------- views
 
-  private static String viewType(PersistedLayout l, String target) {
+  private static String viewType(String target) {
     return (target.equals("any") ? "AnyNode" : target) + "<'a>";
   }
 
@@ -228,7 +228,7 @@ public final class RustFormats {
               .append(")\n        }\n");
         }
         case REF -> {
-          String type = viewType(l, m.target());
+          String type = viewType(m.target());
           if (m.optional())
             out.append("        pub fn ")
                 .append(name)
@@ -317,7 +317,7 @@ public final class RustFormats {
                 .append(count)
                 .append("]\n        }\n");
         case REFS -> {
-          String type = viewType(l, m.target());
+          String type = viewType(m.target());
           out.append("        pub fn ")
               .append(nm)
               .append("_count(&self) -> usize {\n            ")
@@ -625,7 +625,7 @@ public final class RustFormats {
 
   // ---------------------------------------------------------------- writer
 
-  private static String idType(PersistedLayout l, String target) {
+  private static String idType(String target) {
     if (target.equals("any")) return "AnyId";
     return target + "Id";
   }
@@ -644,11 +644,11 @@ public final class RustFormats {
     return true;
   }
 
-  private static String writeType(PersistedLayout l, Member m) {
+  private static String writeType(Member m) {
     return switch (m.kind()) {
       case FIELD -> rustScalar(m.scalar());
       case STRING -> "StrId";
-      default -> m.optional() ? "Option<" + idType(l, m.target()) + ">" : idType(l, m.target());
+      default -> m.optional() ? "Option<" + idType(m.target()) + ">" : idType(m.target());
     };
   }
 
@@ -790,7 +790,7 @@ public final class RustFormats {
         out.append("            pub ")
             .append(m.name())
             .append(": ")
-            .append(writeType(l, m))
+            .append(writeType(m))
             .append(",\n");
       out.append("        }\n");
     }
@@ -808,7 +808,7 @@ public final class RustFormats {
         if (!e.members().isEmpty()) {
           out.append(" {");
           var fields = new ArrayList<String>();
-          for (Member m : e.members()) fields.add(" " + m.name() + ": " + writeType(l, m));
+          for (Member m : e.members()) fields.add(" " + m.name() + ": " + writeType(m));
           out.append(String.join(",", fields)).append(" }");
         }
         out.append(",\n");
@@ -839,14 +839,14 @@ public final class RustFormats {
     for (Member m : n.members()) {
       String type =
           switch (m.kind()) {
-            case FIELD, STRING -> writeType(l, m);
+            case FIELD, STRING -> writeType(m);
             case REF -> {
-              String id = idType(l, m.target());
+              String id = idType(m.target());
               String inner = l.node(m.target()) != null ? id : "impl Into<" + id + ">";
               yield m.optional() ? "Option<" + id + ">" : inner;
             }
             case BYTES -> "&[u8]";
-            case REFS -> "impl IntoIterator<Item = " + idType(l, m.target()) + ">";
+            case REFS -> "impl IntoIterator<Item = " + idType(m.target()) + ">";
             case SCALAR_LIST ->
                 "impl IntoIterator<Item = impl core::borrow::Borrow<"
                     + rustScalar(m.scalar())
@@ -901,7 +901,7 @@ public final class RustFormats {
                 .append("let ")
                 .append(m.name())
                 .append(": ")
-                .append(idType(l, m.target()))
+                .append(idType(m.target()))
                 .append(" = ")
                 .append(m.name())
                 .append(".into();\n");

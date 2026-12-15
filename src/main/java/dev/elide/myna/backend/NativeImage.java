@@ -927,12 +927,10 @@ public final class NativeImage implements Backend {
               String.join(
                   ", ",
                   ps.stream()
-                      .map(p ->
-                          (enumGroup(m, p.group()) instanceof EnumGroup e
-                                  ? e.name()
-                                  : carrier(m, p))
-                              + " "
-                              + p.name())
+                      .map(p -> {
+                        EnumGroup group = enumGroup(m, p.group());
+                        return (group == null ? carrier(m, p) : group.name()) + " " + p.name();
+                      })
                       .toList()))
           .append(") {\n        ")
           .append(f.returns() == Scalar.VOID ? "" : "return ")

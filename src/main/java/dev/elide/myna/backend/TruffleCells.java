@@ -1558,11 +1558,6 @@ public final class TruffleCells implements Backend {
     return type instanceof Scalar s ? Types.java(s) : "long";
   }
 
-  private static String boundaryReturn(Type returns) {
-    if (returns instanceof Pointer || returns instanceof FunctionPointer) return "long";
-    return Types.java(returns);
-  }
-
   private static String address(boolean ffm, Set<String> imports, String expression) {
     if (ffm) {
       imports.add("java.lang.foreign.MemorySegment");

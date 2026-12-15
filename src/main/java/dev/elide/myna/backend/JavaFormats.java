@@ -100,7 +100,7 @@ public final class JavaFormats {
     out.append(CORE.replace("$CLASS", cls));
     tables(out, l);
     for (Node n : l.nodes) nodeAccessors(out, l, n);
-    for (Element e : l.elements) elementAccessors(out, l, e);
+    for (Element e : l.elements) elementAccessors(out, e);
     for (Union u : l.unions) {
       int id = l.unions.indexOf(u);
       out.append("\n  /** The tag of the {@code ")
@@ -154,6 +154,20 @@ public final class JavaFormats {
     out.append("  };\n");
   }
 
+  // Match the generated reader's K_* constants independently of enum declaration order.
+  private static int memberTag(MemberKind kind) {
+    return switch (kind) {
+      case FIELD -> 0;
+      case BYTES -> 1;
+      case STRING -> 2;
+      case REF -> 3;
+      case REFS -> 4;
+      case SCALAR_LIST -> 5;
+      case ELEMENT_LIST -> 6;
+      case UNION_LIST -> 7;
+    };
+  }
+
   private String members(PersistedLayout l, List<Member> members) {
     var parts = new ArrayList<String>();
     for (Member m : members) {
@@ -183,7 +197,7 @@ public final class JavaFormats {
       }
       parts.add(
           "new M("
-              + m.kind().ordinal()
+              + memberTag(m.kind())
               + ", "
               + PersistedLayout.width(m)
               + ", "
@@ -385,7 +399,7 @@ public final class JavaFormats {
     }
   }
 
-  private void elementAccessors(StringBuilder out, PersistedLayout l, Element e) {
+  private void elementAccessors(StringBuilder out, Element e) {
     String params = "byte[] b, int base, int at";
     fixedAccessors(
         out,
@@ -532,7 +546,7 @@ public final class JavaFormats {
 
   // ---------------------------------------------------------------- writer
 
-  private static String paramType(PersistedLayout l, Member m) {
+  private static String paramType(Member m) {
     return switch (m.kind()) {
       case FIELD -> javaScalar(m.scalar());
       case STRING, REF -> "int";
@@ -648,7 +662,7 @@ public final class JavaFormats {
           .append("} element. */\n  public record ")
           .append(e.name())
           .append("(")
-          .append(recordComponents(l, e))
+          .append(recordComponents(e))
           .append(") {}\n\n");
     }
     for (Union u : l.unions) {
@@ -664,7 +678,7 @@ public final class JavaFormats {
         out.append("    record ")
             .append(e.name())
             .append("(")
-            .append(recordComponents(l, e))
+            .append(recordComponents(e))
             .append(") implements ")
             .append(u.name())
             .append(" {}\n");
@@ -672,8 +686,8 @@ public final class JavaFormats {
     }
     // target sets used by references
     var keys = new TreeSet<String>();
-    for (Node n : l.nodes) collectTargets(l, n.members(), keys);
-    for (Element e : l.elements) collectTargets(l, e.members(), keys);
+    for (Node n : l.nodes) collectTargets(n.members(), keys);
+    for (Element e : l.elements) collectTargets(e.members(), keys);
     for (String target : keys)
       out.append("  private static final int[] TARGETS_")
           .append(targetKey(target))
@@ -701,20 +715,20 @@ public final class JavaFormats {
     return out.toString();
   }
 
-  private static void collectTargets(PersistedLayout l, List<Member> members, Set<String> keys) {
+  private static void collectTargets(List<Member> members, Set<String> keys) {
     for (Member m : members)
       if (m.kind() == MemberKind.REF || m.kind() == MemberKind.REFS) keys.add(m.target());
   }
 
-  private static String recordComponents(PersistedLayout l, Element e) {
+  private static String recordComponents(Element e) {
     var parts = new ArrayList<String>();
-    for (Member m : e.members()) parts.add(paramType(l, m) + " " + javaName(m.name()));
+    for (Member m : e.members()) parts.add(paramType(m) + " " + javaName(m.name()));
     return String.join(", ", parts);
   }
 
   private void writerNode(StringBuilder out, PersistedLayout l, Node n) {
     var params = new ArrayList<String>();
-    for (Member m : n.members()) params.add(paramType(l, m) + " " + javaName(m.name()));
+    for (Member m : n.members()) params.add(paramType(m) + " " + javaName(m.name()));
     String method = PersistedLayout.javaWriterMethod(n.name());
     out.append("\n  /** Adds a {@code ")
         .append(n.name())

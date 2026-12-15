@@ -276,8 +276,9 @@ final class OwnershipValidator {
     var batched = new HashMap<String, BufferBorrow>();
     for (BufferBorrow b : m.borrows())
       if (b.batch())
-        for (String name : List.of(b.parameter(), b.length(), b.count()))
-          if (batched.putIfAbsent(b.function() + " " + name, b) instanceof BufferBorrow other)
+        for (String name : List.of(b.parameter(), b.length(), b.count())) {
+          BufferBorrow other = batched.putIfAbsent(b.function() + " " + name, b);
+          if (other != null)
             throw new IllegalArgumentException(
                 "a batch borrow's sources, lengths and count belong to it alone: "
                     + b.function()
@@ -291,6 +292,7 @@ final class OwnershipValidator {
                     + b.function()
                     + " "
                     + b.parameter());
+        }
     for (BufferBorrow b : m.borrows())
       if (!b.batch())
         for (String name : List.of(b.parameter(), b.length()))

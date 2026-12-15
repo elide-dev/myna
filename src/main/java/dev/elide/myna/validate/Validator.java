@@ -194,7 +194,8 @@ public final class Validator {
               new BigInteger(signature.ffmSentinel()),
               Seam.targetAbi(module.targetTriple()))) throw new NumberFormatException();
         } catch (NumberFormatException invalid) {
-          throw new IllegalArgumentException("FFM callback sentinel is outside its carrier range");
+          throw new IllegalArgumentException(
+              "FFM callback sentinel is outside its carrier range", invalid);
         }
       }
       require(types.add(signature.name()), "duplicate type: " + signature.name());
@@ -376,7 +377,6 @@ public final class Validator {
       if (!(function.returns() instanceof Named))
         type(function.returns(), pointable, signatures, true);
       require(function.returns() != Isolate.THREAD, "isolate_thread is a parameter type");
-      functionScalar(function.returns());
       facts(function.facts(), FUNCTION_FACTS, strict);
       for (String suffix : List.of("_Downcall", "_CriticalDowncall")) {
         String generated = function.name() + suffix;
@@ -428,7 +428,7 @@ public final class Validator {
             function.javaTarget() != null
                 && function.javaTarget().matches("(?:[a-zA-Z][\\w]*\\.)+[a-zA-Z][\\w]*"),
             "export requires java=qualified.Class.method");
-        for (String part : function.javaTarget().split("\\.")) identifier(part);
+        for (String part : function.javaTarget().split("\\.", -1)) identifier(part);
         if (function.callback() != null) {
           var signature =
               module.callbacks().stream()
@@ -448,7 +448,7 @@ public final class Validator {
           require(
               function.include().matches("(?:[a-zA-Z][\\w]*\\.)+[a-zA-Z][\\w]*"),
               "include requires a qualified BooleanSupplier class");
-          for (String part : function.include().split("\\.")) identifier(part);
+          for (String part : function.include().split("\\.", -1)) identifier(part);
         }
         require(
             function.error() != ErrorConvention.NO_FAILURE,
@@ -490,7 +490,6 @@ public final class Validator {
         record(module, parameter.type());
         if (!(parameter.type() instanceof Named))
           type(parameter.type(), pointable, signatures, false);
-        functionScalar(parameter.type());
         facts(parameter.facts(), PARAM_FACTS, strict);
         boolean pointer = parameter.type() instanceof Pointer;
         require(
@@ -627,9 +626,6 @@ public final class Validator {
     for (Scalar scalar : Scalar.values()) if (scalar.text().equals(name)) return true;
     return false;
   }
-
-  /** Small values cross with each target's extension rule ({@code Types.extension}). */
-  private static void functionScalar(Type type) {}
 
   /** By-value records are function values only, and only declared structs (never opaque). */
   private static void record(Module module, Type type) {

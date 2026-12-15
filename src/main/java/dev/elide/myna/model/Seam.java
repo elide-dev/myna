@@ -1209,7 +1209,7 @@ public final class Seam {
 
     private String rustName(String suffix) {
       var out = new StringBuilder();
-      for (String part : name.split("[^A-Za-z0-9]+"))
+      for (String part : name.split("[^A-Za-z0-9]+", -1))
         if (!part.isEmpty())
           out.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
       return out.append(suffix).toString();
@@ -1269,8 +1269,8 @@ public final class Seam {
       if (e.wide()) return true;
       for (Struct s : structs)
         for (Field f : s.fields()) {
-          if (narrowed(f.group(), f.type()) == e) return true;
-          for (FieldCase c : f.cases()) if (narrowed(c.group(), f.type()) == e) return true;
+          if (e.equals(narrowed(f.group(), f.type()))) return true;
+          for (FieldCase c : f.cases()) if (e.equals(narrowed(c.group(), f.type()))) return true;
         }
       return false;
     }

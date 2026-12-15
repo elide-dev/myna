@@ -6,6 +6,7 @@ import dev.elide.myna.model.Seam.Module;
 import dev.elide.myna.serialize.Fingerprint;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * The C context of the Native Image class, {@code <Class>Directives}. It embeds this generation's
@@ -213,8 +214,8 @@ public final class NativeImageDirectives implements Backend {
         case '\r' -> out.append("\\r");
         case '\t' -> out.append("\\t");
         default -> {
-          if (c < 0x20 || c == 0x7f) out.append(String.format("\\%03o", (int) c));
-          else if (c > 0x7f) out.append(String.format("\\u%04x", (int) c));
+          if (c < 0x20 || c == 0x7f) out.append(String.format(Locale.ROOT, "\\%03o", (int) c));
+          else if (c > 0x7f) out.append(String.format(Locale.ROOT, "\\u%04x", (int) c));
           else out.append(c);
         }
       }

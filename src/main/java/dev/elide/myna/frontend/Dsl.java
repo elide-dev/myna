@@ -62,7 +62,7 @@ public final class Dsl {
     var parameters = new ArrayList<Parameter>();
     var fields = new ArrayList<Field>();
     PersistedDsl persisted = null; // created by the first persisted-format directive
-    var lines = source.split("\\R");
+    var lines = source.split("\\R", -1);
     String previous = null; // the directive of the previous non-blank line
     var includes = new HashSet<Path>(); // the real paths of the files already included
 
@@ -171,7 +171,8 @@ public final class Dsl {
                 try {
                   success.add(Long.parseLong(status));
                 } catch (NumberFormatException e) {
-                  throw new IllegalArgumentException("success lists integer results: " + statuses);
+                  throw new IllegalArgumentException(
+                      "success lists integer results: " + statuses, e);
                 }
               }
             resources.add(
@@ -274,7 +275,7 @@ public final class Dsl {
                 "expected: range NAME = LOW..HIGH [enum=ENUM]");
             require(
                 words[3].matches("[0-9]{1,9}\\.\\.[0-9]{1,9}"), "invalid bit range: " + words[3]);
-            String[] bounds = words[3].split("\\.\\.");
+            String[] bounds = words[3].split("\\.\\.", 2);
             var opts = options(words, 4);
             String enumName = take(opts, "enum", null);
             empty(opts);

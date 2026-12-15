@@ -224,7 +224,7 @@ public final class JavaConstants implements Backend {
     String carrier = Types.java(f.type());
     for (FlagBit b : f.bits())
       predicate(out, Names.lowerCamel(b.name()), carrier, b.name().toUpperCase(Locale.ROOT));
-    for (FlagRange r : f.ranges()) range(m, f, r, carrier, out);
+    for (FlagRange r : f.ranges()) range(m, r, carrier, out);
     out.append("        /** True when {@code flags} has a bit no declared flag names. */\n");
     predicate(out, "hasUnknown", carrier, "~ALL");
     out.append("    }\n");
@@ -235,7 +235,7 @@ public final class JavaConstants implements Backend {
    * masks to the width, the setter masks the value into the range. With {@code enum=} the value is
    * the enum's carrier, as its constants are.
    */
-  private static void range(Module m, FlagSet f, FlagRange r, String carrier, StringBuilder out) {
+  private static void range(Module m, FlagRange r, String carrier, StringBuilder out) {
     String upper = r.name().toUpperCase(Locale.ROOT);
     String getter = Names.javaRangeGetter(r.name());
     String setter = Names.javaRangeSetter(r.name());

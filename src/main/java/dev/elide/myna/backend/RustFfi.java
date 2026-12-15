@@ -233,7 +233,7 @@ public final class RustFfi implements Backend {
     out.append("}\n");
     for (Function f : m.functions()) {
       if (f.variadicAfter() != null) variadicWrapper(f, out);
-      else if (f.direction() == Direction.EXPORT && ByValue.applies(f)) wrapper(m, f, out);
+      else if (f.direction() == Direction.EXPORT && ByValue.applies(f)) wrapper(f, out);
     }
     // Function-pointer types for callers that resolve symbols dynamically (dlsym/GetProcAddress).
     for (Function declared : m.functions()) {
@@ -642,7 +642,7 @@ public final class RustFfi implements Backend {
   }
 
   /** Inline by-value wrapper over a Native Image export's reference form. */
-  private static void wrapper(Module m, Function f, StringBuilder out) {
+  private static void wrapper(Function f, StringBuilder out) {
     out.append("#[inline]\n#[allow(non_snake_case, clippy::missing_safety_doc)]\npub unsafe fn ")
         .append(f.name())
         .append('(')
