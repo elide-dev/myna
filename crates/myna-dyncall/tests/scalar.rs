@@ -51,6 +51,46 @@ fn packed_arguments_align_to_width_and_tail_restarts_on_word() -> Result<(), Err
 }
 
 #[test]
+fn named_double_with_an_empty_variadic_tail() -> Result<(), Box<dyn std::error::Error>> {
+    use std::fmt::Write;
+
+    // Shared with the Java decoder. Columns are ABI, double f(double), double f(double, ...).
+    let mut encoded = String::new();
+    let args = [Scalar::F64];
+    let bits = 1.25f64.to_bits();
+    for abi in [Abi::SysV, Abi::Aapcs64, Abi::AppleArm64, Abi::WindowsX64] {
+        write!(encoded, "{}", abi as u8)?;
+        let mut frame = Frame::default();
+        for fixed in [None, Some(args.len())] {
+            let plan = Plan::classify(abi, &args, Some(Scalar::F64), fixed)?;
+            let duplicate = abi == Abi::WindowsX64 && fixed.is_some();
+            let bank = if duplicate {
+                Location::GpAndFp(0)
+            } else {
+                Location::Fp(0)
+            };
+            assert_eq!(plan.arguments()[0].location, bank);
+            assert_eq!(plan.windows_fp_mask(), u8::from(abi == Abi::WindowsX64));
+            assert_eq!(plan.windows_duplicate_mask(), u8::from(duplicate));
+            plan.marshal(&[bits], &mut frame)?;
+            assert_eq!(frame.fp[0], bits);
+            assert_eq!(frame.gp[0], if duplicate { bits } else { 0 });
+
+            encoded.push('\t');
+            for byte in plan.encode() {
+                write!(encoded, "{byte:02x}")?;
+            }
+        }
+        encoded.push('\n');
+    }
+    assert_eq!(
+        encoded,
+        include_str!("named-double.tsv").replace("\r\n", "\n")
+    );
+    Ok(())
+}
+
+#[test]
 fn windows_positional_and_variadic_copies() -> Result<(), Error> {
     let args = [
         Scalar::F32,
