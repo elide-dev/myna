@@ -1,7 +1,6 @@
 # Copyright the Myna contributors.
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 """Build and execute real Native Image C API glue and the hosted Feature."""
-import json
 import os
 import re
 import shutil
@@ -9,7 +8,7 @@ from pathlib import Path
 import sys
 import unittest
 from values_cpp import build_cpp
-from support import BINARY, ROOT, TARGET, main, native_image, run, compile_native
+from support import BINARY, ROOT, TARGET, main, native_image, run, compile_native, jspecify_jar
 LLVM = Path(os.environ.get("LLVM_BIN", "/opt/homebrew/opt/llvm/bin" if sys.platform == "darwin" else "/usr/lib/llvm-23/bin"))
 
 HEADER = ROOT / "tests/header"
@@ -168,11 +167,8 @@ class NativeImageIntegrationTests(unittest.TestCase):
             shutil.rmtree(classes)
         classes.mkdir(parents=True)
         runtime = ROOT / "src/values/java/dev/elide/myna/values"
-        pin = json.loads((ROOT / "tools/trufflecheck.json").read_text())["analyzers"]["jspecify"]
-        artifact = Path(pin["url"])
-        annotations = ROOT / ".dev/dependencies/m2/org/jspecify/jspecify" / artifact.parent.name / artifact.name
         compile_native(classes, generated, generated / "ValueApi.java", generated / "ValueApiDirectives.java",
-            *sorted(runtime.glob("*.java")), fixture / "ValuesMain.java", classpath=[annotations])
+            *sorted(runtime.glob("*.java")), fixture / "ValuesMain.java", classpath=[jspecify_jar()])
         archive = ROOT / "target/release/libmyna_values_fixture.a"
         objects = build_cpp(work)
         linker = [f"-H:NativeLinkerOption={archive}", *[f"-H:NativeLinkerOption={obj}" for obj in objects]]

@@ -17,7 +17,7 @@ SOURCE = Path(__file__).resolve().parent
 WORK = ROOT / 'build/floor'
 sys.path.insert(0, str(ROOT / 'benchmarks/comparison'))
 import run as comparison
-from support import run, native_image, TARGET
+from support import jspecify_jar, run, native_image, TARGET
 
 def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -36,7 +36,7 @@ def build():
     for p in (classes, generated, genclasses):
         shutil.rmtree(p,ignore_errors=True);p.mkdir()
     generator_sources=sorted((ROOT/'src/main/java').rglob('*.java'))
-    execute('javac','-d',genclasses,*generator_sources)
+    execute('javac','-cp',jspecify_jar(),'-d',genclasses,*generator_sources)
     for seam in (ROOT/'benchmarks/comparison/boundary.seam', SOURCE/'batch.seam',SOURCE/'identity.seam',ROOT/'examples/leaf-pointer/leaf-pointer.seam'):
         destination=generated/seam.stem
         execute('java','-cp',genclasses,'dev.elide.myna.cli.Main','generate',seam,'--out',destination,'--target',TARGET)
