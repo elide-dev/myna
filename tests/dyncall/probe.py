@@ -105,8 +105,11 @@ def generate(abi, count, out):
                 key = ((mask * 33 + k) * 2 + floating) * 2 + leaf
                 frames.append(" ".join(map(str, [index, key, sig or "void", *words])))
     funcs, addresses, refs = ("\n".join(group) for group in zip(*rows))
+    if abi == "win":
+        addresses += "\ncase -1: return (uintptr_t)&probe_duplicate; case -2: return (uintptr_t)&probe_copy;"
     (out / "targets.c").write_text(f"""#include <stdint.h>
 #include <stdarg.h>
+extern int64_t probe_duplicate(double, ...), probe_copy(double, ...);
 {funcs}
 uintptr_t probe_address(int i) {{ switch (i) {{ {addresses} default: return 0; }} }}
 double probe_expected(int i) {{ switch (i) {{ {refs} default: return 0; }} }}
@@ -115,6 +118,11 @@ double probe_expected(int i) {{ switch (i) {{ {refs} default: return 0; }} }}
     sites = [site(abi, m, k, f, leaf) for m in range(16 if abi == "win" else 1)
              for k in (0, 8, 32) for f in (0, 1) for leaf in range(2 if not k else 1)]
     interfaces, calls = ("\n".join(group) for group in zip(*sites))
+    if abi == "win":
+        mask, k, words = frame(abi, "d:dld")
+        key = (mask * 33 + k) * 4
+        frames.append(" ".join(map(str, [-1, key, "registers", *words])))
+        (out / "frames").write_text("\n".join(frames) + "\n")
     (out / "Probe.java").write_text((HERE / "Probe.java.in").read_text().replace("/*interfaces*/", interfaces).replace("/*calls*/", calls))
 
 
@@ -133,13 +141,15 @@ def main():
     win = abi == "win"
     obj = WORK / ("targets.obj" if win else "targets.o")
     if win:
+        run("ml64", "/nologo", "/c", HERE / "registers.asm")
         run("cl", "/nologo", "/c", "targets.c")
     else:
         run(os.environ.get("CC", "cc"), "-fPIC", "-Werror", "-c", "targets.c", "-o", obj)
     run(home / "bin/javac", "Probe.java")
     run(home / ("bin/native-image.cmd" if win else "bin/native-image"), "-Ob",
         *(["--static", "--libc=musl", "-H:CCompilerPath=/usr/bin/musl-gcc"] if args.musl else []),
-        "-H:+UnlockExperimentalVMOptions", f"-H:NativeLinkerOption={obj}", "-H:-UnlockExperimentalVMOptions",
+        "-H:+UnlockExperimentalVMOptions", f"-H:NativeLinkerOption={obj}",
+        *([f"-H:NativeLinkerOption={WORK / 'registers.obj'}"] if win else []), "-H:-UnlockExperimentalVMOptions",
         "-cp", ".", "Probe", "-o", "probe")
     run(WORK / ("probe.exe" if win else "probe"))
 

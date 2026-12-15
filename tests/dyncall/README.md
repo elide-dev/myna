@@ -13,7 +13,8 @@ uses `i` for int32, `l` for int64, `f` for float and `d` for double. A colon
 starts the promoted variadic tail. The random seed is 264.
 
 This test covers scalar argument placement and integer and double returns.
-It cannot certify aggregate classification, long double, register duplication
-on Windows or callbacks. In particular, a successful call to a variadic C
+On Windows a separate assembly probe compares XMM0 with RCX before and after
+a fixed-double adapter. It cannot certify aggregate classification, long double
+or callbacks. In particular, a successful call to a variadic C
 function with a named double can establish that the callee sees the correct
 value without proving both physical copies were present.
