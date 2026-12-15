@@ -23,14 +23,14 @@ import org.graalvm.word.WordFactory;
 @CContext(ViewsDirectives.class)
 public final class Views {
     private Views() {}
-    public static final String ABI_FINGERPRINT = "ab93c24de7144f2001526ae498ca7ceacb0ff110eb5def6f66d024aed301acc4";
+    public static final String ABI_FINGERPRINT = "e7ade2aee9fd9f7eb249fef0fa6d5bedb560cb49e25279798bdda62085866755";
     public static final int BINDING_ABI_VERSION = 2;
     /**
      * The seam.h check. Only this generation's header defines the macro, and the image build's
      * C query resolves every @CConstant of this class, so mixing generations fails the build.
      * Never called; it costs the image nothing.
      */
-    @CConstant("VIEWS_SEAM_ABI_ab93c24de7144f2001526ae498ca7ceacb0ff110eb5def6f66d024aed301acc4") static native int seamHeaderCheck();
+    @CConstant("VIEWS_SEAM_ABI_e7ade2aee9fd9f7eb249fef0fa6d5bedb560cb49e25279798bdda62085866755") static native int seamHeaderCheck();
     public interface empty_Leaf extends CFunctionPointer {
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
