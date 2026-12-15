@@ -45,6 +45,7 @@ def frame(abi, signature):
             # function may also require a copy of a named FP value in a GP register.
             mask |= int(floating and not unnamed) << i
             gp.append(bits)
+            continue
         elif abi != "win" and not (abi == "apple" and unnamed):
             bank = fp if floating else gp
             if len(bank) < (8 if floating else GP[abi]):
