@@ -39,7 +39,7 @@ public final class Generator {
     if (module.functions().stream().anyMatch(Seam.Function::attaches)) {
       if (rustOnly)
         throw new IllegalArgumentException("isolate=attach requires Native Image output");
-      outputs.put("seam-attach.c", AttachExports.generate(module));
+      outputs.put("seam-attach.c", AttachExports.generate(module, abi));
     }
     if (rustOnly) {
       var rust = new RustFfi().parts(module, abi);

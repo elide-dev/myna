@@ -749,10 +749,10 @@ final class ConstantsValidator {
   // ---- generated C names ----
 
   private static void cNames(Module m, Set<String> functionSymbols, Fingerprint fingerprint) {
-    // Without consts, groups or abi=, the claims are function symbols, callbacks and declared
-    // types, which Validator has already made distinct (unique types, unique symbols, no symbol
-    // named like a callback); see validate's precondition.
-    if (!m.declaresConstants()) return;
+    // The C shim declares its own symbols alongside the imported header. Check these once
+    // for the module, even when it contains no constants.
+    boolean attach = m.functions().stream().anyMatch(Function::attaches);
+    if (!m.declaresConstants() && !attach) return;
     String upper = m.name().toUpperCase(Locale.ROOT);
     // Only const, enum and flag names are checked against the header's own macros, and only they
     // need the fingerprint in the header-check macro's name.
@@ -770,6 +770,22 @@ final class ConstantsValidator {
     // Callback names are C typedefs in the same ordinary-identifier namespace as the generated
     // macros, typedefs and name functions.
     for (Signature c : m.callbacks()) claim(claimed, c.name(), "callback " + c.name());
+    if (attach) {
+      for (String name :
+          List.of(
+              m.name() + "_myna_bind",
+              m.name() + "_myna_unbind",
+              "myna_bound_isolate",
+              "graal_get_current_thread",
+              "graal_attach_thread",
+              "graal_detach_thread",
+              "errno",
+              "abort",
+              "atomic_load",
+              "atomic_compare_exchange_strong")) claim(claimed, name, "isolate=attach bridge");
+      for (Function f : m.functions())
+        if (f.attaches()) claim(claimed, f.symbol() + "_myna_entry", "attached export " + f.name());
+    }
     if (m.abiDeclared()) claim(claimed, Names.abiVersionMacro(m), "module abi= version");
     // Opaque and record names are struct tags, the namespace of the generated bits structs.
     var tags = new HashMap<String, String>();

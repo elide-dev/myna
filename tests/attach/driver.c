@@ -16,8 +16,10 @@ static void *foreign(void *isolate) {
     int32_t data[] = {5, 0, -1, 2};
     qsort(data, 4, sizeof(*data), compare);
     if (data[0] != -1 || data[1] != 0 || data[2] != 2 || data[3] != 5) return isolate;
+    if (graal_get_current_thread(isolate)) return isolate;
+    if (narrow_result(128.5, -2) != UINT8_MAX) return isolate;
     errno = EDOM;
-    if (check_arg(-2) != -1 || errno != EDOM) return isolate;
+    if (check_arg(-2) != INT64_MIN || errno != EDOM) return isolate;
     return graal_get_current_thread(isolate);
 }
 

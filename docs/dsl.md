@@ -155,7 +155,8 @@ Exports require a public static `java=qualified.Class.method` and an explicit is
 ### Attaching a native caller
 
 Choose `isolate=attach` for a scalar or pointer export whose native signature cannot include a
-thread argument. Compile the generated `seam-attach.c` as C11 and link it into the Native Image.
+thread argument. Compile the generated `seam-attach.c` as C11 with its matching `seam.h` and
+link the resulting object into the Native Image.
 The public C symbol has the declared parameters. Its internal `_myna_entry` receives the current
 thread. This mode excludes by-value records, explicit isolate parameters, `callback=`, `include=`
 and Rust-only generation.
@@ -170,7 +171,6 @@ Stop new calls and wait for all outstanding calls to return before calling
 `Api.unbindMynaIsolate(CurrentIsolate.getIsolate())` and checking for 1. Do this before isolate
 teardown. The binding does not keep an isolate alive. Never rebind while native code can still
 invoke a previously published pointer. See the [pthread and qsort fixture](../tests/attach/driver.c).
-
 
 Supported export error conventions:
 

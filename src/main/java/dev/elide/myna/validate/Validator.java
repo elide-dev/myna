@@ -309,6 +309,10 @@ public final class Validator {
     module.callbacksInDependencyOrder();
     Map<String, Function> symbols = new HashMap<>();
     Set<String> logicalNames = new HashSet<>(), rustAliases = new HashSet<>();
+    if (module.functions().stream().anyMatch(Function::attaches)) {
+      logicalNames.add("bindMynaIsolate");
+      logicalNames.add("unbindMynaIsolate");
+    }
     for (Function function : module.functions()) {
       identifier(function.name());
       identifier(function.symbol());
@@ -432,15 +436,6 @@ public final class Validator {
                 && function.parameters().stream()
                     .noneMatch(p -> p.type() instanceof Named || p.type() == Isolate.THREAD),
             "isolate=attach requires scalar or pointer carriers");
-        require(
-            module.functions().stream()
-                .noneMatch(other ->
-                    other.symbol().equals(function.symbol() + "_myna_entry")
-                        || other.symbol().equals(module.name() + "_myna_bind")
-                        || other.symbol().equals(module.name() + "_myna_unbind")
-                        || other.name().equals("bindMynaIsolate")
-                        || other.name().equals("unbindMynaIsolate")),
-            "isolate=attach generated name collision");
       }
       if (function.direction() == Direction.EXPORT) {
         require(

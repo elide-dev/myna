@@ -3,6 +3,10 @@ export compareInts symbol=compare_ints return=i32 java=fixture.attach.AttachMain
   param left type=ptr<i32> nullable=false ownership=borrowed access=read
   param right type=ptr<i32> nullable=false ownership=borrowed access=read
 end
-export checkArg symbol=check_arg return=i64 java=fixture.attach.AttachMain.checkArg isolate=attach error=integer_sentinel sentinel=-1
+export checkArg symbol=check_arg return=i64 java=fixture.attach.AttachMain.checkArg isolate=attach error=integer_sentinel sentinel=-9223372036854775808
   param value type=i64
+end
+export narrow symbol=narrow_result return=u8 java=fixture.attach.AttachMain.narrow isolate=attach error=abort
+  param factor type=f64
+  param delta type=i8
 end

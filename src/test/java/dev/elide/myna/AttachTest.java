@@ -34,6 +34,7 @@ class AttachTest {
                 + "end\n");
     var files = Generator.generate(module, false);
     String c = files.get("seam-attach.c");
+    assertTrue(c.contains("#ifndef SAMPLE_SEAM_ABI_" + files.get("seam.abi").trim()));
     assertTrue(c.contains("int64_t result = count_myna_entry(thread, a0);"));
     assertTrue(c.contains("void reset(void)"));
     assertTrue(c.contains("extern int small_myna_entry(void *);"));
@@ -61,6 +62,16 @@ class AttachTest {
           EXPORT.replace("attach", "attach include=fixture.Predicate"),
           EXPORT.replace("attach", "attach callback=Func"),
           EXPORT.replace("type=i64", "type=isolate_thread"),
+          "struct Point size=8 align=8\nfield x type=i64 offset=0\nend\n"
+              + EXPORT.replace("type=i64", "type=Point"),
+          "struct Point size=8 align=8\nfield x type=i64 offset=0\nend\n"
+              + EXPORT
+                  .replace("return=i64", "return=Point")
+                  .replace("error=integer_sentinel sentinel=-1", "error=abort"),
+          EXPORT + "callback count_myna_entry return=i64\nend",
+          EXPORT + "callback sample_myna_bind return=i64\nend",
+          EXPORT + "import other symbol=myna_bound_isolate return=i64 error=no_failure\nend",
+          EXPORT + "import other symbol=graal_attach_thread return=i64 error=no_failure\nend",
           EXPORT + "import count_myna_entry return=i64 error=no_failure\nend",
           EXPORT + "import sample_myna_bind return=i64 error=no_failure\nend",
           EXPORT + "import sample_myna_unbind return=i64 error=no_failure\nend",

@@ -367,11 +367,12 @@ public final class Seam {
     }
 
     public Function {
+      Objects.requireNonNull(isolation);
       parameters = List.copyOf(parameters);
       facts = Collections.unmodifiableSortedMap(new TreeMap<>(facts));
     }
 
-    /** The isolate argument is part of the public ABI, in every backend. */
+    /** Only an explicit thread argument appears in the public ABI. */
     public List<Parameter> abiParameters() {
       if (!isolateThread()) return parameters;
       var lowered = new ArrayList<Parameter>();
