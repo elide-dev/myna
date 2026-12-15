@@ -327,6 +327,14 @@ release (`"ref": "v0.2.0"`); bump that `ref` together with the version and sha25
 ### Default-branch reporting
 
 Pushes to `main` run the [Trufflecheck workflow](../.github/workflows/trufflecheck.yml).
-A completed analysis writes `build/trufflecheck/findings.sarif` and uploads it under the
-`trufflecheck` category in [GitHub code scanning](https://github.com/elide-dev/myna/security/code-scanning).
-Findings are advisory. An analyzer or provenance failure stops the upload.
+The `trufflecheck-report` artifact retains the full `findings.sarif`, `findings.json`,
+`summary.md`, the generated Java and Rust sources, and the separate `github.sarif`
+uploaded under the `trufflecheck` category in
+[GitHub code scanning](https://github.com/elide-dev/myna/security/code-scanning).
+
+Two groups stay in the full report only. Files under `build/trufflecheck/cells/`
+are generated for each run and have no corresponding source lines in the checkout.
+Error Prone warnings for `RequireExplicitNullMarking` and `MissingOverride` track
+annotation adoption. Specific nullness diagnostics and errors on maintained
+sources still appear in code scanning. The reporting filter leaves the analyzer
+profiles unchanged. An analyzer or provenance failure stops the upload.

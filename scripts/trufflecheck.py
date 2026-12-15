@@ -411,6 +411,20 @@ def area(finding):
     return 'java'
 
 
+def github_findings(findings):
+    """Select code-scanning locations without changing the full analyzer reports."""
+    for finding in findings:
+        # These disposable Java and Rust fixtures have no source link on GitHub.
+        if finding['file'].startswith('build/trufflecheck/cells/'):
+            continue
+        # Keep annotation adoption in the report. Preserve specific nullness
+        # diagnostics and any rule promoted to an error by a future profile.
+        if (finding['tool'] == 'errorprone' and finding['severity'] == 'warning'
+                and finding['rule'] in ('RequireExplicitNullMarking', 'MissingOverride')):
+            continue
+        yield finding
+
+
 def sarif(findings):
     """GitHub code scanning accepts repository-relative URIs and one-based source lines."""
     from urllib.parse import quote
@@ -467,6 +481,8 @@ def main():
     SKIP_ATTESTATION = args.skip_attestation or os.environ.get('TRUFFLECHECK_SKIP_ATTESTATION') == '1'
     out = ROOT / 'build/trufflecheck'
     out.mkdir(parents=True, exist_ok=True)
+    for report in ('findings.sarif', 'github.sarif'):
+        (out / report).unlink(missing_ok=True)
     cache = cache_dir()
     # Every download is checked against its sha256 pin, and attested ones against their signer, before anything runs.
     analyzers = {name: fetch(cache, spec['url'], spec['sha256']) for name, spec in PINS['analyzers'].items()}
@@ -535,6 +551,10 @@ def main():
               file=sys.stderr)
         return 1
     (out / 'findings.sarif').write_text(json.dumps(sarif(findings)) + '\n')
+    published = list(github_findings(findings))
+    (out / 'github.sarif').write_text(json.dumps(sarif(published)) + '\n')
+    print(f'GitHub code scanning: {len(published)} of {len(findings)} findings. '
+          'The full report includes generated fixtures and annotation warnings.')
     return 0
 
 

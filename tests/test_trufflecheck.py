@@ -219,7 +219,7 @@ class TrufflecheckRunTest(unittest.TestCase):
     def checkout(self, **options):
         base = Path(tempfile.mkdtemp(prefix='trufflecheck-test-'))
         self.addCleanup(shutil.rmtree, base)
-        return Checkout(base, **options)
+        return Checkout(base.resolve(), **options)
 
     def assertFailed(self, result, analysis, checkout):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
@@ -247,6 +247,38 @@ class TrufflecheckRunTest(unittest.TestCase):
         self.assertEqual(len(checkout.calls('gh')), 2)
         self.assertEqual(len(checkout.calls('javac')), 6)  # five compilations and -version
         self.assertEqual(checkout.report()['findings'], [])
+        github = json.loads((checkout.root / 'build/trufflecheck/github.sarif').read_text())
+        self.assertEqual(github['runs'][0]['results'], [])
+
+    def test_github_filter_preserves_source_errors_and_specific_warnings(self):
+        source = dict(tool='errorprone', file='src/main/java/Example.java',
+                      rule='MissingOverride', severity='warning')
+        report_only = [source, dict(source, rule='RequireExplicitNullMarking'),
+                       dict(source, file='build/trufflecheck/cells/cells/CellApi.java',
+                            severity='error', rule='ComparisonOutOfRange'),
+                       dict(source, file='build/trufflecheck/cells/ownership/seam.rs',
+                            tool='clippy', severity='error', rule='unsafe_code')]
+        keep = [dict(source, severity='error'), dict(source, rule='FieldMissingNullable'),
+                dict(source, rule='ReturnMissingNullable'),
+                dict(source, tool='clippy', file='crates/myna-values/src/lib.rs',
+                     severity='error', rule='unsafe_code'),
+                dict(source, tool='cargo-deny', file='Cargo.lock', rule='license'),
+                dict(source, file='tests/truffle/Directives.java', rule='DefaultCharset')]
+        self.assertEqual(list(trufflecheck.github_findings(report_only + keep)), keep)
+
+    def test_github_report_is_separate_from_full_findings(self):
+        checkout = self.checkout()
+        result = checkout.run(scenario={'javac': {
+            'runtime': {'finding': ['error', 'TruffleGenericCatch']},
+            'java': {'finding': ['warning', 'RequireExplicitNullMarking']}}})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(len(checkout.report()['findings']), 2)
+        out = checkout.root / 'build/trufflecheck'
+        full = json.loads((out / 'findings.sarif').read_text())
+        github = json.loads((out / 'github.sarif').read_text())
+        self.assertEqual(len(full['runs'][0]['results']), 2)
+        self.assertEqual([r['ruleId'] for r in github['runs'][0]['results']],
+                         ['errorprone/TruffleGenericCatch'])
 
     def test_findings_are_reported_without_failing(self):
         checkout = self.checkout()
@@ -275,8 +307,10 @@ class TrufflecheckRunTest(unittest.TestCase):
 
     def test_javac_rejecting_its_arguments_fails_the_run(self):
         checkout = self.checkout()
+        checkout.write('build/trufflecheck/github.sarif', 'stale')
         result = checkout.run(scenario={'javac': {'runtime': {'exit': 2, 'stderr': 'error: invalid flag: --bogus\n'}}})
         self.assertFailed(result, 'javac runtime', checkout)
+        self.assertFalse((checkout.root / 'build/trufflecheck/github.sarif').exists())
         # The remaining analyses still ran and were reported.
         self.assertEqual(len(checkout.calls('clippy-driver')), 2)
 
