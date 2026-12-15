@@ -421,8 +421,27 @@ public final class Validator {
           !enabled(function.facts(), "noreturn") || function.returns() == Scalar.VOID,
           "noreturn requires void return in v1");
       require(
-          function.isolateThread() == (function.direction() == Direction.EXPORT),
-          "exports require isolate=thread; imports require isolate=none");
+          (function.isolation() != Isolation.NONE) == (function.direction() == Direction.EXPORT),
+          "exports require isolate=thread or isolate=attach; imports require isolate=none");
+      if (function.attaches()) {
+        require(
+            function.include() == null && function.callback() == null,
+            "isolate=attach exports cannot use include or callback");
+        require(
+            !(function.returns() instanceof Named)
+                && function.parameters().stream()
+                    .noneMatch(p -> p.type() instanceof Named || p.type() == Isolate.THREAD),
+            "isolate=attach requires scalar or pointer carriers");
+        require(
+            module.functions().stream()
+                .noneMatch(other ->
+                    other.symbol().equals(function.symbol() + "_myna_entry")
+                        || other.symbol().equals(module.name() + "_myna_bind")
+                        || other.symbol().equals(module.name() + "_myna_unbind")
+                        || other.name().equals("bindMynaIsolate")
+                        || other.name().equals("unbindMynaIsolate")),
+            "isolate=attach generated name collision");
+      }
       if (function.direction() == Direction.EXPORT) {
         require(
             function.javaTarget() != null

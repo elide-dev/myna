@@ -383,8 +383,8 @@ public final class Dsl {
               String callback = take(options, "callback", null);
               String isolate = take(options, "isolate", "none");
               require(
-                  isolate.equals("none") || isolate.equals("thread"),
-                  "isolate must be none or thread");
+                  isolate.equals("none") || isolate.equals("thread") || isolate.equals("attach"),
+                  "isolate must be none, thread or attach");
               String cc = take(options, "cc", "c");
               require(cc.equals("c"), "only cc=c is supported");
               var returnsGroup = group(options);
@@ -401,7 +401,7 @@ public final class Dsl {
                       javaTarget,
                       include,
                       callback,
-                      isolate.equals("thread"),
+                      Isolation.valueOf(isolate.toUpperCase(Locale.ROOT)),
                       facts(options),
                       returnsGroup,
                       variadicAfter));

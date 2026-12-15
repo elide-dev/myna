@@ -36,6 +36,11 @@ public final class Generator {
     var outputs = new TreeMap<String, String>();
     outputs.put("seam.json", abi.json());
     outputs.put("seam.abi", abi.value() + "\n");
+    if (module.functions().stream().anyMatch(Seam.Function::attaches)) {
+      if (rustOnly)
+        throw new IllegalArgumentException("isolate=attach requires Native Image output");
+      outputs.put("seam-attach.c", AttachExports.generate(module));
+    }
     if (rustOnly) {
       var rust = new RustFfi().parts(module, abi);
       outputs.put("seam.rs", rust.records() + rust.checks());

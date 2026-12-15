@@ -347,6 +347,17 @@ public final class NativeImage implements Backend {
     out.append("    public static final int BINDING_ABI_VERSION = ")
         .append(Seam.BINDING_ABI_VERSION)
         .append(";\n");
+    if (m.functions().stream().anyMatch(Function::attaches)) {
+      for (String action : List.of("bind", "unbind")) {
+        out.append("    @org.graalvm.nativeimage.c.function.CFunction(\"")
+            .append(m.name())
+            .append("_myna_")
+            .append(action)
+            .append("\")\n    public static native int ")
+            .append(action)
+            .append("MynaIsolate(org.graalvm.nativeimage.Isolate isolate);\n");
+      }
+    }
     constants(m, fingerprint, out);
     for (EnumGroup e : m.enums()) cEnum(m, e, out);
     leafBindings(m, out);
@@ -425,7 +436,7 @@ public final class NativeImage implements Backend {
             .append(lowered ? ")\n    private static native " : ")\n    public static native ");
       else
         out.append("    @CEntryPoint(name = ")
-            .append(SeamJson.quote(f.symbol()))
+            .append(SeamJson.quote(f.attaches() ? f.symbol() + "_myna_entry" : f.symbol()))
             .append(f.include() == null ? "" : ", include = " + f.include() + ".class")
             .append(")\n    public static ");
       boolean widenReturn = f.direction() == Direction.EXPORT && small(f.returns());
@@ -434,6 +445,10 @@ public final class NativeImage implements Backend {
           .append(f.name())
           .append(lowered ? "Native" : "")
           .append('(');
+      if (f.attaches()) {
+        out.append("org.graalvm.nativeimage.IsolateThread isolate_thread");
+        if (!f.parameters().isEmpty()) out.append(", ");
+      }
       out.append(
           String.join(
               ", ",

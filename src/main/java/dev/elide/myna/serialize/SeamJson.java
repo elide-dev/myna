@@ -239,6 +239,7 @@ public final class SeamJson {
         + (f.callback() == null ? "" : ",\"callback\":" + quote(f.callback()))
         + ",\"isolateThread\":"
         + f.isolateThread()
+        + (f.attaches() ? ",\"isolateAttach\":true" : "")
         + ",\"parameters\":"
         + array(f.parameters().stream().map(SeamJson::parameter).toList())
         + ",\"abiParameters\":"

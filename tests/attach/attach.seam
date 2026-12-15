@@ -1,0 +1,8 @@
+module attached target=aarch64-apple-darwin java_package=fixture.attach java_class=Attached
+export compareInts symbol=compare_ints return=i32 java=fixture.attach.AttachMain.compareInts isolate=attach error=integer_sentinel sentinel=-9
+  param left type=ptr<i32> nullable=false ownership=borrowed access=read
+  param right type=ptr<i32> nullable=false ownership=borrowed access=read
+end
+export checkArg symbol=check_arg return=i64 java=fixture.attach.AttachMain.checkArg isolate=attach error=integer_sentinel sentinel=-1
+  param value type=i64
+end

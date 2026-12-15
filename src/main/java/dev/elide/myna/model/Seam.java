@@ -236,6 +236,12 @@ public final class Seam {
     }
   }
 
+  public enum Isolation {
+    NONE,
+    THREAD,
+    ATTACH
+  }
+
   public record Function(
       String name,
       String symbol,
@@ -247,10 +253,50 @@ public final class Seam {
       String javaTarget,
       String include,
       String callback,
-      boolean isolateThread,
+      Isolation isolation,
       SortedMap<String, Fact> facts,
       GroupRef returnsGroup,
       String variadicAfter) {
+    public boolean isolateThread() {
+      return isolation == Isolation.THREAD;
+    }
+
+    public boolean attaches() {
+      return isolation == Isolation.ATTACH;
+    }
+
+    public Function(
+        String name,
+        String symbol,
+        Direction direction,
+        Type returns,
+        List<Parameter> parameters,
+        ErrorConvention error,
+        String sentinel,
+        String javaTarget,
+        String include,
+        String callback,
+        boolean isolateThread,
+        SortedMap<String, Fact> facts,
+        GroupRef returnsGroup,
+        String variadicAfter) {
+      this(
+          name,
+          symbol,
+          direction,
+          returns,
+          parameters,
+          error,
+          sentinel,
+          javaTarget,
+          include,
+          callback,
+          isolateThread ? Isolation.THREAD : Isolation.NONE,
+          facts,
+          returnsGroup,
+          variadicAfter);
+    }
+
     public Function(
         String name,
         String symbol,
@@ -327,7 +373,7 @@ public final class Seam {
 
     /** The isolate argument is part of the public ABI, in every backend. */
     public List<Parameter> abiParameters() {
-      if (!isolateThread) return parameters;
+      if (!isolateThread()) return parameters;
       var lowered = new ArrayList<Parameter>();
       lowered.add(
           new Parameter(

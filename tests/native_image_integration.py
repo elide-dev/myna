@@ -34,6 +34,26 @@ def disassembly(app, prefix, method, evidence):
 
 
 class NativeImageIntegrationTests(unittest.TestCase):
+    def test_attach_exports(self):
+        """Exercise the existing thread and attach, callback and detach on a new pthread."""
+        fixture = ROOT / "tests/attach"
+        work = ROOT / "build/attach"
+        work.mkdir(parents=True, exist_ok=True)
+        generated = work / "generated"
+        run(BINARY, "generate", fixture / "attach.seam", "--target", TARGET, "--out", generated)
+        classes = work / "classes"
+        classes.mkdir(exist_ok=True)
+        compile_native(classes, generated, generated / "Attached.java", generated / "AttachedDirectives.java",
+                       fixture / "AttachMain.java")
+        objects = []
+        for source in (generated / "seam-attach.c", fixture / "driver.c"):
+            obj = work / (source.stem + ".o")
+            run("cc", "-std=c11", "-O2", "-Wall", "-Werror", "-I", generated, "-c", source, "-o", obj)
+            objects.append(f"-H:NativeLinkerOption={obj}")
+        native_image("-Ob", "-cp", classes, "-H:+UnlockExperimentalVMOptions", *objects,
+                     "-H:-UnlockExperimentalVMOptions", "fixture.attach.AttachMain", "-o", work / "attach")
+        self.assertEqual(run(work / "attach").stdout.strip(), "attach OK")
+
     def test_truffle_upcall_cells_on_native_threads(self):
         from truffle_integration import truffle_jars
         from upcall_fixture import build_upcall_fixture
