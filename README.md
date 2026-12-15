@@ -12,132 +12,243 @@
 
 # Myna
 
-Generate typed C-ABI bindings between Java, Rust, and C/C++ from one `.seam` file. Myna targets **GraalVM Native Image / Substrate VM first**, with Java 25 FFM bindings for JVM callers. It also emits C headers, Rust FFI, ABI descriptors, and LLVM 23 optimizer contracts.
+Myna generates bindings between Java, Rust, and C/C++ from a single `.seam` file.
+Describe a C ABI once, then generate the Java calls, C header, Rust declarations,
+and LLVM contracts together. Myna targets **GraalVM Native Image (Substrate VM)**
+first. Java 25 applications can call the same library through the Foreign Function
+& Memory API (FFM), and Truffle languages can expose imports as guest-callable cells.
 
-## One binding, from Seam to native code
+[Quick start](#quick-start) · [Examples](#examples-and-guides) · [Performance](#performance) · [Build from source](#build-from-source) · [Releases](https://github.com/elide-dev/myna/releases)
 
-This example follows a signed 64-bit increment through the generated API to its C implementation. The function meets the default native-leaf contract: short, bounded, nonblocking, and unable to reenter Java. Its arithmetic precondition is `value < INT64_MAX`.
+## Quick start
 
-**1. Describe the native function.** The following excerpt from the [tested Seam fixture](tests/fast/fast.seam) declares its symbol, argument, return type, and static library:
+This example binds a C function that adds one to a signed 64-bit integer.
+Use an empty directory for the Docker example, or work in the repository root
+if you want to build the Native Image executable below.
+
+### 1. Describe the function
+
+Save this as `fast.seam`. The Java method is `FastApi.increment` and the C symbol is
+`myna_fast_increment`.
 
 ```text
-module fast_fixture target=aarch64-apple-darwin java_package=fixture.fast java_class=FastApi c_context=fixture.fast.Directives c_library=fastfixture c_library_static=true
+module fast target=x86_64-unknown-linux-gnu java_package=demo java_class=FastApi
 import increment symbol=myna_fast_increment return=i64 error=no_failure
   param value type=i64
 end
 ```
 
-Generate the bindings after [building Myna](#build-and-use):
+**Choose the target explicitly.** The example targets Linux x86-64. For Apple
+silicon, change the target to `aarch64-apple-darwin`. For Linux arm64, use
+`aarch64-unknown-linux-gnu`. Myna reads the target from the file or a `--target`
+override. The machine running the generator can differ from the target.
+
+**Check the native call contract.** Binding ABI 2 assumes imports are short,
+bounded, nonblocking, and unable to reenter Java. Direct Native Image calls can
+then skip the VM transition. For any import that cannot meet those conditions,
+add `native_leaf=false@explicit_contract` to its `import` line.
+[Audit imports before choosing a transition](docs/binding-abi-2.md#audit-imports).
+
+### 2. Generate the bindings
+
+Run the [published generator](https://github.com/elide-dev/myna/releases/tag/v0.26.0)
+with Docker. The image runs on Linux amd64.
 
 ```sh
-build/dist/myna generate tests/fast/fast.seam --out build/fast-example
-# For Linux x86-64, add: --target x86_64-unknown-linux-gnu
+docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
+  -v "$PWD:/work" ghcr.io/elide-dev/myna:v0.26.0 \
+  generate fast.seam --out generated
 ```
 
-**2. Myna generates the Java declarations.** The direct SVM backend uses internal APIs from the pinned Elide GraalVM distribution. These selected members of `FastApi` show the typed pointer and inlineable wrapper; imports, class annotations, and symbol-initialization helpers are omitted:
+With a [local build](#build-from-source), the equivalent command is
+`build/dist/myna generate fast.seam --out generated`. Add `--check` in CI
+to fail when checked-in bindings differ from a fresh generation.
 
-```java
-// FastApi.java — generated for Native Image
-public interface increment_Leaf extends CFunctionPointer {
-    @AlwaysInline("Myna binding ABI 2 native leaf")
-    @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry",
-                     mayBeInlined = true)
-    @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
-    long invoke(long value);
-}
-@AlwaysInline("Myna native leaf call")
-public static long increment(long value) {
-    return MynaSymbols.increment.get().invoke(value);
-}
-```
+| In `generated/` | Purpose |
+| --- | --- |
+| `FastApi.java`, `FastApiDirectives.java`, `META-INF/native-image/` | Direct Native Image calls, C header checks, and image build settings |
+| `FastApiFFM.java`, `FastApiForeignFeature.java` | Java 25 FFM calls and Native Image registration for FFM |
+| `seam.h`, `seam.rs`, `seam_types.rs`, `seam_impl.rs` | C declarations, Rust FFI, shared Rust types, and implementation checks |
+| `seam.json`, `seam.abi` | Canonical descriptor with contract provenance and its SHA-256 fingerprint |
+| `seam.ll` | LLVM contracts for `myna apply` |
 
-The generated JVM adapter describes the same signature with Java 25 FFM. This factory creates an ordinary FFM downcall; the direct SVM microbenchmark below measures a different call path:
+### 3. Call C from Java
 
-```java
-// FastApiFFM.java — generated for the JVM
-public static final FunctionDescriptor increment_DESCRIPTOR =
-    FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG);
-public static MethodHandle increment(SymbolLookup lookup) {
-    return Linker.nativeLinker().downcallHandle(
-        lookup.find("myna_fast_increment").orElseThrow(
-            () -> new UnsatisfiedLinkError("myna_fast_increment")), increment_DESCRIPTOR);
-}
-```
-
-**3. Call the native function.** In an SVM application, the statically linked call is simply:
-
-```java
-long answer = FastApi.increment(41); // 42
-```
-
-On the JVM, resolve the shared library explicitly and keep its arena alive for the call:
-
-```java
-try (var arena = Arena.ofConfined()) {
-    var lookup = SymbolLookup.libraryLookup(libraryPath, arena);
-    var increment = FastApiFFM.increment(lookup);
-    long answer = (long) increment.invokeExact(41L); // 42
-}
-```
-
-Here `libraryPath` is a `Path` to your platform's shared library; enable JVM native access with `--enable-native-access=ALL-UNNAMED`. The caller handles `Throwable` from `invokeExact`. Both APIs reach the same C implementation:
+Save the implementation as `fast.c`. The caller must supply a value below
+`INT64_MAX` so the addition fits in `int64_t`.
 
 ```c
 #include <stdint.h>
 
-// Precondition: value < INT64_MAX.
 int64_t myna_fast_increment(int64_t value) {
     return value + 1;
 }
 ```
 
-For SVM, compile the C implementation into `libfastfixture.a` and compile the [library-path directives](tests/fast/Directives.java) alongside the bindings. Pass `-Dmyna.fast.libraryPath=/absolute/path/to/library-directory` to the Native Image builder, and include the generated `META-INF/native-image/` resources with the compiled classes. The [Native Image integration test](tests/native_image_integration.py) builds and runs this path, including default calls under concurrent GC. See [the adapter guide](docs/jvm-roadmap.md) for shared-library and FFM setup.
+For **Native Image**, save this as `Main.java`.
 
-Direct leaf bindings can also be called from Truffle-compiled code. The [Truffle guest guide](docs/truffle-guests.md) lists the compiler-version requirements for transitioning and FFM calls. With `truffle_cells=true` the generator also emits [Truffle native cells](docs/truffle-cells.md): one guest-callable cell per import, measured at the direct call's cost for leaves and transitions.
+```java
+import demo.FastApi;
 
-Calls that cannot meet the bounded, nonblocking, non-reentrant leaf contract must declare `native_leaf=false@explicit_contract`. Myna checks declared contracts for consistency; the native implementation must obey them.
+class Main {
+    public static void main(String[] args) {
+        System.out.println(FastApi.increment(41));
+    }
+}
+```
 
-## Native-call microbenchmark
+From the repository root, complete [setup](#build-from-source) and run these
+commands on the target machine. The executable prints `42`.
 
-In the November 10, 2026 rerun on Linux x86-64 (Threadripper PRO 9965WX), generated SVM identity loops take **0.792 ns/call**. Handwritten Native Image `@CFunction(transition = NO_TRANSITION)` bindings to the same native function take **1.482 ns/call**. These are elapsed loop time divided by call count, summarized as the median of five process medians.
+```sh
+cc -O2 -c fast.c -o fast.o
+mise exec -- python3 scripts/compile-native-bindings.py \
+  --out classes --generated generated Main.java
+mise exec -- native-image -cp classes "-H:NativeLinkerOption=$PWD/fast.o" Main -o increment
+./increment
+```
 
-![Time per call in an identity loop on a Threadripper PRO 9965WX: Myna generated binding 0.792 ns, handwritten @CFunction leaf 1.482 ns, native C function pointer 0.740 ns; bars show medians and whiskers span five process medians](docs/charts/default-leaf.svg)
-
-Each case uses five fresh processes, each with ten warmup and ten retained samples. Generated and handwritten SVM paths use the same image build; all three series call the same native kernel object. Timings include the callee and loop, with no control subtraction. The C function-pointer series is a reference floor with explicit four-call unrolling, so loop structure also differs. Whiskers show the min–max of the five process medians, not confidence intervals. Myna's median is 0.052 ns above the native pointer floor; these runs do not establish a win over native C. The November 7 Apple M5 Max run (0.516 vs. 0.997 ns/call) is retained in the [Mac analysis](benchmarks/comparison/baselines/default-leaf-2026-11-07-macos-arm64.md). Compare implementations **within each host**.
-
-The inspected generated SVM paths call the linked symbol without a standalone generated leaf stub. Separate pointer and bounded-batch workloads pass the benchmark's concurrent-GC stress check. See [the performance design](docs/performance.md) and [ABI 2 contracts](docs/binding-abi-2.md).
-
-[Measurements](benchmarks/comparison/baselines/default-leaf-2026-11-10-linux-x86_64.json) · [Analysis](benchmarks/comparison/baselines/default-leaf-2026-11-10-linux-x86_64.md) · [Rerun](benchmarks/floor/README.md) · [Machine code and rerun provenance](benchmarks/comparison/evidence/readme-2026-11-10/README.md)
+The [compile helper](scripts/compile-native-bindings.py) uses the pinned GraalVM
+SDK jars at compile time and copies the generated Native Image metadata.
+For a static library, see the [linkage options](docs/dsl.md#native-image-c-context-library-linkage-and-handwritten-callbacks)
+and [tested example](tests/fast/fast.seam).
 
 <details>
-<summary>Normal transitions, JNI and AOT FFM comparisons</summary>
+<summary>Run the same example on the JVM with Java 25 FFM</summary>
 
-The same host's scalar comparison pairs each generated binding with a handwritten equivalent under the same transition contract. Normal transitions (**4.81 ns/call**) and static JNI (**17.45 ns/call**) are at parity. Generated native leaves take **0.841 ns/call** against **1.590 ns/call** handwritten. Generated AOT FFM calls beat handwritten unbound downcall handles. Static calls take **4.82** against **5.56 ns/call**. Static calls to a native leaf, which are critical downcalls by default, take **0.964** against **1.392 ns/call** for the handwritten critical handle. Explicit library bindings match handwritten objects holding the same symbol segments (1.39 against 1.41 ns/call for critical leaves). [Paired performance gates](docs/benchmarking.md#paired-performance-gates) reject a benchmark run in which a generated binding falls behind its matched handwritten pair; release 0.16.0's typed critical calls (1.60 against 1.39 ns/call) would have failed them.
+Save this as `JvmMain.java`. The lookup resolves the symbol in the library you
+supply. Keep the arena alive for as long as you use the method handle.
 
-![Myna generated versus handwritten Native Image scalar call latency: normal transitions 4.81 vs 4.81 ns, native leaves 0.841 vs 1.590 ns, static JNI 17.45 vs 17.45 ns, AOT FFM 4.82 vs 5.56 ns, AOT FFM native leaf 0.964 vs 1.392 ns](docs/charts/svm-boundaries.svg)
+```java
+import demo.FastApiFFM;
+import java.lang.foreign.Arena;
+import java.lang.foreign.SymbolLookup;
+import java.nio.file.Path;
 
-Latencies include the callee and loop; the control is not subtracted. Transition contracts differ across pairs. These measurements are not universal latency guarantees.
+class JvmMain {
+    public static void main(String[] args) throws Throwable {
+        try (var arena = Arena.ofConfined()) {
+            var lookup = SymbolLookup.libraryLookup(Path.of(args[0]), arena);
+            var increment = FastApiFFM.increment(lookup);
+            System.out.println((long) increment.invokeExact(41L));
+        }
+    }
+}
+```
 
-[Measurements and statistics](benchmarks/comparison/baselines/scalar-2026-11-10-linux-x86_64.md) · [Raw samples](benchmarks/comparison/baselines/scalar-2026-11-10-linux-x86_64.json) · [Benchmark commands](docs/benchmarking.md)
+Run with a C compiler and JDK 25. On macOS, use
+`cc -dynamiclib fast.c -o libfast.dylib` and pass `"$PWD/libfast.dylib"` to Java.
+
+```sh
+cc -shared -fPIC fast.c -o libfast.so
+javac -d classes generated/FastApiFFM.java JvmMain.java
+java --enable-native-access=ALL-UNNAMED -cp classes JvmMain "$PWD/libfast.so"
+```
+
+This explicit `SymbolLookup` factory creates an ordinary FFM downcall.
+See the [adapter guide](docs/jvm-roadmap.md) for critical downcalls, callbacks,
+record layouts, and static JNI.
+
+</details>
+
+## Examples and guides
+
+| Goal | Start here |
+| --- | --- |
+| Import C symbols or export Java methods | [Buffer example](examples/buffer.seam) · [DSL reference](docs/dsl.md) |
+| Share constants, enums, and flag bits across seams | [Constants example](examples/constants.seam) · [`include`](docs/dsl.md#shared-constants) · [Standalone Java constants](docs/dsl.md#standalone-java-constants) |
+| Pass records and counted arrays | [Views example](examples/views.seam) · [Types and layouts](docs/dsl.md#types-and-layouts) |
+| Manage handles, destructors, and borrowed buffers | [Ownership example](examples/ownership.seam) · [Ownership contracts](docs/ownership.md) |
+| Call native code from a Truffle language | [Truffle example](examples/truffle.seam) · [Guest integration](docs/truffle-guests.md) · [Cells and callbacks](docs/truffle-cells.md) |
+| Read Rust Serde or C++ values directly in Native Image | [Value tape example](examples/values.seam) · [Value ABI and allocators](docs/values.md) |
+| Generate versioned readers and writers for on-disk data | [Format example](tests/formats/doc.seam) · [Persisted formats](docs/formats.md) |
+| Apply optimizer contracts or inspect object files | [ThinLTO integration](docs/thinlto.md) · [Hardening compatibility](docs/hardening.md) |
+
+### Contracts and portability
+
+- **Validation.** Strict mode rejects unapproved facts. `--relaxed` retains
+  them in JSON and omits them from LLVM. The implementation is responsible
+  for honoring its declared contracts.
+- **Targets.** Run `myna validate INPUT.seam --targets TRIPLE,TRIPLE` to check
+  whether two targets can share a fingerprint, header, and bindings JAR.
+  Linux arm64 has unsigned C `char`, so its ABI class differs from x86-64 and
+  Apple arm64. LLVM contracts are target-specific.
+  [WebAssembly](docs/dsl.md#32-bit-targets) uses `--rust-only`.
+- **LLVM.** Run `myna apply` on fresh compiler-produced bitcode objects or
+  archives before linking with LLVM 23 and LLD. Linking `seam.ll` alone
+  leaves the original objects unchanged. The `v0.26.0-llvm23` container
+  includes the LLVM tools.
+- **Hardening.** `myna verify-hardening` checks the requested marks on ELF
+  objects, archive members, and bitcode. The [support matrix](docs/hardening.md#support-matrix)
+  records which protections were enforced in tested executables.
+
+### Ownership and data
+
+Use `resource` to describe who creates and destroys a handle, and `borrow` to
+declare how long native code can use a buffer. Several constructors can share a
+destructor. For an in-place struct, `create=decode,copyResult:output handle=result`
+lets `decode` initialize `result` and `copyResult` initialize `output`.
+Truffle cells can accept a named owner for a byte handle or refuse live owners
+on an output parameter with [`truffle_owner`](docs/truffle-cells.md).
+
+For structured values, `myna-values` writes Rust `Serialize` data into a native
+tape that `myna-values.jar` reads in place. Traversal requires neither a JSON
+text round trip nor an intermediate object tree. ABI v3 is the producer default
+and supports borrowed text, validated UTF-8, and exact number tokens. Opt-in
+v4 adds object hash directories, aliases, and per-node metadata.
+
+<a id="call-overhead"></a>
+
+## Performance
+
+In the [Linux x86-64 identity loop](benchmarks/comparison/baselines/default-leaf-2026-11-10-linux-x86_64.md),
+the generated Native Image leaf took **0.792 ns/call** and handwritten
+`@CFunction(transition = NO_TRANSITION)` took **1.482 ns/call**. Both paths
+used the same image build and native kernel. The compiler emitted a call to
+the linked symbol without a separate generated leaf stub.
+
+![Identity loop on a Threadripper PRO 9965WX. Myna 0.792 ns, handwritten leaf 1.482 ns, C function pointer 0.740 ns per call.](docs/charts/default-leaf.svg)
+
+These are historical measurements from November 10, 2026. Each bar shows
+the median of five process medians. Whiskers span those medians. Each process
+ran ten warmups and ten measured samples. Timings include loop and callee
+costs. The C reference loop uses four-call unrolling. Compare paths on the
+same host and keep normal transitions separate from native leaves.
+
+[Raw samples](benchmarks/comparison/baselines/default-leaf-2026-11-10-linux-x86_64.json) · [Machine code and build details](benchmarks/comparison/evidence/readme-2026-11-10/README.md) · [Apple silicon results](benchmarks/comparison/baselines/default-leaf-2026-11-07-macos-arm64.md) · [Rerun the benchmark](benchmarks/floor/README.md)
+
+<details>
+<summary>Normal transitions, static JNI, and AOT FFM</summary>
+
+Each pair uses the same native function and transition contract. In this
+separate scalar workload, generated and handwritten normal transitions
+both measured 4.81 ns/call.
+
+![Generated and handwritten SVM calls, in ns per call. Normal transitions 4.81 vs 4.81, leaves 0.841 vs 1.590, static JNI 17.45 vs 17.45, AOT FFM 4.82 vs 5.56, critical FFM 0.964 vs 1.392.](docs/charts/svm-boundaries.svg)
+
+[Analysis](benchmarks/comparison/baselines/scalar-2026-11-10-linux-x86_64.md) · [Raw samples](benchmarks/comparison/baselines/scalar-2026-11-10-linux-x86_64.json) · [Paired performance gates](docs/benchmarking.md#paired-performance-gates)
 
 </details>
 
 <details>
-<summary>Truffle native cell costs</summary>
+<summary>Truffle calls into native code</summary>
 
-From runtime-compiled Truffle code on the same host, a generated cell over a leaf import takes **1.579 ns/call**, matching a plain Java call to the binding (1.579 ns/call). A cell on the FFM backend, which calls the leaf as a critical downcall, takes **1.599 ns/call** (5.83 at release 0.16.0). Truffle NFI calls the same symbol in **21.8 ns/call**. Over a transitioning import, the cell, the direct call and a handwritten `@TruffleBoundary` each take about **5.0 ns/call**.
+On the same host, the generated Truffle cell and the direct Java binding
+both measured 1.579 ns/call for a leaf. Calls with a normal transition
+took about 5 ns/call. Every measured sample ran in compiled code.
 
-![Truffle cell call latency: for a leaf import, Myna cells 1.579 ns, through interop 1.580 ns, on the FFM backend 1.599 ns, the direct binding call 1.579 ns and Truffle NFI 21.80 ns; for a transitioning import, the Myna cell, direct call and handwritten boundary about 5.0 ns](docs/charts/truffle-cells.svg)
+![Leaf call latency in ns. Myna cell 1.579, interop 1.580, FFM cell 1.599, direct binding 1.579, Truffle NFI 21.80.](docs/charts/truffle-cells.svg)
 
-Every measured sample ran in compiled code. Buffer, text and borrow cases are in the full report.
-
-[Measurements and statistics](benchmarks/cells/baselines/unclemax-linux-x86_64-2026-11-10.md) · [Raw samples](benchmarks/cells/baselines/unclemax-linux-x86_64-2026-11-10.json) · [Harness](benchmarks/cells/README.md)
+[Analysis](benchmarks/cells/baselines/unclemax-linux-x86_64-2026-11-10.md) · [Raw samples](benchmarks/cells/baselines/unclemax-linux-x86_64-2026-11-10.json) · [Harness](benchmarks/cells/README.md)
 
 </details>
 
-### Native upcalls into Java and Truffle
+<details>
+<summary>Native upcalls into Java and Truffle</summary>
 
-Five fresh SVM processes per case on a Ryzen 9 9950X3D2 (Linux x86-64, logical CPU 9) using GraalVM 25.5.5-elide.32. The table reports the median of the five process medians. Each worker serves a full round on one native thread. The explicit isolate-thread case uses the calling thread only.
+These results are from a Ryzen 9 9950X3D2 on Linux x86-64, logical CPU 9,
+using GraalVM 25.5.5-elide.32. Each value is the median of five SVM process
+medians. Each worker serves a full round on one native thread.
 
 <!-- upcall-results:start -->
 
@@ -163,135 +274,45 @@ Creating stubs and closing their arena cost 7,982 ns per static registration, 6,
 
 <!-- upcall-results:end -->
 
-Static and receiver-bound Truffle callbacks invoke the same compiled call target. The receiver-bound callbacks carry their context and call target in the registration. Each case checks the guest result and verifies that every measured callback ran in compiled code. Batch entry holds the context on the delivery thread for the round and excludes its one entry and exit from timing. Each Truffle notification crosses the native boundary once. The three Truffle i64 reducer rows use the same compiled guest and return a result to C on every call. The generated cell binds a guest target to the native callback. The NFI control uses a libffi closure and runs in the uninstrumented comparison. See [upcall cell registration and context ownership](docs/truffle-cells.md#native-callbacks-into-a-guest).
+The Truffle cases verify that callbacks run in compiled code. Batch entry
+holds the context for a round and excludes its single entry and exit from
+timing. The last three rows use the same guest reducer and return a result
+to C on every call.
 
-[Raw samples and build hashes](benchmarks/upcalls/baselines/readme.json) · [Rerun and refresh](docs/benchmarking.md#upcall-benchmark-cycle)
+[Raw samples and build hashes](benchmarks/upcalls/baselines/readme.json) · [Rerun and refresh](docs/benchmarking.md#upcall-benchmark-cycle) · [Borrowed-record benchmark](benchmarks/upcall-records/README.md) · [Callback ownership](docs/truffle-cells.md#native-callbacks-into-a-guest)
 
-For a borrowed TruffleData JSON tape on the owning thread, native delivery of 32 records per
-upcall took **28.85 ns/record**, compared with **27.97 ns/record** for one compiled guest
-walk over the whole tape. Delivering a single record per callback took **64.49 ns/record**.
-Both paths projected the same two fields and checked their order-sensitive checksum. Parsing
-and registration were outside the timer. [Borrowed-record benchmark and raw samples](benchmarks/upcall-records/README.md)
+</details>
 
+## Build from source
 
-## Build and use
-
-Requirements: mise 2026.10.25+ and the platform SDK. mise installs pinned Elide 1.6.4, elide-dev/toolchain 2026.12.3 (including LLVM/LLD), Rust, CMake, and workflow linters. Setup installs the checksum-pinned elide-dev/graal 25.7.0-elide.5 distribution. Elide supplies Java compilation and Python; native builds use the pinned external GraalVM driver.
+Install mise 2026.10.25 or later and your platform SDK. In a checkout of Myna,
+run the following tasks in order. Elide tasks in one checkout share build
+directories.
 
 ```sh
 mise trust
 mise install --locked
-mise run setup                      # Elide Python component and dependencies
-mise run build:llvm                 # native CLI, JARs, and LLVM applicator
-
-build/dist/myna generate examples/buffer.seam --out build/seam
-build/dist/myna validate examples/buffer.seam
-build/dist/myna generate examples/buffer.seam --out build/seam --check
+mise run setup
+mise run build:llvm
+build/dist/myna --version
 ```
 
-Outputs live in `build/dist/`. `elide.pkl` is the primary application build. `pom.xml` remains an optional Maven compatibility build. The Java generator has no runtime dependencies.
+The [pinned tools](mise.toml) include Elide 1.6.4 and elide-dev/toolchain
+2026.12.3. Setup verifies the [Elide GraalVM 25.7.0-elide.5 distribution](tools/graalvm.json).
+Elide compiles Java and supplies Python. Native builds use the external
+GraalVM driver. Use `mise run build` if you only need the CLI and JARs.
 
-Native builds preserve `CC`, `CXX`, `CPPFLAGS`, `CFLAGS`, `CXXFLAGS`, and `LDFLAGS`; compiler overrides must remain compatible with the pinned LLVM 23 toolchain and sysroot. Native Image receives C/preprocessor flags for its C compilation and linker flags for its native link; the C++ applicator uses CMake's standard flag handling. Symbol sidecars are extracted before stripping: Linux retains DWARF, while macOS Native Image supplies method symbols rather than full source debugging information. CMake installation supports `cmake --install build/llvm --prefix PREFIX` and the standard `DESTDIR` staging variable.
+`build/dist/` contains the native CLI, JARs, and, with `build:llvm`, the
+LLVM applicator. Builds extract symbol files before stripping. Linux builds
+retain DWARF. macOS Native Image builds retain method symbols with matching
+UUIDs. See [release verification](docs/releases.md) for signatures, provenance,
+and symbol files.
 
-The descriptor target is explicit. Use `--target x86_64-unknown-linux-gnu` to override the example's macOS ARM64 target. The CLI never guesses an ABI from its own host. The fingerprint records the target's ABI class, not its triple, so targets in one class share one fingerprint and one set of platform-neutral outputs (everything except `seam.ll` and `seam-jni.ll`). x86-64 and Apple arm64 share a class; `aarch64-unknown-linux-gnu` is its own class because its C `char` is unsigned. `wasm32-unknown-unknown` is a 32-bit class with Rust outputs only ([32-bit targets](docs/dsl.md#32-bit-targets)). Publish one bindings JAR and header per class beside per-target native libraries, and run `myna validate INPUT.seam --targets TRIPLE,...` in CI to fail if targets you publish together diverge.
+<details>
+<summary>Use the Native Image Feature</summary>
 
-For LLVM optimization, use `myna apply` to attach the generated `seam.ll` contracts to compiler-produced bitcode objects or archives before the LLVM 23 / LLD link. A contract-only `.ll` file is an interchange artifact; simply adding it to a link is insufficient. Keep the original object: changed contracts must be applied to fresh compiler output. See [the ThinLTO integration guide](docs/thinlto.md) for the C/C++ and Rust build pipelines.
-
-## Binding descriptions
-
-The initial frontend is a strict, line-oriented text DSL with `#` comments. See [the DSL reference](docs/dsl.md), [the owned end-to-end fixture](examples/buffer.seam), and [the inventoried Elide LZMA ABI](examples/elide_lzma.seam).
-
-Generation produces:
-
-- `seam.h` and `seam.rs` for C and Rust consumers. With imports, `seam.rs` is also split into `seam_types.rs` (records) and `seam_impl.rs` (implementer checks), for workspaces that keep the records in their own crate.
-- A direct Native Image API, its image-build C context, a JVM FFM API, and a Native Image FFM registration feature. With `java_class=FastApi`, these are `FastApi.java`, `FastApiConstants.java` (when the descriptor declares a `const`, `enum` or `flags`, or names `abi=` on the module line; see [constants](docs/dsl.md#constants-enums-and-flag-sets)), `FastApiDirectives.java` (supplies `seam.h` to the image build, where `FastApi`'s fingerprinted `@CConstant` checks it automatically; see [the C context](docs/dsl.md#native-image-c-context-library-linkage-and-handwritten-callbacks)), `FastApiFFM.java`, and `FastApiForeignFeature.java`; `truffle_cells=true` adds `FastApiTruffle.java`, one Truffle cell per import (see [Truffle native cells](docs/truffle-cells.md)).
-- `seam.json` with optimizer-fact provenance and `seam.abi` with the descriptor's SHA-256 fingerprint.
-- `META-INF/native-image/` initialization metadata to package with the compiled Java bindings.
-- `seam.ll`, consumed by `myna apply` to annotate compiled LLVM objects and archives.
-- For declared [persisted formats](docs/formats.md): `formats.rs` and `<Family>Nodes`, `<Family>Writer`, `<Family>Exception` and `<Format>Reader` Java classes, a canonical writer and a validating reader for versioned on-disk node streams in each language.
-
-Strict mode rejects unapproved facts. `--relaxed` preserves them in JSON and omits them from LLVM. Unsupported shapes and contradictory contracts always fail. Explicit contracts are obligations of the implementation; validation cannot prove an arbitrary native implementation obeys them.
-
-Native Image import classes can opt into `c_context`, `c_library`, and `c_library_static`. Callback signatures can reference consumer-maintained function-pointer interfaces with `java_type`. See [the DSL integration options](docs/dsl.md#native-image-c-context-library-linkage-and-handwritten-callbacks).
-
-## Ownership and off-heap buffers
-
-Explicit `resource` and `borrow` declarations generate Rust owners/lifetimes and an optional Native Image ownership API. Native Image consumers implement their own lifecycle and GC integration; the generator supplies reusable destructor callbacks. Off-heap buffers expose consumer-controlled acquire/release hooks around zero-copy direct calls. See [ownership contracts and adoption](docs/ownership.md) and [the executable example](examples/ownership.seam).
-
-## Rust Serde and JSON-shaped values
-
-The `myna-values` Rust crate maps `Serialize` structs and dynamic values directly into a native value tape for SVM consumption. It supports nested JSON types without JSON text or an intermediate object tree. `bumpalo` is the default arena; caller-supplied `allocator-api2` allocators control both backing buffers. Documents reuse capacity; strings up to 16 UTF-8 bytes stay inline. SVM traverses nodes directly with prepared field keys and lazy string materialization. Byte-sourced UTF-8 validation and optional bulk SVM transcoding use `simdutf`. ABI v3 adds direct Rust/C++ builders, borrowed text regions, and exact JSON-number tokens. The C++ builder accepts PMR allocators and is tested with C++ simdjson; SVM readers ship in a separate `myna-values.jar`. Opt-in ABI v4 adds object hash directories, explicit aliases, and per-node metadata while retaining v3 as the producer default. Readers can rebind between messages and batch-export text to caller-owned Latin-1/UTF-16LE storage.
-
-See [the API, ABI, allocator contracts, and performance notes](docs/values.md), [the seam example](examples/values.seam), and [the Rust/SVM integration fixture](tests/values). Run `mise run test:rust` and `mise run bench:values` for the crate's checks and benchmarks. This is the generic Rust → SVM path; schema-derived typed mapping and reverse deserialization remain future work.
-
-## Tests and reports
-
-```sh
-mise run test:jvm              # Elide JVM tests, coverage reports, and thresholds
-mise run test                  # also builds and tests native CLI, LLVM, and Native Image ABI
-```
-
-The full suite uses Elide's Python component, Rust beta-2026-11-28 (pinned in `mise.toml` to elide-dev/toolchain's recommended `rustversion`, using LLVM 23; `check:style` fails if they diverge), and LLD 23. Set `LLVM_BIN` to that toolchain's `bin` directory and `LLVM_CONFIG` to its `llvm-config`. The LLVM helper must be built against the same LLVM toolchain used for linking; generic system LLVM is not a hermetic substitute for Elide's toolchain in production.
-
-Individual integration tests can run against existing builds:
-
-```sh
-MYNA_BIN=build/dist/myna mise run test:e2e
-MYNA_BIN=build/dist/myna mise run test:formats
-mise run test:llvm
-mise run test:native-image
-```
-
-| Report | Location |
-| --- | --- |
-| JVM test XML | `.dev/reports/tests/jvm/**/*.xml` |
-| Production JVM coverage XML | `build/reports/jvm-production.xml` |
-| JaCoCo coverage XML | `.dev/reports/coverage/jvm/jvm-test/jvm-test.xml` |
-| JaCoCo HTML | `.dev/reports/coverage/jvm/jvm-test/html/index.html` |
-| Native CLI / LLVM / Native Image test XML | `build/reports/*.xml` |
-
-Production JVM coverage gates are 99% lines and 93% branches. Rust integration coverage requires 97.5% lines; native C/C++ and LLVM coverage require 98% lines. Native-only Java readers are exercised in SVM integration tests. Golden outputs are checked in under `tests/golden/`. The LLVM suite proves load elimination in both C and Rust, checks attributes in LLD's saved ThinLTO output, preserves archive metadata/native members, and rejects stale contracts and incompatible ABIs. The Native Image suite runs Rust → Native Image → Rust and tests exception translation and a leaf call with no VM transition. It also builds and runs the generated FFM bindings as a Native Image executable. A separate suite builds a fixture covering every border call shape under control-flow integrity and related protection modes; see [hardening compatibility](docs/hardening.md) for what each mode has shown and what it has not.
-
-Code and build changes run JVM tests plus native integration on Linux and macOS, retaining XML reports and built artifacts. Markdown-only changes retain the required Gate and hygiene checks while skipping those builds. Codecov receives JaCoCo coverage plus JVM and native JUnit test results, authenticated with GitHub OIDC. Upload errors fail CI. It uses the same mise tasks and lockfile as local development and requires LLVM major 23; update Rust and LLVM together. See [CI maintenance and Elide compatibility notes](docs/ci.md).
-
-## Benchmarks
-
-The direct-call chart above comes from the uninstrumented native/SVM floor harness:
-
-```sh
-mise run bench:floor-build
-mise run bench:floor
-```
-
-It retains raw samples, build metadata, source and binary hashes, and disassembly. See [the harness contract](benchmarks/floor/README.md) and [the chart's measurement record](benchmarks/comparison/evidence/readme-2026-11-10/README.md).
-
-The broader interop comparison has separate build and run tasks:
-
-```sh
-mise run bench:comparison-build
-mise run bench:comparison
-```
-
-Generator performance is tracked separately by JMH under [CodSpeed](https://codspeed.io). Its workloads cover parsing, validation, serialization, backend emission, and end-to-end generation. The [CodSpeed workflow](.github/workflows/codspeed.yml) builds the pinned `third-party/codspeed-jvm` submodule and benchmark JAR. Configure `MYNA_ARM_BENCH_RUNNER` for compatible controlled ARM hardware; shared-host wall-time changes remain advisory. See [benchmarking](docs/benchmarking.md) for commands and interpretation limits.
-
-## Downstream distribution
-
-Two Docker targets are provided:
-
-```sh
-docker build --target generator -t myna:local .
-docker build --target llvm23 -t myna:local-llvm23 .
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" myna:local \
-  generate bindings.seam --out generated --target x86_64-unknown-linux-gnu
-```
-
-The `llvm23` variant also supports `apply` and includes the LLVM tools. The default image contains the native generator and its JAR. The Feature JAR is available from `build/dist/` and CI build artifacts. Both container builds use the checksum-pinned `elide-dev/toolchain` bundle, including its LLVM libraries and compiler runtime.
-
-The container workflow builds and smoke-tests both variants on pull requests that include non-Markdown changes. Pushing a `v*` tag builds, tests, and publishes `ghcr.io/<owner>/<repo>:<tag>` and `<tag>-llvm23` using the repository's `GITHUB_TOKEN`. Images are Linux amd64 initially. Publication status is visible in the release workflow. Downstream builds should pin an image digest. See [release verification](docs/releases.md) for SBOM scope, provenance checks, symbols, and the draft-release process.
-
-## Native Image Feature
-
-Pre-generate and compile the Java glue before building the image. Add `myna-feature.jar` to the image builder's classpath and pass:
+Generate and compile the bindings before building the image. Add
+`myna-feature.jar` to the builder classpath and pass these options.
 
 ```text
 --features=dev.elide.myna.nativeimage.MynaFeature
@@ -299,20 +320,30 @@ Pre-generate and compile the Java glue before building the image. Add `myna-feat
 -Dmyna.output=/absolute/path/build/seam
 ```
 
-The Feature exports the validated descriptors during `beforeAnalysis`; it does not compile newly emitted Java during image analysis. It currently consumes explicit DSL facts. Annotation scanning and Graal-proven enrichment are future frontend work.
+The Feature exports validated descriptors during `beforeAnalysis`. Java sources
+emitted at that point require a separate compilation step.
 
-## Optional FFM and JNI adapters
+</details>
 
-Java 25 FFM supports explicit library arenas, typed buffer borrows, consumer-owned resource cleanup, scoped callbacks, by-value records, and policy-checked critical downcalls on the JVM and Native Image. `myna generate ... --jni` adds static JNI wrappers for Substrate VM, concrete C/Rust/LLVM JNI signatures, and the pinned linker's symbol manifest. See the [adapter guide](docs/jvm-roadmap.md) for lifetime contracts, static-link instructions, tested targets and supported JNI types. The direct Substrate VM path remains primary.
+## Tests and benchmarks
 
-## Current scope
+```sh
+mise run lint
+mise run test
+python3 scripts/check-hygiene.py
+```
 
-The tested subset is C calling convention, `bool`, `char`, 8- to 64-bit and pointer-sized integers with per-target extension, floats, typed pointers, callbacks in both directions, isolate threads as values, opaque handles, naturally aligned records with explicit offsets passed by pointer or by value, and isolate-thread exports with include predicates and abort/integer/null exception translation.
+For focused checks, run `mise run test:jvm`, `mise run test:native-image`,
+`mise run test:truffle`, or `mise run test:hardening`. Test reports and
+production coverage are in `build/reports/`. The JVM coverage browser starts
+at `.dev/reports/coverage/jvm/jvm-test/html/index.html`.
 
-Fixed-size C array fields, nested by-value records, general allocator optimizer attributes, automatic ownership inference, additional address spaces, and YAML remain future work. The original [architecture briefing](myna-architecture-briefing.md) describes the broader design; the [current roadmap](docs/jvm-roadmap.md) distinguishes implemented features from planned work.
+Use `mise run bench:floor-build` followed by `mise run bench:floor` to
+reproduce the direct-call comparison. The [benchmarking guide](docs/benchmarking.md)
+covers the wider comparisons, retained evidence, and CodSpeed workloads.
+Shared-runner wall times are advisory. Check hardware and build settings
+before interpreting a change.
 
-Performance maintenance uses pinned Elide 1.6.4, native toolchain 2026.12.3,
-and Elide GraalVM 25.7.0-elide.5. See [benchmarking and native validation](docs/benchmarking.md)
-for rerunnable comparisons, CodSpeed workloads, coverage, fuzzing and sanitizer commands.
+[Contributing](CONTRIBUTING.md) · [CI](docs/ci.md) · [Security policy](SECURITY.md) · [Third-party notices](THIRD_PARTY.md)
 
-Build repeatability can be checked with `mise run check:repeatable`, which rebuilds distributables twice and retains per-artifact hashes and logs under `build/repeatability/`.
+Myna is dual-licensed under [Apache 2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT).
