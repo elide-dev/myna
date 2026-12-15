@@ -6,6 +6,7 @@
 //! selects the transition policy independently from this ABI description.
 #![forbid(unsafe_code)]
 
+pub mod aggregate;
 pub mod layout;
 
 use std::fmt;

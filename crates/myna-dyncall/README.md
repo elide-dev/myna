@@ -10,8 +10,29 @@ precompiled call site and enforce its own transition contract.
 `Layout` computes size, alignment and bit offsets for structs, unions,
 arrays, scalars and long double. It supports natural alignment, pragma
 pack limits and ABI-specific bitfield placement. Bitfields are layout
-information only. Aggregate calls and long double calls still need
-separate classifiers and return handling.
+information only.
+
+## Aggregate classification
+
+`aggregate::Signature::classify` describes fixed C prototypes. Build
+`aggregate::Type` values from the inside out. Its `record` constructor
+takes the ABI, struct or union kind, member types and optional pack value.
+Use `array` for a field of fixed length. At a C parameter boundary an
+array decays to a pointer.
+
+The result identifies register pieces, stack offsets, indirect copies,
+hidden result pointers and x87 returns. System V tries both register
+banks together and rolls back if either one runs out. AArch64 uses
+separate homogeneous floating-point aggregate rules and reserves x8 for
+indirect results. Windows x64 uses positional slots and caller-owned
+copies for records outside the 1, 2, 4 and 8-byte classes.
+
+This classification API has no wire encoding or executable aggregate
+call path yet. Supplying initialized object storage, copying indirect
+arguments and collecting multi-register results remain work for the
+caller. With the pinned toolchain, `cargo test -p myna-dyncall` checks
+front-end carrier choices against Clang LLVM IR on five target triples.
+Separate tests cover register exhaustion and stack offsets.
 
 ## MDC version 1
 
