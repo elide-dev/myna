@@ -198,28 +198,24 @@ public final class Batch {
    */
   public void release() {
     try {
-      releaseStorage();
+      if (released || count == 0) return;
+      Borrow.Scratch scratch = this.scratch;
+      scratch.check((int) mark, top);
+      released = true;
+      try {
+        Object[] owners = this.owners;
+        if (owners != null)
+          for (int i = owners.length - 1; i >= 0; i--) {
+            Object owner = owners[i];
+            if (owner instanceof Borrow.Copy copy) Borrow.Copy.release(copy, null, null);
+            else if (owner != null) Borrow.Pins.unpin(owner);
+          }
+      } finally {
+        scratch.top = mark;
+        if (arrays != null) Borrow.Copy.release(arrays, null, null);
+      }
     } finally {
       java.lang.ref.Reference.reachabilityFence(this);
-    }
-  }
-
-  private void releaseStorage() {
-    if (released || count == 0) return;
-    Borrow.Scratch scratch = this.scratch;
-    scratch.check((int) mark, top);
-    released = true;
-    try {
-      Object[] owners = this.owners;
-      if (owners != null)
-        for (int i = owners.length - 1; i >= 0; i--) {
-          Object owner = owners[i];
-          if (owner instanceof Borrow.Copy copy) Borrow.Copy.release(copy, null, null);
-          else if (owner != null) Borrow.Pins.unpin(owner);
-        }
-    } finally {
-      scratch.top = mark;
-      if (arrays != null) Borrow.Copy.release(arrays, null, null);
     }
   }
 }
