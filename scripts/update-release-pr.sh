@@ -4,11 +4,17 @@
 set -euo pipefail
 
 branch=release-please--branches--main--components--myna
-pr=$(gh pr view "$branch" --json state,author,baseRefName,headRefName,isCrossRepository,headRefOid)
+pr=$(gh pr view "$branch" --json state,author,baseRefName,baseRefOid,headRefName,isCrossRepository,headRefOid)
 head=$(jq -er --arg branch "$branch" '
   select(.state == "OPEN" and .author.login == "app/roboelide" and
          .baseRefName == "main" and .headRefName == $branch and (.isCrossRepository | not))
   | .headRefOid' <<<"$pr")
+# A previous main run can observe a newer release PR. An ancestor check alone
+# would let it overwrite the newer base's sources with old versioned files.
+if [[ $(git rev-parse HEAD) != "$(jq -er '.baseRefOid' <<<"$pr")" ]]; then
+  echo "Release PR base differs from checkout; refusing to overlay stale files" >&2
+  exit 1
+fi
 git fetch --no-tags origin "refs/heads/$branch"
 test "$(git rev-parse FETCH_HEAD)" = "$head"
 git merge-base --is-ancestor HEAD "$head"

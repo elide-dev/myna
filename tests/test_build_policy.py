@@ -24,6 +24,23 @@ spec.loader.exec_module(native_image)
 
 
 class BuildPolicyTest(unittest.TestCase):
+    def test_release_preparation_rejects_a_newer_base_before_fetch(self):
+        branch = "release-please--branches--main--components--myna"
+        pr = dict(state="OPEN", author={"login": "app/roboelide"}, baseRefName="main",
+                  baseRefOid="b" * 40, headRefName=branch, headRefOid="c" * 40,
+                  isCrossRepository=False)
+        # Keep this test offline, including on a regression that reaches git fetch.
+        result = subprocess.run(["bash", "-c", """
+            gh() { echo "$PR"; }
+            git() {
+              if [[ $* == 'rev-parse HEAD' ]]; then echo "$CHECKOUT"; else return 99; fi
+            }
+            source scripts/update-release-pr.sh
+        """], cwd=ROOT, env=dict(os.environ, PR=json.dumps(pr), CHECKOUT="a" * 40),
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("refusing to overlay stale files", result.stderr)
+
     def test_container_toolchain_checksums_match_locked_release(self):
         config = tomllib.loads((ROOT / "mise.toml").read_text())
         version = config["tools"]["github:elide-dev/toolchain"]["version"]
