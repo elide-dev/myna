@@ -17,6 +17,16 @@ JSON line (`myna-provenance.intoto.jsonl`). The latter makes provenance discover
 to clients such as Scorecard; use the full bundle for offline signature verification.
 These describe only the archives built by that release workflow.
 
+## Recovering an incomplete release PR
+
+If the manifest advances but the POM, lockfiles or golden files still carry the
+previous version, run **Signed release** on the latest protected `main` revision.
+After Release Please succeeds without creating a release, the workflow looks
+for the open bot PR even when Release Please made no changes. It regenerates
+from the trusted base and verifies an unchanged tree without adding a commit.
+If the checkout is stale, use a new run on current `main`. Approve any pending
+CI workflows on the resulting commit before reviewing it for merge.
+
 ## Consumer verification
 
 Check checksums before using downloaded files. For artifacts produced by the provenance workflow:

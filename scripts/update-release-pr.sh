@@ -4,7 +4,13 @@
 set -euo pipefail
 
 branch=release-please--branches--main--components--myna
-pr=$(gh pr view "$branch" --json state,author,baseRefName,baseRefOid,headRefName,isCrossRepository,headRefOid)
+prs=$(gh pr list --state open --base main --head "$branch" --limit 2 \
+  --json state,author,baseRefName,baseRefOid,headRefName,isCrossRepository,headRefOid)
+if [[ $prs == '[]' ]]; then
+  echo "No open release PR to prepare"
+  exit 0
+fi
+pr=$(jq -ce 'select(type == "array" and length == 1) | .[0]' <<<"$prs")
 head=$(jq -er --arg branch "$branch" '
   select(.state == "OPEN" and .author.login == "app/roboelide" and
          .baseRefName == "main" and .headRefName == $branch and (.isCrossRepository | not))
