@@ -76,6 +76,57 @@ class TruffleCellsTest {
   }
 
   @Test
+  void byteHandlesAndBufferBorrowsAreDistinctContracts() throws Exception {
+    String source = Files.readString(Path.of("tests/truffle/cells.seam"));
+    String owner = " truffle_owner=Layout@explicit_contract";
+    String refuse = " truffle_owner=false@explicit_contract";
+    String bytes = "ptr<u8> nullable=false ownership=borrowed access=read" + owner;
+    for (String type : List.of("ptr<i8>", "ptr<char>")) {
+      String handle = type + " nullable=false ownership=borrowed" + owner;
+      assertTrue(
+          generate(source.replace(bytes, handle))
+              .get("CellApiTruffle.java")
+              .contains(
+                  "new PointerCoercion(\"layoutByteWidth\", \"layout\", false, false,"
+                      + " \"Layout\")"));
+    }
+    // Other arguments of a constructor may be handles, including beside a counted buffer.
+    String schema = "param schema type=ptr<u8>";
+    String input = "param input type=ptr<u8> ownership=borrowed" + owner;
+    assertTrue(
+        generate(source.replace(schema, input + "\n  " + schema))
+            .get("CellApiTruffle.java")
+            .contains("new PointerCoercion(\"layoutCompile\", \"input\""));
+    for (String invalid :
+        List.of(
+            source.replace(bytes, "ptr<u8> nullable=false" + owner),
+            source.replace(bytes, "i32 ownership=borrowed" + owner),
+            source.replace(
+                "ptr<Layout> nullable=false ownership=borrowed access=read" + refuse,
+                "i32 ownership=borrowed" + refuse),
+            source.replace(
+                "ptr<Layout> nullable=false ownership=borrowed access=read" + refuse,
+                "ptr<LayoutResult> ownership=borrowed" + refuse),
+            source.replace(schema, schema + owner),
+            source.replace("param output type=ptr<View>", "param output type=ptr<View>" + refuse),
+            source.replace(
+                "param layout type=ptr<Layout> nullable=false ownership=transferred_to_callee",
+                "param layout type=ptr<Layout> nullable=false ownership=borrowed" + refuse))) {
+      var failure = assertThrows(IllegalArgumentException.class, () -> generate(invalid));
+      assertTrue(failure.getMessage().contains("truffle_owner"), failure.getMessage());
+    }
+  }
+
+  @Test
+  void legacyResourceConstructorsKeepTheDefaultHandle() {
+    var resource =
+        new Resource("View", List.of("init"), "close", false, "out", List.of(0L), "reuse");
+    assertEquals("out", resource.handleParameter("init"));
+    assertEquals("out", resource.handleParameter("reuse"));
+    assertTrue(resource.createHandles().isEmpty());
+  }
+
+  @Test
   void signedUpcallsReuseTheDirectRegistrationAndPreserveUnselectedDescriptors() {
     String callback =
         "callback Reducer return=i64\n  param target type=i64\n  param arena type=i64\nend\n";
