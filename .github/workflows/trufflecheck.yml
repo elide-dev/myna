@@ -24,8 +24,20 @@ jobs:
         run: mise run check:trufflecheck
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Retain full findings and generated sources
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trufflecheck-report
+          if-no-files-found: error
+          path: |
+            build/trufflecheck/summary.md
+            build/trufflecheck/findings.json
+            build/trufflecheck/findings.sarif
+            build/trufflecheck/github.sarif
+            build/trufflecheck/cells/**/*.java
+            build/trufflecheck/cells/**/*.rs
       - name: Publish findings to code scanning
         uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         with:
-          sarif_file: build/trufflecheck/findings.sarif
+          sarif_file: build/trufflecheck/github.sarif
           category: trufflecheck
