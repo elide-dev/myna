@@ -85,15 +85,9 @@ public final class NativeStruct {
     if (!takes(guest, size))
       throw NativeCellException.type(
           function, parameter, "writable buffer of at least " + size + " bytes", guest, node);
-    if (IMAGE) {
-      long address = Borrow.Malloc.zeroed(size);
-      try {
-        return new NativeStruct(address, size, null, null);
-      } catch (RuntimeException | Error failure) {
-        Borrow.Malloc.free(address);
-        throw failure;
-      }
-    }
+    // Java allocates the wrapper before evaluating the constructor arguments. The
+    // constructor only stores fields, so allocation failure cannot orphan the native block.
+    if (IMAGE) return new NativeStruct(Borrow.Malloc.zeroed(size), size, null, null);
     // On success the struct owns the arena until free().
     Arena arena;
     if (shared) arena = Arena.ofShared();

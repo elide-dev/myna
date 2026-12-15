@@ -522,7 +522,7 @@ public final class Borrow {
     }
 
     /** Ownership passes to the returned copy only after allocation succeeds. */
-    private static Copy allocate(Arena arena, long size, long alignment) {
+    static Copy allocate(Arena arena, long size, long alignment) {
       try {
         return new Copy(arena, arena.allocate(size, alignment));
       } catch (RuntimeException | Error failure) {
@@ -557,7 +557,7 @@ public final class Borrow {
       return fill(copy, bytes, nulTerminated);
     }
 
-    private static Copy fill(Copy copy, byte[] bytes, boolean nulTerminated) {
+    static Copy fill(Copy copy, byte[] bytes, boolean nulTerminated) {
       try {
         MemorySegment.copy(bytes, 0, copy.segment, ValueLayout.JAVA_BYTE, 0, bytes.length);
         if (nulTerminated) copy.segment.set(ValueLayout.JAVA_BYTE, bytes.length, (byte) 0);
