@@ -247,8 +247,9 @@ impl<'a, A: Allocator + Clone> Builder<'a, A> {
                 return Err(Error::RegionBounds);
             }
             // SAFETY: registered slices are live for 'a; extent was checked.
-            let bytes =
-                unsafe { std::slice::from_raw_parts(r.data.add(offset as usize), len as usize) };
+            let bytes = unsafe {
+                std::slice::from_raw_parts(r.data.wrapping_add(offset as usize), len as usize)
+            };
             if kind == DECIMAL {
                 json_number::Number::new(bytes).map_err(|_| Error::InvalidNumber)?;
             } else {

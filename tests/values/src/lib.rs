@@ -82,6 +82,8 @@ pub unsafe extern "C" fn myna_value_drive(
             if mode == 8 {
                 raw.flags |= 2;
             }
+            // SAFETY: only descriptor flags/version change. The callback is synchronous
+            // and the view keeps all backing allocations live until it returns.
             return unsafe { consumer(isolate, &raw, mode) };
         }
         if mode == 9 {

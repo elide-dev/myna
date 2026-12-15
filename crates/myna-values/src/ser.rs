@@ -66,7 +66,7 @@ impl<'a, A: Allocator + Clone> ser::Serializer for Serializer<'a, A> {
         self.scalar(BOOL, u64::from(value))
     }
     fn serialize_i64(self, value: i64) -> Result<(), Error> {
-        self.scalar(I64, value as u64)
+        self.scalar(I64, value.cast_unsigned())
     }
     fn serialize_u64(self, value: u64) -> Result<(), Error> {
         self.scalar(U64, value)
@@ -239,7 +239,7 @@ impl<'a, A: Allocator + Clone> ser::Serializer for Serializer<'a, A> {
             return Err(error);
         }
         result.map_err(|_| Error::Protocol("Display formatting failed"))?;
-        writer.doc.nodes[index].len = writer.len as u32;
+        writer.doc.nodes[index].len = u32::try_from(writer.len).map_err(|_| Error::Limit)?;
         if writer.len <= INLINE_STRING_BYTES {
             writer.doc.nodes[index].tag = STRING;
             writer.doc.nodes[index].set_inline(&writer.small[..writer.len]);

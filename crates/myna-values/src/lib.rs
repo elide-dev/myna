@@ -83,10 +83,10 @@ impl Node {
         self.tag & KIND_MASK
     }
     pub fn is_inline_string(&self) -> bool {
-        self.tag == STRING && self.len <= INLINE_STRING_BYTES as u32
+        self.tag == STRING && self.len as usize <= INLINE_STRING_BYTES
     }
     pub fn is_inline_text(&self) -> bool {
-        (self.tag == STRING || self.tag == DECIMAL) && self.len <= INLINE_STRING_BYTES as u32
+        (self.tag == STRING || self.tag == DECIMAL) && self.len as usize <= INLINE_STRING_BYTES
     }
     pub fn subtree_end(&self, index: usize) -> u64 {
         if self.is_inline_text() {
@@ -98,8 +98,9 @@ impl Node {
     fn set_inline(&mut self, value: &[u8]) {
         let mut bytes = [0_u8; INLINE_STRING_BYTES];
         bytes[..value.len()].copy_from_slice(value);
-        self.payload = u64::from_le_bytes(bytes[..8].try_into().unwrap());
-        self.next = u64::from_le_bytes(bytes[8..].try_into().unwrap());
+        let words = bytes.as_chunks::<8>().0;
+        self.payload = u64::from_le_bytes(words[0]);
+        self.next = u64::from_le_bytes(words[1]);
     }
     fn inline_bytes(&self) -> [u8; INLINE_STRING_BYTES] {
         let mut bytes = [0; INLINE_STRING_BYTES];
@@ -275,7 +276,7 @@ impl<A: Allocator + Clone> Document<A> {
             return Err(Error::Protocol("expected exactly one root value"));
         }
         self.complete = true;
-        Ok(self.view().expect("completed serialization"))
+        Ok(self.completed_view())
     }
     pub fn clear(&mut self) {
         self.complete = false;
@@ -286,7 +287,10 @@ impl<A: Allocator + Clone> Document<A> {
         self.bytes.clear();
     }
     pub fn view(&self) -> Option<View<'_>> {
-        self.complete.then(|| View {
+        self.complete.then(|| self.completed_view())
+    }
+    fn completed_view(&self) -> View<'_> {
+        View {
             nodes: &self.nodes,
             bytes: &self.bytes,
             regions: &[],
@@ -296,7 +300,7 @@ impl<A: Allocator + Clone> Document<A> {
             } else {
                 0
             },
-        })
+        }
     }
     pub fn capacities(&self) -> (usize, usize) {
         (self.nodes.capacity(), self.bytes.capacity())
@@ -360,9 +364,12 @@ impl<A: Allocator + Clone> Document<A> {
         unsafe {
             std::ptr::copy_nonoverlapping(
                 bytes.as_ptr(),
-                self.bytes.as_mut_ptr().add(old_len),
+                self.bytes.as_mut_ptr().wrapping_add(old_len),
                 bytes.len(),
             );
+        }
+        // SAFETY: the preceding copy initialized precisely the reserved suffix.
+        unsafe {
             self.bytes.set_len(old_len + bytes.len());
         }
     }

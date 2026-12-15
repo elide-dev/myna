@@ -23,7 +23,7 @@ fn decode(view: View<'_>, index: usize) -> Value {
     match node.kind() {
         NULL => Value::Null,
         BOOL => Value::Bool(node.payload != 0),
-        I64 => Value::from(node.payload as i64),
+        I64 => Value::from(node.payload.cast_signed()),
         U64 => Value::from(node.payload),
         F64 => Value::from(f64::from_bits(node.payload)),
         STRING => Value::from(view.string(index).unwrap().as_str()),
@@ -120,7 +120,7 @@ fn layout_and_numeric_boundaries() {
     for value in [i64::MIN, -1, 0, i64::MAX] {
         let node = doc.encode(&value).unwrap().nodes()[0];
         assert_eq!(node.tag, I64);
-        assert_eq!(node.payload as i64, value);
+        assert_eq!(node.payload.cast_signed(), value);
     }
     assert_eq!(doc.encode(&u64::MAX).unwrap().nodes()[0].payload, u64::MAX);
     assert_eq!(doc.encode(&(u64::MAX as i128)).unwrap().nodes()[0].tag, U64);
@@ -241,6 +241,8 @@ unsafe impl Allocator for Counting {
     }
     unsafe fn deallocate(&self, ptr: NonNull<u8>, layout: Layout) {
         self.1.fetch_add(1, Ordering::Relaxed);
+        // SAFETY: allocate delegated the same layout to Global, and the caller
+        // returns that live allocation exactly once.
         unsafe { Global.deallocate(ptr, layout) }
     }
 }
@@ -248,7 +250,10 @@ unsafe impl Allocator for Counting {
 fn custom_allocator_routes_both_buffers_and_reuses_capacity() {
     let allocations = Arc::new(AtomicUsize::new(0));
     let deallocations = Arc::new(AtomicUsize::new(0));
-    let mut doc = Document::new_in(Counting(allocations.clone(), deallocations.clone()));
+    let mut doc = Document::new_in(Counting(
+        Arc::clone(&allocations),
+        Arc::clone(&deallocations),
+    ));
     let value = json!({"message": "hello", "nested": [1,2,3]});
     doc.encode(&value).unwrap();
     let before = allocations.load(Ordering::Relaxed);
@@ -562,7 +567,7 @@ fn swallowed_child_errors_do_not_publish_partial_values() {
     impl Serialize for IgnoreError {
         fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
             let mut seq = s.serialize_seq(None)?;
-            let _ = seq.serialize_element(&vec![1.0, f64::NAN]);
+            assert!(seq.serialize_element(&vec![1.0, f64::NAN]).is_err());
             seq.end()
         }
     }
@@ -598,7 +603,7 @@ fn short_strings_stay_inline_and_limits_count_all_text() {
     }
     let allocations = Arc::new(AtomicUsize::new(0));
     let deallocations = Arc::new(AtomicUsize::new(0));
-    let mut inline = Document::new_in(Counting(allocations.clone(), deallocations));
+    let mut inline = Document::new_in(Counting(Arc::clone(&allocations), deallocations));
     inline.encode("123456789abcdef0").unwrap();
     assert_eq!(allocations.load(Ordering::Relaxed), 1); // Only node storage.
     let mut limited = Document::with_limits_in(
@@ -685,8 +690,8 @@ fn unicode_validation_and_transcoding() {
     ] {
         assert!(Utf8::from_bytes(&invalid).is_err());
         let mut output = vec![0; invalid.len()];
-        // SAFETY: valid, disjoint input/output buffers with stated extents.
         assert_eq!(
+            // SAFETY: valid, disjoint input/output buffers with stated extents.
             unsafe {
                 myna_utf8_to_utf16_v2(
                     invalid.as_ptr(),
@@ -699,8 +704,8 @@ fn unicode_validation_and_transcoding() {
         );
     }
     let mut output = [0; 1];
-    // SAFETY: short capacities are rejected before either pointer is accessed.
     assert_eq!(
+        // SAFETY: short capacities are rejected before either pointer is accessed.
         unsafe { myna_utf8_to_utf16_v2(b"ab".as_ptr(), 2, output.as_mut_ptr(), 1) },
         -2
     );
