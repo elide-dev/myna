@@ -426,6 +426,13 @@ a pointer). The caller must select an operation that consumes exactly the
 declared trailing types and uphold the pointer contracts. Java, JNI and LLVM
 contract generation for variadic imports is unsupported.
 
+The fixed count in a static import must leave at least one trailing
+argument. A [runtime MDC1 plan](../crates/myna-dyncall/README.md)
+can describe an empty variadic tail. Preserve that distinction even when
+the number of named arguments equals the total count. For example,
+Windows x64 passes the named double in both register banks for
+`double f(double, ...)` and only in the FP bank for `double f(double)`.
+
 Variadic imports expose an unsafe Rust call. Resource lifecycle and buffer
 borrow directives cannot name these imports, and automatic C string wrappers
 are omitted for them. Rust implementation traits require fixed-arity imports.

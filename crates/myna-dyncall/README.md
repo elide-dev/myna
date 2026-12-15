@@ -31,6 +31,12 @@ The descriptor contains no host addresses.
 | 10 | Result type |
 | 11 | Reserved zero |
 
+A named count equal to the argument count encodes a variadic call with
+no trailing arguments. Keep that count even when the tail is empty.
+Using 255 would change how Windows x64 passes a named floating-point
+argument. The [named double fixture](tests/named-double.tsv) covers
+both encodings for each ABI.
+
 Each move consists of a type code, a bank, an index and a reserved zero.
 Banks 0 and 1 select GP and FP registers. Bank 2 selects both registers of
 a Windows positional slot. Bank 3 selects a byte offset from the first
