@@ -36,6 +36,8 @@ public final class AttachExports {
                 return isolate && atomic_compare_exchange_strong(&myna_bound_isolate, &expected, isolate);
             }
 
+            /* Stop new callbacks and drain active callers first. This operation does not wait.
+             * Require success before isolate teardown. */
             int %1$s_myna_unbind(void *isolate) {
                 return isolate && atomic_compare_exchange_strong(&myna_bound_isolate, &isolate, NULL);
             }

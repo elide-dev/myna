@@ -349,6 +349,22 @@ public final class NativeImage implements Backend {
         .append(";\n");
     if (m.functions().stream().anyMatch(Function::attaches)) {
       for (String action : List.of("bind", "unbind")) {
+        out.append(
+            action.equals("bind")
+                ? """
+                    /**
+                     * Bind the live isolate before publishing any callback address.
+                     * Returns 1 on success or 0 if the isolate is null or already bound.
+                     */
+                """
+                : """
+                    /**
+                     * Stop new callbacks and drain all active callers before unbinding.
+                     * Unbinding does not wait for callers that have already loaded the isolate.
+                     * Require a return value of 1 before tearing down the isolate.
+                     * Never rebind while a previous caller can still use a published pointer.
+                     */
+                """);
         out.append("    @org.graalvm.nativeimage.c.function.CFunction(\"")
             .append(m.name())
             .append("_myna_")

@@ -40,6 +40,10 @@ class AttachTest {
     assertTrue(c.contains("extern int small_myna_entry(void *);"));
     assertTrue(c.contains("return NULL;"));
     assertFalse(c.contains("regular"));
+    String api = files.get("Api.java");
+    assertTrue(api.contains("before publishing any callback address"));
+    assertTrue(api.contains("Stop new callbacks and drain all active callers before unbinding"));
+    assertTrue(api.contains("before tearing down the isolate"));
     assertTrue(files.get("seam.h").contains("int64_t count(int64_t a);"));
     assertTrue(files.get("Api.java").contains("IsolateThread isolate_thread, long a"));
     assertTrue(files.get("seam.json").contains("\"isolateAttach\":true"));
