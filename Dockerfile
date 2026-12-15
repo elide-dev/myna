@@ -8,10 +8,10 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl cmake make xz-utils python3 zlib1g-dev libzstd-dev libxml2-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN case "$TARGETARCH" in \
-      amd64) digest=0bd933db8c151df18629508f4a3281284ff5db5134c47dc2954292a3cea76289; triple=x86_64-unknown-linux-gnu ;; \
-      arm64) digest=42ec90f16c09f1a7448a4d668fe7e3cf7e2ba46ca85b9b60d6aec27c6443a476; triple=aarch64-unknown-linux-gnu ;; \
+      amd64) digest=3dd2e9193d28a5dd826adf10ee2c13d502599d781cdb465d0dfef5a425f3f30a; triple=x86_64-unknown-linux-gnu ;; \
+      arm64) digest=0764a8cbead7155b59b46a54f9f1d9012ad538c4d12df0d6638e5c11ed97d3f0; triple=aarch64-unknown-linux-gnu ;; \
       *) exit 1 ;; esac \
-    && curl -fSL "https://github.com/elide-dev/toolchain/releases/download/v2026.12.2/elide-toolchain-2026.12.2-linux-${TARGETARCH}.tar.xz" -o /tmp/toolchain.tar.xz \
+    && curl -fSL "https://github.com/elide-dev/toolchain/releases/download/v2026.12.3/elide-toolchain-2026.12.3-linux-${TARGETARCH}.tar.xz" -o /tmp/toolchain.tar.xz \
     && echo "$digest  /tmp/toolchain.tar.xz" | sha256sum -c - \
     && tar -xJf /tmp/toolchain.tar.xz -C /opt && rm /tmp/toolchain.tar.xz \
     && printf '#!/bin/sh\nexec /opt/elide-toolchain/bin/%s-clang "$@"\n' "$triple" > /opt/myna-cc \
@@ -30,7 +30,7 @@ RUN cmake -S llvm -B output -DLLVM_DIR=/opt/elide-toolchain/lib/cmake/llvm -DCMA
 
 FROM native-toolchain AS java-build
 ARG TARGETARCH
-ARG ELIDE_VERSION=1.6.3
+ARG ELIDE_VERSION=1.6.4
 WORKDIR /tmp
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils \
     && rm -rf /var/lib/apt/lists/* \

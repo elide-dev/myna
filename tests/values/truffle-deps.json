@@ -1,34 +1,34 @@
 [
   {
-    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.3/org/graalvm/truffle/truffle-api/25.7.0-elide.3/truffle-api-25.7.0-elide.3.jar",
-    "sha256": "4efe327b994d2386f06053c2447810f54babe56933738e9f00587dc9e6f0a76a"
+    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.5/org/graalvm/truffle/truffle-api/25.7.0-elide.5/truffle-api-25.7.0-elide.5.jar",
+    "sha256": "d574f8f170a3525d6f6f3b3fa658bb7e56f7990950777b0fe2ddda64685c4668"
   },
   {
-    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.3/org/graalvm/truffle/truffle-runtime/25.7.0-elide.3/truffle-runtime-25.7.0-elide.3.jar",
-    "sha256": "74156b55e9d0a73e0342251fcc9a1b65ddc43651e08e7e797ef9a1cc8b2b0066"
+    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.5/org/graalvm/truffle/truffle-runtime/25.7.0-elide.5/truffle-runtime-25.7.0-elide.5.jar",
+    "sha256": "8283a0c705d32c96e2f237f7d0b4797535eaad0b1cdf5a017904f2fb89a354fa"
   },
   {
-    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.3/org/graalvm/truffle/truffle-compiler/25.7.0-elide.3/truffle-compiler-25.7.0-elide.3.jar",
-    "sha256": "ca182a0db869f81b39f594d79194a8ad0cd3d1ab4587edd71d60863b68afc63e"
+    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.5/org/graalvm/truffle/truffle-compiler/25.7.0-elide.5/truffle-compiler-25.7.0-elide.5.jar",
+    "sha256": "0073ee935fb10c1a5b33f2e6f34a73f97b2e2213067ff4eb50d6ac03baafb929"
   },
   {
-    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.3/org/graalvm/sdk/collections/25.7.0-elide.3/collections-25.7.0-elide.3.jar",
-    "sha256": "b23f75c92e9b33be7b63d2592aead8c9ea8a010f11d94eecbf0cf624ea3fd29b"
+    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.5/org/graalvm/sdk/collections/25.7.0-elide.5/collections-25.7.0-elide.5.jar",
+    "sha256": "60129429a0e34d1f84d742f7f7b834f399eac34bc2c34ac386a7343530aa3310"
   },
   {
-    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.3/org/graalvm/sdk/jniutils/25.7.0-elide.3/jniutils-25.7.0-elide.3.jar",
-    "sha256": "478cf2f343c6e9a5c3546946149f5fabdc8ccb4b6ea3c3659349aa4406a19a59"
+    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.5/org/graalvm/sdk/jniutils/25.7.0-elide.5/jniutils-25.7.0-elide.5.jar",
+    "sha256": "173f939bc2fbfd401772054a58b56112bda889424291c331f8d710825eedf330"
   },
   {
-    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.3/org/graalvm/sdk/nativeimage/25.7.0-elide.3/nativeimage-25.7.0-elide.3.jar",
-    "sha256": "9d09f192aadfe8ad56b985ec963738cb82244eb53b132bf1f6d008fbbbaca8e5"
+    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.5/org/graalvm/sdk/nativeimage/25.7.0-elide.5/nativeimage-25.7.0-elide.5.jar",
+    "sha256": "886d719bc4e8aa4bb76c0e6cd3db3efe6d53c5c0b8f51151cc29ba4f6d3924ac"
   },
   {
-    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.3/org/graalvm/sdk/word/25.7.0-elide.3/word-25.7.0-elide.3.jar",
-    "sha256": "e1d1b834c97a7d194db399ae2e62fa275ba0a6db3815b8b232ee8fd49c0c4277"
+    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.5/org/graalvm/sdk/word/25.7.0-elide.5/word-25.7.0-elide.5.jar",
+    "sha256": "7e063eb64d00085f7fc702d32305268cd8dfb1fbce77983e232284cad846be89"
   },
   {
-    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.3/org/graalvm/polyglot/polyglot/25.7.0-elide.3/polyglot-25.7.0-elide.3.jar",
-    "sha256": "5fc5839f4d89ede1c9c08fedfba48b71c288b67758c8d57ae5af8804f21146c2"
+    "url": "https://maven.elide.dev/gvm-elide/25.7.0-elide.5/org/graalvm/polyglot/polyglot/25.7.0-elide.5/polyglot-25.7.0-elide.5.jar",
+    "sha256": "a347bb9d49d378104c674f671a45a5f18109a7ffc3729ef51ef2091afb2afb50"
   }
 ]
