@@ -24,20 +24,38 @@ spec.loader.exec_module(native_image)
 
 
 class BuildPolicyTest(unittest.TestCase):
-    def test_release_preparation_rejects_a_newer_base_before_fetch(self):
-        branch = "release-please--branches--main--components--myna"
-        pr = dict(state="OPEN", author={"login": "app/roboelide"}, baseRefName="main",
-                  baseRefOid="b" * 40, headRefName=branch, headRefOid="c" * 40,
-                  isCrossRepository=False)
-        # Keep this test offline, including on a regression that reaches git fetch.
-        result = subprocess.run(["bash", "-c", """
-            gh() { echo "$PR"; }
+    def test_release_preparation_retries_existing_pr(self):
+        workflow = (ROOT / ".github/workflows/release.yml").read_text()
+        job = workflow.split("  prepare-release-pr:", 1)[1].split("  artifacts:", 1)[0]
+        self.assertNotIn("prs_created", job)
+        self.assertIn("needs.release.outputs.release_created != 'true'", job)
+        self.assertIn("github.ref_protected", job)
+        self.assertIn("bash scripts/update-release-pr.sh", job)
+
+        # Stop at the fetch so this test cannot touch a real remote.
+        def prepare(prs):
+            return subprocess.run(["bash", "-c", """
+            gh() { [[ $1 == pr && $2 == list ]] || return 98; echo "$PRS"; }
             git() {
-              if [[ $* == 'rev-parse HEAD' ]]; then echo "$CHECKOUT"; else return 99; fi
+              case "$1" in
+                rev-parse) echo "$CHECKOUT" ;;
+                fetch) return 99 ;;
+                *) return 97 ;;
+              esac
             }
             source scripts/update-release-pr.sh
-        """], cwd=ROOT, env=dict(os.environ, PR=json.dumps(pr), CHECKOUT="a" * 40),
-            capture_output=True, text=True)
+            """], cwd=ROOT, env=dict(os.environ, PRS=json.dumps(prs), CHECKOUT="a" * 40),
+                capture_output=True, text=True)
+
+        pr = dict(state="OPEN", author={"login": "app/roboelide"}, baseRefName="main",
+                  baseRefOid="a" * 40, headRefName="release-please--branches--main--components--myna",
+                  headRefOid="c" * 40, isCrossRepository=False)
+        self.assertEqual(prepare([]).returncode, 0)
+        self.assertEqual(prepare([pr]).returncode, 99)
+        for invalid in ([pr, pr], [dict(pr, isCrossRepository=True)],
+                        [dict(pr, author={"login": "someone-else"})]):
+            self.assertNotIn(prepare(invalid).returncode, (0, 99))
+        result = prepare([dict(pr, baseRefOid="b" * 40)])
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("refusing to overlay stale files", result.stderr)
 

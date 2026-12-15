@@ -12,7 +12,8 @@ jobs:
     uses: elide-dev/build-infra/.github/workflows/release-please.yml@b92090c2407487ab5571c1bf8a6e4993fa4efb12
   prepare-release-pr:
     needs: release
-    if: needs.release.outputs.prs_created == 'true'
+    # Another run may have created the PR but stopped before synchronizing it.
+    if: github.ref == 'refs/heads/main' && github.ref_protected && needs.release.outputs.release_created != 'true'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
