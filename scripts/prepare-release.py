@@ -26,7 +26,7 @@ update('elide.pkl', 'version = "', '"')
 update('src/main/java/dev/elide/myna/model/Seam.java', 'VERSION = "', '";')
 update('src/main/java/dev/elide/myna/cli/Main.java', 'myna ', ' — Native Image')
 update('src/test/java/dev/elide/myna/CliTest.java', 'assertEquals("', r'\n", run("--version")')
-for lock, packages in [('Cargo.lock', ['myna-values', 'myna-values-fixture']),
+for lock, packages in [('Cargo.lock', ['myna-dyncall', 'myna-values', 'myna-values-fixture']),
                        ('crates/myna-values/fuzz/Cargo.lock', ['myna-values'])]:
     for package in packages:
         update(lock, f'name = "{package}"\nversion = "', '"')

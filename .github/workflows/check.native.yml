@@ -112,7 +112,7 @@ jobs:
         with:
           use_oidc: true
           plugins: noop
-          files: build/reports/rust.lcov,build/reports/cpp.lcov,build/reports/llvm.lcov
+          files: build/reports/rust.lcov,build/reports/dyncall.lcov,build/reports/cpp.lcov,build/reports/llvm.lcov
           disable_search: true
           flags: native-coverage-${{ matrix.os }}
           fail_ci_if_error: true

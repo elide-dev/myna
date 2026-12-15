@@ -25,7 +25,8 @@ assert ET.parse(ROOT / 'pom.xml').getroot().findtext('{*}version') == release_ve
 assert f'version = "{release_version}"' in (ROOT / 'elide.pkl').read_text(), 'Release Elide version differs'
 assert f'VERSION = "{release_version}";' in (ROOT / 'src/main/java/dev/elide/myna/model/Seam.java').read_text(), 'Generator version differs'
 for name in ('LICENSE-APACHE', 'LICENSE-MIT'):
-    assert (ROOT / name).read_bytes() == (ROOT / 'crates/myna-values' / name).read_bytes(), name
+    for crate in ('myna-values', 'myna-dyncall'):
+        assert (ROOT / name).read_bytes() == (ROOT / 'crates' / crate / name).read_bytes(), name
 for name in ('pom.xml', 'benchmarks/pom.xml'):
     root = ET.parse(ROOT / name).getroot()
     assert [entry.findtext("{*}name") for entry in root.findall("{*}licenses/{*}license")] == ["Apache-2.0 OR MIT"], name

@@ -5,6 +5,10 @@ on:
   pull_request:
     paths:
       - 'tests/dyncall/**'
+      - 'crates/myna-dyncall/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'mise.toml'
       - 'tools/graalvm.json'
       - '.github/workflows/dyncall.yml'
 
@@ -29,6 +33,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Use the Rust toolchain pinned by mise
+        shell: bash
+        run: |
+          rust=$(awk -F '"' '/^rust = / {print $2; exit}' mise.toml)
+          rustup toolchain install "$rust" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$rust" >> "$GITHUB_ENV"
       - if: runner.os != 'Windows'
         run: |
           python3 scripts/setup-graalvm.py
