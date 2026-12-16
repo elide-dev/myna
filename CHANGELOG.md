@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.27.0](https://github.com/elide-dev/myna/compare/v0.26.0...v0.27.0) (2026-12-16)
+
+
+### Features
+
+* consolidate dynamic calls, GraalPy upcalls and native lifetime fixes ([#278](https://github.com/elide-dev/myna/issues/278)) ([a0d0315](https://github.com/elide-dev/myna/commit/a0d03157a20b516edbc4f695b28a93df0a8193f9))
+
+
+### Bug Fixes
+
+* prepare existing release PR from its trusted main base ([#281](https://github.com/elide-dev/myna/issues/281)) ([9ab0d7c](https://github.com/elide-dev/myna/commit/9ab0d7c2a1ff746ad35723aa64334adacc8088df))
+
 ## [0.26.0](https://github.com/elide-dev/myna/compare/v0.25.0...v0.26.0) (2026-12-15)
 
 
