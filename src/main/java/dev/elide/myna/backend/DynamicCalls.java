@@ -410,7 +410,7 @@ public final class DynamicCalls {
                 case 9 -> ((MemorySegment)value).address();
                 case 10 -> Integer.toUnsignedLong(Float.floatToRawIntBits((Float)value));
                 case 11 -> Double.doubleToRawLongBits((Double)value);
-                default -> extend(result,((Number)value).longValue());
+                default -> extend(result,((java.lang.Number)value).longValue());
               };
             } catch(RuntimeException|Error ex) {throw ex;}
               catch(Throwable ex) {throw new IllegalStateException(ex);}

@@ -51,6 +51,13 @@ class DynamicCallsTest {
   }
 
   @Test
+  void bindingsNamedNumberCompile() throws Exception {
+    var source = SOURCE.replace("java_class=DynCall", "java_class=Number");
+    var calls = DynamicCalls.read(source, Optional.empty()).orElseThrow();
+    OwnershipTest.compileJava(calls.generate(), "Number.java");
+  }
+
+  @Test
   void rejectsInvalidShapes() {
     for (String source :
         List.of(
