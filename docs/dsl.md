@@ -29,7 +29,7 @@ The canonical descriptor records the target's resolved ABI class (`"targetAbi": 
 
 Scalars are `void`, `bool`, `char`, `i8/u8`, `i16/u16`, `i32/u32`, `i64/u64`, `usize/isize`, `f32/f64`. `char` is C `char` (Rust `core::ffi::c_char`, signed or unsigned by target). `usize/isize` are pointer-sized (`size_t`/`ptrdiff_t`, Java `long`, `ptr<usize>` → `WordPointer`): 8 bytes on the 64-bit targets and 4 on `wasm32-unknown-unknown`. A module that declares either asserts in `seam.rs`, at compile time, that Rust's `usize` has the target's width. `ptr<T>` supports scalar, opaque, record, and nested-pointer pointees.
 
-`isolate_thread` is a parameter type for the Native Image isolate thread passed through native code (Java `IsolateThread`, Rust/C `void *`); every export's prepended isolate parameter has this type.
+`isolate_thread` is a parameter type for the Native Image isolate thread passed through native code (Java `IsolateThread`, Rust/C `void *`); an `isolate=thread` export prepends a parameter of this type.
 
 ### 32-bit targets
 
@@ -150,7 +150,27 @@ end
 
 Binding ABI 2 imports default to inlineable no-transition leaf calls and require `error=no_failure`, describing an ABI where language exceptions do not cross the boundary. This does **not** infer `nounwind` or mean an operation cannot return an application error code.
 
-Exports require `isolate=thread` and a public static `java=qualified.Class.method`. An `isolate_thread` pointer is prepended to the normalized ABI and all backend signatures. The implementation method receives only the declared parameters. The caller creates/attaches an isolate before invoking an export. Pointer carriers are typed where Native Image has one (`ptr<u8>`/`ptr<i8>` → `CCharPointer`, `ptr<ptr<u8>>` → `CCharPointerPointer`, `ptr<void>` → `VoidPointer`, `ptr<i32>` → `CIntPointer`, …) and `org.graalvm.word.PointerBase` otherwise. `include=qualified.Predicate` sets `@CEntryPoint(include = …)`, a `BooleanSupplier` that decides per image whether the export is built. Read-only pointer parameters of exports carry `@CConst`, which reaches the C headers Native Image writes. `seam.rs` also defines `<Name>Fn` function-pointer types for every function, for callers that resolve symbols dynamically.
+Exports require a public static `java=qualified.Class.method` and an explicit isolate mode. With `isolate=thread`, an `isolate_thread` pointer is prepended to the normalized ABI and all backend signatures. The implementation method receives only the declared parameters. The caller creates/attaches an isolate before invoking an export. Pointer carriers are typed where Native Image has one (`ptr<u8>`/`ptr<i8>` → `CCharPointer`, `ptr<ptr<u8>>` → `CCharPointerPointer`, `ptr<void>` → `VoidPointer`, `ptr<i32>` → `CIntPointer`, …) and `org.graalvm.word.PointerBase` otherwise. `include=qualified.Predicate` sets `@CEntryPoint(include = …)`, a `BooleanSupplier` that decides per image whether the export is built. Read-only pointer parameters of exports carry `@CConst`, which reaches the C headers Native Image writes. `seam.rs` also defines `<Name>Fn` function-pointer types for every function, for callers that resolve symbols dynamically.
+
+### Attaching a native caller
+
+Choose `isolate=attach` for a scalar or pointer export whose native signature cannot include a
+thread argument. Compile the generated `seam-attach.c` as C11 with its matching `seam.h` and
+link the resulting object into the Native Image.
+The public C symbol has the declared parameters. Its internal `_myna_entry` receives the current
+thread. This mode excludes by-value records, explicit isolate parameters, `callback=`, `include=`
+and Rust-only generation.
+
+Call `Api.bindMynaIsolate(CurrentIsolate.getIsolate())` on the generated bindings class before
+publishing any callback address. Check for a return value of 1. A second bind fails with 0.
+The shim keeps one isolate per linked module, reuses an attached caller, and detaches only threads
+that it attached for that call. It restores `errno` and uses the declared sentinel or abort policy
+on entry failure. Detach failure aborts. No exception crosses the C frame.
+
+Stop new calls and wait for all outstanding calls to return before calling
+`Api.unbindMynaIsolate(CurrentIsolate.getIsolate())` and checking for 1. Do this before isolate
+teardown. The binding does not keep an isolate alive. Never rebind while native code can still
+invoke a previously published pointer. See the [pthread and qsort fixture](../tests/attach/driver.c).
 
 Supported export error conventions:
 
@@ -405,7 +425,12 @@ The CLI's optional `--jni` flag projects imports into static SVM JNI methods. It
 
 ### Variadic imports for Rust callers
 
-Use `variadic_after` to name the final fixed parameter. Each import declares one
+Use `variadic_after` to name the final fixed parameter, or add a
+`varargs fixed=N` line inside the import block to count the fixed parameters.
+In the example below, replacing `variadic_after=op` with a separate
+`varargs fixed=2` line produces identical artifacts and the same fingerprint.
+Declare the boundary once. At least one fixed parameter and one promoted
+trailing argument are required. Each import declares one
 call shape. Several shapes can name the same native symbol when their fixed
 parameters and return type agree.
 
@@ -425,6 +450,13 @@ function. Trailing arguments must use promoted types (`i32`, `i64`, `f64`, or
 a pointer). The caller must select an operation that consumes exactly the
 declared trailing types and uphold the pointer contracts. Java, JNI and LLVM
 contract generation for variadic imports is unsupported.
+
+The fixed count in a static import must leave at least one trailing
+argument. A [runtime MDC1 plan](../crates/myna-dyncall/README.md)
+can describe an empty variadic tail. Preserve that distinction even when
+the number of named arguments equals the total count. For example,
+Windows x64 passes the named double in both register banks for
+`double f(double, ...)` and only in the FP bank for `double f(double)`.
 
 Variadic imports expose an unsafe Rust call. Resource lifecycle and buffer
 borrow directives cannot name these imports, and automatic C string wrappers

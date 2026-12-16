@@ -4,6 +4,7 @@ package dev.elide.myna.model;
 
 import java.math.BigInteger;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 /** Language-neutral, immutable ABI model. Source diagnostics are excluded from identity. */
 public final class Seam {
@@ -72,7 +73,7 @@ public final class Seam {
           "x86_64-unknown-linux-gnu", LP64_LITTLE,
           "wasm32-unknown-unknown", ILP32_LITTLE);
 
-  public static TargetAbi targetAbi(String triple) {
+  public static TargetAbi targetAbi(@Nullable String triple) {
     TargetAbi abi = triple == null ? null : TARGETS.get(triple);
     if (abi == null) throw new IllegalArgumentException("unsupported target: " + triple);
     return abi;
@@ -216,7 +217,7 @@ public final class Seam {
       Ownership ownership,
       Access access,
       SortedMap<String, Fact> facts,
-      GroupRef group) {
+      @Nullable GroupRef group) {
     public Parameter(
         String name,
         Type type,
@@ -236,6 +237,12 @@ public final class Seam {
     }
   }
 
+  public enum Isolation {
+    NONE,
+    THREAD,
+    ATTACH
+  }
+
   public record Function(
       String name,
       String symbol,
@@ -243,14 +250,22 @@ public final class Seam {
       Type returns,
       List<Parameter> parameters,
       ErrorConvention error,
-      String sentinel,
-      String javaTarget,
-      String include,
-      String callback,
-      boolean isolateThread,
+      @Nullable String sentinel,
+      @Nullable String javaTarget,
+      @Nullable String include,
+      @Nullable String callback,
+      Isolation isolation,
       SortedMap<String, Fact> facts,
-      GroupRef returnsGroup,
-      String variadicAfter) {
+      @Nullable GroupRef returnsGroup,
+      @Nullable String variadicAfter) {
+    public boolean isolateThread() {
+      return isolation == Isolation.THREAD;
+    }
+
+    public boolean attaches() {
+      return isolation == Isolation.ATTACH;
+    }
+
     public Function(
         String name,
         String symbol,
@@ -258,10 +273,42 @@ public final class Seam {
         Type returns,
         List<Parameter> parameters,
         ErrorConvention error,
-        String sentinel,
-        String javaTarget,
-        String include,
-        String callback,
+        @Nullable String sentinel,
+        @Nullable String javaTarget,
+        @Nullable String include,
+        @Nullable String callback,
+        boolean isolateThread,
+        SortedMap<String, Fact> facts,
+        @Nullable GroupRef returnsGroup,
+        @Nullable String variadicAfter) {
+      this(
+          name,
+          symbol,
+          direction,
+          returns,
+          parameters,
+          error,
+          sentinel,
+          javaTarget,
+          include,
+          callback,
+          isolateThread ? Isolation.THREAD : Isolation.NONE,
+          facts,
+          returnsGroup,
+          variadicAfter);
+    }
+
+    public Function(
+        String name,
+        String symbol,
+        Direction direction,
+        Type returns,
+        List<Parameter> parameters,
+        ErrorConvention error,
+        @Nullable String sentinel,
+        @Nullable String javaTarget,
+        @Nullable String include,
+        @Nullable String callback,
         boolean isolateThread,
         SortedMap<String, Fact> facts) {
       this(
@@ -288,13 +335,13 @@ public final class Seam {
         Type returns,
         List<Parameter> parameters,
         ErrorConvention error,
-        String sentinel,
-        String javaTarget,
-        String include,
-        String callback,
+        @Nullable String sentinel,
+        @Nullable String javaTarget,
+        @Nullable String include,
+        @Nullable String callback,
         boolean isolateThread,
         SortedMap<String, Fact> facts,
-        GroupRef returnsGroup) {
+        @Nullable GroupRef returnsGroup) {
       this(
           name,
           symbol,
@@ -321,13 +368,14 @@ public final class Seam {
     }
 
     public Function {
+      Objects.requireNonNull(isolation);
       parameters = List.copyOf(parameters);
       facts = Collections.unmodifiableSortedMap(new TreeMap<>(facts));
     }
 
-    /** The isolate argument is part of the public ABI, in every backend. */
+    /** Only an explicit thread argument appears in the public ABI. */
     public List<Parameter> abiParameters() {
-      if (!isolateThread) return parameters;
+      if (!isolateThread()) return parameters;
       var lowered = new ArrayList<Parameter>();
       lowered.add(
           new Parameter(
@@ -347,16 +395,17 @@ public final class Seam {
       String name,
       Type returns,
       List<Parameter> parameters,
-      String javaType,
-      String ffmTarget,
-      String ffmSentinel,
-      GroupRef returnsGroup,
+      @Nullable String javaType,
+      @Nullable String ffmTarget,
+      @Nullable String ffmSentinel,
+      @Nullable GroupRef returnsGroup,
       boolean truffleUpcall) {
     public Signature(String name, Type returns, List<Parameter> parameters) {
       this(name, returns, parameters, null, null, null, null);
     }
 
-    public Signature(String name, Type returns, List<Parameter> parameters, String javaType) {
+    public Signature(
+        String name, Type returns, List<Parameter> parameters, @Nullable String javaType) {
       this(name, returns, parameters, javaType, null, null, null);
     }
 
@@ -364,9 +413,9 @@ public final class Seam {
         String name,
         Type returns,
         List<Parameter> parameters,
-        String javaType,
-        String ffmTarget,
-        String ffmSentinel) {
+        @Nullable String javaType,
+        @Nullable String ffmTarget,
+        @Nullable String ffmSentinel) {
       this(name, returns, parameters, javaType, ffmTarget, ffmSentinel, null);
     }
 
@@ -374,10 +423,10 @@ public final class Seam {
         String name,
         Type returns,
         List<Parameter> parameters,
-        String javaType,
-        String ffmTarget,
-        String ffmSentinel,
-        GroupRef returnsGroup) {
+        @Nullable String javaType,
+        @Nullable String ffmTarget,
+        @Nullable String ffmSentinel,
+        @Nullable GroupRef returnsGroup) {
       this(name, returns, parameters, javaType, ffmTarget, ffmSentinel, returnsGroup, false);
     }
 
@@ -393,12 +442,18 @@ public final class Seam {
    * a tag field ({@code when tag=binary enum=BinaryOp}); a field has cases or a group, not both.
    */
   public record Field(
-      String name, Type type, long offset, GroupRef group, String count, List<FieldCase> cases) {
+      String name,
+      Type type,
+      long offset,
+      @Nullable GroupRef group,
+      @Nullable String count,
+      List<FieldCase> cases) {
     public Field {
       cases = List.copyOf(cases);
     }
 
-    public Field(String name, Type type, long offset, GroupRef group, String count) {
+    public Field(
+        String name, Type type, long offset, @Nullable GroupRef group, @Nullable String count) {
       this(name, type, offset, group, count, List.of());
     }
 
@@ -406,7 +461,7 @@ public final class Seam {
       this(name, type, offset, null);
     }
 
-    public Field(String name, Type type, long offset, GroupRef group) {
+    public Field(String name, Type type, long offset, @Nullable GroupRef group) {
       this(name, type, offset, group, null);
     }
 
@@ -482,7 +537,7 @@ public final class Seam {
    * A multi-bit field of a flag word, bits {@code low..high} inclusive: {@code range kind = 8..15}.
    * {@code enumName} names the enum its values belong to, or is null for a raw number.
    */
-  public record FlagRange(String name, int low, int high, String enumName) {
+  public record FlagRange(String name, int low, int high, @Nullable String enumName) {
     public int width() {
       return high - low + 1;
     }
@@ -561,18 +616,18 @@ public final class Seam {
       List<String> creates,
       String destroy,
       boolean shared,
-      String handle,
+      @Nullable String handle,
       List<Long> success,
-      String reuse,
+      @Nullable String reuse,
       Map<String, String> createHandles) {
     public Resource(
         String name,
         List<String> creates,
         String destroy,
         boolean shared,
-        String handle,
+        @Nullable String handle,
         List<Long> success,
-        String reuse) {
+        @Nullable String reuse) {
       this(name, creates, destroy, shared, handle, success, reuse, Map.of());
     }
 
@@ -581,7 +636,7 @@ public final class Seam {
         List<String> creates,
         String destroy,
         boolean shared,
-        String handle,
+        @Nullable String handle,
         List<Long> success) {
       this(name, creates, destroy, shared, handle, success, null);
     }
@@ -614,12 +669,12 @@ public final class Seam {
     }
 
     /** A constructor may name its own output. Reuse keeps the resource default. */
-    public String handleParameter(String function) {
+    public @Nullable String handleParameter(String function) {
       return createHandles.getOrDefault(function, handleParameter());
     }
 
     /** The parameter the create function writes through, or null for a returned pointer. */
-    public String handleParameter() {
+    public @Nullable String handleParameter() {
       if (handle == null) return null;
       int dot = handle.indexOf('.');
       return dot < 0 ? handle : handle.substring(0, dot);
@@ -628,7 +683,7 @@ public final class Seam {
     /**
      * The field holding the resource pointer, or null when the pointed-to struct is the resource.
      */
-    public String handleField() {
+    public @Nullable String handleField() {
       if (handle == null) return null;
       int dot = handle.indexOf('.');
       return dot < 0 ? null : handle.substring(dot + 1);
@@ -647,10 +702,11 @@ public final class Seam {
       String function,
       String parameter,
       String length,
-      String resource,
-      String count,
+      @Nullable String resource,
+      @Nullable String count,
       boolean elementsNullable) {
-    public BufferBorrow(String function, String parameter, String length, String resource) {
+    public BufferBorrow(
+        String function, String parameter, String length, @Nullable String resource) {
       this(function, parameter, length, resource, null, false);
     }
 
@@ -680,9 +736,12 @@ public final class Seam {
    * stackValues} selects the stack allocation of the ownership wrappers.
    */
   public record NativeConfig(
-      String cContext, String cLibrary, boolean requireStatic, NativeStackValues stackValues) {
+      @Nullable String cContext,
+      @Nullable String cLibrary,
+      boolean requireStatic,
+      NativeStackValues stackValues) {
     public NativeConfig {
-      stackValues = stackValues == null ? NativeStackValues.CHECKED : stackValues;
+      stackValues = Objects.requireNonNullElse(stackValues, NativeStackValues.CHECKED);
     }
   }
 
@@ -788,17 +847,17 @@ public final class Seam {
   public record Module(
       String name,
       int abiVersion,
-      String targetTriple,
-      String javaPackage,
-      String javaClass,
+      @Nullable String targetTriple,
+      @Nullable String javaPackage,
+      @Nullable String javaClass,
       List<String> opaqueTypes,
       List<Struct> structs,
       List<Signature> callbacks,
       List<Function> functions,
       List<Resource> resources,
       List<BufferBorrow> borrows,
-      NativeConfig nativeConfig,
-      TruffleConfig truffleConfig,
+      @Nullable NativeConfig nativeConfig,
+      @Nullable TruffleConfig truffleConfig,
       List<Constant> constants,
       List<EnumGroup> enums,
       List<FlagSet> flagSets,
@@ -809,17 +868,17 @@ public final class Seam {
     public Module(
         String name,
         int abiVersion,
-        String targetTriple,
-        String javaPackage,
-        String javaClass,
+        @Nullable String targetTriple,
+        @Nullable String javaPackage,
+        @Nullable String javaClass,
         List<String> opaqueTypes,
         List<Struct> structs,
         List<Signature> callbacks,
         List<Function> functions,
         List<Resource> resources,
         List<BufferBorrow> borrows,
-        NativeConfig nativeConfig,
-        TruffleConfig truffleConfig,
+        @Nullable NativeConfig nativeConfig,
+        @Nullable TruffleConfig truffleConfig,
         List<Constant> constants,
         List<EnumGroup> enums,
         List<FlagSet> flagSets,
@@ -852,17 +911,17 @@ public final class Seam {
     public Module(
         String name,
         int abiVersion,
-        String targetTriple,
-        String javaPackage,
-        String javaClass,
+        @Nullable String targetTriple,
+        @Nullable String javaPackage,
+        @Nullable String javaClass,
         List<String> opaqueTypes,
         List<Struct> structs,
         List<Signature> callbacks,
         List<Function> functions,
         List<Resource> resources,
         List<BufferBorrow> borrows,
-        NativeConfig nativeConfig,
-        TruffleConfig truffleConfig,
+        @Nullable NativeConfig nativeConfig,
+        @Nullable TruffleConfig truffleConfig,
         List<Constant> constants,
         List<EnumGroup> enums,
         List<FlagSet> flagSets,
@@ -894,17 +953,17 @@ public final class Seam {
     public Module(
         String name,
         int abiVersion,
-        String targetTriple,
-        String javaPackage,
-        String javaClass,
+        @Nullable String targetTriple,
+        @Nullable String javaPackage,
+        @Nullable String javaClass,
         List<String> opaqueTypes,
         List<Struct> structs,
         List<Signature> callbacks,
         List<Function> functions,
         List<Resource> resources,
         List<BufferBorrow> borrows,
-        NativeConfig nativeConfig,
-        TruffleConfig truffleConfig,
+        @Nullable NativeConfig nativeConfig,
+        @Nullable TruffleConfig truffleConfig,
         List<Constant> constants,
         List<EnumGroup> enums,
         List<FlagSet> flagSets,
@@ -933,17 +992,17 @@ public final class Seam {
     public Module(
         String name,
         int abiVersion,
-        String targetTriple,
-        String javaPackage,
-        String javaClass,
+        @Nullable String targetTriple,
+        @Nullable String javaPackage,
+        @Nullable String javaClass,
         List<String> opaqueTypes,
         List<Struct> structs,
         List<Signature> callbacks,
         List<Function> functions,
         List<Resource> resources,
         List<BufferBorrow> borrows,
-        NativeConfig nativeConfig,
-        TruffleConfig truffleConfig,
+        @Nullable NativeConfig nativeConfig,
+        @Nullable TruffleConfig truffleConfig,
         List<Constant> constants,
         List<EnumGroup> enums,
         List<FlagSet> flagSets) {
@@ -970,17 +1029,17 @@ public final class Seam {
     public Module(
         String name,
         int abiVersion,
-        String targetTriple,
-        String javaPackage,
-        String javaClass,
+        @Nullable String targetTriple,
+        @Nullable String javaPackage,
+        @Nullable String javaClass,
         List<String> opaqueTypes,
         List<Struct> structs,
         List<Signature> callbacks,
         List<Function> functions,
         List<Resource> resources,
         List<BufferBorrow> borrows,
-        NativeConfig nativeConfig,
-        TruffleConfig truffleConfig) {
+        @Nullable NativeConfig nativeConfig,
+        @Nullable TruffleConfig truffleConfig) {
       this(
           name,
           abiVersion,
@@ -1003,16 +1062,16 @@ public final class Seam {
     public Module(
         String name,
         int abiVersion,
-        String targetTriple,
-        String javaPackage,
-        String javaClass,
+        @Nullable String targetTriple,
+        @Nullable String javaPackage,
+        @Nullable String javaClass,
         List<String> opaqueTypes,
         List<Struct> structs,
         List<Signature> callbacks,
         List<Function> functions,
         List<Resource> resources,
         List<BufferBorrow> borrows,
-        NativeConfig nativeConfig) {
+        @Nullable NativeConfig nativeConfig) {
       this(
           name,
           abiVersion,
@@ -1032,9 +1091,9 @@ public final class Seam {
     public Module(
         String name,
         int abiVersion,
-        String targetTriple,
-        String javaPackage,
-        String javaClass,
+        @Nullable String targetTriple,
+        @Nullable String javaPackage,
+        @Nullable String javaClass,
         List<String> opaqueTypes,
         List<Struct> structs,
         List<Signature> callbacks,
@@ -1060,9 +1119,9 @@ public final class Seam {
     public Module(
         String name,
         int abiVersion,
-        String targetTriple,
-        String javaPackage,
-        String javaClass,
+        @Nullable String targetTriple,
+        @Nullable String javaPackage,
+        @Nullable String javaClass,
         List<String> opaqueTypes,
         List<Struct> structs,
         List<Function> functions) {
@@ -1083,9 +1142,9 @@ public final class Seam {
     public Module(
         String name,
         int abiVersion,
-        String targetTriple,
-        String javaPackage,
-        String javaClass,
+        @Nullable String targetTriple,
+        @Nullable String javaPackage,
+        @Nullable String javaClass,
         List<String> opaqueTypes,
         List<Struct> structs,
         List<Signature> callbacks,
@@ -1120,7 +1179,7 @@ public final class Seam {
       enums = enums.stream().sorted(Comparator.comparing(EnumGroup::name)).toList();
       flagSets = flagSets.stream().sorted(Comparator.comparing(FlagSet::name)).toList();
       structs = canonicalCases(structs, enums);
-      persisted = persisted == null ? Persisted.Declarations.EMPTY : persisted;
+      persisted = Objects.requireNonNullElse(persisted, Persisted.Declarations.EMPTY);
     }
 
     /**
@@ -1147,7 +1206,7 @@ public final class Seam {
       return List.copyOf(result);
     }
 
-    private static BigInteger caseValue(Struct s, List<EnumGroup> enums, FieldCase c) {
+    private static @Nullable BigInteger caseValue(Struct s, List<EnumGroup> enums, FieldCase c) {
       for (Field tag : s.fields())
         if (tag.name().equals(c.tagField())
             && tag.group() != null
@@ -1209,7 +1268,7 @@ public final class Seam {
 
     private String rustName(String suffix) {
       var out = new StringBuilder();
-      for (String part : name.split("[^A-Za-z0-9]+"))
+      for (String part : name.split("[^A-Za-z0-9]+", -1))
         if (!part.isEmpty())
           out.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
       return out.append(suffix).toString();
@@ -1238,7 +1297,7 @@ public final class Seam {
     }
 
     /** The declared enum named {@code name}, or null. */
-    public EnumGroup enumGroup(String name) {
+    public @Nullable EnumGroup enumGroup(String name) {
       for (EnumGroup e : enums) if (e.name().equals(name)) return e;
       return null;
     }
@@ -1248,14 +1307,14 @@ public final class Seam {
      * narrower than the field's type (a narrowed reference), or null: the field keeps its raw
      * integer type, and readers check that the raw value fits the enum's carrier.
      */
-    public EnumGroup narrowed(GroupRef ref, Type fieldType) {
+    public @Nullable EnumGroup narrowed(@Nullable GroupRef ref, Type fieldType) {
       if (ref == null || ref.kind() != GroupKind.ENUM) return null;
       EnumGroup e = enumGroup(ref.name());
       return e == null || e.type() == fieldType ? null : e;
     }
 
     /** The group a field's own type spells: its reference unless that reference narrows. */
-    public GroupRef fieldTypeGroup(Field f) {
+    public @Nullable GroupRef fieldTypeGroup(Field f) {
       return narrowed(f.group(), f.type()) == null ? f.group() : null;
     }
 
@@ -1269,8 +1328,8 @@ public final class Seam {
       if (e.wide()) return true;
       for (Struct s : structs)
         for (Field f : s.fields()) {
-          if (narrowed(f.group(), f.type()) == e) return true;
-          for (FieldCase c : f.cases()) if (narrowed(c.group(), f.type()) == e) return true;
+          if (e.equals(narrowed(f.group(), f.type()))) return true;
+          for (FieldCase c : f.cases()) if (e.equals(narrowed(c.group(), f.type()))) return true;
         }
       return false;
     }

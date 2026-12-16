@@ -9,13 +9,14 @@ import com.oracle.truffle.api.frame.VirtualFrame;
 import com.oracle.truffle.api.nodes.DirectCallNode;
 import com.oracle.truffle.api.nodes.RootNode;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /** A signed-i64 guest callback bound to one registration and one language calling convention. */
 public final class UpcallTarget {
-  private final TruffleContext context;
+  private final @Nullable TruffleContext context;
   private final RootCallTarget entry;
 
-  private UpcallTarget(TruffleContext context, CallTarget guest) {
+  private UpcallTarget(@Nullable TruffleContext context, CallTarget guest) {
     this.context = context;
     this.entry = new EntryRoot(Objects.requireNonNull(guest, "guest")).getCallTarget();
   }

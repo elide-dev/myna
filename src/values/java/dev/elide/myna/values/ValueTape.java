@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.values;
 
+import static java.util.Objects.requireNonNull;
+
 import java.nio.charset.StandardCharsets;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Read-only access to Myna value ABI v2, v3, and v4. Node indexes replace per-value wrappers. The
@@ -411,14 +414,14 @@ public abstract class ValueTape {
     return findKey(object, null, java.util.Objects.requireNonNull(key));
   }
 
-  private long findKey(long object, byte[] utf8, Utf8Key keyValue) {
+  private long findKey(long object, byte @Nullable [] utf8, @Nullable Utf8Key keyValue) {
     require(object, OBJECT);
     long end = next(object);
     if (version == 4 && bits(object) != 0) {
       long start = bits(object) - 1, count = length(object);
       if (start < 0 || start > directoryCount() || count > directoryCount() - start)
         throw new IllegalArgumentException("Invalid directory extent");
-      int hash = keyValue == null ? hashUtf8(utf8) : keyValue.hash;
+      int hash = keyValue == null ? hashUtf8(requireNonNull(utf8)) : keyValue.hash;
       long low = start, high = start + count;
       while (low < high) {
         long mid = low + (high - low) / 2;
@@ -432,7 +435,8 @@ public abstract class ValueTape {
             || tag(key) != STRING
             || next(key) != key + 1
             || next(key + 1) > end) throw new IllegalArgumentException("Invalid directory entry");
-        if (keyValue == null ? stringEquals(key, utf8) : keyMatches(key, keyValue)) return key + 1;
+        if (keyValue == null ? stringEquals(key, requireNonNull(utf8)) : keyMatches(key, keyValue))
+          return key + 1;
       }
       return -1;
     }
@@ -442,7 +446,8 @@ public abstract class ValueTape {
         throw new IllegalArgumentException("Invalid object entry");
       long following = next(value);
       if (following > end) throw new IllegalArgumentException("Entry escapes object");
-      if (keyValue == null ? stringEquals(key, utf8) : stringEquals(key, keyValue)) return value;
+      if (keyValue == null ? stringEquals(key, requireNonNull(utf8)) : stringEquals(key, keyValue))
+        return value;
       key = following;
     }
     return -1;

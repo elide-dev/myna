@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/myna-values", "tests/values"]
+members = ["crates/myna-dyncall", "crates/myna-values", "tests/values"]
 
 [workspace.package]
 version = "0.26.0"

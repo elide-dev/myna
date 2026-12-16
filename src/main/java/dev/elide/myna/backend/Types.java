@@ -6,6 +6,7 @@ import dev.elide.myna.model.Names;
 import dev.elide.myna.model.Seam.*;
 import dev.elide.myna.model.Seam.Module;
 import java.math.BigInteger;
+import org.jspecify.annotations.Nullable;
 
 final class Types {
   private Types() {}
@@ -29,7 +30,7 @@ final class Types {
   }
 
   /** The C type, spelled with the group's typedef when the value belongs to an enum or flags. */
-  static String c(Module m, Type type, GroupRef group) {
+  static String c(Module m, Type type, @Nullable GroupRef group) {
     return group == null ? c(type) : Names.cTypedef(m, group.name());
   }
 
@@ -61,11 +62,11 @@ final class Types {
   }
 
   /** The Rust type, spelled as the group's newtype when the value belongs to an enum or flags. */
-  static String rust(Type type, GroupRef group) {
+  static String rust(Type type, @Nullable GroupRef group) {
     return group == null ? rust(type) : group.name();
   }
 
-  static String rust(Type type, GroupRef group, String q) {
+  static String rust(Type type, @Nullable GroupRef group, String q) {
     return group == null ? rust(type, q) : q + group.name();
   }
 
@@ -184,9 +185,9 @@ final class Types {
    * and Apple arm64, left to the callee on AAPCS64 Linux. Returns are not described: the producers
    * disagree on x86-64 Linux (clang extends, rustc does not).
    */
-  static String extension(Type type, String target) {
+  static String extension(Type type, @Nullable String target) {
     if (!(type instanceof Scalar s) || s.bytes >= 4 || s == Scalar.VOID) return "";
-    if (target.equals("aarch64-unknown-linux-gnu")) return "";
+    if ("aarch64-unknown-linux-gnu".equals(target)) return "";
     return switch (s) {
       case CHAR, I8, I16 -> "signext";
       default -> "zeroext";

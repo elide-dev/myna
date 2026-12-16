@@ -4,6 +4,7 @@ package dev.elide.myna.model;
 
 import dev.elide.myna.model.Seam.Module;
 import java.util.Locale;
+import org.jspecify.annotations.Nullable;
 
 /** Generated names for constants, enums and flag sets, shared by every backend. */
 public final class Names {
@@ -49,7 +50,7 @@ public final class Names {
   }
 
   /** The C macro of a constant ({@code group == null}) or of a group's value or bit. */
-  public static String cMacro(Module m, String group, String name) {
+  public static String cMacro(Module m, @Nullable String group, String name) {
     String base = prefix(m) + "_";
     return base + (group == null ? "" : upperSnake(group) + "_") + name.toUpperCase(Locale.ROOT);
   }

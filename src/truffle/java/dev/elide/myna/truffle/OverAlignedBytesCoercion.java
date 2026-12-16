@@ -10,6 +10,7 @@ import com.oracle.truffle.api.interop.InteropLibrary;
 import com.oracle.truffle.api.interop.UnsupportedMessageException;
 import com.oracle.truffle.api.strings.AbstractTruffleString;
 import java.lang.foreign.MemorySegment;
+import org.jspecify.annotations.Nullable;
 
 /**
  * {@link AlignedBytesCoercion} for an {@code align=N@explicit_contract} fact above 16, which no
@@ -70,7 +71,7 @@ public final class OverAlignedBytesCoercion extends Coercion {
 
   /** Lends {@code value} for one call, at an address divisible by {@link #align}. */
   @HostCompilerDirectives.InliningCutoff
-  public Borrow execute(Object value) {
+  public Borrow execute(@Nullable Object value) {
     Borrow borrow = new Borrow();
     if ((seen & kind(value)) == 0) learn(value);
     if (value instanceof NativeBytes bytes) {
@@ -111,7 +112,7 @@ public final class OverAlignedBytesCoercion extends Coercion {
    * {@link BytesCoercion#segment}; {@code null} for a copy, so memory that violates the fact is
    * never passed to a downcall as the guest's own segment.
    */
-  public MemorySegment segment(Object value) {
+  public @Nullable MemorySegment segment(@Nullable Object value) {
     if ((seen & NATIVE) == 0 || !(value instanceof NativeBytes bytes)) return null;
     if (bytes.size() != 0 && misaligned(bytes.address())) return null;
     MemorySegment scoped = bytes.scoped;
@@ -123,9 +124,8 @@ public final class OverAlignedBytesCoercion extends Coercion {
   }
 
   /** As {@link BytesCoercion#scoped}. */
-  public NativeBytes scoped(Object value) {
-    if (segment(value) == null) return null;
-    NativeBytes bytes = (NativeBytes) value;
+  public @Nullable NativeBytes scoped(@Nullable Object value) {
+    if (!(value instanceof NativeBytes bytes) || segment(bytes) == null) return null;
     if (writable && !bytes.isWritable()) throw mismatch("writable buffer", value);
     return bytes;
   }
@@ -135,7 +135,7 @@ public final class OverAlignedBytesCoercion extends Coercion {
   }
 
   @HostCompilerDirectives.InliningCutoff
-  private void learn(Object value) {
+  private void learn(@Nullable Object value) {
     CompilerDirectives.transferToInterpreterAndInvalidate();
     seen |= kind(value);
   }
@@ -146,7 +146,7 @@ public final class OverAlignedBytesCoercion extends Coercion {
     seen |= SCOPED;
   }
 
-  private int kind(Object value) {
+  private int kind(@Nullable Object value) {
     if (value instanceof NativeBytes) return NATIVE;
     if (value instanceof HeapBytes) return HEAP;
     if (strings && value instanceof String) return TEXT;
@@ -161,7 +161,7 @@ public final class OverAlignedBytesCoercion extends Coercion {
   }
 
   /** Whatever is not native memory, a heap array or text: an interop buffer, string or pointer. */
-  private void slow(Object value, Borrow borrow) {
+  private void slow(@Nullable Object value, Borrow borrow) {
     if (value == null) {
       pointer(0, value, borrow);
       return;
@@ -198,7 +198,7 @@ public final class OverAlignedBytesCoercion extends Coercion {
   }
 
   /** A bare pointer has no size to copy: one that violates the fact is refused. */
-  private void pointer(long address, Object value, Borrow borrow) {
+  private void pointer(long address, @Nullable Object value, Borrow borrow) {
     if (address == 0) {
       if (!nullable) throw mismatch(expected(), value);
       return;

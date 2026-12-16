@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.truffle;
 
+import static java.util.Objects.requireNonNull;
+
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.nodes.Node;
 import java.lang.foreign.MemorySegment;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A batch of buffers lent to one call ({@code borrow F SOURCES lengths=… count=…}): the pointer
@@ -22,10 +25,10 @@ import java.lang.foreign.MemorySegment;
  */
 public final class Batch {
   /** The scratch stack, whose top the batch pops back to {@link #mark} on release. */
-  private Borrow.Scratch scratch;
+  private Borrow.@Nullable Scratch scratch;
 
   /** The memory the arrays are in: the scratch block, or {@link #arrays}' segment. */
-  private MemorySegment block;
+  private @Nullable MemorySegment block;
 
   private long address;
 
@@ -39,10 +42,10 @@ public final class Batch {
   private long top;
 
   /** The arena of arrays too large for the scratch stack; {@code null} otherwise. */
-  private Borrow.Copy arrays;
+  private Borrow.@Nullable Copy arrays;
 
   /** The pins and arena copies of elements, by index; {@code null} until the first one. */
-  private Object[] owners;
+  private @Nullable Object @Nullable [] owners;
 
   private boolean released;
 
@@ -51,9 +54,9 @@ public final class Batch {
    * element has been coerced: the first in a field, any others in an array made only for a second
    * one.
    */
-  private MemorySegment inPlace;
+  private @Nullable MemorySegment inPlace;
 
-  private MemorySegment[] moreInPlace;
+  private MemorySegment @Nullable [] moreInPlace;
   private int moreCount;
 
   /** The empty batch until {@link #reserve} fills it: null arrays with count zero. */
@@ -104,15 +107,18 @@ public final class Batch {
       this.address = arrays.address;
       this.mark = scratch.top;
     }
-    this.top = scratch.top;
+    this.top = requireNonNull(scratch).top;
   }
 
   /** Writes element {@code index}: its address and its length, 8 bytes wide or 4. */
   private void put(int index, long elementAddress, long elementLength, boolean wide) {
     long base = address - offset;
-    Memory.putLong(base, block, offset + 8L * index, elementAddress);
-    if (wide) Memory.putLong(base, block, offset + 8L * count + 8L * index, elementLength);
-    else Memory.putInt(base, block, offset + 8L * count + 4L * index, (int) elementLength);
+    Memory.putLong(base, requireNonNull(block), offset + 8L * index, elementAddress);
+    if (wide)
+      Memory.putLong(base, requireNonNull(block), offset + 8L * count + 8L * index, elementLength);
+    else
+      Memory.putInt(
+          base, requireNonNull(block), offset + 8L * count + 4L * index, (int) elementLength);
   }
 
   /**
@@ -123,7 +129,7 @@ public final class Batch {
     put(index, element.address(), element.length(), wide);
     Object owner = element.handOver();
     if (owner != null) own(index, owner);
-    top = scratch.top;
+    top = requireNonNull(scratch).top;
   }
 
   /**
@@ -131,7 +137,7 @@ public final class Batch {
    */
   void absorbScratch(int index, long at, long length, boolean wide) {
     put(index, at, length, wide);
-    top = scratch.top;
+    top = requireNonNull(scratch).top;
   }
 
   /** Takes over element {@code index}: an arena copy of its own. */
@@ -162,12 +168,12 @@ public final class Batch {
    * @throws NativeCellException if a segment was closed or is no longer confined to this thread;
    *     the cell's {@code finally} then releases the batch, and the call never happens
    */
-  public void recheck(Node location) {
+  public void recheck(@Nullable Node location) {
     MemorySegment segment = inPlace;
     if (segment == null) return;
     if (!open(segment)) throw closed(location);
     MemorySegment[] more = moreInPlace;
-    for (int i = 0; i < moreCount; i++) if (!open(more[i])) throw closed(location);
+    for (int i = 0; i < moreCount; i++) if (!open(requireNonNull(more)[i])) throw closed(location);
   }
 
   @TruffleBoundary
@@ -176,7 +182,7 @@ public final class Batch {
   }
 
   @TruffleBoundary
-  private static NativeCellException closed(Node location) {
+  private static NativeCellException closed(@Nullable Node location) {
     return NativeCellException.of(
         location,
         "borrowed native buffer's arena was closed before the call: a batch element lent in"
@@ -184,7 +190,7 @@ public final class Batch {
   }
 
   private void own(int index, Object owner) {
-    Object[] owners = this.owners;
+    var owners = this.owners;
     if (owners == null) this.owners = owners = new Object[count];
     owners[index] = owner;
   }
@@ -197,22 +203,25 @@ public final class Batch {
    *     the one that lent it; the batch and the stack are left as they were
    */
   public void release() {
-    java.lang.ref.Reference.reachabilityFence(this);
-    if (released || count == 0) return;
-    Borrow.Scratch scratch = this.scratch;
-    scratch.check((int) mark, top);
-    released = true;
     try {
-      Object[] owners = this.owners;
-      if (owners != null)
-        for (int i = owners.length - 1; i >= 0; i--) {
-          Object owner = owners[i];
-          if (owner instanceof Borrow.Copy copy) Borrow.Copy.release(copy, null, null);
-          else if (owner != null) Borrow.Pins.unpin(owner);
-        }
+      if (released || count == 0) return;
+      Borrow.Scratch scratch = requireNonNull(this.scratch);
+      scratch.check((int) mark, top);
+      released = true;
+      try {
+        var owners = this.owners;
+        if (owners != null)
+          for (int i = owners.length - 1; i >= 0; i--) {
+            Object owner = owners[i];
+            if (owner instanceof Borrow.Copy copy) Borrow.Copy.release(copy, null, null);
+            else if (owner != null) Borrow.Pins.unpin(owner);
+          }
+      } finally {
+        scratch.top = mark;
+        if (arrays != null) Borrow.Copy.release(arrays, null, null);
+      }
     } finally {
-      scratch.top = mark;
-      if (arrays != null) Borrow.Copy.release(arrays, null, null);
+      java.lang.ref.Reference.reachabilityFence(this);
     }
   }
 }

@@ -32,6 +32,10 @@ end
             run(BINARY, "generate", source, "--rust-only", "--out", out)
             self.assertEqual({p.name for p in out.iterdir()},
                              {"seam.rs", "seam_types.rs", "seam_impl.rs", "seam.json", "seam.abi"})
+            # Counted and named boundaries must generate byte-for-byte identical artifacts.
+            counted = second.replace(" variadic_after=op", "").replace("  param op", "  varargs fixed=1\n  param op")
+            source.write_text(header + shape + counted)
+            run(BINARY, "generate", source, "--rust-only", "--out", out, "--check")
             (work / "native.c").write_text("""#include <stdarg.h>
 int db_config(int op, ...) {
     va_list args;

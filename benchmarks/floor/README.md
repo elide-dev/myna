@@ -10,6 +10,8 @@ Each runtime executes the **same separately compiled kernel object**, without LT
 - `svm/inline-pointer` and `svm/identity-inline-pointer`: the custom [typed leaf-pointer example](../../examples/leaf-pointer/README.md), resolved at runtime through Myna-generated bindings.
 - `native/identity-*-unrolled4`: explicit four-call loop unrolling, to distinguish call overhead from differences in compiler loop policy.
 - `svm/generated-normal`: retained transition reference.
+- `svm/dyncall-k0` and `svm/dyncall-k0-leaf` use a runtime scalar plan for the same kernel as `svm/manual-normal` and `svm/manual-leaf`, respectively. Compare within each transition policy.
+- `svm/dyncall-k8` and `svm/manual-spill` call the same nine-argument function with a normal transition. The dependent value travels on the stack. K counts reserved words, including padding. Dynamic rows use the contiguous word path with reused argument arrays and no scratch copy. Plan decoding and address lookup occur before timing.
 - `batch-N`: one crossing into a fixed native batch of N scalar calls. The native caller invokes exactly the same batch function as SVM. Every scalar call remains; this is not an algebraically fused recurrence.
 - `svm/java-batch-N`: a fixed Java batch annotated with Graal's internal `@Uninterruptible`. It receives a pre-resolved generated pointer and only calls short native leaves on primitive carriers, has no allocation or callbacks, and contains at most 256 iterations. The outer measurement loop remains interruptible. This is an opt-in compiler experiment, not a change to generated bindings or their dependencies.
 

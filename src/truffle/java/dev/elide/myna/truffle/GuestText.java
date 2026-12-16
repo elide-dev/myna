@@ -8,6 +8,7 @@ import com.oracle.truffle.api.strings.InternalByteArray;
 import com.oracle.truffle.api.strings.TruffleString;
 import com.oracle.truffle.api.strings.TruffleString.CodeRange;
 import com.oracle.truffle.api.strings.TruffleString.Encoding;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Lends a guest string (a {@link TruffleString}, as JavaScript and Python pass their strings)
@@ -56,7 +57,7 @@ final class GuestText extends Node {
    * @return the stack, or {@code null}, with nothing pushed, when the bytes are too long for it or
    *     do not fit beside outstanding copies
    */
-  Borrow.Scratch push(AbstractTruffleString string) {
+  Borrow.@Nullable Scratch push(AbstractTruffleString string) {
     // The string itself when it is UTF-16 already or all ASCII; an immutable copy otherwise.
     TruffleString utf16 = toUtf16.execute(string, Encoding.UTF_16);
     // The range as the string knows it, without a scan: it may be wider than the text, never

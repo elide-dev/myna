@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.model;
 
+import static java.util.Objects.requireNonNull;
+
 import dev.elide.myna.model.Persisted.*;
 import dev.elide.myna.model.Seam.*;
 import dev.elide.myna.model.Seam.Module;
 import java.math.BigInteger;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The resolved byte layout of one family of a validated module: tags, offsets, sizes, reference
@@ -55,27 +58,27 @@ public final class PersistedLayout {
     throw new IllegalArgumentException("unknown family: " + family);
   }
 
-  public Node node(String name) {
+  public @Nullable Node node(String name) {
     for (Node n : nodes) if (n.name().equals(name)) return n;
     return null;
   }
 
-  public Node nodeByTag(int tag) {
+  public @Nullable Node nodeByTag(int tag) {
     for (Node n : nodes) if (n.tag() == tag) return n;
     return null;
   }
 
-  public Element element(String name) {
+  public @Nullable Element element(String name) {
     for (Element e : elements) if (e.name().equals(name)) return e;
     return null;
   }
 
-  public Kind kind(String name) {
+  public @Nullable Kind kind(String name) {
     for (Kind k : kinds) if (k.name().equals(name)) return k;
     return null;
   }
 
-  public Union union(String name) {
+  public @Nullable Union union(String name) {
     for (Union u : unions) if (u.name().equals(name)) return u;
     return null;
   }
@@ -90,7 +93,7 @@ public final class PersistedLayout {
 
   /** The bytes a member occupies in the fixed part. */
   public static int width(Member m) {
-    return m.kind() == MemberKind.FIELD ? scalarWidth(m.scalar()) : 4;
+    return m.kind() == MemberKind.FIELD ? scalarWidth(m.requireScalar()) : 4;
   }
 
   public static int scalarWidth(Scalar s) {
@@ -139,7 +142,7 @@ public final class PersistedLayout {
       return result;
     }
     Kind k = kind(target);
-    if (k != null) for (String name : k.nodes()) result.add(node(name).tag());
+    if (k != null) for (String name : k.nodes()) result.add(requireNonNull(node(name)).tag());
     return result;
   }
 
@@ -149,9 +152,10 @@ public final class PersistedLayout {
     for (Member m : n.members()) {
       switch (m.kind()) {
         case REF, REFS -> result.add(m);
-        case ELEMENT_LIST -> result.addAll(element(m.target()).members());
+        case ELEMENT_LIST -> result.addAll(requireNonNull(element(m.requireTarget())).members());
         case UNION_LIST -> {
-          for (Element e : unionElements(union(m.target()))) result.addAll(e.members());
+          for (Element e : unionElements(requireNonNull(union(m.requireTarget()))))
+            result.addAll(e.members());
         }
         default -> {}
       }
@@ -177,17 +181,18 @@ public final class PersistedLayout {
     while (!work.isEmpty()) {
       int tag = work.pop();
       if (!result.add(tag)) continue;
-      for (Member m : referenceMembers(nodeByTag(tag))) work.addAll(targets(m.target()));
+      for (Member m : referenceMembers(requireNonNull(nodeByTag(tag))))
+        work.addAll(targets(m.requireTarget()));
     }
     return result;
   }
 
-  public EnumGroup enumGroup(String name) {
+  public @Nullable EnumGroup enumGroup(String name) {
     for (EnumGroup e : module.enums()) if (e.name().equals(name)) return e;
     return null;
   }
 
-  public FlagSet flagSet(String name) {
+  public @Nullable FlagSet flagSet(String name) {
     for (FlagSet f : module.flagSets()) if (f.name().equals(name)) return f;
     return null;
   }
@@ -202,7 +207,7 @@ public final class PersistedLayout {
     out.append(",\"nodes\":[");
     boolean first = true;
     for (int tag : accepted(f)) {
-      Node n = nodeByTag(tag);
+      Node n = requireNonNull(nodeByTag(tag));
       if (!first) out.append(',');
       first = false;
       out.append("{\"tag\":").append(tag).append(",\"sharing\":\"").append(n.sharing().text());
@@ -215,16 +220,20 @@ public final class PersistedLayout {
     var parts = new ArrayList<String>();
     for (Member m : members) {
       var out = new StringBuilder("{\"kind\":\"").append(m.kind().text()).append('"');
-      if (m.scalar() != null) out.append(",\"scalar\":\"").append(m.scalar().text()).append('"');
+      if (m.scalar() != null)
+        out.append(",\"scalar\":\"").append(m.requireScalar().text()).append('"');
       if (m.optional()) out.append(",\"optional\":true");
       if (m.max() != null) out.append(",\"max\":").append(m.max());
       switch (m.kind()) {
-        case REF, REFS -> out.append(",\"targets\":").append(numbers(targets(m.target())));
+        case REF, REFS -> out.append(",\"targets\":").append(numbers(targets(m.requireTarget())));
         case ELEMENT_LIST ->
-            out.append(",\"elements\":[").append(elementJson(element(m.target()))).append(']');
+            out.append(",\"elements\":[")
+                .append(elementJson(requireNonNull(element(m.requireTarget()))))
+                .append(']');
         case UNION_LIST -> {
           var each = new ArrayList<String>();
-          for (Element e : unionElements(union(m.target()))) each.add(elementJson(e));
+          for (Element e : unionElements(requireNonNull(union(m.requireTarget()))))
+            each.add(elementJson(e));
           out.append(",\"elements\":[").append(String.join(",", each)).append(']');
         }
         default -> {}
@@ -232,13 +241,14 @@ public final class PersistedLayout {
       if (m.group() != null) {
         if (m.group().kind() == GroupKind.ENUM) {
           var values = new TreeSet<BigInteger>();
-          for (EnumValue v : enumGroup(m.group().name()).values()) values.add(v.value());
+          for (EnumValue v : requireNonNull(enumGroup(m.group().name())).values())
+            values.add(v.value());
           out.append(",\"values\":[");
           var text = new ArrayList<String>();
           for (BigInteger v : values) text.add(v.toString());
           out.append(String.join(",", text)).append(']');
         } else {
-          out.append(",\"mask\":").append(flagSet(m.group().name()).all());
+          out.append(",\"mask\":").append(requireNonNull(flagSet(m.group().name())).all());
         }
       }
       parts.add(out.append('}').toString());

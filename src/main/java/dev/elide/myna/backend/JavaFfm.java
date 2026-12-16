@@ -9,6 +9,7 @@ import dev.elide.myna.serialize.Fingerprint;
 import dev.elide.myna.serialize.SeamJson;
 import dev.elide.myna.validate.Validator;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 public final class JavaFfm implements Backend {
   public String filename(Module module) {
@@ -588,7 +589,7 @@ public final class JavaFfm implements Backend {
       StructLayouts layouts,
       Resource r,
       Function create,
-      String status,
+      @Nullable String status,
       StringBuilder out) {
     if (!heldWrapper(m, create)) return;
     CallBorrows call = CallBorrows.of(m, create);
@@ -1326,11 +1327,11 @@ public final class JavaFfm implements Backend {
     }
 
     /** The struct a field points to, or null for any other field and a counted view's pointer. */
-    private Struct target(Field f) {
+    private @Nullable Struct target(Field f) {
       return f.count() != null ? null : pointee(f.type());
     }
 
-    private Struct pointee(Type type) {
+    private @Nullable Struct pointee(Type type) {
       return type instanceof Pointer p && p.pointee() instanceof Named n
           ? structs.get(n.name())
           : null;

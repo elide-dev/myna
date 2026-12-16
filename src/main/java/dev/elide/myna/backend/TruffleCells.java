@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.backend;
 
+import static java.util.Objects.requireNonNull;
+
 import dev.elide.myna.model.Seam;
 import dev.elide.myna.model.Seam.*;
 import dev.elide.myna.model.Seam.Module;
@@ -9,6 +11,7 @@ import dev.elide.myna.serialize.Fingerprint;
 import dev.elide.myna.serialize.SeamJson;
 import java.math.BigInteger;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Typed Truffle cells over the module's existing bindings: one {@code NativeCell} per import, with
@@ -45,7 +48,7 @@ public final class TruffleCells implements Backend {
   }
 
   /** The resource a pointer type points to, or null when its pointee is not a declared resource. */
-  private static String resourceType(Module m, Parameter p) {
+  private static @Nullable String resourceType(Module m, Parameter p) {
     Fact owner = p.facts().get("truffle_owner");
     if (owner != null) return owner.enabled() ? owner.value() : null;
     Type type = p.type();
@@ -67,7 +70,11 @@ public final class TruffleCells implements Backend {
    * guest passes each buffer and the cell derives its byte count.
    */
   private record Cell(
-      Function function, CallBorrows borrows, Resource creates, Resource destroys, Resource reuse) {
+      Function function,
+      CallBorrows borrows,
+      @Nullable Resource creates,
+      @Nullable Resource destroys,
+      @Nullable Resource reuse) {
     boolean isLength(Parameter p) {
       // A batch's lengths array and count drop out too: the cell derives both from its elements.
       return borrows.derived(p);
@@ -104,7 +111,7 @@ public final class TruffleCells implements Backend {
 
   public String generate(Module m, Fingerprint abi) {
     String fingerprint = abi.valueFor(m);
-    TruffleConfig config = m.truffleConfig();
+    TruffleConfig config = requireNonNull(m.truffleConfig());
     boolean ffm = config.backend() == TruffleBackend.FFM;
     String bindings = ffm ? m.ffmClass() : m.nativeClass();
     boolean charUnsigned = Seam.targetAbi(m.targetTriple()).charUnsigned();
@@ -1005,7 +1012,7 @@ public final class TruffleCells implements Backend {
         before
             .append("NativeStruct out = NativeStruct.")
             .append(inPlaceStruct ? "allocateInPlace(" : "allocate(")
-            .append(outPointer ? 8 : struct.size())
+            .append(outPointer ? 8 : requireNonNull(struct).size())
             .append("L, ")
             .append(guest.get(parameter.name()))
             .append(", ")
@@ -1040,7 +1047,7 @@ public final class TruffleCells implements Backend {
           long offset =
               outPointer
                   ? 0
-                  : struct.fields().stream()
+                  : requireNonNull(struct).fields().stream()
                       .filter(x -> x.name().equals(field))
                       .findFirst()
                       .orElseThrow()
@@ -1071,7 +1078,7 @@ public final class TruffleCells implements Backend {
                 + held.stream().map(b -> ", " + b + ".keep()").reduce("", String::concat);
       }
       String owner = "new NativeResource(" + type + ", created, DESTRUCTOR, " + thread + hold + ")";
-      for (String line : before.toString().split("\n"))
+      for (String line : before.toString().lines().toList())
         if (!line.isEmpty()) result.append("            ").append(line).append('\n');
       if (handle != null) {
         // The runtime's struct is freed explicitly: after the call for a handle field, on failure
@@ -1088,7 +1095,7 @@ public final class TruffleCells implements Backend {
               .append("hold = NativeResource.hold(")
               .append(String.join(", ", retained))
               .append(");\n");
-        for (String line : body.toString().split("\n"))
+        for (String line : body.toString().lines().toList())
           result.append(inner).append(line).append('\n');
         result
             .append(inner)
@@ -1097,7 +1104,7 @@ public final class TruffleCells implements Backend {
             .append(";\n")
             .append(inner)
             .append("adopted = true;\n");
-        for (String line : after.toString().split("\n"))
+        for (String line : after.toString().lines().toList())
           if (!line.isEmpty()) result.append(inner).append(line).append('\n');
         result.append(inner).append("return resource;\n").append("            } finally {\n");
         if (!resourceInPlace) result.append(inner).append("out.free();\n");
@@ -1118,7 +1125,7 @@ public final class TruffleCells implements Backend {
               .append(");\n")
               .append("            boolean adopted = false;\n")
               .append("            try {\n");
-        for (String line : body.toString().split("\n"))
+        for (String line : body.toString().lines().toList())
           result.append(indent).append(line).append('\n');
         if (retained.isEmpty()) {
           result.append(indent).append("return ").append(owner).append(";\n");
@@ -1192,7 +1199,7 @@ public final class TruffleCells implements Backend {
         if (batchLocals.contains(declared))
           callBlock.append(indent).append(declared).append(".recheck(this);\n");
       }
-    for (String line : borrowed.split("\n"))
+    for (String line : borrowed.lines().toList())
       callBlock.append(indent, 12, indent.length()).append(line).append('\n');
     for (int i = borrows.size() - 1; i >= 0; i--) {
       indent = indent.substring(4);
@@ -1263,7 +1270,10 @@ public final class TruffleCells implements Backend {
         .append(init)
         .append("        }\n");
     String[] typed =
-        cell.creates() == null && cell.destroys() == null && f.returns() instanceof Scalar s
+        cell.creates() == null
+                && cell.destroys() == null
+                && f.returns() instanceof Scalar s
+                && s != Scalar.VOID
             ? typed(s)
             : null;
     if (typed != null)
@@ -1406,7 +1416,7 @@ public final class TruffleCells implements Backend {
           .append(" != null) {\n");
       indent += "    ";
     }
-    for (String line : body.split("\n"))
+    for (String line : body.lines().toList())
       out.append(indent, 12, indent.length()).append(line).append('\n');
     for (int n = 0; n < lent.size(); n++) {
       indent = indent.substring(4);
@@ -1558,11 +1568,6 @@ public final class TruffleCells implements Backend {
     return type instanceof Scalar s ? Types.java(s) : "long";
   }
 
-  private static String boundaryReturn(Type returns) {
-    if (returns instanceof Pointer || returns instanceof FunctionPointer) return "long";
-    return Types.java(returns);
-  }
-
   private static String address(boolean ffm, Set<String> imports, String expression) {
     if (ffm) {
       imports.add("java.lang.foreign.MemorySegment");
@@ -1592,11 +1597,11 @@ public final class TruffleCells implements Backend {
 
   /**
    * The guest carrier and typed {@code NativeCell} method of a scalar result, matching {@link
-   * #converted}, or {@code null} for {@code void}.
+   * #converted}, for non-void results.
    */
   private static String[] typed(Scalar r) {
     return switch (r) {
-      case VOID -> null;
+      case VOID -> throw new IllegalArgumentException("void has no typed entry point");
       case BOOL -> new String[] {"boolean", "executeBoolean"};
       case CHAR, I8, I16, I32, U8, U16 -> new String[] {"int", "executeInt"};
       case I64, U64, USIZE, ISIZE, U32 -> new String[] {"long", "executeLong"};

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.validate;
 
+import static java.util.Objects.requireNonNull;
+
 import dev.elide.myna.model.Seam.*;
 import dev.elide.myna.model.Seam.Module;
 import java.util.*;
@@ -43,7 +45,9 @@ final class ViewsValidator {
                   + f.type().text());
         Field count =
             s.fields().stream().filter(c -> c.name().equals(f.count())).findFirst().orElse(null);
-        require(count != null, where + ": count=" + f.count() + " names no field of " + s.name());
+        if (count == null)
+          throw new IllegalArgumentException(
+              where + ": count=" + f.count() + " names no field of " + s.name());
         String countWhere = s.name() + "." + count.name();
         require(
             count.type() instanceof Scalar c && unsigned(c),
@@ -85,7 +89,7 @@ final class ViewsValidator {
     }
     // A struct that is the element of a view gains Native Image's indexed addressOf(long).
     for (var entry : elements.entrySet())
-      for (Field f : structs.get(entry.getKey()).fields())
+      for (Field f : requireNonNull(structs.get(entry.getKey())).fields())
         require(
             !f.name().equals("addressOf"),
             "field "

@@ -6,6 +6,7 @@ import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.interop.InteropLibrary;
 import com.oracle.truffle.api.interop.UnsupportedMessageException;
 import java.math.BigInteger;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Coerces a guest number to an 8-, 16-, 32- or 64-bit integer carrier. The result is a {@code long}
@@ -45,7 +46,7 @@ public final class IntegerCoercion extends Coercion {
     return unsigned;
   }
 
-  public long execute(Object value) {
+  public long execute(@Nullable Object value) {
     if (value instanceof Integer i) return narrow(i, value);
     if (value instanceof Long l) return narrow(l, value);
     // Host code passes raw java.math.BigInteger (the only lossless boxed Java type for u64/usize
@@ -73,7 +74,7 @@ public final class IntegerCoercion extends Coercion {
     return (masked ^ sign) - sign;
   }
 
-  private long slow(Object value) {
+  private long slow(@Nullable Object value) {
     if (value == null) throw mismatch(range(), value);
     InteropLibrary interop = interop();
     try {

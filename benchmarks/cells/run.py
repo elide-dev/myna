@@ -26,7 +26,7 @@ TRUFFLE_JAR = ROOT / '.dev/artifacts/jar/myna-truffle/myna-truffle.jar'
 sys.path.insert(0, str(ROOT / 'benchmarks/comparison'))
 sys.path.insert(0, str(ROOT / 'tests'))
 import run as comparison
-from support import run, native_image, TARGET
+from support import jspecify_jar, run, native_image, TARGET
 from truffle_integration import truffle_jars
 
 WORKLOAD = 'truffle-cells-v1'
@@ -114,7 +114,7 @@ def build():
     for p in (classes, generated, genclasses):
         shutil.rmtree(p, ignore_errors=True); p.mkdir()
     generator_sources = sorted((ROOT / 'src/main/java').rglob('*.java'))
-    execute('javac', '-d', genclasses, *generator_sources)
+    execute('javac', '-cp', jspecify_jar(), '-d', genclasses, *generator_sources)
     # The same seam three times in one image: Native Image cells (Cells), FFM cells (FfmCells) and
     # Native Image cells with transitions behind a boundary (BoundaryCells).
     native_seam = SOURCE / 'cells.seam'

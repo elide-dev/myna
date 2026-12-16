@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.backend;
 
+import static java.util.Objects.requireNonNull;
+
 import dev.elide.myna.model.Names;
 import dev.elide.myna.model.Persisted.*;
 import dev.elide.myna.model.PersistedLayout;
@@ -32,7 +34,7 @@ public final class RustFormats {
     return out.toString();
   }
 
-  private void family(StringBuilder out, PersistedLayout l) {
+  private static void family(StringBuilder out, PersistedLayout l) {
     String mod = PersistedLayout.rustModule(l.family.name());
     out.append("\n/// Family `")
         .append(l.family.name())
@@ -57,7 +59,7 @@ public final class RustFormats {
     out.append(CORE);
     tables(out, l);
     for (Node n : l.nodes) nodeView(out, l, n);
-    for (Element e : l.elements) elementView(out, l, e);
+    for (Element e : l.elements) elementView(out, e);
     for (Kind k : l.kinds) kindEnum(out, l, k.name(), k.nodes());
     kindEnum(out, l, "AnyNode", l.nodes.stream().map(Node::name).toList());
     for (Union u : l.unions) unionEnum(out, l, u);
@@ -68,7 +70,7 @@ public final class RustFormats {
 
   // ---------------------------------------------------------------- tables
 
-  private void tables(StringBuilder out, PersistedLayout l) {
+  private static void tables(StringBuilder out, PersistedLayout l) {
     out.append("\n    static NODES: &[N] = &[\n");
     for (Node n : l.nodes)
       out.append("        N { tag: ")
@@ -100,28 +102,31 @@ public final class RustFormats {
     out.append("    ];\n");
   }
 
-  private String members(PersistedLayout l, List<Member> members) {
+  private static String members(PersistedLayout l, List<Member> members) {
     var parts = new ArrayList<String>();
     for (Member m : members) {
       String list = "0";
       if (m.kind() == MemberKind.ELEMENT_LIST)
-        list = Integer.toString(l.elements.indexOf(l.element(m.target())));
+        list = Integer.toString(l.elements.indexOf(requireNonNull(l.element(m.requireTarget()))));
       if (m.kind() == MemberKind.UNION_LIST)
-        list = Integer.toString(l.unions.indexOf(l.union(m.target())));
+        list = Integer.toString(l.unions.indexOf(requireNonNull(l.union(m.requireTarget()))));
       parts.add(
           "M { kind: "
               + kind(m.kind())
               + ", width: "
               + PersistedLayout.width(m)
               + ", item: "
-              + (m.kind() == MemberKind.SCALAR_LIST ? PersistedLayout.scalarWidth(m.scalar()) : 0)
+              + (m.kind() == MemberKind.SCALAR_LIST
+                  ? PersistedLayout.scalarWidth(m.requireScalar())
+                  : 0)
               + ", optional: "
               + m.optional()
               + ", max: "
               + (m.max() == null ? 0 : m.max())
               + ", targets: &["
               + (m.target() != null && (m.kind() == MemberKind.REF || m.kind() == MemberKind.REFS)
-                  ? String.join(", ", l.targets(m.target()).stream().map(String::valueOf).toList())
+                  ? String.join(
+                      ", ", l.targets(m.requireTarget()).stream().map(String::valueOf).toList())
                   : "")
               + "], check: "
               + check(l, m)
@@ -147,13 +152,13 @@ public final class RustFormats {
 
   private static String check(PersistedLayout l, Member m) {
     if (m.kind() != MemberKind.FIELD) return "Check::None";
-    if (m.scalar() == Scalar.BOOL) return "Check::Bool";
+    if (m.requireScalar() == Scalar.BOOL) return "Check::Bool";
     if (m.group() == null) return "Check::None";
     if (m.group().kind() == GroupKind.ENUM)
       return "Check::Values(&["
           + String.join(", ", enumValues(l, m).stream().map(v -> "0x" + v.toString(16)).toList())
           + "])";
-    return "Check::Mask(0x" + l.flagSet(m.group().name()).all().toString(16) + ")";
+    return "Check::Mask(0x" + requireNonNull(l.flagSet(m.group().name())).all().toString(16) + ")";
   }
 
   /** An enum's values as raw bits of the field's width, sorted. */
@@ -161,15 +166,16 @@ public final class RustFormats {
     var result = new TreeSet<BigInteger>();
     BigInteger mask =
         BigInteger.ONE
-            .shiftLeft(8 * PersistedLayout.scalarWidth(m.scalar()))
+            .shiftLeft(8 * PersistedLayout.scalarWidth(m.requireScalar()))
             .subtract(BigInteger.ONE);
-    for (EnumValue v : l.enumGroup(m.group().name()).values()) result.add(v.value().and(mask));
+    for (EnumValue v : requireNonNull(l.enumGroup(requireNonNull(m.group()).name())).values())
+      result.add(v.value().and(mask));
     return result;
   }
 
   // ---------------------------------------------------------------- views
 
-  private static String viewType(PersistedLayout l, String target) {
+  private static String viewType(String target) {
     return (target.equals("any") ? "AnyNode" : target) + "<'a>";
   }
 
@@ -198,8 +204,7 @@ public final class RustFormats {
   }
 
   /** Accessors of scalar, string and ref members at fixed offsets from {@code self.at}. */
-  private void fixedAccessors(
-      StringBuilder out, PersistedLayout l, List<Member> members, int[] offsets) {
+  private static void fixedAccessors(StringBuilder out, List<Member> members, int[] offsets) {
     for (int i = 0; i < members.size(); i++) {
       Member m = members.get(i);
       String at = "self.at + " + offsets[i];
@@ -209,9 +214,9 @@ public final class RustFormats {
             out.append("        pub fn ")
                 .append(name)
                 .append("(&self) -> ")
-                .append(rustScalar(m.scalar()))
+                .append(rustScalar(m.requireScalar()))
                 .append(" {\n            let raw = self.raw;\n            ")
-                .append(read(m.scalar(), at))
+                .append(read(m.requireScalar(), at))
                 .append("\n        }\n");
         case STRING -> {
           out.append("        pub fn ")
@@ -228,7 +233,7 @@ public final class RustFormats {
               .append(")\n        }\n");
         }
         case REF -> {
-          String type = viewType(l, m.target());
+          String type = viewType(m.requireTarget());
           if (m.optional())
             out.append("        pub fn ")
                 .append(name)
@@ -237,7 +242,7 @@ public final class RustFormats {
                 .append("> {\n            let r = self.raw.u32(")
                 .append(at)
                 .append(");\n            if r == NONE { None } else { Some(")
-                .append(viewMake(m.target()))
+                .append(viewMake(m.requireTarget()))
                 .append("(self.raw, r)) }\n        }\n");
           else
             out.append("        pub fn ")
@@ -245,7 +250,7 @@ public final class RustFormats {
                 .append("(&self) -> ")
                 .append(type)
                 .append(" {\n            ")
-                .append(viewMake(m.target()))
+                .append(viewMake(m.requireTarget()))
                 .append("(self.raw, self.raw.u32(")
                 .append(at)
                 .append("))\n        }\n");
@@ -255,7 +260,7 @@ public final class RustFormats {
     }
   }
 
-  private void nodeView(StringBuilder out, PersistedLayout l, Node n) {
+  private static void nodeView(StringBuilder out, PersistedLayout l, Node n) {
     String name = n.name();
     var members = n.members();
     int[] offsets = PersistedLayout.offsets(members, 4);
@@ -281,7 +286,7 @@ public final class RustFormats {
             + "        pub const fn index(&self) -> u32 {\n"
             + "            self.index\n"
             + "        }\n");
-    fixedAccessors(out, l, members, offsets);
+    fixedAccessors(out, members, offsets);
     if (!variable.isEmpty()) {
       out.append("\n        fn payloads(&self) -> [usize; ")
           .append(variable.size())
@@ -317,7 +322,7 @@ public final class RustFormats {
                 .append(count)
                 .append("]\n        }\n");
         case REFS -> {
-          String type = viewType(l, m.target());
+          String type = viewType(m.requireTarget());
           out.append("        pub fn ")
               .append(nm)
               .append("_count(&self) -> usize {\n            ")
@@ -331,7 +336,7 @@ public final class RustFormats {
               .append(nm)
               .append("_count());\n")
               .append("            ")
-              .append(viewMake(m.target()))
+              .append(viewMake(m.requireTarget()))
               .append("(self.raw, self.raw.u32(")
               .append(start)
               .append(" + 4 * i))\n        }\n");
@@ -344,11 +349,11 @@ public final class RustFormats {
               .append(";\n            (0..")
               .append(count)
               .append(").map(move |i| ")
-              .append(viewMake(m.target()))
+              .append(viewMake(m.requireTarget()))
               .append("(raw, raw.u32(p + 4 * i)))\n        }\n");
         }
         case SCALAR_LIST -> {
-          int w = PersistedLayout.scalarWidth(m.scalar());
+          int w = PersistedLayout.scalarWidth(m.requireScalar());
           out.append("        pub fn ")
               .append(nm)
               .append("_count(&self) -> usize {\n            ")
@@ -367,28 +372,28 @@ public final class RustFormats {
           out.append("        pub fn ")
               .append(nm)
               .append("_at(&self, i: usize) -> ")
-              .append(rustScalar(m.scalar()))
+              .append(rustScalar(m.requireScalar()))
               .append(" {\n            assert!(i < self.")
               .append(nm)
               .append("_count());\n")
               .append("            let raw = self.raw;\n            ")
-              .append(read(m.scalar(), start + " + " + w + " * i"))
+              .append(read(m.requireScalar(), start + " + " + w + " * i"))
               .append("\n        }\n");
           out.append("        pub fn ")
               .append(nm)
               .append("(&self) -> impl ExactSizeIterator<Item = ")
-              .append(rustScalar(m.scalar()))
+              .append(rustScalar(m.requireScalar()))
               .append("> + 'a {\n            let raw = self.raw;\n            let p = ")
               .append(start)
               .append(";\n            (0..")
               .append(count)
               .append(").map(move |i| ")
-              .append(read(m.scalar(), "p + " + w + " * i"))
+              .append(read(m.requireScalar(), "p + " + w + " * i"))
               .append(")\n        }\n");
         }
         case ELEMENT_LIST, UNION_LIST -> {
           boolean union = m.kind() == MemberKind.UNION_LIST;
-          String type = m.target() + "<'a>";
+          String type = m.requireTarget() + "<'a>";
           out.append("        pub fn ")
               .append(nm)
               .append("_count(&self) -> usize {\n            ")
@@ -403,11 +408,15 @@ public final class RustFormats {
               .append(", left: ")
               .append(count)
               .append(", union: ")
-              .append(union ? l.unions.indexOf(l.union(m.target())) : "NO_UNION")
+              .append(
+                  union ? l.unions.indexOf(requireNonNull(l.union(m.requireTarget()))) : "NO_UNION")
               .append(", size: ")
-              .append(union ? 0 : PersistedLayout.elementSize(l.element(m.target())))
+              .append(
+                  union
+                      ? 0
+                      : PersistedLayout.elementSize(requireNonNull(l.element(m.requireTarget()))))
               .append(", make: ")
-              .append(m.target())
+              .append(m.requireTarget())
               .append("::from_raw }\n        }\n");
         }
         default -> {}
@@ -416,19 +425,26 @@ public final class RustFormats {
     out.append("    }\n");
   }
 
-  private String payloadSize(PersistedLayout l, Member m, String c, String p) {
+  private static String payloadSize(PersistedLayout l, Member m, String c, String p) {
     return switch (m.kind()) {
       case BYTES -> "pad4(" + c + " as u64)";
       case REFS -> "4 * " + c;
       case SCALAR_LIST ->
-          "pad4((" + PersistedLayout.scalarWidth(m.scalar()) + " * " + c + ") as u64)";
-      case ELEMENT_LIST -> PersistedLayout.elementSize(l.element(m.target())) + " * " + c;
+          "pad4((" + PersistedLayout.scalarWidth(m.requireScalar()) + " * " + c + ") as u64)";
+      case ELEMENT_LIST ->
+          PersistedLayout.elementSize(requireNonNull(l.element(m.requireTarget()))) + " * " + c;
       default ->
-          "raw.union_size(" + l.unions.indexOf(l.union(m.target())) + ", " + p + ", " + c + ")";
+          "raw.union_size("
+              + l.unions.indexOf(requireNonNull(l.union(m.requireTarget())))
+              + ", "
+              + p
+              + ", "
+              + c
+              + ")";
     };
   }
 
-  private void elementView(StringBuilder out, PersistedLayout l, Element e) {
+  private static void elementView(StringBuilder out, Element e) {
     String name = e.name();
     out.append("\n    /// An inline `")
         .append(name)
@@ -445,12 +461,12 @@ public final class RustFormats {
     out.append("        fn from_raw(raw: Raw<'a>, at: usize) -> Self {\n            ")
         .append(name)
         .append(" { raw, at }\n        }\n");
-    fixedAccessors(
-        out, l, e.members(), PersistedLayout.offsets(e.members(), e.tag() == null ? 0 : 4));
+    fixedAccessors(out, e.members(), PersistedLayout.offsets(e.members(), e.tag() == null ? 0 : 4));
     out.append("    }\n");
   }
 
-  private void kindEnum(StringBuilder out, PersistedLayout l, String name, List<String> nodes) {
+  private static void kindEnum(
+      StringBuilder out, PersistedLayout l, String name, List<String> nodes) {
     out.append("\n    /// A node of `").append(name).append("`, by tag.\n");
     out.append("    #[derive(Clone, Copy)]\n    pub enum ").append(name).append("<'a> {\n");
     for (String n : nodes)
@@ -460,7 +476,7 @@ public final class RustFormats {
     out.append("            match raw.tag(index) {\n");
     for (String n : nodes)
       out.append("                ")
-          .append(l.node(n).tag())
+          .append(requireNonNull(l.node(n)).tag())
           .append(" => ")
           .append(name)
           .append("::")
@@ -480,7 +496,7 @@ public final class RustFormats {
     out.append("            }\n        }\n    }\n");
   }
 
-  private void unionEnum(StringBuilder out, PersistedLayout l, Union u) {
+  private static void unionEnum(StringBuilder out, PersistedLayout l, Union u) {
     String name = u.name();
     var elements = l.unionElements(u);
     out.append("\n    /// An element of union `").append(name).append("`, by tag.\n");
@@ -505,7 +521,7 @@ public final class RustFormats {
         "                _ => unreachable!(\"validated tag\"),\n            }\n        }\n    }\n");
   }
 
-  private void format(StringBuilder out, PersistedLayout l, Format f) {
+  private static void format(StringBuilder out, PersistedLayout l, Format f) {
     String name = f.name();
     String spec = Names.upperSnake(name);
     var lim = f.limits();
@@ -611,7 +627,8 @@ public final class RustFormats {
             + "            AnyNode::from_raw(self.raw, index)\n"
             + "        }\n\n");
     var roots = l.roots(f);
-    String rootType = roots.size() == 1 ? l.nodeByTag(roots.first()).name() : "AnyNode";
+    String rootType =
+        roots.size() == 1 ? requireNonNull(l.nodeByTag(roots.first())).name() : "AnyNode";
     out.append("        pub fn root(&self) -> ")
         .append(rootType)
         .append("<'a> {\n            ")
@@ -625,7 +642,7 @@ public final class RustFormats {
 
   // ---------------------------------------------------------------- writer
 
-  private static String idType(PersistedLayout l, String target) {
+  private static String idType(String target) {
     if (target.equals("any")) return "AnyId";
     return target + "Id";
   }
@@ -635,20 +652,22 @@ public final class RustFormats {
       return l.nodes.stream().allMatch(n -> n.sharing() == Sharing.INTERNED);
     Node n = l.node(target);
     if (n != null) return n.sharing() == Sharing.INTERNED;
-    return l.kind(target).nodes().stream().allMatch(x -> l.node(x).sharing() == Sharing.INTERNED);
+    return requireNonNull(l.kind(target)).nodes().stream()
+        .allMatch(x -> requireNonNull(l.node(x)).sharing() == Sharing.INTERNED);
   }
 
   private static boolean copyMembers(PersistedLayout l, List<Member> members) {
     for (Member m : members)
-      if (m.kind() == MemberKind.REF && !copyTarget(l, m.target())) return false;
+      if (m.kind() == MemberKind.REF && !copyTarget(l, m.requireTarget())) return false;
     return true;
   }
 
-  private static String writeType(PersistedLayout l, Member m) {
+  private static String writeType(Member m) {
     return switch (m.kind()) {
-      case FIELD -> rustScalar(m.scalar());
+      case FIELD -> rustScalar(m.requireScalar());
       case STRING -> "StrId";
-      default -> m.optional() ? "Option<" + idType(l, m.target()) + ">" : idType(l, m.target());
+      default ->
+          m.optional() ? "Option<" + idType(m.requireTarget()) + ">" : idType(m.requireTarget());
     };
   }
 
@@ -660,7 +679,7 @@ public final class RustFormats {
         valueCheck(out, l, m, v, indent);
         out.append(indent)
             .append(
-                switch (m.scalar()) {
+                switch (m.requireScalar()) {
                   case BOOL -> "__enc.u8(" + v + " as u8);";
                   case U8 -> "__enc.u8(" + v + ");";
                   case I8 -> "__enc.u8(" + v + " as u8);";
@@ -702,7 +721,7 @@ public final class RustFormats {
       StringBuilder out, PersistedLayout l, Member m, String v, String indent) {
     if (m.group() == null) return;
     String unsigned =
-        switch (PersistedLayout.scalarWidth(m.scalar())) {
+        switch (PersistedLayout.scalarWidth(m.requireScalar())) {
           case 1 -> "u8";
           case 2 -> "u16";
           case 4 -> "u32";
@@ -727,7 +746,7 @@ public final class RustFormats {
           .append("if (")
           .append(raw)
           .append(") & !0x")
-          .append(l.flagSet(m.group().name()).all().toString(16))
+          .append(requireNonNull(l.flagSet(m.group().name())).all().toString(16))
           .append(" != 0 {\n")
           .append(indent)
           .append("    return Err(WriteError { kind: ErrorKind::BadValue });\n")
@@ -735,7 +754,7 @@ public final class RustFormats {
           .append("}\n");
   }
 
-  private void writer(StringBuilder out, PersistedLayout l) {
+  private static void writer(StringBuilder out, PersistedLayout l) {
     String family = l.family.name();
     out.append("\n    /// Building `").append(family).append("` files in canonical form.\n");
     out.append("    pub mod write {\n        use super::*;\n\n");
@@ -790,7 +809,7 @@ public final class RustFormats {
         out.append("            pub ")
             .append(m.name())
             .append(": ")
-            .append(writeType(l, m))
+            .append(writeType(m))
             .append(",\n");
       out.append("        }\n");
     }
@@ -808,7 +827,7 @@ public final class RustFormats {
         if (!e.members().isEmpty()) {
           out.append(" {");
           var fields = new ArrayList<String>();
-          for (Member m : e.members()) fields.add(" " + m.name() + ": " + writeType(l, m));
+          for (Member m : e.members()) fields.add(" " + m.name() + ": " + writeType(m));
           out.append(String.join(",", fields)).append(" }");
         }
         out.append(",\n");
@@ -834,25 +853,25 @@ public final class RustFormats {
     out.append("        }\n    }\n");
   }
 
-  private void writerNode(StringBuilder out, PersistedLayout l, Node n) {
+  private static void writerNode(StringBuilder out, PersistedLayout l, Node n) {
     var params = new ArrayList<String>();
     for (Member m : n.members()) {
       String type =
           switch (m.kind()) {
-            case FIELD, STRING -> writeType(l, m);
+            case FIELD, STRING -> writeType(m);
             case REF -> {
-              String id = idType(l, m.target());
-              String inner = l.node(m.target()) != null ? id : "impl Into<" + id + ">";
+              String id = idType(m.requireTarget());
+              String inner = l.node(m.requireTarget()) != null ? id : "impl Into<" + id + ">";
               yield m.optional() ? "Option<" + id + ">" : inner;
             }
             case BYTES -> "&[u8]";
-            case REFS -> "impl IntoIterator<Item = " + idType(l, m.target()) + ">";
+            case REFS -> "impl IntoIterator<Item = " + idType(m.requireTarget()) + ">";
             case SCALAR_LIST ->
                 "impl IntoIterator<Item = impl core::borrow::Borrow<"
-                    + rustScalar(m.scalar())
+                    + rustScalar(m.requireScalar())
                     + ">>";
-            case ELEMENT_LIST -> "impl IntoIterator<Item = " + m.target() + ">";
-            case UNION_LIST -> "impl IntoIterator<Item = " + m.target() + ">";
+            case ELEMENT_LIST -> "impl IntoIterator<Item = " + m.requireTarget() + ">";
+            case UNION_LIST -> "impl IntoIterator<Item = " + m.requireTarget() + ">";
           };
       params.add(m.name() + ": " + type);
     }
@@ -884,7 +903,7 @@ public final class RustFormats {
                 .append("let ")
                 .append(m.name())
                 .append(": Vec<")
-                .append(rustScalar(m.scalar()))
+                .append(rustScalar(m.requireScalar()))
                 .append("> = ")
                 .append(m.name())
                 .append(".into_iter().map(|__x| *core::borrow::Borrow::borrow(&__x)).collect();\n");
@@ -896,12 +915,12 @@ public final class RustFormats {
       switch (m.kind()) {
         case FIELD, STRING -> encode(out, l, m, m.name(), ind);
         case REF -> {
-          if (!m.optional() && l.node(m.target()) == null)
+          if (!m.optional() && l.node(m.requireTarget()) == null)
             out.append(ind)
                 .append("let ")
                 .append(m.name())
                 .append(": ")
-                .append(idType(l, m.target()))
+                .append(idType(m.requireTarget()))
                 .append(" = ")
                 .append(m.name())
                 .append(".into();\n");
@@ -937,18 +956,19 @@ public final class RustFormats {
                 .append("}\n");
         case SCALAR_LIST -> {
           out.append(ind).append("for __x in ").append(m.name()).append(" {\n");
-          var item = new Member("__x", MemberKind.FIELD, m.scalar(), null, null, false, null);
+          var item =
+              new Member("__x", MemberKind.FIELD, m.requireScalar(), null, null, false, null);
           encode(out, l, item, "__x", ind + "    ");
           out.append(ind).append("}\n").append(ind).append("__enc.pad();\n");
         }
         case ELEMENT_LIST -> {
-          Element el = l.element(m.target());
+          Element el = requireNonNull(l.element(m.requireTarget()));
           out.append(ind).append("for __x in ").append(m.name()).append(" {\n");
           for (Member em : el.members()) encode(out, l, em, "__x." + em.name(), ind + "    ");
           out.append(ind).append("    __enc.pad();\n").append(ind).append("}\n");
         }
         case UNION_LIST -> {
-          Union u = l.union(m.target());
+          Union u = requireNonNull(l.union(m.requireTarget()));
           out.append(ind).append("for __x in ").append(m.name()).append(" {\n");
           out.append(ind).append("    match __x {\n");
           for (Element el : l.unionElements(u)) {
@@ -985,10 +1005,12 @@ public final class RustFormats {
         .append("Id)\n            }\n");
   }
 
-  private void writerFinish(StringBuilder out, PersistedLayout l, Format f) {
+  private static void writerFinish(StringBuilder out, PersistedLayout l, Format f) {
     var roots = l.roots(f);
     String rootParam =
-        roots.size() == 1 ? l.nodeByTag(roots.first()).name() + "Id" : "impl Into<AnyId>";
+        roots.size() == 1
+            ? requireNonNull(l.nodeByTag(roots.first())).name() + "Id"
+            : "impl Into<AnyId>";
     String header = f.headerWord();
     out.append("\n            /// Writes `").append(f.name()).append("` bytes rooted at `root`.\n");
     out.append("            pub fn finish_")

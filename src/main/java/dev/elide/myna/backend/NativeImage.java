@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.backend;
 
+import static java.util.Objects.requireNonNull;
+
 import dev.elide.myna.model.Names;
 import dev.elide.myna.model.Seam;
 import dev.elide.myna.model.Seam.*;
@@ -9,6 +11,7 @@ import dev.elide.myna.model.Seam.Module;
 import dev.elide.myna.serialize.Fingerprint;
 import dev.elide.myna.serialize.SeamJson;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 public final class NativeImage implements Backend {
   public String filename(Module module) {
@@ -347,6 +350,33 @@ public final class NativeImage implements Backend {
     out.append("    public static final int BINDING_ABI_VERSION = ")
         .append(Seam.BINDING_ABI_VERSION)
         .append(";\n");
+    if (m.functions().stream().anyMatch(Function::attaches)) {
+      for (String action : List.of("bind", "unbind")) {
+        out.append(
+            action.equals("bind")
+                ? """
+                    /**
+                     * Bind the live isolate before publishing any callback address.
+                     * Returns 1 on success or 0 if the isolate is null or already bound.
+                     */
+                """
+                : """
+                    /**
+                     * Stop new callbacks and drain all active callers before unbinding.
+                     * Unbinding does not wait for callers that have already loaded the isolate.
+                     * Require a return value of 1 before tearing down the isolate.
+                     * Never rebind while a previous caller can still use a published pointer.
+                     */
+                """);
+        out.append("    @org.graalvm.nativeimage.c.function.CFunction(\"")
+            .append(m.name())
+            .append("_myna_")
+            .append(action)
+            .append("\")\n    public static native int ")
+            .append(action)
+            .append("MynaIsolate(org.graalvm.nativeimage.Isolate isolate);\n");
+      }
+    }
     constants(m, fingerprint, out);
     for (EnumGroup e : m.enums()) cEnum(m, e, out);
     leafBindings(m, out);
@@ -425,7 +455,7 @@ public final class NativeImage implements Backend {
             .append(lowered ? ")\n    private static native " : ")\n    public static native ");
       else
         out.append("    @CEntryPoint(name = ")
-            .append(SeamJson.quote(f.symbol()))
+            .append(SeamJson.quote(f.attaches() ? f.symbol() + "_myna_entry" : f.symbol()))
             .append(f.include() == null ? "" : ", include = " + f.include() + ".class")
             .append(")\n    public static ");
       boolean widenReturn = f.direction() == Direction.EXPORT && small(f.returns());
@@ -434,6 +464,10 @@ public final class NativeImage implements Backend {
           .append(f.name())
           .append(lowered ? "Native" : "")
           .append('(');
+      if (f.attaches()) {
+        out.append("org.graalvm.nativeimage.IsolateThread isolate_thread");
+        if (!f.parameters().isEmpty()) out.append(", ");
+      }
       out.append(
           String.join(
               ", ",
@@ -734,7 +768,7 @@ public final class NativeImage implements Backend {
   }
 
   /** The {@code c_bitfields=true} flag set annotating a field, or null. */
-  private static FlagSet bitfields(Module m, Field f) {
+  private static @Nullable FlagSet bitfields(Module m, Field f) {
     if (f.group() == null || f.group().kind() != GroupKind.FLAGS) return null;
     return m.flagSets().stream()
         .filter(set -> set.name().equals(f.group().name()) && set.cBitfields())
@@ -757,7 +791,9 @@ public final class NativeImage implements Backend {
     for (FlagRange r : set.ranges()) {
       String type = carrier;
       if (r.enumName() != null)
-        type = Types.java(enumGroup(m, new GroupRef(GroupKind.ENUM, r.enumName())).type());
+        type =
+            Types.java(
+                requireNonNull(enumGroup(m, new GroupRef(GroupKind.ENUM, r.enumName()))).type());
       bitfieldAccessor(f, r.name(), type, out);
     }
   }
@@ -779,7 +815,7 @@ public final class NativeImage implements Backend {
         .append(" value);\n");
   }
 
-  private static EnumGroup enumGroup(Module m, GroupRef ref) {
+  private static @Nullable EnumGroup enumGroup(Module m, @Nullable GroupRef ref) {
     if (ref == null || ref.kind() != GroupKind.ENUM) return null;
     return m.enums().stream().filter(e -> e.name().equals(ref.name())).findFirst().orElseThrow();
   }
@@ -895,7 +931,7 @@ public final class NativeImage implements Backend {
     var ps = publicParameters(f);
     String args = String.join(", ", ps.stream().map(Parameter::name).toList());
     if (forms.contains("return")) {
-      EnumGroup e = enumGroup(m, f.returnsGroup());
+      EnumGroup e = requireNonNull(enumGroup(m, f.returnsGroup()));
       out.append("    /** {@code ")
           .append(f.name())
           .append("} as enum ")
@@ -927,12 +963,10 @@ public final class NativeImage implements Backend {
               String.join(
                   ", ",
                   ps.stream()
-                      .map(p ->
-                          (enumGroup(m, p.group()) instanceof EnumGroup e
-                                  ? e.name()
-                                  : carrier(m, p))
-                              + " "
-                              + p.name())
+                      .map(p -> {
+                        EnumGroup group = enumGroup(m, p.group());
+                        return (group == null ? carrier(m, p) : group.name()) + " " + p.name();
+                      })
                       .toList()))
           .append(") {\n        ")
           .append(f.returns() == Scalar.VOID ? "" : "return ")

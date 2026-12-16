@@ -8,6 +8,7 @@ import com.oracle.truffle.api.interop.InteropLibrary;
 import com.oracle.truffle.api.interop.UnsupportedMessageException;
 import com.oracle.truffle.api.strings.AbstractTruffleString;
 import java.lang.foreign.MemorySegment;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Coerces a guest value to the read-only buffer of a {@code lifetime=resource:NAME} borrow, which a
@@ -56,7 +57,7 @@ public final class HeldBytesCoercion extends Coercion {
   }
 
   /** Lends {@code value} until the borrow is released or, once kept, its resource ends it. */
-  public Borrow execute(Object value) {
+  public Borrow execute(@Nullable Object value) {
     Borrow borrow = new Borrow();
     if (value instanceof NativeBytes bytes) {
       long size = bytes.size();
@@ -90,7 +91,7 @@ public final class HeldBytesCoercion extends Coercion {
    * test is a type check and a field read, and the cell's call already profiles which patterns of
    * segments it has made.
    */
-  public MemorySegment segment(Object value) {
+  public @Nullable MemorySegment segment(@Nullable Object value) {
     if (!(value instanceof NativeBytes bytes)) return null;
     // Memory that violates the align fact was copied: nothing of the guest's is passed in place.
     if (align > 1 && bytes.size() != 0 && (bytes.address() & (align - 1)) != 0) return null;
@@ -102,7 +103,7 @@ public final class HeldBytesCoercion extends Coercion {
     return text.toJavaStringUncached();
   }
 
-  private void slow(Object value, Borrow borrow) {
+  private void slow(@Nullable Object value, Borrow borrow) {
     if (value == null) {
       absent(value);
       return;
@@ -125,7 +126,7 @@ public final class HeldBytesCoercion extends Coercion {
       }
     } catch (UnsupportedMessageException e) {
       // A value that stops answering what it claimed (a buffer without a size) is a guest error.
-      throw mismatch(expected(), value);
+      throw mismatch(expected(), value, e);
     } catch (IllegalArgumentException e) {
       CompilerDirectives.transferToInterpreter();
       throw NativeCellException.of(this, function, ": parameter ", parameter, ": ", e.getMessage());
@@ -134,7 +135,7 @@ public final class HeldBytesCoercion extends Coercion {
   }
 
   /** Null lends the null address with length zero, for a nullable buffer only. */
-  private void absent(Object value) {
+  private void absent(@Nullable Object value) {
     if (!nullable) throw mismatch(expected(), value);
   }
 

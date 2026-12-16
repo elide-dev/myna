@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.validate;
 
+import static java.util.Objects.requireNonNull;
+
 import dev.elide.myna.model.Seam;
 import dev.elide.myna.model.Seam.*;
 import dev.elide.myna.model.Seam.Module;
@@ -117,9 +119,9 @@ final class OwnershipValidator {
           r.creates().stream().noneMatch(String::isEmpty),
           "resource create lists the names of imports: " + form);
       var destroy = functions.get(r.destroy());
-      require(
-          destroy != null,
-          "unknown resource lifecycle function: " + r.name() + " destroy=" + r.destroy());
+      if (destroy == null)
+        throw new IllegalArgumentException(
+            "unknown resource lifecycle function: " + r.name() + " destroy=" + r.destroy());
       require(
           lifecycle.putIfAbsent(r.destroy(), r.name()) == null,
           "lifecycle functions must be distinct per resource: "
@@ -132,9 +134,9 @@ final class OwnershipValidator {
       if (r.reuse() != null) {
         var reuse = functions.get(r.reuse());
         require(inPlace && !r.shared(), "reuse requires a confined in-place resource: " + r.name());
-        require(
-            reuse != null && lifecycle.putIfAbsent(r.reuse(), r.name()) == null,
-            "unknown or duplicate resource reuse function: " + r.reuse());
+        if (reuse == null || lifecycle.putIfAbsent(r.reuse(), r.name()) != null)
+          throw new IllegalArgumentException(
+              "unknown or duplicate resource reuse function: " + r.reuse());
         nativeCall(reuse);
         handle(m, r, reuse);
         require(
@@ -149,7 +151,9 @@ final class OwnershipValidator {
       }
       for (String name : r.creates()) {
         var create = functions.get(name);
-        require(create != null, "unknown resource lifecycle function: " + form + ": " + name);
+        if (create == null)
+          throw new IllegalArgumentException(
+              "unknown resource lifecycle function: " + form + ": " + name);
         // A function constructs at most one resource, and is never also a destroy.
         String other = lifecycle.putIfAbsent(name, r.name());
         require(
@@ -188,10 +192,12 @@ final class OwnershipValidator {
       if (outPointer)
         for (String name : r.creates())
           require(
-              functions.get(name).returns().equals(functions.get(r.creates().getFirst()).returns())
+              requireNonNull(functions.get(name))
+                      .returns()
+                      .equals(requireNonNull(functions.get(r.creates().getFirst())).returns())
                   && Objects.equals(
-                      functions.get(name).returnsGroup(),
-                      functions.get(r.creates().getFirst()).returnsGroup()),
+                      requireNonNull(functions.get(name)).returnsGroup(),
+                      requireNonNull(functions.get(r.creates().getFirst())).returnsGroup()),
               "the out-pointer constructors of "
                   + r.name()
                   + " return one status type: "
@@ -276,8 +282,9 @@ final class OwnershipValidator {
     var batched = new HashMap<String, BufferBorrow>();
     for (BufferBorrow b : m.borrows())
       if (b.batch())
-        for (String name : List.of(b.parameter(), b.length(), b.count()))
-          if (batched.putIfAbsent(b.function() + " " + name, b) instanceof BufferBorrow other)
+        for (String name : List.of(b.parameter(), b.length(), b.count())) {
+          BufferBorrow other = batched.putIfAbsent(b.function() + " " + name, b);
+          if (other != null)
             throw new IllegalArgumentException(
                 "a batch borrow's sources, lengths and count belong to it alone: "
                     + b.function()
@@ -291,6 +298,7 @@ final class OwnershipValidator {
                     + b.function()
                     + " "
                     + b.parameter());
+        }
     for (BufferBorrow b : m.borrows())
       if (!b.batch())
         for (String name : List.of(b.parameter(), b.length()))
@@ -315,7 +323,7 @@ final class OwnershipValidator {
     }
     for (BufferBorrow b : m.borrows()) {
       Function f = functions.get(b.function());
-      require(f != null, "unknown borrow function: " + b.function());
+      if (f == null) throw new IllegalArgumentException("unknown borrow function: " + b.function());
       String form = b.function() + " " + b.parameter();
       nativeCall(f);
       var params = new HashMap<String, Parameter>();
@@ -326,12 +334,12 @@ final class OwnershipValidator {
       }
       var p = params.get(b.parameter());
       var length = params.get(b.length());
-      require(
-          p != null && length != null && p != length,
-          "borrow must identify distinct buffer and length parameters: "
-              + form
-              + " length="
-              + b.length());
+      if (p == null || length == null || p == length)
+        throw new IllegalArgumentException(
+            "borrow must identify distinct buffer and length parameters: "
+                + form
+                + " length="
+                + b.length());
       if (b.held()) held(m, b, f, p);
       // A declared constructor returns a fresh owned resource, never a view into its buffers, and
       // a call borrow ends before it returns. Nothing ties any other returned pointer to a buffer.
@@ -433,14 +441,14 @@ final class OwnershipValidator {
     Parameter sources = params.get(b.parameter());
     Parameter lengths = params.get(b.length());
     Parameter count = params.get(b.count());
-    require(
-        sources != null
-            && lengths != null
-            && count != null
-            && sources != lengths
-            && sources != count
-            && lengths != count,
-        "a batch borrow names three distinct parameters of " + f.name() + ": " + form);
+    if (sources == null
+        || lengths == null
+        || count == null
+        || sources == lengths
+        || sources == count
+        || lengths == count)
+      throw new IllegalArgumentException(
+          "a batch borrow names three distinct parameters of " + f.name() + ": " + form);
     require(
         f.returns() instanceof Scalar || constructor(m, f),
         "call borrow cannot return a pointer: " + b.function() + " " + b.parameter());
@@ -490,7 +498,8 @@ final class OwnershipValidator {
     String form = b.function() + " " + b.parameter() + " lifetime=resource:" + b.resource();
     Resource r =
         m.resources().stream().filter(x -> x.name().equals(b.resource())).findFirst().orElse(null);
-    require(r != null, "a held borrow names a declared resource: " + form);
+    if (r == null)
+      throw new IllegalArgumentException("a held borrow names a declared resource: " + form);
     require(
         r.createdBy(b.function()),
         "a held borrow belongs to its resource's create, "
@@ -540,7 +549,9 @@ final class OwnershipValidator {
     String parameter = r.handleParameter(create.name());
     String field = r.handleField();
     require(
-        !parameter.isEmpty() && (field == null || (!field.isEmpty() && !field.contains("."))),
+        parameter != null
+            && !parameter.isEmpty()
+            && (field == null || (!field.isEmpty() && !field.contains("."))),
         "resource handle is PARAMETER or PARAMETER.FIELD: " + form);
     Parameter out =
         create.parameters().stream()
@@ -567,17 +578,17 @@ final class OwnershipValidator {
               && status != Scalar.F64,
           "a resource create with an out-pointer returns an integer status: " + create.name());
       // Every wrapper passes an 8-byte, 8-aligned slot.
-      for (String fact : List.of("align", "dereferenceable"))
+      for (String fact : List.of("align", "dereferenceable")) {
+        Fact value = requireNonNull(out).facts().get(fact);
         require(
-            !out.facts().containsKey(fact)
-                || !out.facts().get(fact).enabled()
-                || Long.parseLong(out.facts().get(fact).value()) <= 8,
+            value == null || !value.enabled() || Long.parseLong(value.value()) <= 8,
             "a resource out-pointer is an 8-byte slot; "
                 + fact
                 + " promises more: "
                 + create.name()
                 + " "
                 + parameter);
+      }
     }
     require(
         out != null
@@ -585,7 +596,7 @@ final class OwnershipValidator {
             && (outPointer || !out.nullable())
             && (out.access() == Access.WRITE || out.access() == Access.READ_WRITE),
         "resource handle must name a non-null pointer parameter with write access: " + form);
-    Type pointee = ((Pointer) out.type()).pointee();
+    Type pointee = ((Pointer) requireNonNull(out).type()).pointee();
     if (outPointer) {
       // Checked above.
     } else if (field == null) {
@@ -611,7 +622,9 @@ final class OwnershipValidator {
                   .findFirst()
                   .orElse(null)
               : null;
-      require(struct != null, "resource handle field requires a pointer to a struct: " + form);
+      if (struct == null)
+        throw new IllegalArgumentException(
+            "resource handle field requires a pointer to a struct: " + form);
       require(
           struct.fields().stream()
               .anyMatch(

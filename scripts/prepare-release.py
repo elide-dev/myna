@@ -7,6 +7,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import trufflecheck
+
 version = sys.argv[1]
 if not re.fullmatch(r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)', version):
     raise SystemExit(f'Unsupported release version: {version}')
@@ -26,7 +28,7 @@ update('elide.pkl', 'version = "', '"')
 update('src/main/java/dev/elide/myna/model/Seam.java', 'VERSION = "', '";')
 update('src/main/java/dev/elide/myna/cli/Main.java', 'myna ', ' — Native Image')
 update('src/test/java/dev/elide/myna/CliTest.java', 'assertEquals("', r'\n", run("--version")')
-for lock, packages in [('Cargo.lock', ['myna-values', 'myna-values-fixture']),
+for lock, packages in [('Cargo.lock', ['myna-dyncall', 'myna-values', 'myna-values-fixture']),
                        ('crates/myna-values/fuzz/Cargo.lock', ['myna-values'])]:
     for package in packages:
         update(lock, f'name = "{package}"\nversion = "', '"')
@@ -36,7 +38,9 @@ fixtures = {'.': 'examples/buffer.seam', 'views': 'examples/views.seam',
             'truffle': 'examples/truffle.seam', 'formats': 'tests/formats/doc.seam'}
 with tempfile.TemporaryDirectory() as temp:
     classes = Path(temp, 'classes')
-    subprocess.run(['javac', '-d', classes, *sorted(Path('src/main/java').rglob('*.java'))], check=True)
+    spec = trufflecheck.PINS["analyzers"]["jspecify"]
+    annotations = trufflecheck.fetch(trufflecheck.cache_dir(), spec["url"], spec["sha256"])
+    subprocess.run(['javac', '-cp', annotations, '-d', classes, *sorted(Path('src/main/java').rglob('*.java'))], check=True)
     for name, fixture in fixtures.items():
         output = Path(temp, 'generated', name if name != '.' else 'buffer')
         subprocess.run(['java', '-cp', classes, 'dev.elide.myna.cli.Main', 'generate',
