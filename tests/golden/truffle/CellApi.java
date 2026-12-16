@@ -21,14 +21,14 @@ import org.graalvm.word.PointerBase;
 @CContext(CellApiDirectives.class)
 public final class CellApi {
     private CellApi() {}
-    public static final String ABI_FINGERPRINT = "f3e1c821309046b74886608dbc52c590a7127616ab3f6175a068c0b1527e88c5";
+    public static final String ABI_FINGERPRINT = "cbf0ea3460a95cfa19da1cb8fdaeda3d18549e49bf09b9723798179963de9085";
     public static final int BINDING_ABI_VERSION = 2;
     /**
      * The seam.h check. Only this generation's header defines the macro, and the image build's
      * C query resolves every @CConstant of this class, so mixing generations fails the build.
      * Never called; it costs the image nothing.
      */
-    @CConstant("TRUFFLE_DEMO_SEAM_ABI_f3e1c821309046b74886608dbc52c590a7127616ab3f6175a068c0b1527e88c5") static native int seamHeaderCheck();
+    @CConstant("TRUFFLE_DEMO_SEAM_ABI_cbf0ea3460a95cfa19da1cb8fdaeda3d18549e49bf09b9723798179963de9085") static native int seamHeaderCheck();
     public interface add_Leaf extends CFunctionPointer {
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
