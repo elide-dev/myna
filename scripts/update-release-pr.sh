@@ -17,13 +17,17 @@ head=$(jq -er --arg branch "$branch" '
   | .headRefOid' <<<"$pr")
 # A previous main run can observe a newer release PR. An ancestor check alone
 # would let it overwrite the newer base's sources with old versioned files.
-if [[ $(git rev-parse HEAD) != "$(jq -er '.baseRefOid' <<<"$pr")" ]]; then
-  echo "Release PR base differs from checkout; refusing to overlay stale files" >&2
+base=$(jq -er '.baseRefOid' <<<"$pr")
+if ! git merge-base --is-ancestor "$base" HEAD; then
+  echo "Release PR base is outside checkout history; refusing to overlay stale files" >&2
   exit 1
 fi
 git fetch --no-tags origin "refs/heads/$branch"
 test "$(git rev-parse FETCH_HEAD)" = "$head"
-git merge-base --is-ancestor HEAD "$head"
+# Release Please can leave an existing PR on an older main commit. Generate
+# from the common base so the overlay matches the sources in the release PR.
+test "$(git merge-base HEAD "$head")" = "$base"
+git checkout --detach "$base"
 version=$(git show "$head:.release-please-manifest.json" | jq -er '.["."]')
 python3 scripts/prepare-release.py "$version"
 
