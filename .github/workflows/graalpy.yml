@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: elide-dev/graalpython
-          ref: 3f5740cbcf84c04af1b523a6acc5e5242d1aff46
+          ref: b8575bb7c43d1d328f62071042c06d5aa03891cc
           persist-credentials: false
           path: build/graalpy-source
           sparse-checkout: |

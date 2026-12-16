@@ -25,7 +25,7 @@ def run(*command):
 def main():
     import platform
     parser = argparse.ArgumentParser()
-    parser.add_argument("--reference", action="store_true", help="build a separate unmodified FFM engine")
+    parser.add_argument("--reference", action="store_true", help="build the FFM engine without Myna upcalls")
     parser.add_argument("--jvm-only", action="store_true")
     parser.add_argument("--bolt", action="store_true", help="retain Linux ELF symbols and relocations for perf2bolt")
     options = parser.parse_args()
@@ -42,6 +42,9 @@ def main():
     cp = os.pathsep.join(map(str, jars))
     objects = []
     sources = [HERE / "Smoke.java"]
+    # Keep the fcntl workaround identical in both images and recheck it on the next SDK bump.
+    if VERSION == "25.7.0-elide.7" and not options.jvm_only:
+        sources.append(HERE / "FcntlBoundary.java")
     if options.reference:
         sources.append(HERE / "reference/Backend.java")
     else:

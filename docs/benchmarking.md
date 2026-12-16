@@ -23,7 +23,7 @@ the baseline requires a real optimization available under the same contract.
 ## Toolchain and execution modes
 
 Pin Elide 1.6.4, the native toolchain 2026.12.3, and GraalVM
-25.7.0-elide.5. The latter is an explicit external distribution: native builds
+25.7.0-elide.7. The latter is an explicit external distribution: native builds
 use it directly independently of the driver bundled with Elide. Retain archive checksums,
 compiler versions, edition, target, JVM flags and native link flags with results.
 Rust and LLVM must pass bitcode compatibility tests, beyond a version-major check.

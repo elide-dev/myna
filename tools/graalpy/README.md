@@ -2,8 +2,8 @@
 
 This opt-in experiment builds a GraalPy host with one linked C entry point
 per builtin. It uses the GraalVM version from
-[tools/graalvm.json](../graalvm.json). The pinned 25.7.0-elide.5 build
-has 544 builtin IDs. Another 27 direct upcall targets in its metadata
+[tools/graalvm.json](../graalvm.json). The pinned 25.7.0-elide.7 build
+has 547 builtin IDs. Another 29 direct upcall targets in its metadata
 are outside the registry and stay with GraalPy.
 
 At build time, [RegistryProbe](RegistryProbe.java) resolves each ID through
@@ -13,11 +13,19 @@ JAR's direct-upcall metadata. It emits a Myna module of typed
 `isolate=attach` exports and C code that maps each ID to its linked
 function address. The probe is absent from the runtime class path.
 
-The Native Image substitution changes only the builtin pointer lookup.
+The Myna substitution changes only the builtin pointer lookup.
 GraalPy keeps its context-local reverse map, Java implementations, GIL,
 conversions, reference counts and downcalls. Pointers are resolved at
 runtime. The JVM uses the original FFM implementation. This depends on
 GraalPy internals and needs revalidation after each update.
+
+In 25.7.0-elide.7, GraalPy's `fcntl` implementation calls `Number.intValue()`.
+Native Image analysis follows that call to `BigInteger` and `BigDecimal`,
+which Truffle cannot compile at runtime. Both probe images use
+[FcntlBoundary.java](FcntlBoundary.java) to mark those two `intValue()`
+methods as Truffle boundaries. Their original implementations run as
+ahead-of-time compiled code. The annotations apply throughout each probe
+image. They are specific to this release and stay out of Myna artifacts.
 
 ## Build and compare
 
@@ -34,7 +42,7 @@ mise exec -- python3 tools/graalpy/measure.py --pairs 12
 ```
 
 The first verification builds the linked engine. The reference build
-omits the substitution, C objects and generated exports. Each runs the
+omits the Myna substitution, C objects and generated exports. Each runs the
 same smoke checks on the JVM and in a Native Image. Use `--jvm-only` to
 skip the image build. Set `MYNA_BIN` to select an existing CLI.
 
@@ -43,6 +51,8 @@ context's mapping for every builtin, resolves each ID twice, and checks
 the linked symbol in the Native Image adapter. GraalPy shares the
 registry objects. Each context must populate its own lookup tables even
 when two lookups return the same object and address.
+It also calls `fcntl` with ordinary and large integer arguments on a
+temporary file descriptor for the null device.
 
 Linux verification also runs `--isolated-contexts` on both runtimes with
 `python.IsolateNativeModules=true`. The host closes the first context and
@@ -63,7 +73,7 @@ use `-Ob`. These measurements are for development.
 ## Run upstream tests
 
 Use a trusted checkout of the GraalPy source used for the distribution.
-The pinned release uses revision `3f5740cbcf84c04af1b523a6acc5e5242d1aff46`.
+The pinned release uses revision `b8575bb7c43d1d328f62071042c06d5aa03891cc`.
 Set `GRAALPY_SRC` to the root of that checkout. The host enables full
 access for native extension tests. Each extension test invocation owns one process and
 one bound isolate. Join every native worker and finish all calls before
