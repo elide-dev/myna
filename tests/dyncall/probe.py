@@ -1,6 +1,6 @@
 # Copyright the Myna contributors.
 # SPDX-License-Identifier: Apache-2.0 OR MIT
-"""Differential test of maximal Native Image call sites against typed C calls."""
+"""Differential test of Rust scalar plans and Native Image call sites against typed C."""
 import argparse
 import os
 from pathlib import Path
@@ -11,7 +11,9 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 WORK = HERE.parents[1] / "build/dyncall"
-TYPES = {"i": "int32_t", "l": "int64_t", "f": "float", "d": "double"}
+TYPES = {"b": "int8_t", "B": "uint8_t", "h": "int16_t", "H": "uint16_t",
+         "i": "int32_t", "I": "uint32_t", "l": "int64_t", "L": "uint64_t", "f": "float", "d": "double"}
+FORMATS = {"l": "q", "L": "Q"}
 GP = {"apple": 8, "aapcs": 8, "sysv": 6, "win": 4}
 
 
@@ -20,47 +22,58 @@ def cases(count):
     for mask in range(16):
         yield "".join("d" if mask >> i & 1 else "l" for i in range(4))
     yield from ("", "i", "d:dld", "ld:lddl", "l:dddddddddl", "l" * 8 + "iifil",
-                "d" * 8 + "ffdf", "l" * 12, "l" * 36, "d" * 36, "lfdi" * 9)
+                "d" * 8 + "ffdf", "bBhHiIlL", "l" * 8 + "bHbHi:dl", "l" * 8 + "bBHhl",
+                "l" * 12, "l" * 36, "d" * 36, "lfdi" * 9)
     rng = random.Random(264)
     for _ in range(count):
-        fixed = "".join(rng.choices("ilfd", k=rng.randint(1, 20)))
+        fixed = "".join(rng.choices("bBhHiIlLffd", k=rng.randint(1, 20)))
         if rng.randrange(2):
             # va_start requires the final named parameter to survive default promotions.
-            fixed = fixed[:-1] + ("d" if fixed[-1] == "f" else fixed[-1])
+            fixed = fixed[:-1] + (fixed[-1] if fixed[-1] in "iIlLd" else "d")
             fixed += ":" + "".join(rng.choices("ild", k=rng.randint(1, 15)))
         yield fixed
 
 
-def frame(abi, signature):
-    gp, fp, stack, mask = [], [], bytearray(), 0
-    fixed, _, tail = signature.partition(":")
-    for i, kind in enumerate(fixed + tail):
-        floating = kind in "fd"
-        value = i + 1.25 if floating else -101 - i
-        raw = struct.pack("<" + {"i": "i", "l": "q", "f": "f", "d": "d"}[kind], value)
-        bits = int.from_bytes(raw, "little", signed=not floating)
-        unnamed = i >= len(fixed)
-        if abi == "win" and i < 4:
-            # This deliberately tests the proposed positional mask. A variadic
-            # function may also require a copy of a named FP value in a GP register.
-            mask |= int(floating and not unnamed) << i
-            gp.append(bits)
-            continue
-        elif abi != "win" and not (abi == "apple" and unnamed):
-            bank = fp if floating else gp
-            if len(bank) < (8 if floating else GP[abi]):
-                bank.append(bits)
-                continue
-        size = len(raw) if abi == "apple" and not unnamed else 8
-        stack.extend(bytes(-len(stack) % size))
-        stack.extend(raw.ljust(size, b"\0"))
-    stack.extend(bytes(-len(stack) % 8))
-    words = [v for v, in struct.iter_unpack("<q", stack)]
-    k = next(k for k in (0, 8, 32) if len(words) <= k)
-    return mask, k, gp + [0] * (GP[abi] - len(gp)) + fp + [0] * ((0 if abi == "win" else 8) - len(fp)) + words + [0] * (k - len(words))
+def argument(i, kind):
+    if kind in "fd":
+        return i + 1.25
+    if kind.isupper():
+        return (1 << (8 * struct.calcsize("<" + FORMATS.get(kind, kind)))) - 1 - i
+    return -1 - i
 
 
-def callee(index, sig, floating):
+def plans(abi, signatures):
+    inputs = []
+    for sig in signatures:
+        bits = []
+        for i, kind in enumerate(sig.replace(":", "")):
+            raw = struct.pack("<" + FORMATS.get(kind, kind), argument(i, kind))
+            bits.append(str(int.from_bytes(raw, "little")))
+        for ret in ("l", "d"):
+            inputs.append(" ".join([ret, sig or "void", *bits]))
+    result = subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "myna-dyncall", "--example", "frames", "--", abi],
+                            cwd=HERE.parents[1], input="\n".join(inputs) + "\n", check=True, text=True, stdout=subprocess.PIPE)
+    for line in result.stdout.splitlines():
+        descriptor, *words = line.split()
+        plan = bytes.fromhex(descriptor)
+        if plan[:4] != b"MDC\x01" or len(plan) != 12 + plan[9] * 4 or plan[10] not in (7, 11):
+            raise ValueError(f"bad descriptor {descriptor}")
+        yield plan, words
+
+
+def windows_adapter(index, sig, ret, mask, k):
+    # This C fixture knows each destination's variadic prototype. Its compiler
+    # supplies the extra positional register copies required by Windows.
+    params = [f"{'double' if mask >> i & 1 else 'int64_t'} v{i}" for i in range(4 + k)]
+    body, args = [], []
+    for i, t in enumerate(sig.replace(":", "")):
+        body.append(f"{TYPES[t]} a{i}; memcpy(&a{i}, &v{i}, sizeof(a{i}));")
+        args.append(f"a{i}")
+    return (f"static {ret} adapter{index}({', '.join(params)}) {{ {' '.join(body)} "
+            f"return target{index}({', '.join(args)}); }}")
+
+
+def callee(index, sig, floating, mask, duplicate, k):
     fixed, _, tail = sig.partition(":")
     args = [f"{TYPES[t]} a{i}" for i, t in enumerate(fixed)]
     params = ", ".join(args + (["..."] if tail else [])) or "void"
@@ -71,14 +84,20 @@ def callee(index, sig, floating):
             body.append(f"{TYPES[t]} a{i} = va_arg(ap, {TYPES[t]});")
         body.append("va_end(ap);")
     for i, t in enumerate(fixed + tail):
-        value = i + 1.25 if t in "fd" else -101 - i
+        value = argument(i, t)
+        if t == "L":
+            value = f"UINT64_C({value})"
         values.append(f"({TYPES[t]}){value}")
         body.append(f"if (a{i} != {value}) return -{i+1};")
     body.append("return 42.75;" if floating else "return INT64_C(4294967337);")
     name = f"target{index}"
     ret = "double" if floating else "int64_t"
-    return (f"static {ret} {name}({params}) {{ {' '.join(body)} }}",
-            f"case {index}: return (uintptr_t)&{name};",
+    definition = f"static {ret} {name}({params}) {{ {' '.join(body)} }}"
+    if duplicate:
+        definition += "\n" + windows_adapter(index, sig, ret, mask, k)
+    entry = f"adapter{index}" if duplicate else name
+    return (definition,
+            f"case {index}: return (uintptr_t)&{entry};",
             f"case {index}: return (double){name}({', '.join(values)});")
 
 
@@ -96,20 +115,35 @@ def site(abi, mask, k, floating, leaf):
 
 def generate(abi, count, out):
     rows, frames = [], []
-    for sig in cases(count):
-        mask, k, words = frame(abi, sig)
-        for floating in (False, True):
-            index = len(rows)
-            rows.append(callee(index, sig, floating))
-            for leaf in range(2 if not k else 1):
-                key = ((mask * 33 + k) * 2 + floating) * 2 + leaf
-                frames.append(" ".join(map(str, [index, key, sig or "void", *words])))
+    signatures = list(cases(count))
+    register_probe = None
+    for index, (sig, (plan, words)) in enumerate(zip(
+            (s for s in signatures for _ in range(2)), plans(abi, signatures), strict=True)):
+        k, mask, duplicate = plan[5:8]
+        floating = plan[10] == 11
+        if floating != bool(index % 2):
+            raise ValueError("result class changed")
+        rows.append(callee(index, sig, floating, mask, duplicate, k))
+        for leaf in range(2 if not k else 1):
+            key = ((mask * 33 + k) * 2 + floating) * 2 + leaf
+            frames.append(" ".join(map(str, [index, key, sig or "void", *words])))
+            if abi == "win" and sig == "d:dld" and not floating and not leaf:
+                register_probe = " ".join(map(str, [-1, key, "registers", *words]))
     funcs, addresses, refs = ("\n".join(group) for group in zip(*rows))
     if abi == "win":
+        if register_probe is None:
+            raise ValueError("missing variadic register probe")
+        frames.append(register_probe)
         addresses += "\ncase -1: return (uintptr_t)&probe_duplicate; case -2: return (uintptr_t)&probe_copy;"
+        funcs += """
+extern int64_t probe_duplicate(double, ...);
+static int64_t probe_copy(double first, double second, int64_t third, double fourth) {
+    return probe_duplicate(first, second, third, fourth);
+}
+"""
     (out / "targets.c").write_text(f"""#include <stdint.h>
 #include <stdarg.h>
-extern int64_t probe_duplicate(double, ...), probe_copy(double, ...);
+#include <string.h>
 {funcs}
 uintptr_t probe_address(int i) {{ switch (i) {{ {addresses} default: return 0; }} }}
 double probe_expected(int i) {{ switch (i) {{ {refs} default: return 0; }} }}
@@ -118,11 +152,6 @@ double probe_expected(int i) {{ switch (i) {{ {refs} default: return 0; }} }}
     sites = [site(abi, m, k, f, leaf) for m in range(16 if abi == "win" else 1)
              for k in (0, 8, 32) for f in (0, 1) for leaf in range(2 if not k else 1)]
     interfaces, calls = ("\n".join(group) for group in zip(*sites))
-    if abi == "win":
-        mask, k, words = frame(abi, "d:dld")
-        key = (mask * 33 + k) * 4
-        frames.append(" ".join(map(str, [-1, key, "registers", *words])))
-        (out / "frames").write_text("\n".join(frames) + "\n")
     (out / "Probe.java").write_text((HERE / "Probe.java.in").read_text().replace("/*interfaces*/", interfaces).replace("/*calls*/", calls))
 
 

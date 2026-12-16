@@ -72,12 +72,28 @@ def style(fix=False):
 
 
 def java_warnings():
+    import trufflecheck as checks
+
+    # Use the same checksum pins as the advisory report. Gate nullness and explicit marking here.
+    def analyzer(name):
+        spec = checks.PINS["analyzers"][name]
+        return checks.fetch(checks.cache_dir(), spec["url"], spec["sha256"])
+
+    jspecify = analyzer("jspecify")
+    plugins = [analyzer(name) for name in
+               ("error_prone_core", "dataflow-errorprone", "nullaway", "dataflow-nullaway")]
     home = Path(os.environ["GRAALVM_HOME"])
+    compiler = [home / "bin/javac", *checks.EXPORTS, "-XDcompilePolicy=simple",
+                "--should-stop=ifError=FLOW", "-Werror",
+                "-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR -Xep:RequireExplicitNullMarking:ERROR "
+                "-XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true "
+                "-XepExcludedPaths:.*/build/quality/generated/.*"]
     sdk = [home / "lib/svm" / name for name in
            ("svm-shared.jar", "svm-guest-staging.jar", "svm-guest.jar")]
     sources = [p for scope in ("main", "feature", "values")
                for p in sorted((ROOT / "src" / scope).rglob("*.java"))]
-    run(home / "bin/javac", "-Xlint:all", "-Werror", "-cp", os.pathsep.join(map(str, sdk)),
+    run(*compiler, "-Xlint:all", "-proc:none", "-processorpath", os.pathsep.join(map(str, plugins)),
+        "-cp", os.pathsep.join(map(str, [*sdk, jspecify])),
         "-d", ROOT / "build/quality/classes", *sources)
     # myna-truffle compiles against the public Truffle API with the Truffle DSL processor. Elide
     # resolves both into its dependency cache; `restricted` is MemorySegment.reinterpret, which the
@@ -90,8 +106,9 @@ def java_warnings():
                if "dsl-processor" not in jar.name and not jar.name.endswith(("-sources.jar", "-javadoc.jar"))]
     if not processor or not truffle:
         raise RuntimeError("Truffle dependencies are missing; run `elide build :truffle-jar` first")
-    run(home / "bin/javac", "-Xlint:all,-restricted,-processing", "-Werror",
-        "-processorpath", str(processor[-1]), "-cp", os.pathsep.join(map(str, truffle)),
+    run(*compiler, "-Xlint:all,-restricted,-processing", "-proc:full", "-s", ROOT / "build/quality/generated",
+        "-processorpath", os.pathsep.join(map(str, [*plugins, processor[-1]])),
+        "-cp", os.pathsep.join(map(str, [*truffle, jspecify])),
         "-d", ROOT / "build/quality/truffle", *sorted((ROOT / "src/truffle").rglob("*.java")))
 
 

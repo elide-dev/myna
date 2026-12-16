@@ -5,11 +5,23 @@ on:
   pull_request:
     paths:
       - 'tests/dyncall/**'
+      - 'src/main/java/dev/elide/myna/backend/DynamicCalls.java'
+      - 'tests/support.py'
+      - 'scripts/trufflecheck.py'
+      - 'tools/trufflecheck.json'
+      - 'crates/myna-dyncall/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'mise.toml'
       - 'tools/graalvm.json'
       - '.github/workflows/dyncall.yml'
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   probe:
@@ -29,6 +41,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Use the Rust toolchain pinned by mise
+        shell: bash
+        run: |
+          rust=$(awk -F '"' '/^rust = / {print $2; exit}' mise.toml)
+          rustup toolchain install "$rust" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$rust" >> "$GITHUB_ENV"
       - if: runner.os != 'Windows'
         run: |
           python3 scripts/setup-graalvm.py
@@ -62,3 +80,9 @@ jobs:
         run: |
           call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
           python tests/dyncall/probe.py
+      - name: Check generated Windows named-double sites
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          python tests/dyncall/windows.py

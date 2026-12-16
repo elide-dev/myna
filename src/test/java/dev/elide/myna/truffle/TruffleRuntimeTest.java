@@ -1434,6 +1434,26 @@ class TruffleRuntimeTest {
     assertEquals("compile reported success but wrote no resource", missing.getMessage());
   }
 
+  @Test
+  void failedAllocationsAndCopiesReleaseTheirArenas() {
+    for (Arena arena : List.of(Arena.ofConfined(), Arena.ofShared())) {
+      assertThrows(IllegalArgumentException.class, () -> Borrow.Copy.allocate(arena, 1, 3));
+      assertFalse(arena.scope().isAlive());
+    }
+    // The payload fits but its terminator does not. A partially filled copy must be freed.
+    Borrow.Copy copy = Borrow.Copy.region(1);
+    assertThrows(
+        IndexOutOfBoundsException.class, () -> Borrow.Copy.fill(copy, new byte[] {42}, true));
+    assertFalse(copy.segment.scope().isAlive());
+    var buffer = new HeapBytes(new byte[1], true);
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> NativeStruct.allocate(-1, buffer, "compile", "result", null));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> NativeStruct.allocateInPlace(-1, buffer, "compile", "result", null));
+  }
+
   /**
    * The struct a create writes through is the runtime's: zeroed, sized by the seam, allocated only
    * when the guest's value can take a copy of it, and never the guest's own memory.

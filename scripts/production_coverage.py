@@ -12,9 +12,10 @@ NATIVE_ONLY = {"dev/elide/myna/values/NativeValueTape.java", "dev/elide/myna/val
 
 def select(report, output):
     root = ET.parse(report).getroot()
+    # Package annotations have no executable lines or JaCoCo source entry.
     expected = {str(p.relative_to(ROOT / "src" / source / "java"))
                 for source in ("main", "feature", "values", "truffle")
-                for p in (ROOT / "src" / source / "java").rglob("*.java")} - NATIVE_ONLY
+                for p in (ROOT / "src" / source / "java").rglob("*.java") if p.name != "package-info.java"} - NATIVE_ONLY
     seen = set()
     result = ET.Element("report", name="Myna production JVM")
     totals = {}

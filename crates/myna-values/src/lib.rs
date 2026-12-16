@@ -27,6 +27,13 @@
 //! use. Native consumers must not retain pointers past that borrow or mutate the
 //! storage. This is an in-process ABI, not a portable serialization format.
 
+// New raw operations need a reviewed scope and a safety argument at the operation.
+#![deny(
+    unsafe_code,
+    unsafe_op_in_unsafe_fn,
+    clippy::undocumented_unsafe_blocks
+)]
+
 mod builder;
 mod ser;
 pub mod text;
@@ -83,10 +90,10 @@ impl Node {
         self.tag & KIND_MASK
     }
     pub fn is_inline_string(&self) -> bool {
-        self.tag == STRING && self.len <= INLINE_STRING_BYTES as u32
+        self.tag == STRING && self.len as usize <= INLINE_STRING_BYTES
     }
     pub fn is_inline_text(&self) -> bool {
-        (self.tag == STRING || self.tag == DECIMAL) && self.len <= INLINE_STRING_BYTES as u32
+        (self.tag == STRING || self.tag == DECIMAL) && self.len as usize <= INLINE_STRING_BYTES
     }
     pub fn subtree_end(&self, index: usize) -> u64 {
         if self.is_inline_text() {
@@ -98,8 +105,9 @@ impl Node {
     fn set_inline(&mut self, value: &[u8]) {
         let mut bytes = [0_u8; INLINE_STRING_BYTES];
         bytes[..value.len()].copy_from_slice(value);
-        self.payload = u64::from_le_bytes(bytes[..8].try_into().unwrap());
-        self.next = u64::from_le_bytes(bytes[8..].try_into().unwrap());
+        let words = bytes.as_chunks::<8>().0;
+        self.payload = u64::from_le_bytes(words[0]);
+        self.next = u64::from_le_bytes(words[1]);
     }
     fn inline_bytes(&self) -> [u8; INLINE_STRING_BYTES] {
         let mut bytes = [0; INLINE_STRING_BYTES];
@@ -275,7 +283,7 @@ impl<A: Allocator + Clone> Document<A> {
             return Err(Error::Protocol("expected exactly one root value"));
         }
         self.complete = true;
-        Ok(self.view().expect("completed serialization"))
+        Ok(self.completed_view())
     }
     pub fn clear(&mut self) {
         self.complete = false;
@@ -286,7 +294,10 @@ impl<A: Allocator + Clone> Document<A> {
         self.bytes.clear();
     }
     pub fn view(&self) -> Option<View<'_>> {
-        self.complete.then(|| View {
+        self.complete.then(|| self.completed_view())
+    }
+    fn completed_view(&self) -> View<'_> {
+        View {
             nodes: &self.nodes,
             bytes: &self.bytes,
             regions: &[],
@@ -296,7 +307,7 @@ impl<A: Allocator + Clone> Document<A> {
             } else {
                 0
             },
-        })
+        }
     }
     pub fn capacities(&self) -> (usize, usize) {
         (self.nodes.capacity(), self.bytes.capacity())
@@ -350,19 +361,15 @@ impl<A: Allocator + Clone> Document<A> {
     }
     // allocator-api2 0.2 extends slices through an element-wise Clone iterator.
     // Use one bulk copy after fallible reservation, avoiding per-byte growth checks.
+    #[allow(
+        unsafe_code,
+        reason = "publish only the initialized part of the reserved allocator storage"
+    )]
     fn append_reserved_bytes(&mut self, bytes: &[u8]) {
         let old_len = self.bytes.len();
-        assert!(bytes.len() <= self.bytes.capacity() - old_len);
-        // SAFETY: callers reserved sufficient capacity. The destination is in
-        // uninitialized spare capacity, disjoint from the immutable input slice.
-        // u8 has alignment 1 and every copied byte is initialized. No operation
-        // can panic between the copy and publishing the initialized length.
+        self.bytes.spare_capacity_mut()[..bytes.len()].write_copy_of_slice(bytes);
+        // SAFETY: the preceding copy initialized precisely the reserved suffix.
         unsafe {
-            std::ptr::copy_nonoverlapping(
-                bytes.as_ptr(),
-                self.bytes.as_mut_ptr().add(old_len),
-                bytes.len(),
-            );
             self.bytes.set_len(old_len + bytes.len());
         }
     }
@@ -426,6 +433,10 @@ impl<'a> View<'a> {
         }
         Some(self.text_value(node))
     }
+    #[allow(
+        unsafe_code,
+        reason = "the builder owns the validated regions for the lifetime of this view"
+    )]
     fn text_value(self, node: &Node) -> text::StringValue<'a> {
         if node.is_inline_text() {
             return text::StringValue::inline(node.inline_bytes(), node.len as usize);
@@ -473,9 +484,9 @@ pub struct BorrowedRawView<'a> {
 }
 impl BorrowedRawView<'_> {
     pub fn as_v4_ptr(&self) -> Option<*const RawViewV4> {
-        (self.raw.base.version == ABI_VERSION_V4).then_some(&self.raw)
+        (self.raw.base.version == ABI_VERSION_V4).then_some(&raw const self.raw)
     }
     pub fn as_ptr(&self) -> *const RawView {
-        &self.raw.base
+        &raw const self.raw.base
     }
 }

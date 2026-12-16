@@ -9,6 +9,7 @@ use serde::{Serialize, Serializer};
 #[derive(Clone, Copy, Debug)]
 pub struct Utf8<'a>(&'a str);
 impl<'a> Utf8<'a> {
+    #[allow(unsafe_code, reason = "simdutf has already validated this exact slice")]
     pub fn from_bytes(bytes: &'a [u8]) -> Result<Self, Error> {
         if bytes.len() < 64 {
             return std::str::from_utf8(bytes)
@@ -46,6 +47,10 @@ impl<'a> StringValue<'a> {
     pub(crate) fn borrowed(value: &'a str) -> Self {
         Self(Storage::Borrowed(value))
     }
+    #[allow(
+        clippy::expect_used,
+        reason = "inline bytes come only from validated strings or exact decimal tokens"
+    )]
     pub fn as_str(&self) -> &str {
         match &self.0 {
             Storage::Inline(bytes, len) => {
@@ -58,6 +63,10 @@ impl<'a> StringValue<'a> {
 
 /// Convert valid Rust text into a caller-owned UTF-16 buffer. No allocation.
 /// Short input uses Rust's local iterator; bulk conversion uses simdutf.
+#[allow(
+    unsafe_code,
+    reason = "the bulk converter takes raw pointers to the input and caller buffer"
+)]
 pub fn to_utf16(value: &str, output: &mut [u16]) -> Result<usize, Error> {
     if value.len() < 64 {
         // A UTF-8 byte per output unit is a conservative capacity bound. Count
@@ -90,6 +99,10 @@ pub fn to_utf16(value: &str, output: &mut [u16]) -> Result<usize, Error> {
 /// # Safety
 /// Input/output must be live, nonoverlapping allocations for the supplied
 /// extents; output is writable and u16-aligned. Neither pointer is retained.
+#[allow(
+    unsafe_code,
+    reason = "export the C ABI and call simdutf on caller-provided storage"
+)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn myna_utf8_to_utf16_v2(
     input: *const u8,
@@ -112,7 +125,11 @@ pub unsafe extern "C" fn myna_utf8_to_utf16_v2(
     // SAFETY: caller guarantees allocations; the byte length is representable.
     // One UTF-16 unit per input byte is a sufficient upper bound even on errors.
     let written = unsafe { simdutf::convert_utf8_to_utf16(input, len as usize, output) };
-    if written == 0 { -1 } else { written as i64 }
+    if written == 0 {
+        -1
+    } else {
+        i64::try_from(written).unwrap_or(-2)
+    }
 }
 
 /// One entry per tape node. Encoding 0 means no text, 1 Latin-1 bytes, 2 UTF-16LE.
@@ -126,6 +143,10 @@ pub struct TextEntry {
     pub reserved: u32,
 }
 
+#[allow(
+    unsafe_code,
+    reason = "read the checked extent of a borrowed tape region"
+)]
 unsafe fn tape_text<'a>(
     view: &crate::RawView,
     node: &crate::Node,
@@ -146,7 +167,7 @@ unsafe fn tape_text<'a>(
                 return Err(-2);
             }
             // SAFETY: caller supplies a live region table; index was checked.
-            let r = unsafe { &*view.regions.add(region as usize - 1) };
+            let r = unsafe { &*view.regions.wrapping_add(region as usize - 1) };
             (r.data, r.len)
         };
         let offset = node.payload & u32::MAX as u64;
@@ -161,7 +182,9 @@ unsafe fn tape_text<'a>(
             &[]
         } else {
             // SAFETY: caller guarantees live immutable allocations, checked subextent.
-            unsafe { std::slice::from_raw_parts(data.add(offset as usize), node.len as usize) }
+            unsafe {
+                std::slice::from_raw_parts(data.wrapping_add(offset as usize), node.len as usize)
+            }
         }
     };
     Utf8::from_bytes(bytes).map(Utf8::as_str).map_err(|_| -1)
@@ -177,6 +200,10 @@ unsafe fn tape_text<'a>(
 /// immutable allocations for this call. Nonempty pointers must be aligned for
 /// their types. Output and table must be writable for their supplied capacities
 /// and disjoint from one another and all input allocations. No pointers are retained.
+#[allow(
+    unsafe_code,
+    reason = "the C ABI reads a borrowed tape and writes caller-owned buffers"
+)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn myna_tape_text_v1(
     descriptor: *const crate::RawView,
@@ -233,8 +260,11 @@ pub unsafe extern "C" fn myna_tape_text_v1(
             None => return -2,
         };
     }
+    let Ok(result) = i64::try_from(required) else {
+        return -2;
+    };
     if output.is_null() && table.is_null() && capacity == 0 && table_capacity == 0 {
-        return required as i64;
+        return result;
     }
     if (required > 0 && output.is_null()) || table.is_null() || !(table as usize).is_multiple_of(8)
     {
@@ -260,7 +290,7 @@ pub unsafe extern "C" fn myna_tape_text_v1(
                 for c in text.chars() {
                     // SAFETY: first pass checked total output capacity; outputs are disjoint.
                     unsafe {
-                        output.add(offset).write(c as u8);
+                        output.wrapping_add(offset).write(c as u8);
                     }
                     offset += 1;
                     entry.length += 1;
@@ -271,7 +301,7 @@ pub unsafe extern "C" fn myna_tape_text_v1(
                     unsafe {
                         std::ptr::copy_nonoverlapping(
                             c.to_le_bytes().as_ptr(),
-                            output.add(offset),
+                            output.wrapping_add(offset),
                             2,
                         );
                     }
@@ -282,8 +312,8 @@ pub unsafe extern "C" fn myna_tape_text_v1(
         }
         // SAFETY: table is aligned and has one writable entry per node.
         unsafe {
-            table.add(index).write(entry);
+            table.wrapping_add(index).write(entry);
         }
     }
-    required as i64
+    result
 }

@@ -1,5 +1,10 @@
 // Copyright the Myna contributors.
 // SPDX-License-Identifier: Apache-2.0 OR MIT
+#![deny(
+    unsafe_code,
+    unsafe_op_in_unsafe_fn,
+    clippy::undocumented_unsafe_blocks
+)]
 use myna_values::{Bump, Document, RawView};
 use serde::Serialize;
 use std::ffi::c_void;
@@ -21,6 +26,10 @@ struct Data<'a> {
 ///
 /// # Safety
 /// The consumer and isolate must be valid and obey the call-scoped ABI.
+#[allow(
+    unsafe_code,
+    reason = "exercise a synchronous native callback while the backing storage is alive"
+)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn myna_value_drive(
     consumer: unsafe extern "C" fn(*mut c_void, *const RawView, i32) -> i64,
@@ -53,7 +62,7 @@ pub unsafe extern "C" fn myna_value_drive(
             };
             // SAFETY: caller guarantees callback; this deliberately invalid
             // UTF-8 producer still supplies live allocations and valid layout.
-            return unsafe { consumer(isolate, &raw, mode) };
+            return unsafe { consumer(isolate, &raw const raw, mode) };
         }
         if (5..=8).contains(&mode) {
             let mut doc = Document::with_options_in(
@@ -82,7 +91,9 @@ pub unsafe extern "C" fn myna_value_drive(
             if mode == 8 {
                 raw.flags |= 2;
             }
-            return unsafe { consumer(isolate, &raw, mode) };
+            // SAFETY: only descriptor flags/version change. The callback is synchronous
+            // and the view keeps all backing allocations live until it returns.
+            return unsafe { consumer(isolate, &raw const raw, mode) };
         }
         if mode == 9 {
             let arena = Bump::new();
@@ -106,7 +117,7 @@ pub unsafe extern "C" fn myna_value_drive(
             return unsafe { consumer(isolate, raw.as_ptr(), mode) };
         }
         if mode >= 10 {
-            let which = ((mode - 10) / 2) as usize;
+            let which = ((mode - 10) / 2).cast_unsigned() as usize;
             let size = [16, 32, 64, 128, 256, 512, 1024, 4096][which % 8];
             let pattern = match which / 8 {
                 0 => "a",
@@ -117,7 +128,10 @@ pub unsafe extern "C" fn myna_value_drive(
             let arena = Bump::new();
             let mut builder = myna_values::Builder::new_in(&arena);
             let region = builder.region(value.as_bytes()).unwrap();
-            builder.string_ref(region, 0, value.len() as u32).unwrap();
+            let Ok(len) = u32::try_from(value.len()) else {
+                return -1;
+            };
+            builder.string_ref(region, 0, len).unwrap();
             let view = builder.finish().unwrap();
             let raw = view.raw();
             let mut total = 0;

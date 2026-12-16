@@ -6,6 +6,7 @@ import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.HostCompilerDirectives;
 import com.oracle.truffle.api.interop.InteropLibrary;
 import com.oracle.truffle.api.interop.UnsupportedMessageException;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Coerces an interop pointer ({@link NativePointer}, {@link NativeBytes}, or any other object
@@ -17,7 +18,7 @@ import com.oracle.truffle.api.interop.UnsupportedMessageException;
 public final class PointerCoercion extends Coercion {
   private final boolean nullable;
   private final boolean rawNumbers;
-  private final String resource;
+  private final @Nullable String resource;
 
   public PointerCoercion(String function, String parameter, boolean nullable, boolean rawNumbers) {
     this(function, parameter, nullable, rawNumbers, null);
@@ -30,25 +31,29 @@ public final class PointerCoercion extends Coercion {
    *     every owner is rejected, so a live resource's state never reaches an unrelated function.
    */
   public PointerCoercion(
-      String function, String parameter, boolean nullable, boolean rawNumbers, String resource) {
+      String function,
+      String parameter,
+      boolean nullable,
+      boolean rawNumbers,
+      @Nullable String resource) {
     super(function, parameter);
     this.nullable = nullable;
     this.rawNumbers = rawNumbers;
     this.resource = resource;
   }
 
-  public long execute(Object value) {
+  public long execute(@Nullable Object value) {
     if (value instanceof NativePointer p) return checked(p.address(), value);
     return slow(value);
   }
 
-  private long checked(long address, Object value) {
+  private long checked(long address, @Nullable Object value) {
     if (address == 0 && !nullable) throw mismatch("non-null pointer", value);
     return address;
   }
 
   @HostCompilerDirectives.InliningCutoff
-  private long slow(Object value) {
+  private long slow(@Nullable Object value) {
     if (value == null) return checked(0, value);
     if (value instanceof NativeResource owner) {
       if (resource == null) throw unexpectedOwner(owner);

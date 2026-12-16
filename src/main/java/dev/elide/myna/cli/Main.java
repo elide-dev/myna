@@ -3,6 +3,7 @@
 package dev.elide.myna.cli;
 
 import dev.elide.myna.Generator;
+import dev.elide.myna.backend.DynamicCalls;
 import dev.elide.myna.backend.JavaConstants;
 import dev.elide.myna.backend.StaticJni;
 import dev.elide.myna.frontend.Dsl;
@@ -144,7 +145,24 @@ public final class Main {
       if (constantsPackage != null && (rustOnly || jni || !args[0].equals("generate")))
         throw new IllegalArgumentException(
             "--constants-only requires generate without --jni or --rust-only");
-      Module module = Dsl.parse(input);
+      String source = Files.readString(input);
+      var dynamic = DynamicCalls.read(source, Optional.ofNullable(target));
+      if (dynamic.isPresent()) {
+        var calls = dynamic.get();
+        if (rustOnly || constantsPackage != null || jni || targets != null)
+          throw new IllegalArgumentException("dyncall requires a single target and Java output");
+        if (args[0].equals("validate")) {
+          if (check || destination != null)
+            throw new IllegalArgumentException("validate does not accept --out/--check");
+          out.println("valid " + calls.name() + " " + calls.fingerprint());
+          return 0;
+        }
+        if (destination == null)
+          throw new IllegalArgumentException("generate requires --out DIRECTORY");
+        return emit(
+            calls.generate(), destination, check, calls.name(), calls.fingerprint(), out, err);
+      }
+      Module module = Dsl.parse(input, source);
       if (args[0].equals("validate") && (destination != null || check || jni))
         throw new IllegalArgumentException("validate does not accept --out/--check/--jni");
       if (targets != null) {
@@ -181,16 +199,8 @@ public final class Main {
       }
       String fingerprint = abi.value();
       if (jni) outputs.putAll(StaticJni.generate(module, abi));
-      if (check) {
-        for (var item : outputs.entrySet()) {
-          Path file = destination.resolve(item.getKey());
-          if (!Files.isRegularFile(file) || !Files.readString(file).equals(item.getValue())) {
-            err.println("generated artifact differs: " + file);
-            return 1;
-          }
-        }
-      } else write(outputs, destination);
-      out.println((check ? "verified " : "generated ") + module.name() + " " + fingerprint);
+      int status = emit(outputs, destination, check, module.name(), fingerprint, out, err);
+      if (status != 0) return status;
       drafts(module, out);
       return 0;
     } catch (IllegalArgumentException | IOException e) {
@@ -201,6 +211,28 @@ public final class Main {
       err.println("myna: interrupted");
       return 130;
     }
+  }
+
+  private static int emit(
+      Map<String, String> outputs,
+      Path destination,
+      boolean check,
+      String name,
+      String fingerprint,
+      PrintStream out,
+      PrintStream err)
+      throws IOException {
+    if (check) {
+      for (var item : outputs.entrySet()) {
+        Path file = destination.resolve(item.getKey());
+        if (!Files.isRegularFile(file) || !Files.readString(file).equals(item.getValue())) {
+          err.println("generated artifact differs: " + file);
+          return 1;
+        }
+      }
+    } else write(outputs, destination);
+    out.println((check ? "verified " : "generated ") + name + " " + fingerprint);
+    return 0;
   }
 
   /**

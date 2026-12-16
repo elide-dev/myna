@@ -1,0 +1,8 @@
+[package]
+name = "myna-dyncall"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Myna scalar call plans for precompiled Native Image call sites"
+publish = false

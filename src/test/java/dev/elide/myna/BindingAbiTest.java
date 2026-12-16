@@ -51,6 +51,48 @@ class BindingAbiTest {
   }
 
   @Test
+  void countedVariadicBoundaryUsesTheNamedContract() {
+    String call =
+        """
+        import configure return=void error=no_failure
+          varargs fixed=2
+          param db type=i64
+          param op type=i32
+          param value type=f64
+        end
+        """;
+    var counted = Dsl.parse(MODULE + call + CALL);
+    var named =
+        Dsl.parse(
+            MODULE
+                + call.replace("varargs fixed=2", "")
+                    .replace("return=void", "return=void variadic_after=op")
+                + CALL);
+    assertEquals("op", counted.functions().getFirst().variadicAfter());
+    assertNull(counted.functions().getLast().variadicAfter());
+    assertEquals(new Fingerprint(named).value(), new Fingerprint(counted).value());
+    for (String bad :
+        List.of(
+            "varargs",
+            "varargs fixed=0",
+            "varargs fixed=-1",
+            "varargs fixed=x",
+            "varargs fixed=3",
+            "varargs fixed=4",
+            "varargs fixed=1 extra=yes",
+            "varargs fixed=2\nvarargs fixed=1"))
+      assertThrows(
+          IllegalArgumentException.class,
+          () -> Dsl.parse(MODULE + call.replace("varargs fixed=2", bad)));
+    for (String bad :
+        List.of(
+            "varargs fixed=1\n",
+            call.replace("import ", "export "),
+            call.replace("return=void", "return=void variadic_after=op")))
+      assertThrows(IllegalArgumentException.class, () -> Dsl.parse(MODULE + bad));
+  }
+
+  @Test
   void variadicSelectorPreventsSafeLifecycleAndBorrowWrappers() {
     String call =
         "import configure return=void variadic_after=op error=no_failure\n"

@@ -115,6 +115,11 @@ class ConstantsTest {
     // A narrowed reference: Level's u8 carrier inside a u64 field.
     assertEquals(new GroupRef(GroupKind.ENUM, "Level"), record.fields().get(3).group());
     assertNull(m.fieldTypeGroup(record.fields().get(3)));
+    var level = m.enumGroup("Level");
+    assertTrue(m.intKeys(level));
+    // An equivalent declaration from another parse must yield the same switch keys.
+    assertTrue(m.intKeys(new EnumGroup(level.name(), level.type(), level.values())));
+    assertFalse(m.intKeys(new EnumGroup("Unrelated", level.type(), level.values())));
     assertEquals(record.fields().get(0).group(), m.fieldTypeGroup(record.fields().get(0)));
     assertEquals(new GroupRef(GroupKind.ENUM, "Status"), m.callbacks().get(0).returnsGroup());
 

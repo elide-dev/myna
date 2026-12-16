@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.backend;
 
+import static java.util.Objects.requireNonNull;
+
 import dev.elide.myna.model.Seam.*;
 import dev.elide.myna.model.Seam.Module;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The implementer side of a module's imports in Rust, with {@code rust_implementation=trait}: a
@@ -48,10 +51,10 @@ final class RustImplementation {
       Function function,
       CallBorrows borrows,
       Map<String, Kind> kinds,
-      Resource creates,
+      @Nullable Resource creates,
       boolean outPointer) {
     Kind kind(Parameter p) {
-      return kinds.get(p.name());
+      return requireNonNull(kinds.get(p.name()));
     }
 
     /** The returned resource a {@code ptr<R>} parameter names, or null. */
@@ -76,10 +79,12 @@ final class RustImplementation {
     var kinds = new HashMap<String, Kind>();
     for (Parameter p : f.abiParameters()) {
       Kind kind = Kind.PLAIN;
-      if (outPointer && p.name().equals(creates.handleParameter())) kind = Kind.OUT;
-      else if (borrows.buffer(p) != null && borrows.buffer(p).batch()) kind = Kind.BATCH;
+      BufferBorrow buffer = borrows.buffer(p);
+      if (creates != null && outPointer && p.name().equals(creates.handleParameter()))
+        kind = Kind.OUT;
+      else if (buffer != null && buffer.batch()) kind = Kind.BATCH;
       else if (borrows.count(p) != null) kind = Kind.COUNT;
-      else if (borrows.buffer(p) != null) kind = Kind.BUFFER;
+      else if (buffer != null) kind = Kind.BUFFER;
       else if (CallBorrows.cstring(p)) kind = Kind.CSTRING;
       else if (borrows.length(p) != null) kind = Kind.LENGTH;
       else if (p.type() instanceof Pointer pointer
@@ -165,7 +170,7 @@ final class RustImplementation {
       if (shape.outPointer())
         // A bound constructor's failure is a type of its own, which no success status has.
         out.append(" -> Result<Box<Self::")
-            .append(shape.creates().name())
+            .append(requireNonNull(shape.creates()).name())
             .append(">, ")
             .append(
                 bound(m)
@@ -173,7 +178,9 @@ final class RustImplementation {
                     : Types.rust(f.returns(), f.returnsGroup()))
             .append('>');
       else if (shape.creates() != null && shape.creates().handle() == null)
-        out.append(" -> Option<Box<Self::").append(shape.creates().name()).append(">>");
+        out.append(" -> Option<Box<Self::")
+            .append(requireNonNull(shape.creates()).name())
+            .append(">>");
       else if (bound(m) && diverges(f)) out.append(" -> !");
       else if (f.returns() != Scalar.VOID)
         out.append(" -> ").append(Types.rust(f.returns(), f.returnsGroup()));
@@ -478,11 +485,11 @@ final class RustImplementation {
       String implementation, String q, String indent, boolean bound, boolean checked) {}
 
   /** The trait's type for one parameter, or null for a length its buffer's slice carries. */
-  private static String traitType(Shape shape, Parameter p) {
+  private static @Nullable String traitType(Shape shape, Parameter p) {
     return switch (shape.kind(p)) {
       case LENGTH, OUT, COUNT -> null;
       case BATCH -> {
-        BufferBorrow b = shape.borrows().buffer(p);
+        BufferBorrow b = requireNonNull(shape.borrows().buffer(p));
         yield (b.elementsNullable() ? "OptionalBufferBatch<'_, " : "BufferBatch<'_, ")
             + Types.rust(shape.borrows().lengthElement(b))
             + ">";
@@ -581,7 +588,7 @@ final class RustImplementation {
         case LENGTH, OUT, COUNT -> {}
         case BATCH -> {
           // The view checks nothing more than a raw caller's contract allows: see from_raw.
-          BufferBorrow b = shape.borrows().buffer(p);
+          BufferBorrow b = requireNonNull(shape.borrows().buffer(p));
           body.append(pad)
               .append("let ")
               .append(p.name())
@@ -616,7 +623,7 @@ final class RustImplementation {
         }
         case PLAIN -> args.add(p.name());
         case BUFFER -> {
-          BufferBorrow b = shape.borrows().buffer(p);
+          BufferBorrow b = requireNonNull(shape.borrows().buffer(p));
           Parameter length =
               f.abiParameters().stream()
                   .filter(x -> x.name().equals(b.length()))
@@ -708,7 +715,7 @@ final class RustImplementation {
     String call = implementation + "::" + f.name() + "(" + String.join(", ", args) + ")";
     if (shape.outPointer() && site.bound()) {
       // As below, but the failure's type has no success status: nothing is left to check.
-      String slot = shape.creates().handleParameter();
+      String slot = requireNonNull(shape.creates()).handleParameter();
       String group = f.returnsGroup() == null ? null : q + f.returnsGroup().name();
       long first = shape.creates().success().getFirst();
       out.append(pad)
@@ -744,7 +751,7 @@ final class RustImplementation {
     } else if (shape.outPointer()) {
       // Ok writes the box into the slot (or drops it when the slot is null, which only a nullable
       // parameter allows) and returns the first success status; Err returns its own status.
-      String slot = shape.creates().handleParameter();
+      String slot = requireNonNull(shape.creates()).handleParameter();
       String group = f.returnsGroup() == null ? null : q + f.returnsGroup().name();
       long first = shape.creates().success().getFirst();
       String success = group == null ? String.valueOf(first) : group + "(" + first + ")";

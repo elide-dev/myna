@@ -63,6 +63,10 @@ run = ["scripts/python.sh tests/llvm_integration.py", "scripts/python.sh tests/h
 [tasks."test:native-image"]
 run = "scripts/python.sh tests/native_image_integration.py"
 
+[tasks."test:dyncall"]
+description = "Exercise scalar plans on the JVM, Native Image and runtime-compiled Truffle"
+run = "python3 tests/dyncall/sites.py"
+
 [tasks."test:truffle"]
 description = "Run generated Truffle cells on HotSpot (FFM) and from runtime-compiled Native Image code"
 run = "scripts/python.sh tests/truffle_integration.py"
@@ -76,7 +80,7 @@ description = "Advisory, not part of any gate: rerun the Native Image and Truffl
 run = ["test -n \"${MYNA_HARDENING_MODE-}\" || { echo 'set MYNA_HARDENING_MODE to a mode in tests/hardening/modes.py' >&2; exit 2; }", "scripts/python.sh tests/native_image_integration.py", "scripts/python.sh tests/truffle_integration.py"]
 
 [tasks."test:rust"]
-description = "Test allocator-aware Serde value mapping"
+description = "Test scalar call plans, C layouts and allocator-aware Serde value mapping"
 run = ["cargo fmt --all --check", "cargo clippy --workspace --all-targets --locked -- -D warnings", "cargo test --workspace --locked"]
 
 [tasks."bench:values"]
@@ -100,7 +104,7 @@ description = "Format maintained primary-language sources"
 run = "python3 scripts/quality.py format"
 
 [tasks."check:java"]
-description = "Compile production Java with all warnings fatal"
+description = "Check production Java with NullAway in JSpecify mode and fatal javac warnings"
 run = "python3 scripts/quality.py java"
 
 [tasks."check:native"]
@@ -126,7 +130,11 @@ run = "scripts/package-values.sh"
 
 [tasks."test:rust-coverage"]
 description = "Measure production Rust coverage without stale or empty test binaries"
-run = ["cargo llvm-cov clean", "cargo llvm-cov -p myna-values --test values --locked --lcov --output-path build/reports/rust.lcov --fail-under-lines 97.5"]
+run = [
+  "cargo llvm-cov clean",
+  "cargo llvm-cov -p myna-values --test values --locked --lcov --output-path build/reports/rust.lcov --fail-under-lines 97.5",
+  "cargo llvm-cov -p myna-dyncall --tests --locked --lcov --output-path build/reports/dyncall.lcov --fail-under-lines 97.5",
+]
 
 [tasks."test:rust-fuzz"]
 description = "Fuzz the Rust tape reader, UTF-8 bridge and persisted-format reader under ASan (cargo-fuzz)"

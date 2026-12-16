@@ -10,6 +10,10 @@ name: Repository hygiene
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   hygiene:
     name: Repository hygiene
@@ -32,6 +36,7 @@ jobs:
       - run: python3 -m unittest discover -s tests -p test_ci_changes.py
       - run: python3 -m unittest discover -s tests -p test_publish_symbols.py
       - run: python3 -m unittest discover -s tests -p test_build_policy.py
+      - run: python3 -m unittest discover -s tools/graalpy
       - run: python3 -m unittest discover -s tests -p test_generated_code_rules.py
       - run: python3 -m unittest discover -s tests -p test_hardening_matrix.py
       - run: python3 -m unittest discover -s tests -p test_gate.py

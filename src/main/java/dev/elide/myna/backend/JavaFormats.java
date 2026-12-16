@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.backend;
 
+import static java.util.Objects.requireNonNull;
+
 import dev.elide.myna.model.Names;
 import dev.elide.myna.model.Persisted.*;
 import dev.elide.myna.model.PersistedLayout;
@@ -69,7 +71,7 @@ public final class JavaFormats {
 
   // ---------------------------------------------------------------- nodes class
 
-  private String nodes(Module module, PersistedLayout l) {
+  private static String nodes(Module module, PersistedLayout l) {
     String cls = l.family.name() + "Nodes";
     var out = new StringBuilder(head(module));
     out.append("import java.lang.invoke.MethodHandles;\nimport java.lang.invoke.VarHandle;\n");
@@ -100,7 +102,7 @@ public final class JavaFormats {
     out.append(CORE.replace("$CLASS", cls));
     tables(out, l);
     for (Node n : l.nodes) nodeAccessors(out, l, n);
-    for (Element e : l.elements) elementAccessors(out, l, e);
+    for (Element e : l.elements) elementAccessors(out, e);
     for (Union u : l.unions) {
       int id = l.unions.indexOf(u);
       out.append("\n  /** The tag of the {@code ")
@@ -122,7 +124,7 @@ public final class JavaFormats {
     return out.toString();
   }
 
-  private void tables(StringBuilder out, PersistedLayout l) {
+  private static void tables(StringBuilder out, PersistedLayout l) {
     out.append("\n  static final N[] NODES = {\n");
     for (Node n : l.nodes)
       out.append("    new N(")
@@ -154,20 +156,37 @@ public final class JavaFormats {
     out.append("  };\n");
   }
 
-  private String members(PersistedLayout l, List<Member> members) {
+  // Match the generated reader's K_* constants independently of enum declaration order.
+  private static int memberTag(MemberKind kind) {
+    return switch (kind) {
+      case FIELD -> 0;
+      case BYTES -> 1;
+      case STRING -> 2;
+      case REF -> 3;
+      case REFS -> 4;
+      case SCALAR_LIST -> 5;
+      case ELEMENT_LIST -> 6;
+      case UNION_LIST -> 7;
+    };
+  }
+
+  private static String members(PersistedLayout l, List<Member> members) {
     var parts = new ArrayList<String>();
     for (Member m : members) {
       int list = 0;
-      if (m.kind() == MemberKind.ELEMENT_LIST) list = l.elements.indexOf(l.element(m.target()));
-      if (m.kind() == MemberKind.UNION_LIST) list = l.unions.indexOf(l.union(m.target()));
+      if (m.kind() == MemberKind.ELEMENT_LIST)
+        list = l.elements.indexOf(requireNonNull(l.element(m.requireTarget())));
+      if (m.kind() == MemberKind.UNION_LIST)
+        list = l.unions.indexOf(requireNonNull(l.union(m.requireTarget())));
       String targets = "";
       if (m.kind() == MemberKind.REF || m.kind() == MemberKind.REFS)
-        targets = String.join(", ", l.targets(m.target()).stream().map(String::valueOf).toList());
+        targets =
+            String.join(", ", l.targets(m.requireTarget()).stream().map(String::valueOf).toList());
       int check = 0;
       String values = "null";
       long mask = 0;
       if (m.kind() == MemberKind.FIELD) {
-        if (m.scalar() == Scalar.BOOL) check = 1;
+        if (m.requireScalar() == Scalar.BOOL) check = 1;
         else if (m.group() != null && m.group().kind() == GroupKind.ENUM) {
           check = 2;
           values =
@@ -178,16 +197,18 @@ public final class JavaFormats {
                   + "}";
         } else if (m.group() != null) {
           check = 3;
-          mask = l.flagSet(m.group().name()).all().longValue();
+          mask = requireNonNull(l.flagSet(m.group().name())).all().longValue();
         }
       }
       parts.add(
           "new M("
-              + m.kind().ordinal()
+              + memberTag(m.kind())
               + ", "
               + PersistedLayout.width(m)
               + ", "
-              + (m.kind() == MemberKind.SCALAR_LIST ? PersistedLayout.scalarWidth(m.scalar()) : 0)
+              + (m.kind() == MemberKind.SCALAR_LIST
+                  ? PersistedLayout.scalarWidth(m.requireScalar())
+                  : 0)
               + ", "
               + m.optional()
               + ", "
@@ -212,7 +233,7 @@ public final class JavaFormats {
   }
 
   /** Accessors of scalar, string and ref members at fixed offsets from absolute {@code at}. */
-  private void fixedAccessors(
+  private static void fixedAccessors(
       StringBuilder out,
       String owner,
       List<Member> members,
@@ -226,7 +247,7 @@ public final class JavaFormats {
       switch (m.kind()) {
         case FIELD ->
             out.append("\n  public static ")
-                .append(javaScalar(m.scalar()))
+                .append(javaScalar(m.requireScalar()))
                 .append(' ')
                 .append(name)
                 .append("(")
@@ -234,7 +255,7 @@ public final class JavaFormats {
                 .append(") {\n")
                 .append(locate)
                 .append("    return ")
-                .append(read(m.scalar(), at))
+                .append(read(m.requireScalar(), at))
                 .append(";\n  }\n");
         case STRING -> {
           out.append("\n  public static int ")
@@ -258,7 +279,7 @@ public final class JavaFormats {
         }
         case REF ->
             out.append("\n  /** The index of ")
-                .append(targetDoc(m.target()))
+                .append(targetDoc(m.requireTarget()))
                 .append(m.optional() ? ", or {@link #NO_REF}" : "")
                 .append(". */\n  public static int ")
                 .append(name)
@@ -274,7 +295,7 @@ public final class JavaFormats {
     }
   }
 
-  private void nodeAccessors(StringBuilder out, PersistedLayout l, Node n) {
+  private static void nodeAccessors(StringBuilder out, PersistedLayout l, Node n) {
     String params = "byte[] b, int base, int node";
     String locate = "    int at = nodeAt(b, base, node);\n";
     var members = n.members();
@@ -311,7 +332,7 @@ public final class JavaFormats {
               .append(count)
               .append(";\n  }\n");
           out.append("\n  /** The index of ")
-              .append(targetDoc(m.target()))
+              .append(targetDoc(m.requireTarget()))
               .append(". */\n  public static int ")
               .append(name)
               .append("_at(")
@@ -325,7 +346,7 @@ public final class JavaFormats {
               .append(" + 4 * i);\n  }\n");
         }
         case SCALAR_LIST -> {
-          int w = PersistedLayout.scalarWidth(m.scalar());
+          int w = PersistedLayout.scalarWidth(m.requireScalar());
           out.append("\n  public static int ")
               .append(name)
               .append("_count(")
@@ -345,7 +366,7 @@ public final class JavaFormats {
               .append(start)
               .append(";\n  }\n");
           out.append("\n  public static ")
-              .append(javaScalar(m.scalar()))
+              .append(javaScalar(m.requireScalar()))
               .append(' ')
               .append(name)
               .append("_at(")
@@ -355,7 +376,7 @@ public final class JavaFormats {
               .append("    java.util.Objects.checkIndex(i, ")
               .append(count)
               .append(");\n    return ")
-              .append(read(m.scalar(), start + " + " + w + " * i"))
+              .append(read(m.requireScalar(), start + " + " + w + " * i"))
               .append(";\n  }\n");
         }
         case ELEMENT_LIST, UNION_LIST -> {
@@ -369,7 +390,7 @@ public final class JavaFormats {
               .append(count)
               .append(";\n  }\n");
           out.append("\n  /** A cursor at the first element; step with {@code ")
-              .append(m.target())
+              .append(m.requireTarget())
               .append("_next}. */\n  public static int ")
               .append(name)
               .append("_first(")
@@ -385,7 +406,7 @@ public final class JavaFormats {
     }
   }
 
-  private void elementAccessors(StringBuilder out, PersistedLayout l, Element e) {
+  private static void elementAccessors(StringBuilder out, Element e) {
     String params = "byte[] b, int base, int at";
     fixedAccessors(
         out,
@@ -407,7 +428,7 @@ public final class JavaFormats {
 
   // ---------------------------------------------------------------- reader
 
-  private String reader(Module module, PersistedLayout l, Format f) {
+  private static String reader(Module module, PersistedLayout l, Format f) {
     String cls = f.name() + "Reader";
     String nodes = l.family.name() + "Nodes";
     String exception = l.family.name() + "Exception";
@@ -504,7 +525,7 @@ public final class JavaFormats {
     return String.join(", ", values.stream().map(String::valueOf).toList());
   }
 
-  private String exception(Module module, PersistedLayout l) {
+  private static String exception(Module module, PersistedLayout l) {
     String cls = l.family.name() + "Exception";
     String nodes = l.family.name() + "Nodes";
     return head(module)
@@ -532,15 +553,15 @@ public final class JavaFormats {
 
   // ---------------------------------------------------------------- writer
 
-  private static String paramType(PersistedLayout l, Member m) {
+  private static String paramType(Member m) {
     return switch (m.kind()) {
-      case FIELD -> javaScalar(m.scalar());
+      case FIELD -> javaScalar(m.requireScalar());
       case STRING, REF -> "int";
       case BYTES -> "byte[]";
       case REFS -> "int[]";
-      case SCALAR_LIST -> javaScalar(m.scalar()) + "[]";
-      case ELEMENT_LIST -> "java.util.List<" + m.target() + ">";
-      case UNION_LIST -> "java.util.List<? extends " + m.target() + ">";
+      case SCALAR_LIST -> javaScalar(m.requireScalar()) + "[]";
+      case ELEMENT_LIST -> "java.util.List<" + m.requireTarget() + ">";
+      case UNION_LIST -> "java.util.List<? extends " + m.requireTarget() + ">";
     };
   }
 
@@ -554,7 +575,7 @@ public final class JavaFormats {
       case FIELD -> {
         if (m.group() != null) {
           String raw =
-              switch (PersistedLayout.scalarWidth(m.scalar())) {
+              switch (PersistedLayout.scalarWidth(m.requireScalar())) {
                 case 1 -> "(" + v + " & 0xffL)";
                 case 2 -> "(" + v + " & 0xffffL)";
                 case 4 -> "(" + v + " & 0xffffffffL)";
@@ -577,7 +598,7 @@ public final class JavaFormats {
                 .append("if ((")
                 .append(raw)
                 .append(" & ~")
-                .append(l.flagSet(m.group().name()).all().longValue())
+                .append(requireNonNull(l.flagSet(m.group().name())).all().longValue())
                 .append("L) != 0) throw new ")
                 .append(l.family.name())
                 .append("Exception(")
@@ -586,7 +607,7 @@ public final class JavaFormats {
         }
         out.append(ind)
             .append(
-                switch (m.scalar()) {
+                switch (m.requireScalar()) {
                   case BOOL -> "$e.u8(" + v + " ? 1 : 0);";
                   case U8, I8 -> "$e.u8(" + v + ");";
                   case U16, I16 -> "$e.u16(" + v + ");";
@@ -603,7 +624,7 @@ public final class JavaFormats {
               .append("$e.node(nodeRef(")
               .append(v)
               .append(", TARGETS_")
-              .append(targetKey(m.target()))
+              .append(targetKey(m.requireTarget()))
               .append(", ")
               .append(m.optional())
               .append("));\n");
@@ -618,7 +639,7 @@ public final class JavaFormats {
     return target;
   }
 
-  private String writer(Module module, PersistedLayout l) {
+  private static String writer(Module module, PersistedLayout l) {
     String family = l.family.name();
     String cls = family + "Writer";
     String nodes = family + "Nodes";
@@ -648,7 +669,7 @@ public final class JavaFormats {
           .append("} element. */\n  public record ")
           .append(e.name())
           .append("(")
-          .append(recordComponents(l, e))
+          .append(recordComponents(e))
           .append(") {}\n\n");
     }
     for (Union u : l.unions) {
@@ -664,7 +685,7 @@ public final class JavaFormats {
         out.append("    record ")
             .append(e.name())
             .append("(")
-            .append(recordComponents(l, e))
+            .append(recordComponents(e))
             .append(") implements ")
             .append(u.name())
             .append(" {}\n");
@@ -672,8 +693,8 @@ public final class JavaFormats {
     }
     // target sets used by references
     var keys = new TreeSet<String>();
-    for (Node n : l.nodes) collectTargets(l, n.members(), keys);
-    for (Element e : l.elements) collectTargets(l, e.members(), keys);
+    for (Node n : l.nodes) collectTargets(n.members(), keys);
+    for (Element e : l.elements) collectTargets(e.members(), keys);
     for (String target : keys)
       out.append("  private static final int[] TARGETS_")
           .append(targetKey(target))
@@ -683,38 +704,38 @@ public final class JavaFormats {
     out.append(WRITER_CORE.replace("$NODES", nodes).replace("$EXCEPTION", family + "Exception"));
     for (Node n : l.nodes) writerNode(out, l, n);
     for (Format f : l.formats) {
-      boolean header = f.headerWord() != null;
+      String header = f.headerWord();
       out.append("\n  /** Writes {@code ")
           .append(f.name())
           .append("} bytes rooted at {@code root}. */\n");
       out.append("  public byte[] finish")
           .append(f.name())
           .append("(int root")
-          .append(header ? ", int " + javaName(f.headerWord()) : "")
+          .append(header != null ? ", int " + javaName(header) : "")
           .append(") {\n    return finish(root, ")
           .append(f.name())
           .append("Reader.SPEC, ")
-          .append(header ? javaName(f.headerWord()) : "0")
+          .append(header != null ? javaName(header) : "0")
           .append(");\n  }\n");
     }
     out.append("}\n");
     return out.toString();
   }
 
-  private static void collectTargets(PersistedLayout l, List<Member> members, Set<String> keys) {
+  private static void collectTargets(List<Member> members, Set<String> keys) {
     for (Member m : members)
-      if (m.kind() == MemberKind.REF || m.kind() == MemberKind.REFS) keys.add(m.target());
+      if (m.kind() == MemberKind.REF || m.kind() == MemberKind.REFS) keys.add(m.requireTarget());
   }
 
-  private static String recordComponents(PersistedLayout l, Element e) {
+  private static String recordComponents(Element e) {
     var parts = new ArrayList<String>();
-    for (Member m : e.members()) parts.add(paramType(l, m) + " " + javaName(m.name()));
+    for (Member m : e.members()) parts.add(paramType(m) + " " + javaName(m.name()));
     return String.join(", ", parts);
   }
 
-  private void writerNode(StringBuilder out, PersistedLayout l, Node n) {
+  private static void writerNode(StringBuilder out, PersistedLayout l, Node n) {
     var params = new ArrayList<String>();
-    for (Member m : n.members()) params.add(paramType(l, m) + " " + javaName(m.name()));
+    for (Member m : n.members()) params.add(paramType(m) + " " + javaName(m.name()));
     String method = PersistedLayout.javaWriterMethod(n.name());
     out.append("\n  /** Adds a {@code ")
         .append(n.name())
@@ -763,25 +784,25 @@ public final class JavaFormats {
                 .append("for (int $x : ")
                 .append(v)
                 .append(") $e.node(nodeRef($x, TARGETS_")
-                .append(targetKey(m.target()))
+                .append(targetKey(m.requireTarget()))
                 .append(", false));\n");
         case SCALAR_LIST -> {
           out.append(ind)
               .append("for (")
-              .append(javaScalar(m.scalar()))
+              .append(javaScalar(m.requireScalar()))
               .append(" $x : ")
               .append(v)
               .append(") {\n");
           encode(
               out,
               l,
-              new Member("x", MemberKind.FIELD, m.scalar(), null, null, false, null),
+              new Member("x", MemberKind.FIELD, m.requireScalar(), null, null, false, null),
               "$x",
               ind + "  ");
           out.append(ind).append("}\n").append(ind).append("$e.pad();\n");
         }
         case ELEMENT_LIST -> {
-          Element e = l.element(m.target());
+          Element e = requireNonNull(l.element(m.requireTarget()));
           out.append(ind)
               .append("for (")
               .append(e.name())
@@ -793,7 +814,7 @@ public final class JavaFormats {
           out.append(ind).append("  $e.pad();\n").append(ind).append("}\n");
         }
         case UNION_LIST -> {
-          Union u = l.union(m.target());
+          Union u = requireNonNull(l.union(m.requireTarget()));
           out.append(ind)
               .append("for (")
               .append(u.name())

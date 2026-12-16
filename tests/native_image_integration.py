@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 import unittest
 from values_cpp import build_cpp
-from support import BINARY, ROOT, TARGET, main, native_image, run, compile_native
+from support import BINARY, ROOT, TARGET, main, native_image, run, compile_native, jspecify_jar
 LLVM = Path(os.environ.get("LLVM_BIN", "/opt/homebrew/opt/llvm/bin" if sys.platform == "darwin" else "/usr/lib/llvm-23/bin"))
 
 HEADER = ROOT / "tests/header"
@@ -34,6 +34,26 @@ def disassembly(app, prefix, method, evidence):
 
 
 class NativeImageIntegrationTests(unittest.TestCase):
+    def test_attach_exports(self):
+        """Exercise the existing thread and attach, callback and detach on a new pthread."""
+        fixture = ROOT / "tests/attach"
+        work = ROOT / "build/attach"
+        work.mkdir(parents=True, exist_ok=True)
+        generated = work / "generated"
+        run(BINARY, "generate", fixture / "attach.seam", "--target", TARGET, "--out", generated)
+        classes = work / "classes"
+        classes.mkdir(exist_ok=True)
+        compile_native(classes, generated, generated / "Attached.java", generated / "AttachedDirectives.java",
+                       fixture / "AttachMain.java")
+        objects = []
+        for source in (generated / "seam-attach.c", fixture / "driver.c"):
+            obj = work / (source.stem + ".o")
+            run("cc", "-std=c11", "-O2", "-Wall", "-Werror", "-I", generated, "-c", source, "-o", obj)
+            objects.append(f"-H:NativeLinkerOption={obj}")
+        native_image("-Ob", "-cp", classes, "-H:+UnlockExperimentalVMOptions", *objects,
+                     "-H:-UnlockExperimentalVMOptions", "fixture.attach.AttachMain", "-o", work / "attach")
+        self.assertEqual(run(work / "attach").stdout.strip(), "attach OK")
+
     def test_truffle_upcall_cells_on_native_threads(self):
         from truffle_integration import truffle_jars
         from upcall_fixture import build_upcall_fixture
@@ -168,7 +188,7 @@ class NativeImageIntegrationTests(unittest.TestCase):
         classes.mkdir(parents=True)
         runtime = ROOT / "src/values/java/dev/elide/myna/values"
         compile_native(classes, generated, generated / "ValueApi.java", generated / "ValueApiDirectives.java",
-            *sorted(runtime.glob("*.java")), fixture / "ValuesMain.java")
+            *sorted(runtime.glob("*.java")), fixture / "ValuesMain.java", classpath=[jspecify_jar()])
         archive = ROOT / "target/release/libmyna_values_fixture.a"
         objects = build_cpp(work)
         linker = [f"-H:NativeLinkerOption={archive}", *[f"-H:NativeLinkerOption={obj}" for obj in objects]]

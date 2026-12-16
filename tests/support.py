@@ -15,6 +15,16 @@ BINARY = Path(os.environ.get("MYNA_BIN", ROOT / "build/dist/myna")).resolve()
 TARGET = {("Darwin", "arm64"): "aarch64-apple-darwin", ("Darwin", "x86_64"): "x86_64-apple-darwin",
           ("Linux", "aarch64"): "aarch64-unknown-linux-gnu", ("Linux", "x86_64"): "x86_64-unknown-linux-gnu"}.get((platform.system(), platform.machine()))
 
+def jspecify_jar():
+    # Standalone benchmark jobs do not run elide install.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("trufflecheck", ROOT / "scripts/trufflecheck.py")
+    checks = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checks)
+    pin = checks.PINS["analyzers"]["jspecify"]
+    return checks.fetch(checks.cache_dir(), pin["url"], pin["sha256"])
+
+
 def sha256_file(path):
     checksum = hashlib.sha256()
     with path.open("rb") as source:

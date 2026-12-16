@@ -15,6 +15,7 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.nio.ByteOrder;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A zero-copy guest buffer over native memory: an interop buffer and an interop pointer at once.
@@ -54,7 +55,7 @@ public final class NativeBytes implements TruffleObject {
    * size, so a lifetime check (as {@link PointerCoercion} makes) surfaces a closed or foreign arena
    * instead of leaking the buffer's real address.
    */
-  final MemorySegment scoped;
+  final @Nullable MemorySegment scoped;
 
   /**
    * The segment's scope, which buffer messages and {@link #checkScope()} check before every access,
@@ -63,7 +64,7 @@ public final class NativeBytes implements TruffleObject {
    * #scoped} this is set for any non-global scope, including an empty buffer's, so an empty buffer
    * over a confined arena is still lifetime-checked when coerced as a pointer parameter.
    */
-  private final MemorySegment.Scope scope;
+  private final MemorySegment.@Nullable Scope scope;
 
   /** Whether {@link #scope} is confined to one thread, so a message checks the thread as well. */
   private final boolean confined;
@@ -73,10 +74,14 @@ public final class NativeBytes implements TruffleObject {
    * threads without loading the scope's owner; otherwise {@code null}, and a confined message asks
    * the segment. The scope already holds its owner, so this retains nothing new.
    */
-  private final Thread owner;
+  private final @Nullable Thread owner;
 
-  /** A thread that is never started, so no arena is confined to it; created on first use. */
-  private static Thread unowned;
+  /** Initialized at run time, shared by individual and batch confinement checks. */
+  static final class Sentinel {
+    // An unstarted identity for scope probes, with no inherited locals or class loader.
+    @SuppressWarnings("TruffleStaticContextState")
+    static final Thread THREAD = newUnowned();
+  }
 
   private NativeBytes(MemorySegment segment, boolean writable) {
     this.segment = segment;
@@ -91,24 +96,14 @@ public final class NativeBytes implements TruffleObject {
     boolean checkable = !segment.scope().equals(Arena.global().scope());
     this.scoped = size != 0 && checkable ? segment : null;
     this.scope = checkable ? segment.scope() : null;
-    this.confined = checkable && !segment.isAccessibleBy(unowned());
+    this.confined = checkable && !segment.isAccessibleBy(Sentinel.THREAD);
     Thread current = Thread.currentThread();
     this.owner = confined && segment.isAccessibleBy(current) ? current : null;
   }
 
-  /** Only a confined segment is inaccessible to some thread: no other scope has an owner. */
-  private static Thread unowned() {
-    Thread thread = unowned;
-    // A benign race: any thread that never starts will do.
-    if (thread == null) unowned = thread = newUnowned();
-    return thread;
-  }
-
   /**
    * A new thread that is never started. It does not inherit inheritable thread-locals, so it keeps
-   * no values of whichever thread first made a confined buffer. Created at run time, on first use,
-   * so it is not part of an image heap unless a buffer is made at build time, where a thread that
-   * has not started is allowed.
+   * no values of whichever thread first made a confined buffer. Created at run time, on first use.
    */
   static Thread newUnowned() {
     Thread thread = Thread.ofPlatform().inheritInheritableThreadLocals(false).unstarted(() -> {});

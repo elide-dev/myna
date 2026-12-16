@@ -20,6 +20,10 @@ struct Nested<'a> {
     absent: Option<u64>,
 }
 
+#[allow(
+    clippy::unwrap_used,
+    reason = "a failing fixture must abort the benchmark instead of timing the error path"
+)]
 fn case<T: Serialize>(c: &mut Criterion, name: &str, value: &T) {
     let mut group = c.benchmark_group(name);
     let arena = Bump::new();
@@ -88,6 +92,10 @@ fn encode(c: &mut Criterion) {
         &vec!["A moderately long UTF-8 string 🦀"; 256],
     );
 }
+#[allow(
+    clippy::unwrap_used,
+    reason = "a failing fixture must abort the benchmark instead of timing the error path"
+)]
 fn text(c: &mut Criterion) {
     use myna_values::text::{Utf8, to_utf16};
     for size in [16, 17, 256, 4096] {

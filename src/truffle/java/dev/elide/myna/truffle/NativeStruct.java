@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 package dev.elide.myna.truffle;
 
+import static java.util.Objects.requireNonNull;
+
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.interop.InteropLibrary;
 import com.oracle.truffle.api.interop.InvalidBufferOffsetException;
@@ -12,6 +14,7 @@ import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.nio.ByteOrder;
 import org.graalvm.nativeimage.ImageInfo;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The struct a resource create writes through, in memory the runtime owns. The guest passes a
@@ -42,14 +45,15 @@ public final class NativeStruct {
   private final long size;
 
   /** The arena on HotSpot; {@code null} in a Native Image. */
-  private final Arena arena;
+  private final @Nullable Arena arena;
 
   /** The struct's bytes on HotSpot; {@code null} in a Native Image, which reads words directly. */
-  private final MemorySegment segment;
+  private final @Nullable MemorySegment segment;
 
   private boolean freed;
 
-  private NativeStruct(long address, long size, Arena arena, MemorySegment segment) {
+  private NativeStruct(
+      long address, long size, @Nullable Arena arena, @Nullable MemorySegment segment) {
     this.address = address;
     this.size = size;
     this.arena = arena;
@@ -65,7 +69,7 @@ public final class NativeStruct {
    */
   @TruffleBoundary
   public static NativeStruct allocate(
-      long size, Object guest, String function, String parameter, Node node) {
+      long size, @Nullable Object guest, String function, String parameter, @Nullable Node node) {
     return allocate(size, guest, function, parameter, node, false);
   }
 
@@ -76,22 +80,37 @@ public final class NativeStruct {
    */
   @TruffleBoundary
   public static NativeStruct allocateInPlace(
-      long size, Object guest, String function, String parameter, Node node) {
+      long size, @Nullable Object guest, String function, String parameter, @Nullable Node node) {
     return allocate(size, guest, function, parameter, node, true);
   }
 
   private static NativeStruct allocate(
-      long size, Object guest, String function, String parameter, Node node, boolean shared) {
+      long size,
+      @Nullable Object guest,
+      String function,
+      String parameter,
+      @Nullable Node node,
+      boolean shared) {
     if (!takes(guest, size))
       throw NativeCellException.type(
           function, parameter, "writable buffer of at least " + size + " bytes", guest, node);
+    // Java allocates the wrapper before evaluating the constructor arguments. The
+    // constructor only stores fields, so allocation failure cannot orphan the native block.
     if (IMAGE) return new NativeStruct(Borrow.Malloc.zeroed(size), size, null, null);
+    // On success the struct owns the arena until free().
+    @SuppressWarnings(
+        "MustBeClosedChecker") // free() closes it, including cross-thread in-place releases.
     Arena arena = shared ? Arena.ofShared() : Arena.ofConfined();
-    MemorySegment segment = arena.allocate(size, 16);
-    return new NativeStruct(segment.address(), size, arena, segment);
+    try {
+      MemorySegment segment = arena.allocate(size, 16);
+      return new NativeStruct(segment.address(), size, arena, segment);
+    } catch (RuntimeException | Error failure) {
+      arena.close();
+      throw failure;
+    }
   }
 
-  private static boolean takes(Object guest, long size) {
+  private static boolean takes(@Nullable Object guest, long size) {
     if (guest instanceof NativeBytes bytes) return bytes.isWritable() && bytes.size() >= size;
     if (guest == null || guest instanceof NativeResource) return false;
     InteropLibrary interop = InteropLibrary.getUncached(guest);
@@ -115,13 +134,13 @@ public final class NativeStruct {
   }
 
   private long word(long offset) {
-    return IMAGE ? ImageMemory.getLong(address, offset) : segment.get(WORD, offset);
+    return IMAGE ? ImageMemory.getLong(address, offset) : requireNonNull(segment).get(WORD, offset);
   }
 
   private byte byteAt(long offset) {
     return IMAGE
         ? ImageMemory.getByte(address, offset)
-        : segment.get(ValueLayout.JAVA_BYTE, offset);
+        : requireNonNull(segment).get(ValueLayout.JAVA_BYTE, offset);
   }
 
   /** Frees the struct; a second call does nothing. */
@@ -164,7 +183,8 @@ public final class NativeStruct {
     try {
       for (long i = 0; i < size; i++) interop.writeBufferByte(guest, i, byteAt(i));
     } catch (InvalidBufferOffsetException | UnsupportedMessageException e) {
-      throw NativeCellException.of(null, "buffer stopped taking the struct a create wrote");
+      throw NativeCellException.causedBy(
+          null, e, "buffer stopped taking the struct a create wrote");
     }
   }
 

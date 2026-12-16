@@ -6,6 +6,7 @@ import com.oracle.truffle.api.interop.InteropLibrary;
 import com.oracle.truffle.api.interop.TruffleObject;
 import com.oracle.truffle.api.library.ExportLibrary;
 import com.oracle.truffle.api.library.ExportMessage;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A native address as an interop pointer. Guest code never sees raw numbers as pointers unless a
@@ -46,7 +47,7 @@ public final class NativePointer implements TruffleObject {
   }
 
   @Override
-  public boolean equals(Object other) {
+  public boolean equals(@Nullable Object other) {
     return other instanceof NativePointer p && p.address == address;
   }
 

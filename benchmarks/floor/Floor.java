@@ -23,6 +23,37 @@ public final class Floor {
   @CFunction("myna_bench_identity_address") static native LongLeaf identityAddress();
   @CFunction(value="myna_bench_identity", transition=CFunction.Transition.NO_TRANSITION)
   static native long identity(long value);
+  @CFunction("myna_bench_leaf") static native long normal(long value);
+  @CFunction("myna_bench_spill_address") static native long spillAddress();
+  @CFunction("myna_bench_spill")
+  static native long spill(long a,long b,long c,long d,long e,long f,long g,long h,long x);
+
+  // Prepare the runtime signature, address and caller-owned arrays outside the timed loop.
+  static Measure.Loop dynamic(boolean stack, boolean leaf) {
+    int abi = System.getProperty("os.name").equals("Mac OS X") ? 2
+        : System.getProperty("os.arch").equals("aarch64") ? 1 : 0;
+    int gp = abi == 0 ? 6 : 8;
+    int count = stack ? 9 : 1;
+    byte[] plan = new byte[12 + 4*count];
+    byte[] header = {'M','D','C',1,(byte)abi,(byte)(stack?8:0),0,0,-1,(byte)count,7,0};
+    System.arraycopy(header,0,plan,0,12);
+    for (int i=0;i<count;i++) {
+      plan[12+4*i] = 7;
+      plan[13+4*i] = (byte)(i<gp?0:3);
+      plan[14+4*i] = (byte)(i<gp?i:8*(i-gp));
+    }
+    Dynamic.Plan prepared = leaf ? Dynamic.Plan.boundedLeaf(plan) : Dynamic.Plan.decode(plan);
+    long address = stack ? spillAddress() : pointer.rawValue();
+    long[] arguments = new long[count], scratch = new long[prepared.scratchWords()];
+    return (n,x) -> {
+      for (int i=0;i<n;i++) {
+        arguments[count-1]=x;
+        x=prepared.call(address,arguments,scratch);
+      }
+      return x;
+    };
+  }
+
   static volatile byte[] allocation;
   static void stress() throws Exception {
     LongLeaf fn=LeafBindings.resolve();
@@ -66,6 +97,11 @@ public final class Floor {
       case "identity-inline-pointer-u4" -> (n,x) -> { LongLeaf fn=pointer; for(int i=0;i<n;i+=4) { x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); } return x; };
       case "inline-pointer-u16" -> (n,x) -> { LongLeaf fn=pointer; for(int i=0;i<n;i+=16) { x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); } return x; };
       case "identity-inline-pointer-u16" -> (n,x) -> { LongLeaf fn=pointer; for(int i=0;i<n;i+=16) { x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); } return x; };
+      case "dyncall-k0" -> dynamic(false,false);
+      case "dyncall-k0-leaf" -> dynamic(false,true);
+      case "dyncall-k8" -> dynamic(true,false);
+      case "manual-normal" -> (n,x) -> { for(int i=0;i<n;i++) x=normal(x); return x; };
+      case "manual-spill" -> (n,x) -> { for(int i=0;i<n;i++) x=spill(0,0,0,0,0,0,0,0,x); return x; };
       case "control" -> Measure::reference;
       case "generated-normal" -> (n,x) -> { for(int i=0;i<n;i++) x=Generated.step(x); return x; };
       case "generated-leaf" -> (n,x) -> { for(int i=0;i<n;i++) x=Generated.leaf(x); return x; };

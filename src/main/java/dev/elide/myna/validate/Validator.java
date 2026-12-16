@@ -9,6 +9,7 @@ import dev.elide.myna.serialize.Fingerprint;
 import java.math.BigInteger;
 import java.util.*;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /** Rejects unsupported ABI shapes before any output is written. */
 public final class Validator {
@@ -194,7 +195,8 @@ public final class Validator {
               new BigInteger(signature.ffmSentinel()),
               Seam.targetAbi(module.targetTriple()))) throw new NumberFormatException();
         } catch (NumberFormatException invalid) {
-          throw new IllegalArgumentException("FFM callback sentinel is outside its carrier range");
+          throw new IllegalArgumentException(
+              "FFM callback sentinel is outside its carrier range", invalid);
         }
       }
       require(types.add(signature.name()), "duplicate type: " + signature.name());
@@ -309,6 +311,10 @@ public final class Validator {
     module.callbacksInDependencyOrder();
     Map<String, Function> symbols = new HashMap<>();
     Set<String> logicalNames = new HashSet<>(), rustAliases = new HashSet<>();
+    if (module.functions().stream().anyMatch(Function::attaches)) {
+      logicalNames.add("bindMynaIsolate");
+      logicalNames.add("unbindMynaIsolate");
+    }
     for (Function function : module.functions()) {
       identifier(function.name());
       identifier(function.symbol());
@@ -376,7 +382,6 @@ public final class Validator {
       if (!(function.returns() instanceof Named))
         type(function.returns(), pointable, signatures, true);
       require(function.returns() != Isolate.THREAD, "isolate_thread is a parameter type");
-      functionScalar(function.returns());
       facts(function.facts(), FUNCTION_FACTS, strict);
       for (String suffix : List.of("_Downcall", "_CriticalDowncall")) {
         String generated = function.name() + suffix;
@@ -421,14 +426,25 @@ public final class Validator {
           !enabled(function.facts(), "noreturn") || function.returns() == Scalar.VOID,
           "noreturn requires void return in v1");
       require(
-          function.isolateThread() == (function.direction() == Direction.EXPORT),
-          "exports require isolate=thread; imports require isolate=none");
+          (function.isolation() != Isolation.NONE) == (function.direction() == Direction.EXPORT),
+          "exports require isolate=thread or isolate=attach; imports require isolate=none");
+      if (function.attaches()) {
+        require(
+            function.include() == null && function.callback() == null,
+            "isolate=attach exports cannot use include or callback");
+        require(
+            !(function.returns() instanceof Named)
+                && function.parameters().stream()
+                    .noneMatch(p -> p.type() instanceof Named || p.type() == Isolate.THREAD),
+            "isolate=attach requires scalar or pointer carriers");
+      }
       if (function.direction() == Direction.EXPORT) {
         require(
             function.javaTarget() != null
                 && function.javaTarget().matches("(?:[a-zA-Z][\\w]*\\.)+[a-zA-Z][\\w]*"),
             "export requires java=qualified.Class.method");
-        for (String part : function.javaTarget().split("\\.")) identifier(part);
+        for (String part : java.util.Objects.requireNonNull(function.javaTarget()).split("\\.", -1))
+          identifier(part);
         if (function.callback() != null) {
           var signature =
               module.callbacks().stream()
@@ -448,7 +464,7 @@ public final class Validator {
           require(
               function.include().matches("(?:[a-zA-Z][\\w]*\\.)+[a-zA-Z][\\w]*"),
               "include requires a qualified BooleanSupplier class");
-          for (String part : function.include().split("\\.")) identifier(part);
+          for (String part : function.include().split("\\.", -1)) identifier(part);
         }
         require(
             function.error() != ErrorConvention.NO_FAILURE,
@@ -490,7 +506,6 @@ public final class Validator {
         record(module, parameter.type());
         if (!(parameter.type() instanceof Named))
           type(parameter.type(), pointable, signatures, false);
-        functionScalar(parameter.type());
         facts(parameter.facts(), PARAM_FACTS, strict);
         boolean pointer = parameter.type() instanceof Pointer;
         require(
@@ -628,9 +643,6 @@ public final class Validator {
     return false;
   }
 
-  /** Small values cross with each target's extension rule ({@code Types.extension}). */
-  private static void functionScalar(Type type) {}
-
   /** By-value records are function values only, and only declared structs (never opaque). */
   private static void record(Module module, Type type) {
     if (type instanceof Named n)
@@ -752,7 +764,7 @@ public final class Validator {
         "type shadows generated name: " + name);
   }
 
-  static void identifier(String name) {
+  static void identifier(@Nullable String name) {
     require(
         name != null
             && IDENTIFIER.matcher(name).matches()

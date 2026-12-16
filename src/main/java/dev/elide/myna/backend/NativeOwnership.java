@@ -6,6 +6,7 @@ import dev.elide.myna.model.Seam;
 import dev.elide.myna.model.Seam.*;
 import dev.elide.myna.model.Seam.Module;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Consumer-owned SVM lifecycle integration; no prescribed GC registration or disposal mechanism.
@@ -192,7 +193,7 @@ public final class NativeOwnership implements Backend {
       Resource r,
       String name,
       Function create,
-      String buffer,
+      @Nullable String buffer,
       String target,
       StringBuilder out) {
     CallBorrows call = CallBorrows.of(m, create);

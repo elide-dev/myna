@@ -1,6 +1,10 @@
 // Copyright the Myna contributors.
 // SPDX-License-Identifier: Apache-2.0 OR MIT
-use crate::*;
+use crate::{
+    ALLOW_NON_FINITE, ARRAY, Allocator, DECIMAL, DirectoryEntry, Document, Error, KIND_MASK,
+    Limits, OBJECT, Options, PhantomData, REF, REGION_TEXT, Region, STRING, Serialize, Vec, View,
+    hash_utf8, ser, text,
+};
 
 #[derive(Clone, Copy)]
 struct Frame {
@@ -237,6 +241,10 @@ impl<'a, A: Allocator + Clone> Builder<'a, A> {
     pub fn number_ref(&mut self, region: u32, offset: u32, len: u32) -> Result<(), Error> {
         self.reference(DECIMAL, region, offset, len)
     }
+    #[allow(
+        unsafe_code,
+        reason = "materialize the bounds-checked subrange of a registered borrow"
+    )]
     fn reference(&mut self, kind: u32, region: u32, offset: u32, len: u32) -> Result<(), Error> {
         self.run(|s| {
             let r = region
@@ -247,8 +255,9 @@ impl<'a, A: Allocator + Clone> Builder<'a, A> {
                 return Err(Error::RegionBounds);
             }
             // SAFETY: registered slices are live for 'a; extent was checked.
-            let bytes =
-                unsafe { std::slice::from_raw_parts(r.data.add(offset as usize), len as usize) };
+            let bytes = unsafe {
+                std::slice::from_raw_parts(r.data.wrapping_add(offset as usize), len as usize)
+            };
             if kind == DECIMAL {
                 json_number::Number::new(bytes).map_err(|_| Error::InvalidNumber)?;
             } else {

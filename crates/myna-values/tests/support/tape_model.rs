@@ -11,6 +11,7 @@
 //! documented result, and the native entry point must agree exactly, never
 //! write on errors and never touch memory outside the declared extents.
 
+#![deny(unsafe_code, clippy::undocumented_unsafe_blocks)]
 use myna_values::text::{TextEntry, myna_tape_text_v1};
 use myna_values::{
     ABI_VERSION, ABI_VERSION_V4, ALLOW_NON_FINITE, DECIMAL, KIND_MASK, Node, REGION_TEXT, RawView,
@@ -18,7 +19,7 @@ use myna_values::{
 };
 
 /// Text that Miri can interpret: simdutf validation (>= 64 bytes) is foreign code.
-pub const MAX_TEXT: usize = if cfg!(miri) { 63 } else { 512 };
+pub(crate) const MAX_TEXT: usize = if cfg!(miri) { 63 } else { 512 };
 const MAX_NODES: usize = if cfg!(miri) { 12 } else { 64 };
 const MAX_REGIONS: usize = 4;
 
@@ -71,6 +72,10 @@ impl Input<'_> {
         out.truncate(len);
         out
     }
+    // Node lengths are 32-bit even when a malformed descriptor advertises larger regions.
+    fn length(&mut self, limit: u64) -> u32 {
+        u32::try_from(self.extent(limit)).unwrap_or(u32::MAX)
+    }
     /// Values clustered at the boundaries the reader must check.
     fn extent(&mut self, limit: u64) -> u64 {
         match self.byte() % 32 {
@@ -86,18 +91,18 @@ impl Input<'_> {
 }
 
 /// Owned storage plus a descriptor whose pointers borrow it.
-pub struct Tape {
+pub(crate) struct Tape {
     nodes: Vec<Node>,
     bytes: Vec<u8>,
     region_storage: Vec<Vec<u8>>,
     regions: Vec<Region>,
     view: RawView,
-    capacity_slack: i64,
-    table_slack: i64,
+    capacity_slack: isize,
+    table_slack: isize,
 }
 
 impl Tape {
-    pub fn from_bytes(data: &[u8]) -> Self {
+    pub(crate) fn from_bytes(data: &[u8]) -> Self {
         let mut input = Input(data);
         let header = input.byte();
         let bytes_len = usize::from(input.byte()) % (MAX_TEXT + 1);
@@ -155,10 +160,11 @@ impl Tape {
                 } else {
                     input.text(16)
                 };
+                let words = words.as_chunks::<8>().0;
                 (
-                    input.extent(16) as u32,
-                    u64::from_le_bytes(words[..8].try_into().unwrap()),
-                    u64::from_le_bytes(words[8..].try_into().unwrap()),
+                    input.length(16),
+                    u64::from_le_bytes(words[0]),
+                    u64::from_le_bytes(words[1]),
                 )
             } else {
                 let region = match input.byte() % 8 {
@@ -173,7 +179,7 @@ impl Tape {
                     _ => 0,
                 };
                 let offset = input.extent(size) & u64::from(u32::MAX);
-                let len = input.extent(size.saturating_sub(offset)) as u32;
+                let len = input.length(size.saturating_sub(offset));
                 (len, (region << 32) | offset, input.u64())
             };
             nodes.push(Node {
@@ -218,8 +224,8 @@ impl Tape {
                 _ => view.regions = view.regions.wrapping_byte_add(4),
             }
         }
-        let capacity_slack = i64::from(input.byte() as i8) % 3;
-        let table_slack = i64::from(input.byte() as i8) % 2;
+        let capacity_slack = isize::from(input.byte().cast_signed()) % 3;
+        let table_slack = isize::from(input.byte().cast_signed()) % 2;
         Self {
             nodes,
             bytes,
@@ -317,13 +323,23 @@ impl Tape {
     }
 
     /// Run sizing, exact, short-output and short-table calls against the model.
-    pub fn check(&self) {
+    #[allow(
+        unsafe_code,
+        reason = "compare the raw tape entry point against the independent reference model"
+    )]
+    pub(crate) fn check(&self) {
         const SENTINEL: u8 = 0xa5;
         let expected = self.reference();
         // SAFETY: the descriptor borrows live storage owned by `self`; every
         // nonempty pointer names an allocation of at least its declared extent.
         let size = unsafe {
-            myna_tape_text_v1(&self.view, std::ptr::null_mut(), 0, std::ptr::null_mut(), 0)
+            myna_tape_text_v1(
+                &raw const self.view,
+                std::ptr::null_mut(),
+                0,
+                std::ptr::null_mut(),
+                0,
+            )
         };
         let (output, table) = match expected {
             Err(code) => {
@@ -339,7 +355,7 @@ impl Tape {
                 // SAFETY: owned, disjoint output buffers of the declared sizes.
                 let written = unsafe {
                     myna_tape_text_v1(
-                        &self.view,
+                        &raw const self.view,
                         out.as_mut_ptr(),
                         out.len() as u64,
                         entries.as_mut_ptr(),
@@ -359,10 +375,10 @@ impl Tape {
             }
             Ok(result) => result,
         };
-        assert_eq!(size, output.len() as i64, "sizing call");
+        assert_eq!(usize::try_from(size), Ok(output.len()), "sizing call");
         let nodes = self.view.node_count as usize;
-        let capacity = (output.len() as i64 + self.capacity_slack).max(0) as usize;
-        let table_capacity = (nodes as i64 + self.table_slack - 1).max(0) as usize;
+        let capacity = output.len().saturating_add_signed(self.capacity_slack);
+        let table_capacity = nodes.saturating_add_signed(self.table_slack - 1);
         let mut out = vec![SENTINEL; capacity + 8];
         let mut entries = vec![
             TextEntry {
@@ -374,7 +390,7 @@ impl Tape {
         // SAFETY: owned, disjoint buffers at least as large as the capacities passed.
         let written = unsafe {
             myna_tape_text_v1(
-                &self.view,
+                &raw const self.view,
                 out.as_mut_ptr(),
                 capacity as u64,
                 entries.as_mut_ptr(),
@@ -390,7 +406,7 @@ impl Tape {
             assert!(entries.iter().all(|e| e.offset == u64::MAX));
             return;
         }
-        assert_eq!(written, output.len() as i64);
+        assert_eq!(usize::try_from(written), Ok(output.len()));
         assert_eq!(&out[..output.len()], &output[..]);
         assert!(
             out[output.len()..].iter().all(|b| *b == SENTINEL),
@@ -416,7 +432,11 @@ impl Tape {
 }
 
 /// `myna_utf8_to_utf16_v2` over arbitrary bytes must agree with Rust's decoder.
-pub fn check_utf16(data: &[u8]) {
+#[allow(
+    unsafe_code,
+    reason = "test the raw converter on disjoint owned buffers"
+)]
+pub(crate) fn check_utf16(data: &[u8]) {
     use myna_values::text::myna_utf8_to_utf16_v2;
     let mut output = vec![0_u16; data.len() + 1];
     // SAFETY: live, disjoint input and u16-aligned output of at least `len` units.
@@ -431,7 +451,7 @@ pub fn check_utf16(data: &[u8]) {
     match std::str::from_utf8(data) {
         Ok(text) => {
             let units: Vec<u16> = text.encode_utf16().collect();
-            assert_eq!(written, units.len() as i64);
+            assert_eq!(usize::try_from(written), Ok(units.len()));
             assert_eq!(&output[..units.len()], &units[..]);
         }
         Err(_) => assert_eq!(written, -1),

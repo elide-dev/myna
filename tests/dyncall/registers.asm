@@ -10,10 +10,4 @@ probe_duplicate PROC FRAME
     movzx eax, al
     ret
 probe_duplicate ENDP
-; The variadic adapter for a fixed double in position zero.
-probe_copy PROC FRAME
-    .endprolog
-    movq rcx, xmm0
-    jmp probe_duplicate
-probe_copy ENDP
 END

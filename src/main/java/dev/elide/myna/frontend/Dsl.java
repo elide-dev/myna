@@ -11,6 +11,7 @@ import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 /** Strict line-oriented frontend. Unknown options are errors, including misspelled contracts. */
 public final class Dsl {
@@ -31,14 +32,19 @@ public final class Dsl {
   /** Parses the seam in {@code file}, resolving each {@code include} against its directory. */
   public static Module parse(Path file) throws IOException {
     // Read as given: lexical normalization would drop "link/.." without following the link.
-    return parse(Files.readString(file), file.toAbsolutePath().getParent(), false);
+    return parse(file, Files.readString(file));
+  }
+
+  /** Parse an already read input with the same include base as parse(Path). */
+  public static Module parse(Path file, String source) {
+    return parse(source, file.toAbsolutePath().getParent(), false);
   }
 
   /**
    * {@code base} is the directory includes resolve against (null: includes are refused); an {@code
    * included} seam may hold only its module line and constant declarations.
    */
-  private static Module parse(String source, Path base, boolean included) {
+  private static Module parse(String source, @Nullable Path base, boolean included) {
     String name = null, target = null, javaPackage = null, javaClass = null;
     int abi = 1;
     boolean abiDeclared = false;
@@ -60,9 +66,10 @@ public final class Dsl {
     String[] header = null;
     Map<String, String> options = null;
     var parameters = new ArrayList<Parameter>();
+    int fixedCount = 0;
     var fields = new ArrayList<Field>();
     PersistedDsl persisted = null; // created by the first persisted-format directive
-    var lines = source.split("\\R");
+    var lines = source.split("\\R", -1);
     String previous = null; // the directive of the previous non-blank line
     var includes = new HashSet<Path>(); // the real paths of the files already included
 
@@ -80,9 +87,11 @@ public final class Dsl {
                   : "an included seam holds only const, enum and flags");
         switch (words[0]) {
           case "include" -> {
-            require(name != null, "missing module");
+            if (name == null) throw new IllegalArgumentException("missing module");
             require(header == null && words.length == 2, "expected include PATH outside a block");
-            require(base != null, "include needs a file: parse the seam from its path");
+            if (base == null)
+              throw new IllegalArgumentException(
+                  "include needs a file: parse the seam from its path");
             include(words[1], base, includes, constants, enums, flagSets);
           }
           case "module" -> {
@@ -96,14 +105,14 @@ public final class Dsl {
             require(words.length >= 2, "expected module name");
             name = words[1];
             var opts = options(words, 2);
-            target = take(opts, "target", null);
+            target = opts.remove("target");
             abiDeclared = opts.containsKey("abi");
             abi = Integer.parseInt(take(opts, "abi", "1"));
-            javaPackage = take(opts, "java_package", null);
-            javaClass = take(opts, "java_class", null);
-            String context = take(opts, "c_context", null);
-            String library = take(opts, "c_library", null);
-            String requireStatic = take(opts, "c_library_static", null);
+            javaPackage = opts.remove("java_package");
+            javaClass = opts.remove("java_class");
+            String context = opts.remove("c_context");
+            String library = opts.remove("c_library");
+            String requireStatic = opts.remove("c_library_static");
             require(
                 requireStatic == null || library != null, "c_library_static requires c_library");
             var stackValues =
@@ -115,7 +124,7 @@ public final class Dsl {
               nativeConfig =
                   new NativeConfig(
                       context, library, requireStatic != null && bool(requireStatic), stackValues);
-            String implementation = take(opts, "rust_implementation", null);
+            String implementation = opts.remove("rust_implementation");
             require(
                 implementation == null
                     || implementation.equals("trait")
@@ -123,7 +132,7 @@ public final class Dsl {
                 "rust_implementation is trait or const: " + implementation);
             if (implementation != null)
               rustBinding = implementation.equals("const") ? RustBinding.CONST : RustBinding.TRAIT;
-            String cells = take(opts, "truffle_cells", null);
+            String cells = opts.remove("truffle_cells");
             String backend = take(opts, "truffle_backend", "native");
             String coercion = take(opts, "truffle_coercion", "strict");
             String transitions = take(opts, "truffle_transitions", "direct");
@@ -163,15 +172,16 @@ public final class Dsl {
               if (parts.length == 2) createHandles.put(parts[0], parts[1]);
             }
             String destroy = takeRequired(opts, "destroy");
-            String handle = take(opts, "handle", null);
+            String handle = opts.remove("handle");
             var success = new ArrayList<Long>();
-            String statuses = take(opts, "success", null);
+            String statuses = opts.remove("success");
             if (statuses != null)
               for (String status : statuses.split(",", -1)) {
                 try {
                   success.add(Long.parseLong(status));
                 } catch (NumberFormatException e) {
-                  throw new IllegalArgumentException("success lists integer results: " + statuses);
+                  throw new IllegalArgumentException(
+                      "success lists integer results: " + statuses, e);
                 }
               }
             resources.add(
@@ -183,7 +193,7 @@ public final class Dsl {
                     threading.equals("shared"),
                     handle,
                     success,
-                    take(opts, "reuse", null),
+                    opts.remove("reuse"),
                     createHandles));
             empty(opts);
           }
@@ -242,6 +252,7 @@ public final class Dsl {
             header = words;
             options = options(words, 2);
             parameters.clear();
+            fixedCount = 0;
             fields.clear();
             enumValues.clear();
             flagBits.clear();
@@ -274,13 +285,22 @@ public final class Dsl {
                 "expected: range NAME = LOW..HIGH [enum=ENUM]");
             require(
                 words[3].matches("[0-9]{1,9}\\.\\.[0-9]{1,9}"), "invalid bit range: " + words[3]);
-            String[] bounds = words[3].split("\\.\\.");
+            String[] bounds = words[3].split("\\.\\.", 2);
             var opts = options(words, 4);
-            String enumName = take(opts, "enum", null);
+            String enumName = opts.remove("enum");
             empty(opts);
             flagRanges.add(
                 new FlagRange(
                     words[1], Integer.parseInt(bounds[0]), Integer.parseInt(bounds[1]), enumName));
+          }
+          case "varargs" -> {
+            require(
+                header != null && header[0].equals("import"), "varargs requires an import block");
+            require(fixedCount == 0, "declare the variadic boundary only once");
+            require(
+                words.length == 2 && words[1].matches("fixed=[1-9][0-9]{0,8}"),
+                "expected varargs fixed=N with a positive parameter count");
+            fixedCount = Integer.parseInt(words[1].substring("fixed=".length()));
           }
           case "param" -> {
             require(
@@ -315,7 +335,7 @@ public final class Dsl {
             var opts = options(words, 2);
             var type = Seam.type(takeRequired(opts, "type"));
             long offset = Long.parseLong(takeRequired(opts, "offset"));
-            fields.add(new Field(words[1], type, offset, group(opts), take(opts, "count", null)));
+            fields.add(new Field(words[1], type, offset, group(opts), opts.remove("count")));
             empty(opts);
           }
           case "when" -> {
@@ -330,21 +350,22 @@ public final class Dsl {
                 "expected: when FIELD=VALUE enum=ENUM|flags=FLAGS");
             var opts = options(words, 2);
             var group = group(opts);
-            require(group != null, "when requires enum= or flags=");
+            if (group == null) throw new IllegalArgumentException("when requires enum= or flags=");
             empty(opts);
             fields.add(fields.removeLast().withCase(new FieldCase(tag[0], tag[1], group)));
           }
           case "end" -> {
-            require(header != null && words.length == 1, "unexpected end");
+            if (header == null || options == null || words.length != 1)
+              throw new IllegalArgumentException("unexpected end");
             if (header[0].equals("callback")) {
               callbacks.add(
                   new Signature(
                       header[1],
                       Seam.type(takeRequired(options, "return")),
                       parameters,
-                      take(options, "java_type", null),
-                      take(options, "ffm_java", null),
-                      take(options, "ffm_sentinel", null),
+                      options.remove("java_type"),
+                      options.remove("ffm_java"),
+                      options.remove("ffm_sentinel"),
                       group(options),
                       bool(take(options, "truffle_upcall", "false"))));
               empty(options);
@@ -361,7 +382,7 @@ public final class Dsl {
             } else if (header[0].equals("format")
                 || header[0].equals("node")
                 || header[0].equals("element")) {
-              persisted.end(header, options);
+              java.util.Objects.requireNonNull(persisted).end(header, options);
             } else if (header[0].equals("struct")) {
               structs.add(
                   new Struct(
@@ -371,24 +392,31 @@ public final class Dsl {
                       fields));
               empty(options);
             } else {
+              if (fixedCount != 0) {
+                require(
+                    !options.containsKey("variadic_after"),
+                    "declare the variadic boundary only once");
+                require(fixedCount < parameters.size(), "varargs requires a trailing argument");
+                options.put("variadic_after", parameters.get(fixedCount - 1).name());
+              }
               String symbol = take(options, "symbol", header[1]);
               var returns = Seam.type(takeRequired(options, "return"));
               var error =
                   ErrorConvention.valueOf(takeRequired(options, "error").toUpperCase(Locale.ROOT));
-              String sentinel = take(options, "sentinel", null);
+              String sentinel = options.remove("sentinel");
               if (sentinel != null && sentinel.matches("-?[0-9]+"))
                 sentinel = new java.math.BigInteger(sentinel).toString();
-              String javaTarget = take(options, "java", null);
-              String include = take(options, "include", null);
-              String callback = take(options, "callback", null);
+              String javaTarget = options.remove("java");
+              String include = options.remove("include");
+              String callback = options.remove("callback");
               String isolate = take(options, "isolate", "none");
               require(
-                  isolate.equals("none") || isolate.equals("thread"),
-                  "isolate must be none or thread");
+                  isolate.equals("none") || isolate.equals("thread") || isolate.equals("attach"),
+                  "isolate must be none, thread or attach");
               String cc = take(options, "cc", "c");
               require(cc.equals("c"), "only cc=c is supported");
               var returnsGroup = group(options);
-              String variadicAfter = take(options, "variadic_after", null);
+              String variadicAfter = options.remove("variadic_after");
               functions.add(
                   new Function(
                       header[1],
@@ -401,7 +429,7 @@ public final class Dsl {
                       javaTarget,
                       include,
                       callback,
-                      isolate.equals("thread"),
+                      Isolation.valueOf(isolate.toUpperCase(Locale.ROOT)),
                       facts(options),
                       returnsGroup,
                       variadicAfter));
@@ -411,7 +439,7 @@ public final class Dsl {
           }
           default -> {
             require(PersistedDsl.DIRECTIVES.contains(words[0]), "unknown directive: " + words[0]);
-            require(name != null, "missing module");
+            if (name == null) throw new IllegalArgumentException("missing module");
             if (persisted == null) persisted = new PersistedDsl();
             persisted.line(words, header, i + 1);
           }
@@ -420,7 +448,7 @@ public final class Dsl {
         throw new IllegalArgumentException("line " + (i + 1) + ": " + e.getMessage(), e);
       }
     }
-    require(name != null, "missing module");
+    if (name == null) throw new IllegalArgumentException("missing module");
     require(header == null, "unterminated block");
     return new Module(
         name,
@@ -489,8 +517,8 @@ public final class Dsl {
   }
 
   /** Takes {@code enum=} or {@code flags=}, before the remaining options become facts. */
-  static GroupRef group(Map<String, String> opts) {
-    String enumName = take(opts, "enum", null), flagsName = take(opts, "flags", null);
+  static @Nullable GroupRef group(Map<String, String> opts) {
+    String enumName = opts.remove("enum"), flagsName = opts.remove("flags");
     require(enumName == null || flagsName == null, "enum= and flags= are mutually exclusive");
     if (enumName != null) return new GroupRef(GroupKind.ENUM, enumName);
     return flagsName == null ? null : new GroupRef(GroupKind.FLAGS, flagsName);
@@ -534,7 +562,7 @@ public final class Dsl {
 
   static String takeRequired(Map<String, String> opts, String key) {
     String value = opts.remove(key);
-    require(value != null, "missing " + key);
+    if (value == null) throw new IllegalArgumentException("missing " + key);
     return value;
   }
 
