@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.28.0](https://github.com/elide-dev/myna/compare/v0.27.0...v0.28.0) (2026-12-16)
+
+
+### Features
+
+* support linked dynamic callbacks and retry container index updates ([#282](https://github.com/elide-dev/myna/issues/282)) ([c7e490f](https://github.com/elide-dev/myna/commit/c7e490fd09b6f49a8fe1639ef5cf00c59e4afe6a))
+
 ## [0.27.0](https://github.com/elide-dev/myna/compare/v0.26.0...v0.27.0) (2026-12-16)
 
 
