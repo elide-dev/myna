@@ -73,6 +73,34 @@ class BuildPolicyTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("refusing to overlay stale files", result.stderr)
 
+    def test_container_apt_retries_indexes_and_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for tool, body in {
+                "sleep": "exit 0",
+                "apt-get": """echo "$*" >> calls
+if [ "$3" = update ]; then
+  test "$(wc -l < calls)" -gt "$FAILURES"
+else
+  exit "$INSTALL_STATUS"
+fi""",
+            }.items():
+                path = root / tool
+                path.write_text("#!/bin/sh\n" + body + "\n")
+                path.chmod(0o755)
+            for failures, install, status, attempts in [(1, 0, 0, 2), (4, 0, 1, 4), (0, 100, 100, 1)]:
+                (root / "calls").write_text("")
+                env = dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"],
+                           FAILURES=str(failures), INSTALL_STATUS=str(install))
+                result = subprocess.run(["sh", ROOT / "scripts/container-apt.sh", "curl", "xz-utils"],
+                                        cwd=root, env=env)
+                self.assertEqual(result.returncode, status)
+                calls = (root / "calls").read_text().splitlines()
+                expected = ["-o APT::Update::Error-Mode=any update"] * attempts
+                if failures < attempts:
+                    expected.append("-o Acquire::Retries=3 install -y --no-install-recommends curl xz-utils")
+                self.assertEqual(calls, expected)
+
     def test_container_toolchain_checksums_match_locked_release(self):
         config = tomllib.loads((ROOT / "mise.toml").read_text())
         version = config["tools"]["github:elide-dev/toolchain"]["version"]

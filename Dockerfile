@@ -5,7 +5,8 @@
 FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS native-toolchain
 ARG TARGETARCH
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl cmake make xz-utils python3 zlib1g-dev libzstd-dev libxml2-dev \
+RUN --mount=type=bind,source=scripts/container-apt.sh,target=/tmp/container-apt.sh \
+    sh /tmp/container-apt.sh ca-certificates curl cmake make xz-utils python3 zlib1g-dev libzstd-dev libxml2-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN case "$TARGETARCH" in \
       amd64) digest=3dd2e9193d28a5dd826adf10ee2c13d502599d781cdb465d0dfef5a425f3f30a; triple=x86_64-unknown-linux-gnu ;; \
@@ -32,9 +33,7 @@ FROM native-toolchain AS java-build
 ARG TARGETARCH
 ARG ELIDE_VERSION=1.6.4
 WORKDIR /tmp
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils \
-    && rm -rf /var/lib/apt/lists/* \
-    && mkdir -p /opt/elide \
+RUN mkdir -p /opt/elide \
     && curl -fsSLO "https://github.com/elide-dev/elide/releases/download/v${ELIDE_VERSION}/elide.linux-${TARGETARCH}.txz" \
     && curl -fsSLO "https://github.com/elide-dev/elide/releases/download/v${ELIDE_VERSION}/elide.linux-${TARGETARCH}.txz.sha256" \
     && sha256sum -c "elide.linux-${TARGETARCH}.txz.sha256" \
@@ -65,7 +64,8 @@ CMD ["--help"]
 
 FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS generator
 COPY LICENSE LICENSE-APACHE LICENSE-MIT /usr/share/licenses/myna/
-RUN apt-get update && apt-get install -y --no-install-recommends zlib1g \
+RUN --mount=type=bind,source=scripts/container-apt.sh,target=/tmp/container-apt.sh \
+    sh /tmp/container-apt.sh zlib1g \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=java-build /build/myna /usr/local/bin/myna
 COPY --from=java-build /build/myna.jar /opt/myna/myna.jar
