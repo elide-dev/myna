@@ -46,18 +46,18 @@ class BuildPolicyTest(unittest.TestCase):
         self.assertIn("bash scripts/update-release-pr.sh", job)
 
         # Stop at the fetch so this test cannot touch a real remote.
-        def prepare(prs):
+        def prepare(prs, checkout="a" * 40):
             return subprocess.run(["bash", "-c", """
             gh() { [[ $1 == pr && $2 == list ]] || return 98; echo "$PRS"; }
             git() {
               case "$1" in
-                rev-parse) echo "$CHECKOUT" ;;
+                merge-base) [[ $2 == --is-ancestor && $4 == HEAD && ( $3 == "$CHECKOUT" || $3 == "$OLDER" ) ]] ;;
                 fetch) return 99 ;;
                 *) return 97 ;;
               esac
             }
             source scripts/update-release-pr.sh
-            """], cwd=ROOT, env=dict(os.environ, PRS=json.dumps(prs), CHECKOUT="a" * 40),
+            """], cwd=ROOT, env=dict(os.environ, PRS=json.dumps(prs), CHECKOUT=checkout, OLDER="d" * 40),
                 capture_output=True, text=True)
 
         pr = dict(state="OPEN", author={"login": "app/roboelide"}, baseRefName="main",
@@ -65,6 +65,7 @@ class BuildPolicyTest(unittest.TestCase):
                   headRefOid="c" * 40, isCrossRepository=False)
         self.assertEqual(prepare([]).returncode, 0)
         self.assertEqual(prepare([pr]).returncode, 99)
+        self.assertEqual(prepare([dict(pr, baseRefOid="d" * 40)]).returncode, 99)
         for invalid in ([pr, pr], [dict(pr, isCrossRepository=True)],
                         [dict(pr, author={"login": "someone-else"})]):
             self.assertNotIn(prepare(invalid).returncode, (0, 99))
