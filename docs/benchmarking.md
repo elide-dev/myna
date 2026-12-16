@@ -401,6 +401,18 @@ and return through the same C loop. The direct x86-64 SVM high-level upcall stub
 counter increment; the generic stub issued an indirect call. These measurements exclude registration
 and guest context entry.
 
+#### Dynamic calls with linked callback slots
+
+After `mise run build`, run `mise exec -- python3 benchmarks/upcalls/dyncall/run.py`.
+The [callback fixture](../tests/dyncall/README.md#native-callbacks) compares
+a typed receiver and a generic MDC1 dispatcher in the same two-slot image.
+Each batch makes one normal-transition dynamic call to the same C loop.
+These timings exclude guest execution, registration and foreign thread entry.
+The runner saves per-process samples and hashes in
+`build/dyncall-sites/dispatch.json` and optimized instructions in
+`build/dyncall-sites/dispatch.disassembly`. Copy the results before the next
+fixture build, which replaces this directory.
+
 #### Direct upcalls for a runtime-selected receiver
 
 The `createDirect` factory binds a callback and its sentinel to one receiver. A matched

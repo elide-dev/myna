@@ -1,7 +1,10 @@
 // Copyright the Myna contributors.
 // SPDX-License-Identifier: Apache-2.0 OR MIT
+#include <errno.h>
+#include <pthread.h>
 #include <stdarg.h>
 #include <stdint.h>
+#include <stdlib.h>
 
 int64_t dc_inc(int64_t n) { return n + 1; }
 int64_t dc_dec(int64_t n) { return n - 1; }
@@ -74,6 +77,53 @@ int64_t dc_reenter(int64_t (*callback)(void *, int64_t), void *thread, int64_t c
 double dc_fixed_double(double x) { return x + 1; }
 double dc_empty_tail(double x, ...) { return x + 2; }
 
+typedef int64_t (*handler)(void *, int64_t);
+struct job {
+  handler callback;
+  int64_t result;
+};
+
+static void *worker(void *arg) {
+  struct job *job = arg;
+  errno = EDOM;
+  job->result = job->callback(NULL, 41);
+  if (errno != EDOM)
+    job->result = -2;
+  return NULL;
+}
+
+// Negative count selects a foreign thread. Join before returning ownership.
+int64_t dc_dispatch(handler callback, int64_t count) {
+  if (count < 0) {
+    struct job job = {callback, 0};
+    pthread_t thread;
+    if (pthread_create(&thread, NULL, worker, &job) != 0)
+      return -1;
+    if (pthread_join(thread, NULL) != 0)
+      abort();
+    return job.result;
+  }
+  int64_t sum = 0;
+  for (int64_t i = 0; i < count; i++)
+    sum += callback(NULL, i);
+  return sum;
+}
+
+struct triple {
+  int64_t a, b, c;
+};
+
+int64_t dc_conformance(int (*compare)(const void *, const void *), struct triple (*produce)(void)) {
+  int64_t values[] = {5, -1, 9, 5, -3};
+  qsort(values, 5, sizeof(values[0]), compare);
+  if (values[0] != -3 || values[1] != -1 || values[2] != 5 || values[3] != 5 || values[4] != 9)
+    return -1;
+  struct triple result = produce();
+  if (result.a != 9 || result.b != 11 || result.c != 22)
+    return -2;
+  return result.a + result.b + result.c;
+}
+
 // The executable and shared library use identical C callees. Resolve only at runtime.
 uintptr_t dc_address(int index) {
   switch (index) {
@@ -107,6 +157,10 @@ uintptr_t dc_address(int index) {
     return (uintptr_t)&dc_fixed_double;
   case 14:
     return (uintptr_t)&dc_empty_tail;
+  case 15:
+    return (uintptr_t)&dc_dispatch;
+  case 16:
+    return (uintptr_t)&dc_conformance;
   default:
     return 0;
   }

@@ -421,6 +421,11 @@ Callbacks may additionally declare `ffm_java=qualified.Class.method ffm_sentinel
 
 Callbacks without a static FFM target still provide scoped factories accepting a Java callback and, for non-void returns, an explicit failure sentinel. Stub lifetime and thread access follow the supplied arena. Imports that call back must opt out of native leaves. See the [adapter guide](jvm-roadmap.md) for callback ownership and library lifetimes.
 
+For runtime-selected receivers in a dynamic module, see
+[linked callbacks and context quotas](../tests/dyncall/README.md#native-callbacks).
+The host owns native deregistration and must drain callers before releasing
+a callback address.
+
 The CLI's optional `--jni` flag projects imports into static SVM JNI methods. It does not change the canonical C signature or introduce JNI handles into seam types. Declared `borrow` relationships additionally generate a direct `ByteBuffer` overload per function, taking one buffer for each borrow (`null` for a nullable buffer that is absent); raw pointers remain explicit unsafe `long` addresses. The adapter emits its own concrete JNI signatures and library lifecycle metadata.
 
 ### Variadic imports for Rust callers

@@ -115,12 +115,19 @@ public final class Sites {
     var cases = Files.readAllLines(Path.of(args[0]));
     byte[] inc = null, single = null;
     long singleAddress = 0;
+    Runnable reentry = null;
     for (int i = 0; i < cases.size(); i++) {
       String[] parts = cases.get(i).split(" ", -1);
       String name = parts[0];
+      boolean measure = image && args.length == 4;
+      if (measure && !name.equals("dispatch")) continue;
       long target = image ? address(i) : lookup.find("dc_" + name).orElseThrow().address();
       byte[] descriptor = HexFormat.of().parseHex(parts[1]);
       var plan = DynCall.Plan.decode(descriptor);
+      if (measure) {
+        Dispatch.measure(plan, target, args[1], Integer.parseInt(args[2]), Long.parseLong(args[3]));
+        return;
+      }
       if (name.equals("single")) {
         single = descriptor;
         singleAddress = target;
@@ -135,9 +142,21 @@ public final class Sites {
         long[] frame =
             Arrays.stream(parts, 3 + count, parts.length).mapToLong(Long::parseLong).toArray();
         new Reentry(plan, target).run(raw, expected, frame);
+        long nestedResult = expected;
+        reentry = () -> Reentry.bound(plan, target, raw, nestedResult, frame);
+        if (!image) reentry.run();
+        continue;
+      }
+      if (name.equals("conformance")) {
+        Conformance.run(plan, target);
+        continue;
+      }
+      if (name.equals("dispatch")) {
+        Reentry.dispatch(plan, target);
         continue;
       }
       if (name.equals("echo")) expected = raw[0] = target;
+      Reentry.raw(name, descriptor, plan, raw, expected);
       if (i == 0) {
         invalid(descriptor, target);
         if (descriptor[4] == 2) largeApplePlan(image);
@@ -197,6 +216,7 @@ public final class Sites {
               .build()) {
         context.enter();
         try {
+          reentry.run();
           compiled(DynCall.Plan.decode(inc), address(0), address(1));
           compiled(DynCall.Plan.boundedLeaf(inc), address(0), address(1));
           compiledFloat(DynCall.Plan.decode(single), singleAddress);

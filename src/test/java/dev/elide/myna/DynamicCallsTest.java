@@ -43,6 +43,10 @@ class DynamicCallsTest {
           8 * masks, java.lines().filter(line -> line.contains("@InvokeCFunctionPointer")).count());
       assertEquals(2 * masks, java.lines().filter(line -> line.contains("NO_TRANSITION")).count());
       assertFalse(java.contains("truffle"));
+      String properties =
+          files.get("META-INF/native-image/fixture.DynCall/native-image.properties");
+      assertTrue(properties.contains("fixture.DynCall$Plan$Adapter"));
+      assertFalse(properties.contains("ForeignUpcallSlots"));
       assertFalse(java.contains("static final long ADDRESS"));
     }
     var subset = DynamicCalls.read(SOURCE.replace("0 8 32", "8"), Optional.empty()).orElseThrow();
@@ -64,6 +68,8 @@ class DynamicCallsTest {
             SOURCE.replace("dc ", "0dc "),
             SOURCE.replace("fixture", "int"),
             SOURCE.replace("DynCall", "Plan"),
+            SOURCE.replace("DynCall", "CallbackContext"),
+            SOURCE.replace("DynCall", "RawCallback"),
             SOURCE.replace("DynCall", "yield!"),
             SOURCE.replace("abi=1", "abi=2"),
             SOURCE.replace("abi=1", "abi=1 abi=1"),

@@ -27,7 +27,7 @@ public final class DynamicCalls {
         || !simple(name)
         || !simple(api)
         || api.matches(
-            "Math|java|com|record|yield|var|sealed|permits|Plan|Site[0-9]+|SuppressWarnings|Object|Long|Integer|Double|Float|String|System|Node|Arrays|DynCallNode|CFunctionPointer|CFunction|InvokeCFunctionPointer|WordFactory|ImageInfo|MethodHandle|Linker|MemorySegment|MemoryLayout|ValueLayout|FunctionDescriptor|IllegalArgumentException|IllegalStateException|UnsupportedOperationException|Throwable|RuntimeException|Error|AssertionError"))
+            "Math|java|com|record|yield|var|sealed|permits|Plan|Adapter|RawCallback|CallbackContext|Callback|CallbackLimitException|Arena|AutoCloseable|OutOfMemoryError|Site[0-9]+|SuppressWarnings|Object|Long|Integer|Double|Float|String|System|Node|Arrays|DynCallNode|CFunctionPointer|CFunction|InvokeCFunctionPointer|WordFactory|ImageInfo|MethodHandle|Linker|MemorySegment|MemoryLayout|ValueLayout|FunctionDescriptor|IllegalArgumentException|IllegalStateException|UnsupportedOperationException|Throwable|RuntimeException|Error|AssertionError"))
       throw new IllegalArgumentException("invalid dyncall name, java_package or java_class");
     if (!Set.of("true", "false").contains(options.getOrDefault("truffle_cells", "false"))
         || !options.getOrDefault("abi", "1").equals("1")
@@ -109,6 +109,8 @@ public final class DynamicCalls {
         .append("\";\n");
     source.append("  private static final int ABI = ").append(abi).append(";\n");
     String options = String.join(", ", sizes.stream().map(String::valueOf).toList());
+    String boundary = truffle ? "@com.oracle.truffle.api.CompilerDirectives.TruffleBoundary" : "";
+    source.append(CALLBACKS.replace("@BOUNDARY@", boundary));
     source.append(
         PLAN.replace("@SIZES@", options)
             .replace(
@@ -116,28 +118,15 @@ public final class DynamicCalls {
                 truffle
                     ? "@com.oracle.truffle.api.CompilerDirectives.CompilationFinal(dimensions=1)"
                     : "")
-            .replace(
-                "@BOUNDARY@",
-                truffle ? "@com.oracle.truffle.api.CompilerDirectives.TruffleBoundary" : "")
+            .replace("@BOUNDARY@", boundary)
             .replace("@UNROLL@", truffle ? "@com.oracle.truffle.api.nodes.ExplodeLoop" : ""));
-    if (truffle) {
-      source.append(NODE);
-      out.put(
-          "META-INF/native-image/" + pkg + "." + api + "/native-image.properties",
-          "Args = --initialize-at-build-time="
-              + pkg
-              + "."
-              + api
-              + ","
-              + pkg
-              + "."
-              + api
-              + "$Plan,"
-              + pkg
-              + "."
-              + api
-              + "$DynCallNode\n");
-    }
+    if (truffle) source.append(NODE);
+    String qualified = pkg + "." + api;
+    String init = qualified + "$Plan$Adapter";
+    if (truffle) init += "," + qualified + "," + qualified + "$Plan," + qualified + "$DynCallNode";
+    out.put(
+        "META-INF/native-image/" + qualified + "/native-image.properties",
+        "Args = --initialize-at-build-time=" + init + "\n");
     var dispatch = dispatcher("invoke");
     var words = dispatcher("invokeWords");
     for (int mask = 0; mask < (abi == 3 ? 16 : 1); mask++)
@@ -223,6 +212,90 @@ public final class DynamicCalls {
 
       """;
 
+  private static final String CALLBACKS =
+      """
+        /** The argument words and return value use the same encoding as Plan.call. */
+        public interface RawCallback {
+          long invoke(long[] arguments) throws Throwable;
+        }
+
+        /** Distinguishes guest callback capacity failures from unrelated allocation errors. */
+        public static final class CallbackLimitException extends IllegalStateException {
+          private static final long serialVersionUID = 1L;
+          private CallbackLimitException(String message, Throwable cause) { super(message, cause); }
+        }
+
+        /** One owner per guest context. Deregister and drain native users before closing. */
+        public static final class CallbackContext implements AutoCloseable {
+          private final int limit;
+          private final java.util.Set<Callback> live = new java.util.HashSet<>();
+          private boolean closed;
+
+          public CallbackContext(int limit) {
+            if (limit <= 0) throw new IllegalArgumentException("positive callback limit required");
+            this.limit = limit;
+          }
+
+          /** Factory must create one typed upcall in the supplied shared arena (e.g. createDirect). */
+          @BOUNDARY@
+          public synchronized Callback register(java.util.function.Function<Arena, MemorySegment> factory) {
+            if (closed) throw new IllegalStateException("callback context closed");
+            if (live.size() >= limit) throw new CallbackLimitException("context callback limit reached", null);
+            var callback = new Callback(this);
+            live.add(callback);
+            try {
+              var stub = factory.apply(callback.arena);
+              if (closed) throw new IllegalStateException("callback context closed during registration");
+              if (!callback.arena.scope().isAlive() || !stub.isNative() || stub.address() == 0 || !stub.scope().equals(callback.arena.scope()))
+                throw new IllegalArgumentException("expected callback in supplied arena");
+              callback.stub = stub;
+              return callback;
+            } catch (RuntimeException | Error failure) {
+              callback.close();
+              // The pinned Graal pool reports exhaustion as OOME. Preserve unrelated VM failures.
+              if (ImageInfo.inImageRuntimeCode() && failure instanceof OutOfMemoryError && failure.getMessage() != null
+                  && failure.getMessage().startsWith("All ")
+                  && failure.getMessage().contains(" linked FFM upcall slots are in use."))
+                throw new CallbackLimitException("linked callback pool exhausted", failure);
+              throw failure;
+            }
+          }
+
+          @BOUNDARY@
+          @Override public synchronized void close() {
+            closed = true;
+            for (var callback : java.util.List.copyOf(live)) callback.close();
+          }
+        }
+
+        /** A distinct address valid only until this registration or its owner is closed. */
+        public static final class Callback implements AutoCloseable {
+          private final CallbackContext owner;
+          private final Arena arena = Arena.ofShared();
+          private MemorySegment stub;
+          private Callback(CallbackContext owner) { this.owner = owner; }
+
+          @BOUNDARY@
+          public long address() {
+            synchronized (owner) {
+              if (!owner.live.contains(this)) throw new IllegalStateException("callback closed");
+              return stub.address();
+            }
+          }
+
+          /** Call only after native deregistration and completion of all in-flight calls. */
+          @BOUNDARY@
+          @Override public void close() {
+            synchronized (owner) {
+              if (owner.live.contains(this)) {
+                if (arena.scope().isAlive()) arena.close();
+                owner.live.remove(this);
+              }
+            }
+          }
+        }
+      """;
+
   private static final String NODE =
       """
         public static final class DynCallNode extends com.oracle.truffle.api.nodes.Node {
@@ -244,6 +317,7 @@ public final class DynamicCalls {
           private final int result, words, site;
           private final int gpUsed, fpUsed, stackUsed;
           private final MethodHandle jvm;
+          private final boolean callbackEligible;
 
           /** Use a normal native transition, including for calls which can block or call Java. */
           @BOUNDARY@
@@ -310,6 +384,7 @@ public final class DynamicCalls {
             gpUsed=ABI==3?Math.min(count,4):gp;
             fpUsed=fp;
             stackUsed=(stack+7)>>>3;
+            callbackEligible=!leaf && fixed==255;
             jvm=ImageInfo.inImageCode()?null:handle(fixed);
           }
 
@@ -387,31 +462,84 @@ public final class DynamicCalls {
             return fixed==255 ? linker.downcallHandle(descriptor)
                 : linker.downcallHandle(descriptor,Linker.Option.firstVariadicArg(fixed));
           }
+          /** Cold path for a registered scalar signature. Prefer a typed createDirect for hot sites. */
+          @BOUNDARY@
+          @SuppressWarnings("restricted")
+          public Callback callback(CallbackContext owner, RawCallback target, long sentinel) {
+            if (!callbackEligible) throw new IllegalArgumentException("callback requires a fixed non-leaf plan");
+            java.util.Objects.requireNonNull(target);
+            var args = new MemoryLayout[moves.length];
+            for (int i=0; i<args.length; i++) {
+              int t = moves[i]&255;
+              if (t==2 || t==4) throw new UnsupportedOperationException("unsigned narrow callback argument");
+              args[i] = layout(t);
+            }
+            // Match the zero-extending adapter in generated typed FFM callbacks.
+            var signature = result==0 ? FunctionDescriptor.ofVoid(args)
+                : FunctionDescriptor.of(layout(result==2 || result==4 ? 5 : result), args);
+            var handle = Adapter.INVOKE.bindTo(new Adapter(this, target, sentinel))
+                .asCollector(Object[].class, args.length).asType(signature.toMethodType());
+            return owner.register(arena -> Linker.nativeLinker().upcallStub(handle, signature, arena));
+          }
+
+          private record Adapter(Plan plan, RawCallback target, long sentinel) {
+            static final MethodHandle INVOKE;
+            static {
+              try {
+                INVOKE = java.lang.invoke.MethodHandles.lookup().findVirtual(Adapter.class, "dispatch",
+                    java.lang.invoke.MethodType.methodType(Object.class, Object[].class));
+              } catch (java.lang.ReflectiveOperationException failure) {
+                throw new java.lang.ExceptionInInitializerError(failure);
+              }
+            }
+
+            private Object dispatch(Object[] args) {
+              long value;
+              try {
+                long[] raw = new long[args.length];
+                for (int i=0; i<args.length; i++) raw[i] = bits(plan.moves[i]&255, args[i]);
+                value = target.invoke(raw);
+              } catch (Throwable failure) {
+                value = sentinel;
+              }
+              int t = plan.result;
+              return carrier(t==2 || t==4 ? 5 : t, extend(t, value));
+            }
+          }
+
+          private static long bits(int type, Object value) {
+            return switch(type) {
+              case 0 -> 0;
+              case 9 -> ((MemorySegment)value).address();
+              case 10 -> Integer.toUnsignedLong(Float.floatToRawIntBits((Float)value));
+              case 11 -> Double.doubleToRawLongBits((Double)value);
+              default -> extend(type,((java.lang.Number)value).longValue());
+            };
+          }
+
+          private static Object carrier(int type, long bits) {
+            return switch(type) {
+              case 0 -> null;
+              case 1,2 -> (byte)bits;
+              case 3,4 -> (short)bits;
+              case 5,6 -> (int)bits;
+              case 9 -> MemorySegment.ofAddress(bits);
+              case 10 -> Float.intBitsToFloat((int)bits);
+              case 11 -> Double.longBitsToDouble(bits);
+              default -> bits;
+            };
+          }
+
           @BOUNDARY@
           private long jvmCall(long address,long[] raw) {
             Object[] args=new Object[raw.length+1];
             args[0]=MemorySegment.ofAddress(address);
             for(int i=0;i<raw.length;i++) {
               long bits=extend(moves[i]&255,raw[i]);
-              args[i+1]=switch(jvmCarrier(moves[i])) {
-                case 1,2 -> (byte)bits;
-                case 3,4 -> (short)bits;
-                case 5,6 -> (int)bits;
-                case 9 -> MemorySegment.ofAddress(bits);
-                case 10 -> Float.intBitsToFloat((int)bits);
-                case 11 -> Double.longBitsToDouble(bits);
-                default -> bits;
-              };
+              args[i+1]=carrier(jvmCarrier(moves[i]),bits);
             }
             try {
-              Object value=jvm.invokeWithArguments(args);
-              return switch(result) {
-                case 0 -> 0;
-                case 9 -> ((MemorySegment)value).address();
-                case 10 -> Integer.toUnsignedLong(Float.floatToRawIntBits((Float)value));
-                case 11 -> Double.doubleToRawLongBits((Double)value);
-                default -> extend(result,((java.lang.Number)value).longValue());
-              };
+              return bits(result,jvm.invokeWithArguments(args));
             } catch(RuntimeException|Error ex) {throw ex;}
               catch(Throwable ex) {throw new IllegalStateException(ex);}
           }

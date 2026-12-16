@@ -88,3 +88,66 @@ pinned SDK and run `python tests/dyncall/windows.py`. The test reads the
 same [named-double descriptors](../../crates/myna-dyncall/tests/named-double.tsv)
 as Rust and the Unix integration fixture. It invokes both prototypes on the
 JVM and requires explicit rejection of the variadic FP plan in Native Image.
+
+## Native callbacks
+
+Use a fixed typed export for a fixed target. If C returns a user pointer
+to the callback, a shared typed entry can use that pointer to select its
+receiver. For APIs that need a distinct address per receiver, create one
+`CallbackContext` per guest context and supply a positive quota.
+
+The following example uses the [typed callback seam](sites/callbacks.seam)
+alongside [the dynamic module](sites/sites.seam). The generated
+`HandlersForeignFeature` registers signatures and reachable direct adapters.
+Compile both sets of bindings and enable the feature with
+`--features=fixture.HandlersForeignFeature`. To use only linked entries, pass
+`-H:+UnlockExperimentalVMOptions -H:ForeignUpcallSlots=N -H:-UnlockExperimentalVMOptions`
+with a positive integer in place of N. Size this process-wide Graal pool for
+all simultaneous FFM upcalls. Omitting the option or setting it to zero
+allows ordinary FFM runtime allocation. The fixture uses two to exercise
+exhaustion. Myna sets no deployment default.
+
+```java
+try (var owner = new DynCall.CallbackContext(1)) {
+  var handler = owner.register(arena ->
+      HandlersFFM.NestedUpcalls.createDirect((data, value) -> value + bias, -1L, arena));
+  long[] args = {handler.address(), count};
+  return loop.call(address, args, new long[loop.scratchWords()]);
+}
+```
+
+Here the native loop finishes all callbacks before returning. Always call
+it through a normal transition. A factory creates exactly one stub in the
+supplied shared arena. For asynchronous APIs, keep the registration alive,
+deregister the address and wait for all in-flight native calls before closing
+the registration or its context. Context close releases every live registration.
+After release a slot may immediately belong to another receiver. No check on
+a bare C pointer can distinguish its former owner. A foreign thread entering
+Java still needs any guest-specific context entry required by the language.
+
+For a cold signature, decode the **callback's** fixed MDC1 descriptor and
+call `plan.callback(owner, words -> words[1] + bias, -1L)` for the same
+`int64_t(void *, int64_t)` example. The generic adapter creates a fresh
+argument array for each invocation and uses the same raw bits as `Plan.call`.
+Borrowed pointers stay valid only for the native owner's lifetime. The
+sentinel is a raw result word returned on guest failure. Void ignores it.
+Leaf and variadic plans and unsigned 8- or 16-bit arguments are unsupported.
+FFM method handle arity limits apply. In a closed-world image a missing
+ABI registration can raise `MissingForeignRegistrationError`. Register
+supported shapes ahead of time. The fixture deliberately leaves one out.
+
+The [conformance fixture](sites/Conformance.java) keeps a `qsort` comparator
+and a three-word struct producer live at the same time. The producer uses
+a separately registered FFM descriptor. MDC1 remains scalar and pointer only.
+
+Translate `DynCall.CallbackLimitException` to a guest resource error for
+either a context quota or linked pool exhaustion. Neither path falls back
+to a runtime trampoline. Unrelated allocation errors propagate. Release
+registrations explicitly when native code has finished using them.
+
+Run `mise exec -- python3 benchmarks/upcalls/dyncall/run.py` after building
+the CLI to rebuild and measure both paths in the two-slot image. Five fresh
+processes per path each run three warmups and twelve checked batches of
+16,384 callbacks on the calling thread. The timer includes one dynamic
+downcall per batch and excludes registration and teardown. Raw timings,
+hashes and host details go to `build/dyncall-sites/dispatch.json`.
