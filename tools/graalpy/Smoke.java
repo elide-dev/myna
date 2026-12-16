@@ -81,6 +81,12 @@ public final class Smoke {
           assert _testcapi.getargs_i(123) == 123
           _testcapi.test_list_api()
           _testcapi.test_dict_iteration()
+          import fcntl, os
+          with open(os.devnull, 'rb') as stream:
+              fd = stream.fileno()
+              for arg in (fcntl.FD_CLOEXEC, (1 << 40) | fcntl.FD_CLOEXEC, (1 << 80) | fcntl.FD_CLOEXEC):
+                  assert fcntl.fcntl(fd, fcntl.F_SETFD, arg) == 0
+                  assert fcntl.fcntl(fd, fcntl.F_GETFD) & fcntl.FD_CLOEXEC
           print("GraalPy C API smoke passed")
           """);
       if (!measure && !isolated && args.length > 0)

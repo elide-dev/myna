@@ -1,54 +1,54 @@
 {
-  "version": "25.7.0-elide.5",
+  "version": "25.7.0-elide.7",
   "repository": "https://maven.elide.dev/gvm-elide/{version}",
   "artifacts": {
     "truffle-api": {
-      "path": "org/graalvm/truffle/truffle-api/25.7.0-elide.5/truffle-api-25.7.0-elide.5.jar",
-      "sha256": "d574f8f170a3525d6f6f3b3fa658bb7e56f7990950777b0fe2ddda64685c4668"
+      "path": "org/graalvm/truffle/truffle-api/25.7.0-elide.7/truffle-api-25.7.0-elide.7.jar",
+      "sha256": "984984eed14abae4400cb22a2d19935f4c3ae6695e9b1ff10a1547273c02cd45"
     },
     "truffle-runtime": {
-      "path": "org/graalvm/truffle/truffle-runtime/25.7.0-elide.5/truffle-runtime-25.7.0-elide.5.jar",
-      "sha256": "8283a0c705d32c96e2f237f7d0b4797535eaad0b1cdf5a017904f2fb89a354fa"
+      "path": "org/graalvm/truffle/truffle-runtime/25.7.0-elide.7/truffle-runtime-25.7.0-elide.7.jar",
+      "sha256": "f7d9ddaf5de0f8006980fde10223786417c1af83e2598f7ed9a60f11b8b28f50"
     },
     "truffle-compiler": {
-      "path": "org/graalvm/truffle/truffle-compiler/25.7.0-elide.5/truffle-compiler-25.7.0-elide.5.jar",
-      "sha256": "0073ee935fb10c1a5b33f2e6f34a73f97b2e2213067ff4eb50d6ac03baafb929"
+      "path": "org/graalvm/truffle/truffle-compiler/25.7.0-elide.7/truffle-compiler-25.7.0-elide.7.jar",
+      "sha256": "b732e922eec062e8af37f2485b5d3cd1b669aa3a755e5bbaff3e5c6831aa956c"
     },
     "polyglot": {
-      "path": "org/graalvm/polyglot/polyglot/25.7.0-elide.5/polyglot-25.7.0-elide.5.jar",
-      "sha256": "a347bb9d49d378104c674f671a45a5f18109a7ffc3729ef51ef2091afb2afb50"
+      "path": "org/graalvm/polyglot/polyglot/25.7.0-elide.7/polyglot-25.7.0-elide.7.jar",
+      "sha256": "bf264d083d8a76f13b9fb8ce99df1001775de7fbf36b680da6ef6dd1d254f735"
     },
     "collections": {
-      "path": "org/graalvm/sdk/collections/25.7.0-elide.5/collections-25.7.0-elide.5.jar",
-      "sha256": "60129429a0e34d1f84d742f7f7b834f399eac34bc2c34ac386a7343530aa3310"
+      "path": "org/graalvm/sdk/collections/25.7.0-elide.7/collections-25.7.0-elide.7.jar",
+      "sha256": "034b6a2a1f5029f346afdaf831cb4f82ebb9eca277fc0e6fcdde32fc0e7170f1"
     },
     "nativeimage": {
-      "path": "org/graalvm/sdk/nativeimage/25.7.0-elide.5/nativeimage-25.7.0-elide.5.jar",
-      "sha256": "886d719bc4e8aa4bb76c0e6cd3db3efe6d53c5c0b8f51151cc29ba4f6d3924ac"
+      "path": "org/graalvm/sdk/nativeimage/25.7.0-elide.7/nativeimage-25.7.0-elide.7.jar",
+      "sha256": "1fef835131cb2a4f9040c35c9a3e99044ed748910eefdbecf63cb6426460a5a5"
     },
     "word": {
-      "path": "org/graalvm/sdk/word/25.7.0-elide.5/word-25.7.0-elide.5.jar",
-      "sha256": "7e063eb64d00085f7fc702d32305268cd8dfb1fbce77983e232284cad846be89"
+      "path": "org/graalvm/sdk/word/25.7.0-elide.7/word-25.7.0-elide.7.jar",
+      "sha256": "d8d5b5fd5a9d27c67fa3a335fdc50657718e6c0fd312c306dfa85b553494009e"
     },
     "jniutils": {
-      "path": "org/graalvm/sdk/jniutils/25.7.0-elide.5/jniutils-25.7.0-elide.5.jar",
-      "sha256": "173f939bc2fbfd401772054a58b56112bda889424291c331f8d710825eedf330"
+      "path": "org/graalvm/sdk/jniutils/25.7.0-elide.7/jniutils-25.7.0-elide.7.jar",
+      "sha256": "1dfed527902e4c9e00fef7cde9bfa508d8a1e758026f6d684a543df4376315fc"
     },
     "nativebridge": {
-      "path": "org/graalvm/sdk/nativebridge/25.7.0-elide.5/nativebridge-25.7.0-elide.5.jar",
-      "sha256": "4bb72dc22b3df0ae24add7170049d167242e660615c2f9ab49b6cdb4829a5464"
+      "path": "org/graalvm/sdk/nativebridge/25.7.0-elide.7/nativebridge-25.7.0-elide.7.jar",
+      "sha256": "0151ddf710d8def3a1ecc248b7822ab8e23ee56ea2fef5b39e2de4e4f6c1079b"
     },
     "truffle-nfi": {
-      "path": "org/graalvm/truffle/truffle-nfi/25.7.0-elide.5/truffle-nfi-25.7.0-elide.5.jar",
-      "sha256": "47ee83abea3f6808780ea4ea8282f7ab49d706ace4bdae6e5cf66c35000f71aa"
+      "path": "org/graalvm/truffle/truffle-nfi/25.7.0-elide.7/truffle-nfi-25.7.0-elide.7.jar",
+      "sha256": "ad811263fecf3bcab26184b9adfc24f00f34102cb82c55fae9f8398c9f9966bc"
     },
     "truffle-nfi-libffi": {
-      "path": "org/graalvm/truffle/truffle-nfi-libffi/25.7.0-elide.5/truffle-nfi-libffi-25.7.0-elide.5.jar",
-      "sha256": "00a5bb8685e2ab80578122bc42631f4c191ab8a5cfaeb173dd7a078a66d6ed2a"
+      "path": "org/graalvm/truffle/truffle-nfi-libffi/25.7.0-elide.7/truffle-nfi-libffi-25.7.0-elide.7.jar",
+      "sha256": "c02cb6580b86f0caae64797fb4e803f1baf22a02ee95b32de42fca6691bdb82f"
     },
     "truffle-dsl-processor": {
-      "path": "org/graalvm/truffle/truffle-dsl-processor/25.7.0-elide.5/truffle-dsl-processor-25.7.0-elide.5.jar",
-      "sha256": "46b971e127d6a1842fdc4ef83481da235e46e0dae7eef42f274cb15e3e3441db"
+      "path": "org/graalvm/truffle/truffle-dsl-processor/25.7.0-elide.7/truffle-dsl-processor-25.7.0-elide.7.jar",
+      "sha256": "040c594e5d7ceb9e0ae97333a90d0b05defb37ead11ca4455db606d772bf7e08"
     }
   }
 }
