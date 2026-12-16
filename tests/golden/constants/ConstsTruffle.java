@@ -14,7 +14,7 @@ import org.graalvm.word.WordFactory;
 
 public final class ConstsTruffle {
     private ConstsTruffle() {}
-    public static final String ABI_FINGERPRINT = "c50d7c4e2ae654bf8c7a52cf1b8b2bb070f74fba2c5ba3badffa85a25879e842";
+    public static final String ABI_FINGERPRINT = "2553ca937805c214ba1aca2609b80637407cc5fd993406b907cf98369a74a594";
     /** Logical names of every generated cell, in symbol order. */
     public static final String[] CELLS = {"blockingStatus", "setLevel", "status"};
     /** A fresh executable per call: a cell holds call-site profiles and is adopted once. */
