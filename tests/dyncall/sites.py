@@ -53,6 +53,8 @@ def cases():
     yield "reenter", "l", "pp" + "l"*6 + "bBhi", outer, 321, 8, gp(8) + stack(*offsets)
     yield "fixed_double", "d", "d", [bits(1.25)], bits(2.25), 0, [f0]
     yield "empty_tail", "d", "d:", [bits(1.25)], bits(3.25), 0, [f0]
+    yield "dispatch", "l", "pl", [0, 0], 0, 0, gp(2)
+    yield "conformance", "l", "pp", [0, 0], 42, 0, gp(2)
 
 
 def descriptors():
@@ -92,6 +94,8 @@ def main():
     WORK.mkdir(parents=True)
     generated = WORK / "generated"
     run(BINARY, "generate", HERE / "sites.seam", "--out", generated, "--target", TARGET)
+    callbacks = WORK / "callbacks"
+    run(BINARY, "generate", HERE / "callbacks.seam", "--out", callbacks, "--target", TARGET)
     other_target = "aarch64-apple-darwin" if ABI == 0 else "x86_64-unknown-linux-gnu"
     other = WORK / "other.seam"
     other.write_text((HERE / "sites.seam").read_text().replace("DynCall", "Other").replace("truffle_cells=true", ""))
@@ -100,20 +104,24 @@ def main():
     obj = WORK / "targets.o"
     library = WORK / ("libtargets.dylib" if sys.platform == "darwin" else "libtargets.so")
     run("cc", "-std=c11", "-Wall", "-Werror", "-O2", "-fPIC", "-c", HERE / "targets.c", "-o", obj)
-    run("cc", "-dynamiclib" if sys.platform == "darwin" else "-shared", obj, "-o", library)
+    run("cc", "-dynamiclib" if sys.platform == "darwin" else "-shared", obj, "-pthread", "-o", library)
     jars = truffle_jars()
     modules = [jars[name] for name in ("truffle-api", "truffle-runtime", "truffle-compiler", "polyglot",
                                        "collections", "nativeimage", "word", "jniutils", "nativebridge")]
     classes = WORK / "classes"
     compile_native(classes, generated, generated / "DynCall.java", WORK / "other/Other.java",
-                   HERE / "Sites.java", HERE / "Reentry.java", classpath=modules)
+                   callbacks / "HandlersFFM.java", callbacks / "HandlersForeignFeature.java",
+                   ROOT / "benchmarks/upcalls/dyncall/Dispatch.java",
+                   HERE / "Sites.java", HERE / "Reentry.java", HERE / "Conformance.java", classpath=modules)
     cp = os.pathsep.join(map(str, [classes, *modules]))
     print(run("java", "--enable-native-access=ALL-UNNAMED", "-cp", cp, "fixture.Sites", specs, library).stdout, flush=True)
     app = WORK / "sites"
     build = native_image("-O2", "--macro:truffle-svm", "--enable-native-access=ALL-UNNAMED",
-                         "--initialize-at-build-time=fixture.Sites$CallRoot,fixture.Reentry$Literal",
+                         "--features=fixture.HandlersForeignFeature,fixture.Conformance$Registration",
+                         "--initialize-at-build-time=fixture.Conformance,fixture.Sites$CallRoot,fixture.Reentry$Literal",
                          "--module-path", os.pathsep.join(map(str, modules)),
                          "-H:+UnlockExperimentalVMOptions", "-H:+PrintRuntimeCompileMethods",
+                         "-H:ForeignUpcallSlots=2", "-H:-DeleteLocalSymbols", "-H:-StripDebugInfo",
                          f"-H:NativeLinkerOption={obj}", "-H:-UnlockExperimentalVMOptions",
                          "-cp", classes, "fixture.Sites", "-o", app,
                          timeout=600 if sys.platform == "darwin" else 300)

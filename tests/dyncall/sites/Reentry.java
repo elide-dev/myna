@@ -28,6 +28,7 @@ public final class Reentry {
   private final DynCall.Plan plan;
   private final long target;
   private final long[] outer;
+  private com.oracle.truffle.api.CallTarget guest;
   private int calls;
   private Throwable failure;
 
@@ -47,20 +48,25 @@ public final class Reentry {
   private static long nested(long n) {
     Reentry active = ACTIVE.get();
     if (active == null) return -1; // Wrong thread or outside the synchronous call.
+    return active.call(n);
+  }
+
+  private long call(long n) {
     try {
-      active.calls++;
+      calls++;
       if (n != -3) throw new AssertionError("spilled callback argument " + n);
-      long[] snapshot = active.outer.clone();
-      long[] raw = new long[active.plan.arity()];
+      long[] snapshot = outer.clone();
+      long[] raw = new long[plan.arity()];
       // Null callback stops the recursion. Change both register and stack arguments.
       raw[2] = n;
       raw[raw.length - 1] = 42;
-      long[] scratch = new long[active.plan.scratchWords()];
-      long result = active.plan.call(active.target, raw, scratch);
-      if (!Arrays.equals(snapshot, active.outer)) throw new AssertionError("outer scratch changed");
+      long[] scratch = new long[plan.scratchWords()];
+      long result =
+          guest == null ? plan.call(target, raw, scratch) : (long) guest.call(target, raw, scratch);
+      if (!Arrays.equals(snapshot, outer)) throw new AssertionError("outer scratch changed");
       return result;
     } catch (Throwable error) {
-      active.failure = error;
+      failure = error;
       return -1;
     }
   }
@@ -98,6 +104,156 @@ public final class Reentry {
         throw new AssertionError("reentry got " + result + " after " + calls + " callbacks");
       if (ImageInfo.inImageRuntimeCode() && !Arrays.equals(outer, reference))
         throw new AssertionError("outer frame after reentry");
+    }
+  }
+
+  private static DynCall.Callback bind(
+      DynCall.CallbackContext owner, HandlersFFM.NestedCallback fn) {
+    return owner.register(arena -> HandlersFFM.NestedUpcalls.createDirect(fn, -99, arena));
+  }
+
+  static void bound(DynCall.Plan plan, long target, long[] raw, long expected, long[] frame) {
+    boolean image = ImageInfo.inImageRuntimeCode();
+    var site = image ? new Sites.CallRoot(plan).getCallTarget() : null;
+    var a = new Reentry(plan, target);
+    var b = new Reentry(plan, target);
+    if (image) {
+      // Warm a second Truffle site with no callback. A Boolean from the site after
+      // warmup would fail the Long cast during the native-to-guest invocation.
+      var guest = new Sites.CallRoot(plan).getCallTarget();
+      for (int i = 0; i < 10; i++)
+        guest.call(target, new long[plan.arity()], new long[plan.scratchWords()]);
+      a.guest = b.guest = guest;
+    }
+    try (var left = new DynCall.CallbackContext(1);
+        var right = new DynCall.CallbackContext(1)) {
+      var first = bind(left, (data, n) -> a.call(n));
+      var second = bind(right, (data, n) -> b.call(n) + 1);
+      if (first.address() == second.address()) throw new AssertionError("aliased receivers");
+      raw[1] = frame[1] = 0;
+      for (int i = 0; i < 1024; i++) {
+        boolean even = (i & 1) == 0;
+        var receiver = even ? a : b;
+        raw[0] = frame[0] = (even ? first : second).address();
+        long want = expected + (i & 1);
+        if (image) {
+          Object value = site.call(target, raw, receiver.outer);
+          if (!(i < 10 && Boolean.FALSE.equals(value)) && !Long.valueOf(want).equals(value))
+            throw new AssertionError("compiled reentry " + i + " got " + value);
+          if (!Arrays.equals(frame, receiver.outer)) throw new AssertionError("outer frame");
+        } else if (plan.call(target, raw, receiver.outer) != want) {
+          throw new AssertionError("JVM reentry");
+        }
+        if (receiver.failure != null) throw new AssertionError(receiver.failure);
+      }
+      if (a.calls != 512 || b.calls != 512) throw new AssertionError("receiver count");
+    }
+  }
+
+  private static void limited(DynCall.CallbackContext context, boolean global) {
+    try {
+      bind(context, (data, n) -> n);
+      throw new AssertionError("callback limit ignored");
+    } catch (DynCall.CallbackLimitException expected) {
+      if (global != (expected.getCause() instanceof OutOfMemoryError)) throw expected;
+    }
+  }
+
+  static void dispatch(DynCall.Plan plan, long target) {
+    Sites.reject(() -> new DynCall.CallbackContext(0));
+    long[] scratch = new long[plan.scratchWords()];
+    DynCall.Callback last;
+    var context = new DynCall.CallbackContext(1);
+    try (context;
+        var other = new DynCall.CallbackContext(2)) {
+      Sites.reject(() -> context.register(arena -> java.lang.foreign.MemorySegment.NULL));
+      var unrelated = new OutOfMemoryError("unrelated");
+      try {
+        context.register(arena -> {
+          throw unrelated;
+        });
+        throw new AssertionError("swallowed allocation failure");
+      } catch (OutOfMemoryError failure) {
+        if (failure != unrelated) throw failure;
+      }
+      try (var raw =
+          plan.callback(
+              context,
+              a -> {
+                if (a[0] != 0 || a[1] != 41) throw new IllegalStateException();
+                return a[1] + 1;
+              },
+              -101)) {
+        if (plan.call(target, new long[] {raw.address(), -1}, scratch) != 42
+            || plan.call(target, new long[] {raw.address(), 1}, scratch) != -101)
+          throw new AssertionError("raw pthread or sentinel");
+      }
+      var first = bind(context, (data, n) -> n + 1);
+      limited(context, false);
+      if (plan.call(target, new long[] {first.address(), -1}, scratch) != 42)
+        throw new AssertionError("pthread or errno");
+      var second =
+          bind(
+              other,
+              (data, n) -> {
+                throw new IllegalArgumentException();
+              });
+      if (plan.call(target, new long[] {second.address(), 1}, scratch) != -99)
+        throw new AssertionError("exception sentinel");
+      if (ImageInfo.inImageRuntimeCode()) limited(other, true);
+      long released = second.address();
+      second.close();
+      second.close();
+      last = bind(other, (data, n) -> n + 2);
+      if (ImageInfo.inImageRuntimeCode() && released != last.address())
+        throw new AssertionError("slot not reused");
+      if (plan.call(target, new long[] {last.address(), -1}, scratch) != 43)
+        throw new AssertionError("reused receiver");
+    }
+    try {
+      last.address();
+      throw new AssertionError("closed callback");
+    } catch (IllegalStateException expected) {
+      // Context close invalidates every registration.
+    }
+    try {
+      bind(context, (data, n) -> n);
+      throw new AssertionError("closed context");
+    } catch (IllegalStateException expected) {
+      // Closed owners cannot be reopened.
+    }
+  }
+
+  static void raw(String name, byte[] descriptor, DynCall.Plan plan, long[] args, long expected) {
+    try (var owner = new DynCall.CallbackContext(1)) {
+      switch (name) {
+        case "asdouble" -> {
+          Sites.reject(() -> DynCall.Plan.boundedLeaf(descriptor).callback(owner, a -> 0, -1));
+          // The double(i64) signature was deliberately omitted from callbacks.seam.
+          try (var cb = plan.callback(owner, a -> Double.doubleToRawLongBits(a[0] + 0.5), -1)) {
+            if (ImageInfo.inImageRuntimeCode()) throw new AssertionError("unregistered callback");
+            if (plan.call(cb.address(), args, new long[plan.scratchWords()]) != expected)
+              throw new AssertionError("JVM callback");
+          } catch (org.graalvm.nativeimage.MissingForeignRegistrationError error) {
+            if (!ImageInfo.inImageRuntimeCode()) throw error;
+          }
+        }
+        case "empty_tail" -> Sites.reject(() -> plan.callback(owner, a -> 0, -1));
+        case "echo", "nothing", "spill", "single" -> {
+          boolean[] called = {false};
+          try (var cb =
+              plan.callback(
+                  owner,
+                  a -> {
+                    called[0] = Arrays.equals(a, args);
+                    return expected;
+                  },
+                  -1)) {
+            long result = plan.call(cb.address(), args, new long[plan.scratchWords()]);
+            if (!called[0] || expected != result) throw new AssertionError("raw " + name);
+          }
+        }
+      }
     }
   }
 }

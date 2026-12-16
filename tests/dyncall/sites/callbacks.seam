@@ -1,0 +1,28 @@
+module dc_callbacks target=aarch64-apple-darwin java_package=fixture java_class=Handlers
+callback Nested return=i64
+  param data type=ptr<u8>
+  param value type=i64
+end
+callback FloatValue return=f32
+  param value type=f32
+end
+callback Echo return=ptr<u8>
+  param value type=ptr<u8>
+end
+callback Nothing return=void
+end
+callback Spill return=i64
+  param a type=i64
+  param b type=i64
+  param c type=i64
+  param d type=i64
+  param e type=i64
+  param f type=i64
+  param g type=i64
+  param h type=i64
+  param i type=i64
+end
+callback Compare return=i32
+  param left type=ptr<u8>
+  param right type=ptr<u8>
+end
