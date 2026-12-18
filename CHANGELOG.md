@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.28.1](https://github.com/elide-dev/myna/compare/v0.28.0...v0.28.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **feature:** route dyncall seams through DynamicCalls in MynaFeature ([#297](https://github.com/elide-dev/myna/issues/297)) ([c3b5c07](https://github.com/elide-dev/myna/commit/c3b5c07a63c9a2472c36cb85917fe53671e8159e)), refs [#289](https://github.com/elide-dev/myna/issues/289)
+* **formats:** rename Rust writer-core `count` helper to `__count` ([#301](https://github.com/elide-dev/myna/issues/301)) ([7138e42](https://github.com/elide-dev/myna/commit/7138e4215b02f3843b9255b4cbb7af9cc65aa89d))
+* **truffle:** accept raw-bits u64/usize values from results and constants in STRICT parameters ([#295](https://github.com/elide-dev/myna/issues/295)) ([6498d10](https://github.com/elide-dev/myna/commit/6498d1097e53ac756bcd42f061220420d88441cc))
+* **truffle:** classify sizeless interop buffer as guest error in call-scoped coercions ([#298](https://github.com/elide-dev/myna/issues/298)) ([e59b79c](https://github.com/elide-dev/myna/commit/e59b79ce75dac64520eaca064659acb231d84b1f))
+* **truffle:** isolate per-parent release failures so one throwing destructor cannot strand siblings ([#299](https://github.com/elide-dev/myna/issues/299)) ([4e54b36](https://github.com/elide-dev/myna/commit/4e54b36dd6b1f9abbc999d72b7c2a87efbf9cd19))
+* **validate:** reserve &lt;name&gt;Native accessor only for lowered imports ([#296](https://github.com/elide-dev/myna/issues/296)) ([c04ffd4](https://github.com/elide-dev/myna/commit/c04ffd448057825f64722c0aaa9152ae94025057))
+* **validate:** reserve Any type name to avoid writer wildcard id collision ([#300](https://github.com/elide-dev/myna/issues/300)) ([46acf9e](https://github.com/elide-dev/myna/commit/46acf9e61f9b78ed2d09a23fa9c0dffc8bf43801))
+
 ## [0.28.0](https://github.com/elide-dev/myna/compare/v0.27.0...v0.28.0) (2026-12-16)
 
 
