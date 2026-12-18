@@ -81,6 +81,9 @@ node Root family=Shapes tag=3 sharing=unique
   list xs type=i8
   list ys type=u32
   list zs type=u64
+  # A member named `count` shadows the writer-core `count` helper unless it is renamed (it is, to
+  # `__count`); kept here so the rustc/javac compile of shapes catches any regression.
+  list count type=u16
   field f type=f32
   ref anything node=any
 end

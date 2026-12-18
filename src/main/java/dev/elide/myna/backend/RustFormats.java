@@ -928,7 +928,7 @@ public final class RustFormats {
         }
         default ->
             out.append(ind)
-                .append("__enc.u32(count(")
+                .append("__enc.u32(__count(")
                 .append(m.name())
                 .append(".len(), ")
                 .append(m.max() == null ? "u32::MAX" : m.max().toString())
@@ -1789,7 +1789,7 @@ public final class RustFormats {
               }
           }
 
-          fn count(n: usize, max: u32) -> Result<u32, WriteError> {
+          fn __count(n: usize, max: u32) -> Result<u32, WriteError> {
               if n > max as usize {
                   return Err(WriteError { kind: ErrorKind::FieldTooLong });
               }
