@@ -225,7 +225,12 @@ final class ConstantsValidator {
     var methods = new HashMap<String, String>();
     for (Function f : m.functions()) {
       methods.putIfAbsent(f.name(), "function " + f.name());
-      methods.putIfAbsent(f.name() + "Native", "function " + f.name());
+      // Only a lowered import gets a <name>Native helper (matches NativeImage's `lowered`: a
+      // non-native-leaf import with at least one u8/u16 parameter).
+      if (!Seam.nativeLeaf(f)
+          && f.direction() == Direction.IMPORT
+          && f.parameters().stream().anyMatch(p -> p.type() == Scalar.U8 || p.type() == Scalar.U16))
+        methods.putIfAbsent(f.name() + "Native", "function " + f.name());
       if (Seam.nativeLeaf(f)) methods.putIfAbsent(f.name() + "LeafPointer", "function " + f.name());
       // The typed form of an import whose return names an enum.
       if (f.direction() == Direction.IMPORT

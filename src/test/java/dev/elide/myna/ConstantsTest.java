@@ -412,6 +412,14 @@ class ConstantsTest {
             "const STATUS_LEAF_POINTER type=u32 value=1\n" + IMP + "\nend\n",
             "const STATUS_LEAF_POINTER: Native Image accessor statusLeafPointer collides with"
                 + " function status"),
+        // The generator emits <name>Native only for a lowered import (native_leaf=false with a
+        // u8/u16 parameter); only there does the const accessor genuinely collide.
+        Arguments.of(
+            "import status symbol=s return=void error=no_failure"
+                + " native_leaf=false@explicit_contract\n param x type=u8\nend\n"
+                + "const STATUS_NATIVE type=u32 value=1\n",
+            "const STATUS_NATIVE: Native Image accessor statusNative collides with function"
+                + " status"),
         Arguments.of(
             "enum core type=i32\n value ok = 0\nend\n", "type shadows generated name: core"),
         Arguments.of(
@@ -936,6 +944,100 @@ class ConstantsTest {
                 + "flags F type=u8 c_bitfields=true\n bit a = 0\n bit b_c = 1\nend\n"
                 + "struct S size=1 align=1\n field f type=u8 offset=0 flags=F\nend\n"),
         true);
+  }
+
+  /**
+   * The Native Image backend derives {@code <name>Native} only for a non-native-leaf import with a
+   * u8/u16 parameter (NativeImage's {@code lowered}); every other function shape never emits that
+   * method, so a const accessor of that name must not be rejected as a collision.
+   */
+  @Test
+  void nativeAccessorReservedOnlyForLoweredImports() {
+    // An export: never derives <name>Native.
+    Validator.validate(
+        Dsl.parse(
+            HEAD
+                + "export foo symbol=foo_f return=i32 java=a.B.foo isolate=thread error=abort\n"
+                + "end\n"
+                + "const FOO_NATIVE type=u32 value=1\n"),
+        true);
+    // A native-leaf import (the default) without u8/u16 parameters.
+    Validator.validate(
+        Dsl.parse(HEAD + IMP + "\nend\nconst STATUS_NATIVE type=u32 value=1\n"), true);
+    // A native-leaf import with a u8 parameter: the leaf wrapper is emitted, never <name>Native.
+    Validator.validate(
+        Dsl.parse(
+            HEAD
+                + "import foo symbol=foo_f return=void error=no_failure\n"
+                + " param x type=u8\nend\n"
+                + "const FOO_NATIVE type=u32 value=1\n"),
+        true);
+    // A native-leaf import with a u16 parameter.
+    Validator.validate(
+        Dsl.parse(
+            HEAD
+                + "import foo symbol=foo_f return=void error=no_failure\n"
+                + " param x type=u16\nend\n"
+                + "const FOO_NATIVE type=u32 value=1\n"),
+        true);
+    // A non-native-leaf import without u8/u16 parameters: no <name>Native either.
+    Validator.validate(
+        Dsl.parse(
+            HEAD
+                + "import foo symbol=foo_f return=void error=no_failure"
+                + " native_leaf=false@explicit_contract\nend\n"
+                + "const FOO_NATIVE type=u32 value=1\n"),
+        true);
+  }
+
+  /**
+   * The generator's {@code <name>Native} emission and the validator's reservation of that name must
+   * agree: only a non-native-leaf import with a u8/u16 parameter emits {@code <name>Native}, so the
+   * const accessor of that name is rejected only there. Beside an export the const's accessor is
+   * the class's only such method, which is why the module is genuinely valid.
+   */
+  @Test
+  void nativeImageLoweredHelperMatchesAccessorReservation() {
+    // A lowered import (native_leaf=false with a u8 parameter) emits fooNative.
+    String lowered =
+        Generator.generate(
+                Dsl.parse(
+                    HEAD
+                        + "import foo symbol=foo_f return=void error=no_failure"
+                        + " native_leaf=false@explicit_contract\n param x type=u8\nend\n"),
+                true)
+            .get("MynaNative.java");
+    assertTrue(lowered.contains("fooNative("), lowered);
+    // A native-leaf import with a u8 parameter emits only fooLeafPointer/foo, never fooNative.
+    String leaf =
+        Generator.generate(
+                Dsl.parse(
+                    HEAD
+                        + "import foo symbol=foo_f return=void error=no_failure\n"
+                        + " param x type=u8\nend\n"),
+                true)
+            .get("MynaNative.java");
+    assertFalse(leaf.contains("fooNative"), leaf);
+    // An export never derives fooNative.
+    String exported =
+        Generator.generate(
+                Dsl.parse(
+                    HEAD
+                        + "export foo symbol=foo_f return=i32 java=a.B.foo isolate=thread"
+                        + " error=abort\nend\n"),
+                true)
+            .get("MynaNative.java");
+    assertFalse(exported.contains("fooNative"), exported);
+    // Beside an export, the const's own fooNative accessor is the class's only such method.
+    String withConst =
+        Generator.generate(
+                Dsl.parse(
+                    HEAD
+                        + "export foo symbol=foo_f return=i32 java=a.B.foo isolate=thread"
+                        + " error=abort\nend\nconst FOO_NATIVE type=u32 value=1\n"),
+                true)
+            .get("MynaNative.java");
+    assertEquals(1, withConst.split("fooNative", -1).length - 1, withConst);
   }
 
   /** The DSL cannot spell a negative bit, but a module built in code can. */
