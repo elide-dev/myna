@@ -3,10 +3,12 @@
 package dev.elide.myna.nativeimage;
 
 import dev.elide.myna.Generator;
+import dev.elide.myna.backend.DynamicCalls;
 import dev.elide.myna.cli.Main;
 import dev.elide.myna.frontend.Dsl;
 import java.io.IOException;
 import java.nio.file.*;
+import java.util.Optional;
 import org.graalvm.nativeimage.hosted.Feature;
 
 /** Explicit descriptor export during image building; no inferred compiler facts in v1. */
@@ -19,7 +21,14 @@ public final class MynaFeature implements Feature {
       throw new IllegalArgumentException(
           "MynaFeature requires -Dmyna.input=FILE -Dmyna.output=DIR");
     try {
-      Main.write(Generator.generate(Dsl.parse(Path.of(input)), true), Path.of(output));
+      Path path = Path.of(input);
+      String source = Files.readString(path);
+      var dynamic = DynamicCalls.read(source, Optional.empty());
+      if (dynamic.isPresent()) {
+        Main.write(dynamic.get().generate(), Path.of(output));
+      } else {
+        Main.write(Generator.generate(Dsl.parse(path, source), true), Path.of(output));
+      }
     } catch (IOException e) {
       throw new IllegalStateException("cannot export seam descriptors", e);
     }
