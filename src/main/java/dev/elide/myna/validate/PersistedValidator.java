@@ -32,6 +32,9 @@ final class PersistedValidator {
           "WriteError",
           "Peek",
           "AnyNode",
+          // The writer always generates a wildcard `AnyId` group (RustFormats) beside the
+          // per-kind and per-node id groups, so a user kind or node named `Any` would collide.
+          "Any",
           "Elements",
           "Self",
           "Option",

@@ -622,6 +622,42 @@ class PersistedFormatsTest {
   }
 
   @Test
+  void wildcardAnyNameIsReservedForInModuleDeclarations() {
+    // RustFormats always emits a wildcard `AnyId` group beside the per-kind and per-node id groups
+    // (`groups.put("Any", l.nodes...)`). A kind named `Any` lets the wildcard overwrite that kind's
+    // restricted node list (a silent writer/reader mismatch); a node named `Any` emits a second
+    // `pub struct AnyId(u32);` (rustc E0428). `typeName` is the shared gate for all five in-module
+    // declaration kinds, so `Any` is rejected for each, mirroring the reserved `AnyNode` enum.
+    String[][] decls = {
+      {"node", "Leaf", " family"},
+      {"kind", "K", " family=F nodes=Leaf"},
+      {"element", "El", " family=F"},
+      {"union", "U", " family=F"},
+      {"format", "Fmt", " family"},
+    };
+    for (String[] d : decls) {
+      String from = d[0] + " " + d[1] + d[2];
+      String to = d[0] + " Any" + d[2];
+      String message = reject(base(from, to));
+      assertTrue(
+          message.contains("invalid or reserved " + d[0] + " name: Any"),
+          "Any as " + d[0] + " -> " + message);
+    }
+    // The lowercase `node=any` target spelling is a reference, not a declared type name, so it is
+    // unaffected by the reservation; the wildcard `AnyId` group still generates for ordinary names.
+    var outputs = Generator.generate(parse(BASE), true);
+    String rust = outputs.get("formats.rs");
+    assertNotNull(rust);
+    assertTrue(rust.contains("pub struct AnyId(u32);"), rust);
+    assertTrue(rust.contains("impl From<LeafId> for AnyId"), rust);
+    assertTrue(rust.contains("impl From<RootId> for AnyId"), rust);
+    // The kind's own group keeps its restricted node list, distinct from the wildcard `Any` group.
+    assertTrue(rust.contains("pub struct KId(u32);"), rust);
+    assertTrue(rust.contains("impl From<LeafId> for KId"), rust);
+    assertFalse(rust.contains("impl From<RootId> for KId"), rust);
+  }
+
+  @Test
   void coreHelperNamesAreNotReservedForFamilies() {
     // A family name becomes the snake-cased Rust module, never an in-module type, so it does not
     // collide with RustFormats.CORE's helpers and is not reserved for families (a family named F
