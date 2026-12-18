@@ -18,7 +18,7 @@ import org.graalvm.word.WordFactory;
 
 public final class CellApiTruffle {
     private CellApiTruffle() {}
-    public static final String ABI_FINGERPRINT = "d85eea6e93b3aa4f549bfee1663dcb00364cb2b568562c0375431c5bc9d863bb";
+    public static final String ABI_FINGERPRINT = "fc893c4066235f800d5f1df36a2ee5b58232932d107883b1045034196a7b2054";
     /** Logical names of every generated cell, in symbol order. */
     public static final String[] CELLS = {"add", "checksum", "counterCreate", "counterDestroy", "counterNext", "fill", "lowByte", "peek", "poke", "rawLength", "scale", "sleepyAdd", "strlen", "widen"};
     /** A fresh executable per call: a cell holds call-site profiles and is adopted once. */
