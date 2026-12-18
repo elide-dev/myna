@@ -413,10 +413,17 @@ class ConstantsTest {
             "const STATUS_LEAF_POINTER: Native Image accessor statusLeafPointer collides with"
                 + " function status"),
         // The generator emits <name>Native only for a lowered import (native_leaf=false with a
-        // u8/u16 parameter); only there does the const accessor genuinely collide.
+        // u8/u16 parameter); only there does the const accessor genuinely collide. Both scalar
+        // widths must trip reservation, so the lambda's <name>Native clause is exercised on each.
         Arguments.of(
             "import status symbol=s return=void error=no_failure"
                 + " native_leaf=false@explicit_contract\n param x type=u8\nend\n"
+                + "const STATUS_NATIVE type=u32 value=1\n",
+            "const STATUS_NATIVE: Native Image accessor statusNative collides with function"
+                + " status"),
+        Arguments.of(
+            "import status symbol=s return=void error=no_failure"
+                + " native_leaf=false@explicit_contract\n param x type=u16\nend\n"
                 + "const STATUS_NATIVE type=u32 value=1\n",
             "const STATUS_NATIVE: Native Image accessor statusNative collides with function"
                 + " status"),
