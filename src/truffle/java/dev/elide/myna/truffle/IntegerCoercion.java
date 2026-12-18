@@ -59,6 +59,11 @@ public final class IntegerCoercion extends Coercion {
   }
 
   private long narrow(long value, Object original) {
+    // A u64/usize result or constant reaches a guest as raw two's-complement bits, so a negative
+    // long is a legal carrier value (the bits of [2^63, 2^64)), not an out-of-range number. Other
+    // unsigned widths expose their numeric value, which is always non-negative, so the raw-bits
+    // escape hatch is u64/usize only.
+    if (unsigned && bits == 64 && value < 0) return value;
     if (value < min || value > max) {
       if (policy == CoercionPolicy.STRICT) throw mismatch(range(), original);
       return truncate(value);
