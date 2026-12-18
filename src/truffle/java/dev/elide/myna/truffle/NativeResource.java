@@ -158,11 +158,22 @@ public final class NativeResource implements TruffleObject {
       if (memory instanceof NativeStruct struct) struct.free();
       @Nullable Borrow @Nullable [] held = borrows;
       borrows = null;
+      RuntimeException failure = null;
       try {
         end(held);
+      } catch (RuntimeException e) {
+        failure = e;
       } finally {
-        for (State parent : parents) parent.unhold();
+        for (State parent : parents) {
+          try {
+            parent.unhold();
+          } catch (RuntimeException e) {
+            if (failure == null) failure = e;
+            else failure.addSuppressed(e);
+          }
+        }
       }
+      if (failure != null) throw failure;
     }
   }
 
@@ -258,8 +269,15 @@ public final class NativeResource implements TruffleObject {
     for (Object candidate : candidates) {
       if (!(candidate instanceof NativeResource resource)) continue;
       if (!resource.state.hold()) {
-        for (int i = 0; i < next; i++) held[i].unhold();
-        throw NativeCellException.of(null, resource.type, " is closed");
+        NativeCellException closed = NativeCellException.of(null, resource.type, " is closed");
+        for (int i = 0; i < next; i++) {
+          try {
+            held[i].unhold();
+          } catch (RuntimeException e) {
+            closed.addSuppressed(e);
+          }
+        }
+        throw closed;
       }
       held[next++] = resource.state;
     }
@@ -289,7 +307,16 @@ public final class NativeResource implements TruffleObject {
   /** Gives up a {@link #hold} that no created resource took over. */
   @TruffleBoundary
   public static void release(Object hold) {
-    for (State state : (State[]) hold) state.unhold();
+    RuntimeException failure = null;
+    for (State state : (State[]) hold) {
+      try {
+        state.unhold();
+      } catch (RuntimeException e) {
+        if (failure == null) failure = e;
+        else failure.addSuppressed(e);
+      }
+    }
+    if (failure != null) throw failure;
   }
 
   public String type() {

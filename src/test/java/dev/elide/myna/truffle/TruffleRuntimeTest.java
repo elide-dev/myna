@@ -1968,6 +1968,166 @@ class TruffleRuntimeTest {
     assertEquals(3, freed.size());
   }
 
+  /**
+   * A child created from several parents releases every parent even when one parent's destructor
+   * throws from inside the child's release: a failing parent no longer strands its siblings.
+   */
+  @Test
+  void releasingAParentThatThrowsStillReleasesItsSiblings() {
+    List<String> freed = new ArrayList<>();
+    NativeResource p1 =
+        new NativeResource(
+            "P1",
+            0x10L,
+            a -> {
+              throw new IllegalStateException("p1 destroyed");
+            },
+            null);
+    NativeResource p2 = new NativeResource("P2", 0x20L, a -> freed.add("p2"), null);
+    NativeResource child =
+        new NativeResource(
+            "Child", 0x30L, a -> freed.add("child"), null, NativeResource.hold(p1, p2));
+    // The cleaner pends p1 while the child still holds it, so the child's release runs p1's
+    // destructor inline.
+    stateOf(p1).run();
+    assertEquals(List.of(), freed);
+    var failure = assertThrows(IllegalStateException.class, child::close);
+    assertEquals("p1 destroyed", failure.getMessage());
+    // The child freed itself; p1 freed itself despite throwing; p2 was released, not stranded.
+    assertEquals(List.of("child"), freed);
+    assertTrue(p1.isClosed());
+    assertFalse(freed.contains("p2"));
+    p2.close();
+    assertEquals(List.of("child", "p2"), freed);
+    assertTrue(p2.isClosed());
+  }
+
+  /**
+   * When several parents' destructors throw from a child's release, every parent is still freed:
+   * the first failure surfaces and the rest attach to it as suppressed, but none is stranded.
+   */
+  @Test
+  void multipleThrowingParentsAggregateAsSuppressed() {
+    List<String> freed = new ArrayList<>();
+    NativeResource p1 =
+        new NativeResource(
+            "P1",
+            0x10L,
+            a -> {
+              throw new IllegalStateException("p1 destroyed");
+            },
+            null);
+    NativeResource p2 =
+        new NativeResource(
+            "P2",
+            0x20L,
+            a -> {
+              throw NativeCellException.of(null, "p2 destroyed");
+            },
+            null);
+    NativeResource child =
+        new NativeResource(
+            "Child", 0x30L, a -> freed.add("child"), null, NativeResource.hold(p1, p2));
+    stateOf(p1).run();
+    stateOf(p2).run();
+    var failure = assertThrows(RuntimeException.class, child::close);
+    assertEquals("p1 destroyed", failure.getMessage());
+    assertEquals(1, failure.getSuppressed().length);
+    assertEquals("p2 destroyed", failure.getSuppressed()[0].getMessage());
+    // Every parent freed itself despite its destructor throwing.
+    assertEquals(List.of("child"), freed);
+    assertTrue(p1.isClosed());
+    assertTrue(p2.isClosed());
+  }
+
+  /**
+   * A {@link NativeResource#release} of a hold taken over several parents frees every parent even
+   * when one parent's destructor (run inline from a prior cleaner pend) throws.
+   */
+  @Test
+  void releaseOfHoldsIsolatesAThrowingParent() {
+    List<String> freed = new ArrayList<>();
+    NativeResource p1 =
+        new NativeResource(
+            "P1",
+            0x10L,
+            a -> {
+              throw new IllegalStateException("p1 destroyed");
+            },
+            null);
+    NativeResource p2 = new NativeResource("P2", 0x20L, a -> freed.add("p2"), null);
+    Object hold = NativeResource.hold(p1, p2);
+    stateOf(p1).run();
+    var failure = assertThrows(IllegalStateException.class, () -> NativeResource.release(hold));
+    assertEquals("p1 destroyed", failure.getMessage());
+    // p1 freed itself despite throwing; p2 was released rather than stranded at holds == 1.
+    assertTrue(p1.isClosed());
+    assertFalse(freed.contains("p2"));
+    p2.close();
+    assertEquals(List.of("p2"), freed);
+    assertTrue(p2.isClosed());
+  }
+
+  /**
+   * A {@link NativeResource#hold} that fails partway rolls back every hold it already took, and a
+   * closed candidate in the first position holds back nothing to roll back.
+   */
+  @Test
+  void holdThatFailsReleasesEveryParentItAlreadyTook() {
+    List<String> freed = new ArrayList<>();
+    NativeResource first = new NativeResource("First", 0x10L, a -> freed.add("first"), null);
+    NativeResource second = new NativeResource("Second", 0x20L, a -> freed.add("second"), null);
+    NativeResource closed = new NativeResource("Closed", 0x30L, a -> freed.add("closed"), null);
+    closed.close();
+    // A closed candidate rolls back every hold taken before it, keeping nothing held.
+    assertEquals(
+        "Closed is closed",
+        assertThrows(NativeCellException.class, () -> NativeResource.hold(first, second, closed))
+            .getMessage());
+    first.close();
+    second.close();
+    assertEquals(List.of("closed", "first", "second"), freed);
+    // A closed candidate in the first position holds back nothing: the rollback is empty.
+    NativeResource fresh = new NativeResource("Fresh", 0x40L, a -> freed.add("fresh"), null);
+    assertEquals(
+        "Closed is closed",
+        assertThrows(NativeCellException.class, () -> NativeResource.hold(closed, fresh))
+            .getMessage());
+    fresh.close();
+    assertEquals(List.of("closed", "first", "second", "fresh"), freed);
+  }
+
+  /**
+   * When the cleaner thread itself releases a child whose parents' destructors run inline, every
+   * parent is still released: the JDK {@link java.lang.ref.Cleaner} would swallow the failure, but
+   * no sibling is left held open by a dependent that no longer exists.
+   */
+  @Test
+  void cleanerReleaseIsolatesAThrowingParent() {
+    List<String> freed = new ArrayList<>();
+    NativeResource p1 =
+        new NativeResource(
+            "P1",
+            0x10L,
+            a -> {
+              throw new IllegalStateException("p1 destroyed");
+            },
+            null);
+    NativeResource p2 = new NativeResource("P2", 0x20L, a -> freed.add("p2"), null);
+    NativeResource child =
+        new NativeResource(
+            "Child", 0x30L, a -> freed.add("child"), null, NativeResource.hold(p1, p2));
+    stateOf(p1).run();
+    // The cleaner releases the child itself rather than an explicit close.
+    assertThrows(RuntimeException.class, () -> stateOf(child).run());
+    assertEquals(List.of("child"), freed);
+    assertTrue(p1.isClosed());
+    assertFalse(freed.contains("p2"));
+    p2.close();
+    assertEquals(List.of("child", "p2"), freed);
+    assertTrue(p2.isClosed());
+  }
+
   /** What a borrow keeps: its copy's arena on HotSpot, or the native memory it lends in place. */
   private static Object ownerOf(Borrow borrow) {
     try {
