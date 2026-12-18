@@ -175,7 +175,11 @@ public final class OverAlignedBytesCoercion extends Coercion {
         return;
       }
       if (interop.hasBufferElements(value)) {
-        borrow.lendBuffer(interop, value, writable, terminated, align);
+        try {
+          borrow.lendBuffer(interop, value, writable, terminated, align);
+        } catch (UnsupportedMessageException e) {
+          throw mismatch(expected(), value, e);
+        }
         return;
       }
       if (interop.isPointer(value)) {

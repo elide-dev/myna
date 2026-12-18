@@ -3174,6 +3174,16 @@ class TruffleRuntimeTest {
       var lying = lender(false, false, true, false, align);
       inject(lying.coercion(), direct(lie));
       assertThrows(NativeCellException.class, () -> lying.execute(lie));
+      // A buffer that claims elements it cannot size is a guest error too, not the internal
+      // Error the blanket pointer probe catch once made it. Dispatches straight through a
+      // direct interop library, as the ShrinkingBuffer case above does, since throwing from
+      // getBufferSize is a valid contract signal no assertion wrapper rejects.
+      var sizeless = new SizelessBuffer();
+      var sizelessLender = lender(false, false, true, false, align);
+      inject(sizelessLender.coercion(), direct(sizeless));
+      var without = assertThrows(NativeCellException.class, () -> sizelessLender.execute(sizeless));
+      assertTrue(without.getMessage().contains("SizelessBuffer"), without.getMessage());
+      assertInstanceOf(UnsupportedMessageException.class, without.getCause());
       // A terminated C string through every path that copies it.
       Borrow terminated = cString.execute("abc");
       assertEquals("abc", cString(terminated.address()));
@@ -4197,7 +4207,7 @@ class TruffleRuntimeTest {
   }
 
   @Test
-  void misbehavingInteropObjectsFailSafely() {
+  void misbehavingInteropObjectsFailSafely() throws ReflectiveOperationException {
     Liar liar = new Liar();
     assertThrows(
         Throwable.class,
@@ -4214,6 +4224,31 @@ class TruffleRuntimeTest {
     var huge =
         assertThrows(NativeCellException.class, () -> read.execute(new ShrinkingBuffer(1L << 40)));
     assertTrue(huge.getMessage().contains("too large to copy"));
+    // A buffer that claims elements it cannot size is a guest error, as for HeldBytesCoercion,
+    // not the internal Error the blanket pointer probe catch once made it.
+    var sizeless =
+        assertThrows(NativeCellException.class, () -> read.execute(new SizelessBuffer()));
+    assertTrue(sizeless.getMessage().contains("expects"), sizeless.getMessage());
+    assertTrue(sizeless.getMessage().contains("SizelessBuffer"), sizeless.getMessage());
+    assertInstanceOf(UnsupportedMessageException.class, sizeless.getCause());
+    // The same sizeless buffer is a guest error through the aligned coercions too, not the
+    // AssertionError their blanket pointer catch once made it.
+    {
+      var sb = new SizelessBuffer();
+      var c = new AlignedBytesCoercion("f", "p", false, false, true, false, 4);
+      inject(c, direct(sb));
+      var al = assertThrows(NativeCellException.class, () -> c.execute(sb));
+      assertTrue(al.getMessage().contains("SizelessBuffer"), al.getMessage());
+      assertInstanceOf(UnsupportedMessageException.class, al.getCause());
+    }
+    {
+      var sb = new SizelessBuffer();
+      var c = new OverAlignedBytesCoercion("f", "p", false, false, true, false, 32);
+      inject(c, direct(sb));
+      var al = assertThrows(NativeCellException.class, () -> c.execute(sb));
+      assertTrue(al.getMessage().contains("SizelessBuffer"), al.getMessage());
+      assertInstanceOf(UnsupportedMessageException.class, al.getCause());
+    }
     // A buffer that rejects the write-back after lending writable bytes.
     Borrow borrow = new BytesCoercion("f", "p", false, true, true).execute(new RefusingBuffer());
     assertThrows(Throwable.class, borrow::release);
@@ -4625,6 +4660,35 @@ class TruffleRuntimeTest {
 
       @Override
       public long getBufferSize(Object receiver) {
+        return buffer.getBufferSize();
+      }
+    };
+  }
+
+  /**
+   * Dispatches buffer messages straight to a {@link SizelessBuffer}, without assertion checks: a
+   * sizeless buffer throws {@link UnsupportedMessageException} from {@code getBufferSize}, which is
+   * the contract signal the coercion must classify as a guest error.
+   */
+  private static InteropLibrary direct(SizelessBuffer buffer) {
+    return new InteropLibrary() {
+      @Override
+      public boolean accepts(Object receiver) {
+        return receiver == buffer;
+      }
+
+      @Override
+      public boolean hasBufferElements(Object receiver) {
+        return buffer.hasBufferElements();
+      }
+
+      @Override
+      public boolean isBufferWritable(Object receiver) {
+        return buffer.isBufferWritable();
+      }
+
+      @Override
+      public long getBufferSize(Object receiver) throws UnsupportedMessageException {
         return buffer.getBufferSize();
       }
     };
