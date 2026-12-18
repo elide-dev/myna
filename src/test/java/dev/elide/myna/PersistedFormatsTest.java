@@ -128,6 +128,53 @@ class PersistedFormatsTest {
     assertTrue(rust.contains("pub fn root(&self) -> AnyNode<'a>"), rust);
     assertTrue(outputs.get("ShapesWriter.java").contains("($x.w() & 0xffffL) != 65535L"));
     assertTrue(outputs.containsKey("OtherReader.java"));
+    // A member literally named `count` must not shadow the writer-core `count` helper: the helper
+    // is emitted as `__count`, so its call stays qualified even when a local `count` exists.
+    assertTrue(rust.contains("fn __count(n: usize, max: u32)"), rust);
+    assertTrue(rust.contains("__enc.u32(__count(count.len(), u32::MAX)?);"), rust);
+  }
+
+  @Test
+  void memberNamedCountDoesNotShadowWriterHelper() throws Exception {
+    // A persisted node member named `count` must not shadow the module-level writer-core helper of
+    // the same name (rustc E0618): the helper is emitted as `__count`, outside the member
+    // identifier space (member names start with a lowercase letter, never `_`). The validator must
+    // keep `count` available as a member name, so generation must succeed and produce calls to the
+    // qualified `__count`, never an unqualified `count` the local would shadow.
+    var outputs =
+        Generator.generate(
+            parse(
+                """
+                family C
+                format Cf family=C version=1 magic=0x1 draft=true
+                  limit max_bytes=1024
+                  limit max_nodes=16
+                  limit max_strings=16
+                  limit max_depth=8
+                  limit max_work=64
+                  root Cn
+                end
+                node Cn family=C tag=1 sharing=unique
+                  list count type=u16
+                  list rest type=u32
+                  field data type=bytes
+                  ref rel node=any optional=true
+                end
+                """),
+            true);
+    String rust = outputs.get("formats.rs");
+    assertNotNull(rust, outputs.keySet().toString());
+    // The helper is always `__count`, never `count`, so no member name can shadow it.
+    assertTrue(rust.contains("fn __count(n: usize, max: u32)"), rust);
+    // No writer call site may invoke the helper unqualified as `__enc.u32(count(`; that would
+    // resolve to the member-named local `count` instead of the function (rustc E0618).
+    assertFalse(rust.contains("__enc.u32(count("), "unqualified count helper leaked: " + rust);
+    // The member named `count` binds a local, then calls the qualified `__count(...)` helper.
+    assertTrue(rust.contains("let count: Vec<u16> = "), rust);
+    assertTrue(rust.contains("__enc.u32(__count(count.len(), u32::MAX)?);"), rust);
+    // Members declared after `count` also resolve the helper, not the shadowed local.
+    assertTrue(rust.contains("__enc.u32(__count(rest.len(), u32::MAX)?);"), rust);
+    assertTrue(rust.contains("__enc.u32(__count(data.len(), u32::MAX)?);"), rust);
   }
 
   @Test

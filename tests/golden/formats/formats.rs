@@ -777,7 +777,7 @@ pub mod doc {
         }
     }
 
-    fn count(n: usize, max: u32) -> Result<u32, WriteError> {
+    fn __count(n: usize, max: u32) -> Result<u32, WriteError> {
         if n > max as usize {
             return Err(WriteError { kind: ErrorKind::FieldTooLong });
         }
@@ -1867,8 +1867,8 @@ pub mod doc {
                 let attrs: Vec<_> = attrs.into_iter().collect();
                 let mut __enc = Enc::new(2);
                 __enc.node(self.core.node_ref(style.0)?);
-                __enc.u32(count(spans.len(), 65535)?);
-                __enc.u32(count(attrs.len(), 255)?);
+                __enc.u32(__count(spans.len(), 65535)?);
+                __enc.u32(__count(attrs.len(), 255)?);
                 __enc.pad();
                 for __x in spans {
                     match __x {
@@ -1908,7 +1908,7 @@ pub mod doc {
             pub fn raw_text(&mut self, units: impl IntoIterator<Item = impl core::borrow::Borrow<u16>>) -> Result<RawTextId, WriteError> {
                 let units: Vec<u16> = units.into_iter().map(|__x| *core::borrow::Borrow::borrow(&__x)).collect();
                 let mut __enc = Enc::new(3);
-                __enc.u32(count(units.len(), 1048576)?);
+                __enc.u32(__count(units.len(), 1048576)?);
                 __enc.pad();
                 for __x in units {
                     __enc.u16(__x);
@@ -1923,7 +1923,7 @@ pub mod doc {
                 let blocks: Vec<_> = blocks.into_iter().collect();
                 let mut __enc = Enc::new(4);
                 __enc.string(self.core.string_ref(title.0)?);
-                __enc.u32(count(blocks.len(), 4096)?);
+                __enc.u32(__count(blocks.len(), 4096)?);
                 __enc.pad();
                 for __x in blocks {
                     __enc.node(self.core.node_ref(__x.0)?);
@@ -1936,8 +1936,8 @@ pub mod doc {
             pub fn document(&mut self, sections: impl IntoIterator<Item = SectionId>, source: &[u8], meta: Option<MetaId>) -> Result<DocumentId, WriteError> {
                 let sections: Vec<_> = sections.into_iter().collect();
                 let mut __enc = Enc::new(5);
-                __enc.u32(count(sections.len(), u32::MAX)?);
-                __enc.u32(count(source.len(), 1048576)?);
+                __enc.u32(__count(sections.len(), u32::MAX)?);
+                __enc.u32(__count(source.len(), 1048576)?);
                 match meta {
                     Some(__y) => __enc.node(self.core.node_ref(__y.0)?),
                     None => __enc.u32(NONE),
@@ -1964,8 +1964,8 @@ pub mod doc {
                 __enc.u64(e as u64);
                 __enc.u64(f.to_bits());
                 __enc.u8(g as u8);
-                __enc.u32(count(samples.len(), 64)?);
-                __enc.u32(count(blob.len(), u32::MAX)?);
+                __enc.u32(__count(samples.len(), 64)?);
+                __enc.u32(__count(blob.len(), u32::MAX)?);
                 match marker {
                     Some(__y) => __enc.node(self.core.node_ref(__y.0)?),
                     None => __enc.u32(NONE),
