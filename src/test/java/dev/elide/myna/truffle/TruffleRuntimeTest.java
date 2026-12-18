@@ -416,7 +416,10 @@ class TruffleRuntimeTest {
     assertThrows(NativeCellException.class, () -> u32.execute(4294967296L));
     assertEquals(Long.MIN_VALUE, i64.execute(Long.MIN_VALUE));
     assertEquals(Long.MAX_VALUE, u64.execute(Long.MAX_VALUE));
-    assertThrows(NativeCellException.class, () -> u64.execute(-1));
+    // A u64/usize result or constant is handed to a guest as raw long bits, so a negative long is
+    // the bits of a value in [2^63, 2^64) and round-trips into a STRICT u64 parameter.
+    assertEquals(-1L, u64.execute(-1));
+    assertEquals(Long.MIN_VALUE, u64.execute(Long.MIN_VALUE));
     // Doubles: integral values are accepted everywhere; fractions and non-finite depend on policy.
     assertEquals(3, i64.execute(3.0));
     assertThrows(NativeCellException.class, () -> i64.execute(3.5));
@@ -488,6 +491,57 @@ class TruffleRuntimeTest {
   }
 
   /**
+   * A u64/usize result or constant is handed to a guest as raw two's-complement {@code long} bits
+   * (a value in [2^63, 2^64) appears negative), so a STRICT u64/usize parameter must accept every
+   * negative long as those raw bits. Otherwise a value obtained from a cell result or the constants
+   * object could not be passed back into any u64/usize parameter through the interop coercion path,
+   * even though the round trip is the workflow the constants design is built on.
+   */
+  @Test
+  void u64ParametersAcceptRawBitsFromResultsAndConstants() {
+    var u64 = new IntegerCoercion("f", "p", 64, true, CoercionPolicy.STRICT);
+    var usize = new IntegerCoercion("f", "p", 64, true, CoercionPolicy.STRICT);
+    var u64wrap = new IntegerCoercion("f", "p", 64, true, CoercionPolicy.WRAP);
+    var u32 = new IntegerCoercion("f", "p", 32, true, CoercionPolicy.STRICT);
+    var i64 = new IntegerCoercion("f", "p", 64, false, CoercionPolicy.STRICT);
+    // The half of the u64 range with bit 63 set, as a guest receives it from a result/constant:
+    // every negative long is a legal raw-bits carrier and round-trips through STRICT, in every
+    // accepted input form. WRAP was already an identity at 64 bits; STRICT now matches it.
+    for (long bits : new long[] {-1L, -2L, Long.MIN_VALUE, Long.MIN_VALUE + 1}) {
+      assertEquals(bits, u64.execute(bits), "Long " + bits);
+      assertEquals(bits, usize.execute(bits), "usize Long " + bits);
+      assertEquals(bits, u64.execute(Long.valueOf(bits)), "boxed Long " + bits);
+      assertEquals(bits, u64.execute(BigInteger.valueOf(bits)), "BigInteger " + bits);
+      assertEquals(bits, u64.execute(big(Long.toString(bits))), "ForeignNumber " + bits);
+      assertEquals(bits, u64wrap.execute(bits), "WRAP Long " + bits);
+    }
+    // The boxed Integer fast path sign-extends to the same raw bits for an all-ones word.
+    assertEquals(-1L, u64.execute(-1));
+    assertEquals(-1L, u64.execute(Integer.valueOf(-1)));
+    // Non-negative values still pass straight through under STRICT, unchanged.
+    assertEquals(0L, u64.execute(0L));
+    assertEquals(Long.MAX_VALUE, u64.execute(Long.MAX_VALUE));
+    // The raw-bits escape hatch is u64/usize only: narrower unsigned carriers expose their numeric
+    // value, which is always non-negative, so a negative long is still out of range for a u32.
+    assertEquals(0xffffffffL, u32.execute(0xffffffffL));
+    assertThrows(NativeCellException.class, () -> u32.execute(-1L));
+    assertThrows(NativeCellException.class, () -> u32.execute(BigInteger.valueOf(-1)));
+    // A signed i64 parameter accepts every long (its range is the whole long range), so the
+    // raw-bits interpretation never applies to it: a magnitude beyond its range (2^63) is rejected
+    // where u64 accepts those same bits as Long.MIN_VALUE.
+    assertThrows(NativeCellException.class, () -> i64.execute(BigInteger.ONE.shiftLeft(63)));
+    assertEquals(Long.MIN_VALUE, u64.execute(BigInteger.ONE.shiftLeft(63)));
+    assertThrows(
+        NativeCellException.class, () -> u64.execute(new BigInteger("18446744073709551616")));
+    assertThrows(NativeCellException.class, () -> u64.execute(new BigInteger("-1").shiftLeft(70)));
+    // Every accepted u64 form returns the same raw bits as a result/constant would carry, so a
+    // guest comparing a value read from a result against one fed back as a parameter sees equal
+    // numbers, including for the half of the range with the high bit set.
+    assertEquals(u64.execute(-1L), u64.execute(BigInteger.valueOf(-1)));
+    assertEquals(u64.execute(Long.MIN_VALUE), u64.execute(big(Long.toString(Long.MIN_VALUE))));
+  }
+
+  /**
    * A raw {@link BigInteger} argument from host code — the only lossless boxed Java type for
    * u64/usize magnitudes in [2^63, 2^64) — is not recognized by Truffle interop: {@code fitsInLong}
    * and {@code fitsInBigInteger} both answer {@code false} for a plain {@code BigInteger} in both
@@ -546,7 +600,8 @@ class TruffleRuntimeTest {
     assertEquals(3L, i64.execute(BigInteger.valueOf(3)));
     assertEquals(3L, u64.execute(BigInteger.valueOf(3)));
     // SMALL BigInteger (fits a long): STRICT narrows it like a boxed Long, accepting in-range
-    // values and rejecting out-of-range ones, on every carrier.
+    // values and rejecting out-of-range ones on every signed and narrower-unsigned carrier;
+    // a u64/usize parameter instead accepts a negative BigInteger as raw bits.
     assertEquals(-1, i8.execute(BigInteger.valueOf(-1)));
     assertEquals(127, i8.execute(BigInteger.valueOf(127)));
     assertEquals(255, u8.execute(BigInteger.valueOf(255)));
@@ -559,7 +614,8 @@ class TruffleRuntimeTest {
     assertThrows(NativeCellException.class, () -> u8.execute(BigInteger.valueOf(-1)));
     assertThrows(NativeCellException.class, () -> u32.execute(BigInteger.valueOf(4294967296L)));
     assertThrows(NativeCellException.class, () -> i64.execute(BigInteger.ONE.shiftLeft(63)));
-    assertThrows(NativeCellException.class, () -> u64.execute(BigInteger.valueOf(-1)));
+    assertEquals(-1L, u64.execute(BigInteger.valueOf(-1)));
+    assertEquals(Long.MIN_VALUE, u64.execute(BigInteger.valueOf(Long.MIN_VALUE)));
     // BIG BigInteger (beyond the long range): the big() contract the ForeignNumber fakes pin.
     // STRICT u64 takes the full unsigned [0, 2^64) range; every other STRICT carrier rejects;
     // WRAP truncates to the carrier width in two's complement, on every carrier.
