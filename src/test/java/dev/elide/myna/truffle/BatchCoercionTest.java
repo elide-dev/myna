@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.oracle.truffle.api.interop.InteropLibrary;
 import com.oracle.truffle.api.interop.InvalidArrayIndexException;
 import com.oracle.truffle.api.interop.TruffleObject;
+import com.oracle.truffle.api.interop.UnsupportedMessageException;
 import com.oracle.truffle.api.library.ExportLibrary;
 import com.oracle.truffle.api.library.ExportMessage;
 import java.lang.foreign.Arena;
@@ -167,6 +168,15 @@ class BatchCoercionTest {
         assertThrows(NativeCellException.class, () -> coercion.execute(new Shrinking()));
     assertInstanceOf(InvalidArrayIndexException.class, shrank.getCause());
     assertTrue(shrank.getMessage().contains("element 1 cannot be read"), shrank.getMessage());
+    assertEquals(top, top());
+    // A buffer element that claims to have elements but throws from getBufferSize is a guest
+    // error, not the internal Error the child BytesCoercion's blanket catch once made it.
+    NativeCellException sizeless =
+        assertThrows(
+            NativeCellException.class,
+            () -> coercion.execute(BufferArray.of(new TruffleRuntimeTest.SizelessBuffer())));
+    assertTrue(sizeless.getMessage().contains("SizelessBuffer"), sizeless.getMessage());
+    assertInstanceOf(UnsupportedMessageException.class, sizeless.getCause());
     assertEquals(top, top());
     // An untrusted size outside 0 to MAX_COUNT (now a memory budget, not just an int fit) is
     // refused before anything is lent.

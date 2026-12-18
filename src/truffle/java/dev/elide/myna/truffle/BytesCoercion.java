@@ -256,7 +256,11 @@ public final class BytesCoercion extends Coercion {
         return;
       }
       if (interop.hasBufferElements(value)) {
-        borrow.lendBuffer(interop, value, writable, terminated);
+        try {
+          borrow.lendBuffer(interop, value, writable, terminated);
+        } catch (UnsupportedMessageException e) {
+          throw mismatch(expected(), value, e);
+        }
         return;
       }
       if (interop.isPointer(value)) {
