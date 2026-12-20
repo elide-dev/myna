@@ -40,7 +40,7 @@ git read-tree "$head"
 git add --pathspec-from-file="$paths" --pathspec-file-nul
 tree=$(git write-tree)
 if [[ $tree == "$(git rev-parse "$head^{tree}")" ]]; then
-  gh api "repos/$GITHUB_REPOSITORY/commits/$head" --jq '.commit.verification.verified' | grep -qx true
+  [[ $(gh api "repos/$GITHUB_REPOSITORY/commits/$head" --jq '.commit.verification.verified') == true ]]
   exit 0
 fi
 
