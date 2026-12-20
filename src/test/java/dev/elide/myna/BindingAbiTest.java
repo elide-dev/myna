@@ -233,6 +233,47 @@ class BindingAbiTest {
   }
 
   @Test
+  void directLeavesCallTheSymbolWithoutTheImageHeap() {
+    var direct =
+        Generator.generate(
+            Dsl.parse(
+                (MODULE + CALL)
+                    .replace(
+                        "error=no_failure", "error=no_failure direct_call=true@explicit_contract")),
+            true);
+    String source = direct.get("MynaNative.java");
+    assertTrue(
+        source.contains(
+            "@CFunction(value = \"native_read\", transition = CFunction.Transition.NO_TRANSITION)\n"
+                + "    public static native long read(long value);"),
+        source);
+    assertFalse(source.contains("read_Leaf"), source);
+    assertFalse(source.contains("readLeafPointer"), source);
+    assertFalse(source.contains("class read_Binding"), source);
+    // The address accessor still reads the linked symbol, at run time.
+    assertTrue(source.contains("public static CFunctionPointer read_address() {"), source);
+    String config =
+        direct.entrySet().stream()
+            .filter(e -> e.getKey().endsWith(".properties"))
+            .findFirst()
+            .orElseThrow()
+            .getValue();
+    assertFalse(config.contains("_Binding"), config);
+    assertFalse(config.contains("_Leaf"), config);
+    assertFalse(direct.get("seam.ll").contains("direct_call"));
+    for (String bad :
+        List.of(
+            "error=no_failure native_leaf=false@explicit_contract"
+                + " direct_call=true@explicit_contract",
+            "error=no_failure direct_call=true@explicit_contract\nparam flag type=u8"))
+      assertThrows(
+          IllegalArgumentException.class,
+          () ->
+              Generator.generate(
+                  Dsl.parse((MODULE + CALL).replace("error=no_failure", bad)), true));
+  }
+
+  @Test
   void linkerMetadataAndEachRuntimeAddressHaveSeparateInitialization() {
     var output = Generator.generate(Dsl.parse(MODULE + CALL + CALL.replace("read", "other")), true);
     String source = output.get("MynaNative.java");

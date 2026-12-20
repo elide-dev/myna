@@ -18,7 +18,8 @@ public final class NativeImageProperties implements Backend {
 
   public String generate(Module module) {
     String type = module.javaPackageName() + "." + module.nativeClass();
-    var leaves = module.functions().stream().filter(Seam::nativeLeaf).toList();
+    var leaves =
+        module.functions().stream().filter(f -> Seam.nativeLeaf(f) && !Seam.directCall(f)).toList();
     boolean hasLiterals = module.functions().stream().anyMatch(f -> f.callback() != null);
     String result =
         "# Myna binding ABI 2: preserve symbolic metadata / runtime-address separation.\n";

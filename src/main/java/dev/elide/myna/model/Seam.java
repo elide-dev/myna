@@ -86,6 +86,17 @@ public final class Seam {
     return fact == null || (fact.enabled() && fact.approved());
   }
 
+  /**
+   * A native leaf bound as a direct {@code @CFunction(transition = NO_TRANSITION)} call ({@code
+   * direct_call=true@explicit_contract}) instead of through its linked symbol table. Slower than
+   * the default leaf, but it reads nothing from the image heap, so it may run before the heap is
+   * mapped: during isolate creation, from SVM's own allocation or startup code.
+   */
+  public static boolean directCall(Function function) {
+    Fact fact = function.facts().get("direct_call");
+    return nativeLeaf(function) && fact != null && fact.enabled() && fact.approved();
+  }
+
   public enum Direction {
     IMPORT,
     EXPORT

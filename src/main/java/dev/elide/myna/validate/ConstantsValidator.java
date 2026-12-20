@@ -231,7 +231,8 @@ final class ConstantsValidator {
           && f.direction() == Direction.IMPORT
           && f.parameters().stream().anyMatch(p -> p.type() == Scalar.U8 || p.type() == Scalar.U16))
         methods.putIfAbsent(f.name() + "Native", "function " + f.name());
-      if (Seam.nativeLeaf(f)) methods.putIfAbsent(f.name() + "LeafPointer", "function " + f.name());
+      if (Seam.nativeLeaf(f) && !Seam.directCall(f))
+        methods.putIfAbsent(f.name() + "LeafPointer", "function " + f.name());
       // The typed form of an import whose return names an enum.
       if (f.direction() == Direction.IMPORT
           && f.returnsGroup() != null

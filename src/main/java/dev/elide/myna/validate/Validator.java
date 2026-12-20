@@ -34,6 +34,7 @@ public final class Validator {
           "willreturn",
           "nofree",
           "native_leaf",
+          "direct_call",
           "truffle_cell",
           "truffle_raw_pointers");
   private static final Pattern IDENTIFIER = Pattern.compile("[a-zA-Z][a-zA-Z0-9_]*");
@@ -408,6 +409,16 @@ public final class Validator {
             module.functions().stream()
                 .noneMatch(other -> other.name().equals(function.name() + "LeafPointer")),
             "function collides with generated native leaf pointer accessor for " + function.name());
+      }
+      if (enabled(function.facts(), "direct_call")) {
+        require(Seam.nativeLeaf(function), "direct_call requires a native leaf import");
+        // A direct call passes Java carriers unchanged: no widening shim, no by-value reference.
+        require(
+            function.parameters().stream()
+                    .noneMatch(p ->
+                        p.type() == Scalar.U8 || p.type() == Scalar.U16 || p.type() == Scalar.BOOL)
+                && !(function.returns() instanceof Named),
+            "direct_call supports word and wide scalar signatures only");
       }
       require(
           !enabled(function.facts(), "native_leaf")
