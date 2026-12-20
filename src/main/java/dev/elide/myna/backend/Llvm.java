@@ -72,6 +72,7 @@ public final class Llvm implements Backend {
       if (!fact.enabled() || !fact.approved()) return;
       // These facts configure binding providers; they are not LLVM IR attributes.
       if (name.equals("native_leaf")
+          || name.equals("direct_call")
           || name.equals("truffle_cell")
           || name.equals("truffle_raw_pointers")
           || name.equals("truffle_owner")

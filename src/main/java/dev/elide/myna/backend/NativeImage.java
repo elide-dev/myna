@@ -107,7 +107,7 @@ public final class NativeImage implements Backend {
       imports.add("com.oracle.svm.guest.staging.c.CGlobalDataFactory");
       imports.add("org.graalvm.nativeimage.c.function.CFunctionPointer");
     }
-    if (m.functions().stream().anyMatch(Seam::nativeLeaf)) {
+    if (m.functions().stream().anyMatch(f -> Seam.nativeLeaf(f) && !Seam.directCall(f))) {
       imports.add("com.oracle.svm.shared.AlwaysInline");
       imports.add("com.oracle.svm.shared.Uninterruptible");
       imports.add("com.oracle.svm.guest.staging.c.CGlobalData");
@@ -208,7 +208,10 @@ public final class NativeImage implements Backend {
 
   private static void leafBindings(Module m, StringBuilder out) {
     var leaves =
-        m.functions().stream().map(f -> ByValue.lower(m, f)).filter(Seam::nativeLeaf).toList();
+        m.functions().stream()
+            .map(f -> ByValue.lower(m, f))
+            .filter(f -> Seam.nativeLeaf(f) && !Seam.directCall(f))
+            .toList();
     var others =
         m.functions().stream()
             .filter(f -> f.direction() == Direction.IMPORT)
@@ -420,7 +423,8 @@ public final class NativeImage implements Backend {
     }
     for (Function f : m.functions().stream().map(d -> ByValue.lower(m, d)).toList()) {
       typedWrappers(m, f, out);
-      if (Seam.nativeLeaf(f)) {
+      boolean direct = Seam.directCall(f);
+      if (Seam.nativeLeaf(f) && !direct) {
         leafWrapper(m, f, out);
         continue;
       }
@@ -449,9 +453,14 @@ public final class NativeImage implements Backend {
                         .toList()))
             .append(");\n    }\n");
       }
+      if (direct)
+        out.append(
+            "    /** Direct native leaf: reads nothing from the image heap, so it may run before"
+                + " the heap is mapped. */\n");
       if (f.direction() == Direction.IMPORT)
         out.append("    @CFunction(value = ")
             .append(SeamJson.quote(f.symbol()))
+            .append(direct ? ", transition = CFunction.Transition.NO_TRANSITION" : "")
             .append(lowered ? ")\n    private static native " : ")\n    public static native ");
       else
         out.append("    @CEntryPoint(name = ")

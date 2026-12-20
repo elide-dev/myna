@@ -370,6 +370,8 @@ Declarations and fact keys are sorted, parameter/field order is preserved, and o
 
 Imports default to the binding ABI 2 leaf contract: short, bounded, nonblocking execution with no Java reentry. Use `native_leaf=false@explicit_contract` to opt out and retain a normal `@CFunction` transition. Explicit `native_leaf=true@explicit_contract` is accepted but redundant. Exports retain normal isolate entry; `noreturn` imports must opt out. The effective policy is recorded in schema 3 JSON as `nativeCallPolicy`, with a separate `bindingAbiVersion: 2`; the module's `abi` remains the consumer's own protocol version. Leaf policy changes fingerprints but emits no LLVM attributes. See [migration](binding-abi-2.md) and [performance](performance.md).
 
+A leaf the image calls before its heap is mapped, such as an allocator behind SVM's unmanaged memory during isolate creation, takes `direct_call=true@explicit_contract`: Native Image binds it as a direct `@CFunction(transition = NO_TRANSITION)` call instead of reading its address from the linked symbol table, which lives in the image heap. It costs the `@CFunction` stub the default leaf avoids and generates no `<name>LeafPointer()`. It requires a native leaf import with word or wide scalar parameters and return (no `u8`, `u16`, `bool` or by-value records); other backends treat it as an ordinary leaf.
+
 ## Resource lifecycles and call borrows
 
 A resource may precede the type and functions it names. For an in-place struct,
