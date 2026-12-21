@@ -18,14 +18,14 @@ import org.graalvm.word.PointerBase;
 @CContext(OwnedDirectives.class)
 public final class Owned {
     private Owned() {}
-    public static final String ABI_FINGERPRINT = "5aa1a9e62290534724a6347cee09272dc37a91d95f18217cef6daa73ad679725";
+    public static final String ABI_FINGERPRINT = "c2b5456e421cef240d465451f093dafeca18541d66aecdf317ea709a51683c76";
     public static final int BINDING_ABI_VERSION = 2;
     /**
      * The seam.h check. Only this generation's header defines the macro, and the image build's
      * C query resolves every @CConstant of this class, so mixing generations fails the build.
      * Never called; it costs the image nothing.
      */
-    @CConstant("CONSTANTS_OWNED_SEAM_ABI_5aa1a9e62290534724a6347cee09272dc37a91d95f18217cef6daa73ad679725") static native int seamHeaderCheck();
+    @CConstant("CONSTANTS_OWNED_SEAM_ABI_c2b5456e421cef240d465451f093dafeca18541d66aecdf317ea709a51683c76") static native int seamHeaderCheck();
     /** enum Status: i32. The raw carrier keeps unlisted values; {@code of} maps them to null. */
     @CEnum("constants_owned_status_t")
     public enum Status {

@@ -198,7 +198,7 @@ class CliTest {
     assertEquals(0, run().code());
     assertTrue(run("--help").out().contains("myna apply"));
     assertTrue(run("--help").out().contains("myna verify-hardening"));
-    assertEquals("0.28.1\n", run("--version").out());
+    assertEquals("0.29.0\n", run("--version").out());
     for (String[] args :
         List.of(
             new String[] {"bad"},
