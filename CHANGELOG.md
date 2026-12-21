@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.29.0](https://github.com/elide-dev/myna/compare/v0.28.1...v0.29.0) (2026-12-21)
+
+
+### Features
+
+* **native-image:** bind direct_call leaves as direct NO_TRANSITION calls ([#303](https://github.com/elide-dev/myna/issues/303)) ([80726cb](https://github.com/elide-dev/myna/commit/80726cb39c6eb99c6e846b74e0334b9ecd8ca71a))
+
+
+### Bug Fixes
+
+* **deps:** bump dependencies ([#305](https://github.com/elide-dev/myna/issues/305)) ([80b2b16](https://github.com/elide-dev/myna/commit/80b2b16979b766017a98a4ce8d3cacdb59d5fab1))
+
 ## [0.28.1](https://github.com/elide-dev/myna/compare/v0.28.0...v0.28.1) (2026-12-18)
 
 
