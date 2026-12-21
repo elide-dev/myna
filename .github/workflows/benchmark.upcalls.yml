@@ -23,7 +23,7 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: '2026.10.25'
-      - uses: ./.github/actions/setup-graalvm
+      - uses: $/.github/actions/setup-graalvm
       - run: mise run bench:upcalls
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -43,7 +43,7 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: '2026.10.25'
-      - uses: ./.github/actions/setup-graalvm
+      - uses: $/.github/actions/setup-graalvm
       - run: mise run bench:upcall-records
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

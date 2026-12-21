@@ -33,7 +33,7 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: '2026.10.25'
-      - uses: ./.github/actions/setup-graalvm
+      - uses: $/.github/actions/setup-graalvm
       - name: Build pinned CodSpeed fork for ARM64
         run: mise exec -- third-party/codspeed-jvm/gradlew -p third-party/codspeed-jvm/jmh-fork -I "$PWD/benchmarks/codspeed.init.gradle" publishToMavenLocal --no-daemon -q
       - run: mise exec -- benchmarks/mvnw -B -q -f benchmarks/pom.xml package
@@ -90,7 +90,7 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: '2026.10.25'
-      - uses: ./.github/actions/setup-graalvm
+      - uses: $/.github/actions/setup-graalvm
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: jmh-binaries
@@ -157,7 +157,7 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: '2026.10.25'
-      - uses: ./.github/actions/setup-graalvm
+      - uses: $/.github/actions/setup-graalvm
       - run: mise run build:jvm
       - run: mise exec -- python3 benchmarks/upcalls/run.py build
       - uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5.8.3

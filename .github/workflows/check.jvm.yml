@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup tools
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
       - name: Validate workflows
         run: mise run lint
       - name: Enforce primary-language coding styles

@@ -18,4 +18,4 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: '2026.10.25'
-      - uses: ./.github/actions/setup-graalvm
+      - uses: $/.github/actions/setup-graalvm
