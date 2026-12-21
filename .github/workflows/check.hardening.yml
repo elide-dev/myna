@@ -51,7 +51,7 @@ jobs:
           test -d "$DEVELOPER_DIR"
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
       - name: Setup tools
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
       - name: Build native CLI and object applicator
         run: mise run build:llvm
       - run: mise run test:hardening
@@ -79,7 +79,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup tools
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
       - name: Install the pinned nightly with rust-src
         shell: bash
         run: |

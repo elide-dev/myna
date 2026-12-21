@@ -2,3 +2,8 @@ self-hosted-runner:
   # CodSpeed macro runners used by the benchmark workflow.
   labels:
     - codspeed-macro
+paths:
+  '.github/workflows/*.{yml,yaml}':
+    ignore:
+      # actionlint 1.7.12 predates GitHub's repository-relative action syntax.
+      - '^specifying action "(?:\$/\.github/actions/container\-build|\$/\.github/actions/setup|\$/\.github/actions/setup\-graalvm)" in invalid format because ref is missing\.'

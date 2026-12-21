@@ -25,7 +25,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup tools
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
       - name: Miri over myna-values tests
         run: mise run test:miri
       - name: ASan canary and five-minute cargo-fuzz campaigns per target
@@ -74,7 +74,7 @@ jobs:
           xcrun --show-sdk-version
           xcrun ld -v
       - name: Setup tools
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
       - name: Verify LLVM compatibility
         shell: bash
         run: |
@@ -184,7 +184,7 @@ jobs:
           test -d "$DEVELOPER_DIR"
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
       - name: Setup tools
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
       - name: Build native CLI and object applicator
         run: mise run build:llvm
       - run: mise run test:native-image
