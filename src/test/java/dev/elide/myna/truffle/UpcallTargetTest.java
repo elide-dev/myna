@@ -55,7 +55,7 @@ class UpcallTargetTest {
                               instance -> ((RootCallTarget) instance.getCallTarget()).getRootNode(),
                               1);
                   assertNotNull(caller);
-                  assertEquals("Myna i64 upcall", caller.getName());
+                  assertEquals("Myna upcall", caller.getName());
                   assertTrue(caller.isInternal());
                 }
                 return left ^ right;

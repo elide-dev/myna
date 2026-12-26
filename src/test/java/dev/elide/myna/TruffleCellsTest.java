@@ -146,12 +146,60 @@ class TruffleCellsTest {
     assertTrue(truffle.contains("UpcallTarget.entered(target)"));
     assertTrue(
         truffle.contains(
-            "HooksFFM.ReducerUpcalls.createDirect(target::callLong, sentinel, arena)"));
+            "HooksFFM.ReducerUpcalls.createDirect((a0, a1) -> invoke(a0, a1), sentinel, arena)"));
     assertTrue(enabled.values().stream().anyMatch(v -> v.contains("HooksTruffle$ReducerUpcall")));
   }
 
   @Test
-  void upcallSelectionRequiresCellsAndAnExactSignedSignature() {
+  void validatesUpcallConversionsAndGeneratesTypedTargets() throws Exception {
+    String source = Files.readString(Path.of("tests/truffle/upcalls.seam"));
+    var generated = generate(source);
+    String truffle = generated.get("MynaTruffle.java");
+    assertTrue(truffle.contains("@HostAccess.Optimized"));
+    assertTrue(truffle.contains("double invoke(long a0, double a1, int a2, long a3, boolean a4)"));
+    assertTrue(truffle.contains("UpcallValues.values(a6, a7, scope)"));
+    assertTrue(truffle.contains("UpcallValues.write(a8, "));
+    assertTrue(truffle.contains("CEntryPointLiteral.create("));
+    assertTrue(generated.get("seam.json").contains("truffle_values"));
+    assertFalse(generated.get("seam.ll").contains("truffle_values"));
+    assertTrue(
+        generate(MODULE + "callback Empty return=i32 truffle_upcall=true\nend\n")
+            .get("MynaTruffle.java")
+            .contains("int invoke()"));
+    String array =
+        source.substring(0, source.indexOf("callback Numeric"))
+            + "callback ArrayOnly return=i64 truffle_upcall=true\n"
+            + "param rows type=ptr<SqlValue> ownership=borrowed access=read"
+            + " truffle_values=n@explicit_contract\n"
+            + "param n type=u32\n"
+            + "end\n";
+    assertTrue(generate(array).get("MynaTruffle.java").contains("target.call((Object) a0)"));
+    for (String bad :
+        List.of(
+            "truffle_text=n@heuristic",
+            "truffle_text=n@explicit_contract readonly=true@explicit_contract",
+            "truffle_text=count@explicit_contract",
+            "truffle_text=ctx@explicit_contract",
+            "truffle_other=n@explicit_contract")) {
+      assertThrows(
+          IllegalArgumentException.class,
+          () -> generate(source.replace("truffle_text=n@explicit_contract", bad)));
+    }
+    for (String bad :
+        List.of(
+            source.replace("ownership=borrowed", "ownership=owned_by_caller"),
+            source.replace("access=write", "access=read"),
+            source.replace("type=ptr<u8> ownership", "type=ptr<void> ownership"),
+            source.replace("tag type=u64", "tag type=i64"),
+            source.replace("truffle_value=true", "truffle_value=false"),
+            source.replace("return=void", "return=i32"),
+            source.replace("nullable=false", "nullable=true"))) {
+      assertThrows(IllegalArgumentException.class, () -> generate(bad));
+    }
+  }
+
+  @Test
+  void upcallSelectionRequiresCellsAndSupportedCarriers() {
     String callback =
         "callback Reducer return=i64 truffle_upcall=true\n  param value type=i64\nend\n";
     assertTrue(
@@ -162,13 +210,13 @@ class TruffleCellsTest {
             .contains("requires module truffle_cells=true"));
     for (String bad :
         List.of(
-            callback.replace("type=i64", "type=f64"),
+            callback.replace("type=i64", "type=f32"),
             callback.replace("type=i64", "type=ptr<i64>"),
             callback.replace("return=i64", "return=u64"))) {
       assertTrue(
           assertThrows(IllegalArgumentException.class, () -> generate(MODULE + bad))
               .getMessage()
-              .contains("requires i64 parameters and an i64 return on Reducer"));
+              .contains("on truffle_upcall Reducer"));
     }
     assertThrows(
         IllegalArgumentException.class,
@@ -2116,5 +2164,38 @@ class TruffleCellsTest {
         clash.getMessage());
     // Without anything declared, an import may still be called constants.
     generate(MODULE + "import constants return=i32 error=no_failure\nend\n");
+  }
+
+  @Test
+  void heapRangesRequireStaticReadOnlyLeaves() throws Exception {
+    String source = Files.readString(Path.of("tests/truffle/cells.seam"));
+    String bound = "truffle_heap_max=256@explicit_contract";
+    for (String bad :
+        List.of(
+            source.replace(bound, bound + " native_leaf=false@explicit_contract"),
+            source.replace(bound, "truffle_heap_max=0@explicit_contract"),
+            source.replace("c_library_static=true", "c_library_static=false"),
+            source.replace(
+                "param right type=ptr<u8>",
+                "param right type=ptr<u8> align=8@explicit_contract"))) {
+      var error = assertThrows(IllegalArgumentException.class, () -> generate(bad));
+      assertTrue(error.getMessage().contains("truffle_heap_max"), error.getMessage());
+    }
+    var files = generate(source);
+    assertFalse(files.get("seam.ll").contains("truffle_heap_max"));
+    String cells = files.get("CellApiTruffle.java");
+    assertTrue(cells.contains("return invokeHeap(CellApi.sameBytesLeafPointer(),"));
+    assertTrue(
+        cells.contains(
+            "public static int invoke(long left, long leftLength, long right, long rightLength)"));
+    assertTrue(
+        generate(source.replace(bound, bound + " direct_call=true@explicit_contract"))
+            .get("CellApiTruffle.java")
+            .contains("return CellApi.sameBytes(WordFactory.pointer(org.graalvm.word.impl.Word."));
+    String ordinary =
+        generate(source.replace(bound, "native_leaf=false@explicit_contract"))
+            .get("CellApiTruffle.java");
+    assertFalse(ordinary.contains("invokeHeap("));
+    assertTrue(ordinary.contains("Borrow.ofRange(right, right$offset, right$length)"));
   }
 }

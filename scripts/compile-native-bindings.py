@@ -19,6 +19,9 @@ def compile_bindings(output, generated, sources, classpath=(), options=()):
             raise RuntimeError('Myna binding ABI 2 requires the pinned Elide Graal SDK: missing ' + str(jar))
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
+    if any(str(p).endswith("Truffle.java") and "org.graalvm.word.impl.Word." in Path(p).read_text()
+           for p in sources):
+        options = (*options, "--add-exports=org.graalvm.word/org.graalvm.word.impl=ALL-UNNAMED")
     subprocess.run(['javac', *options, '-cp', os.pathsep.join(map(str, [*sdk, *classpath])), '-d', str(output),
                     *map(str, sources)], check=True)
     for directory in generated:

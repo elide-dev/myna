@@ -327,3 +327,7 @@ uint64_t cells_batch_merge(uint8_t *const *inputs, const uint32_t *input_lengths
   if (!batch_fold(&hash, deps, dep_lengths, 8, (uint64_t) dep_count, 1)) return UINT64_MAX;
   return hash;
 }
+
+int32_t cells_same_bytes(const uint8_t *left, uint64_t n, const uint8_t *right, uint64_t m) {
+  return n == m && (!n || !memcmp(left, right, n));
+}

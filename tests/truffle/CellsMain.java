@@ -8,6 +8,63 @@ import dev.elide.myna.truffle.*;
 import org.graalvm.polyglot.Context;
 /** Native Image: cells through the interop wrapper, then from runtime-compiled Truffle code. */
 public final class CellsMain {
+  static final class RangeProbe extends NativeCell {
+    @Node.Child private CachedAdd add = CachedAddNodeGen.create();
+    RangeProbe() { super("ranges", 2); }
+    @Override public Object execute(Object[] arguments) {
+      byte[] slab = (byte[]) arguments[0];
+      int off = (Integer) arguments[1];
+      int equal = CellApiTruffle.sameBytes_Cell.invoke(slab, off, 32, slab, off + 1, 32);
+      long sum = CellApiTruffle.checksum_Cell.invoke(slab, off, 32);
+      return new Object[] {sum + equal + add.execute(off) + add.execute((long) off), CompilerDirectives.inCompiledCode()};
+    }
+  }
+
+  static void invalidRange(Runnable call) {
+    try { call.run(); throw new AssertionError("range accepted"); }
+    catch (IndexOutOfBoundsException expected) {}
+  }
+
+  static void checkRanges() throws Exception {
+    byte[] slab = new byte[1 << 16];
+    for (int length : new int[]{0, 32, 64, 4096, 8192, 20000}) {
+      int start = length == 0 ? slab.length : 3;
+      java.util.Arrays.fill(slab, (byte) 42);
+      java.util.Arrays.fill(slab, start, start + length, (byte) 7);
+      if (CellApiTruffle.checksum_Cell.invoke(slab, start, length) != length * 7L)
+        throw new AssertionError("range guards");
+      try (var arena = java.lang.foreign.Arena.ofConfined()) {
+        var dst = arena.allocate(length + 2);
+        dst.fill((byte) 42);
+        long n = CellApiTruffle.decode_Cell.invoke(slab, start, length, dst.address() + 1, length);
+        if (n != length || dst.get(java.lang.foreign.ValueLayout.JAVA_BYTE, 0) != 42
+            || dst.get(java.lang.foreign.ValueLayout.JAVA_BYTE, length + 1) != 42
+            || (length > 0 && dst.get(java.lang.foreign.ValueLayout.JAVA_BYTE, length) != 8))
+          throw new AssertionError("range output");
+      }
+    }
+    java.util.Arrays.fill(slab, (byte) 7);
+    for (int start : new int[]{3, 4, 49, 87})
+      if (CellApiTruffle.sameBytes_Cell.invoke(slab, 3, 32, slab, start, 32) != 1)
+        throw new AssertionError("same-array slices");
+    if (CellApiTruffle.sameBytes_Cell.invoke(slab, slab.length, 0, new byte[0], 0, 0) != 1
+        || CellApiTruffle.sameBytes_Cell.invoke(slab, 3, 256, slab.clone(), 5, 256) != 1
+        || CellApiTruffle.sameBytes_Cell.invoke(slab, 0, 32, new byte[32], 0, 32) != 0)
+      throw new AssertionError("separate arrays");
+    invalidRange(() -> CellApiTruffle.checksum_Cell.invoke(slab, -1, 1));
+    invalidRange(() -> CellApiTruffle.checksum_Cell.invoke(slab, 3, Integer.MAX_VALUE));
+    invalidRange(() -> CellApiTruffle.sameBytes_Cell.invoke(slab, 0, 257, slab, 0, 257));
+    invalidRange(() -> CellApiTruffle.sameBytes_Cell.invoke(slab, 3, 1, slab, Integer.MAX_VALUE, 1));
+    invalidRange(() -> CellApiTruffle.sameBytes_Cell.invoke(slab, 0, -1, slab, 3, 1));
+    invalidRange(() -> CellApiTruffle.sameBytes_Cell.invoke(slab, 3, 1, slab, slab.length, 1));
+    Thread gc = Thread.ofPlatform().start(() -> {
+      for (int i = 0; i < 10; i++) { System.gc(); Thread.yield(); }
+    });
+    try {
+      compiled("typed ranges", new RangeProbe().function(), i -> new Object[]{slab, (int) i + 3}, i -> 234L + 2 * i);
+    } finally { gc.join(); }
+  }
+
   static volatile Object allocationCanary;
   static volatile long hostSink;
   static long pinsPerCall;
@@ -266,6 +323,7 @@ public final class CellsMain {
       try {
         compiled("add", new Probe(new CellApiTruffle.add_Cell()).function(), i -> new Object[] {(int) i, 1}, i -> (int) i + 1);
         bufferScopes();
+        checkRanges();
         compiled("typed add", new TypedAdd().function(), i -> new Object[] {(int) i, 1}, i -> (int) i + 1);
         compiled("sleepyAdd", new Probe(new CellApiTruffle.sleepyAdd_Cell()).function(), i -> new Object[] {i, 2L}, i -> i + 2);
         byte[] large = new byte[Borrow.pinThreshold() * 2];

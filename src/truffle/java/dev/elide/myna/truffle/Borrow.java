@@ -140,6 +140,31 @@ public final class Borrow {
     return borrow;
   }
 
+  /** Lends only the specified read-only bytes. Release in reverse acquisition order. */
+  public static Borrow ofRange(byte[] bytes, int offset, int length) {
+    if (offset < 0 || length < 0 || offset > bytes.length - length) {
+      CompilerDirectives.transferToInterpreter();
+      throw new IndexOutOfBoundsException("invalid byte array range");
+    }
+    if (length == 0) return direct(emptyAddress(), 0);
+    Borrow borrow = new Borrow();
+    if (ImageInfo.inImageRuntimeCode() && length >= pinThreshold()) {
+      Pins.pin(borrow, bytes, offset, length);
+    } else {
+      Scratch scratch =
+          length <= Scratch.LARGEST ? Scratch.push(bytes, offset, length, false) : null;
+      if (scratch != null) {
+        int start = (int) (scratch.top - Scratch.reservation(length));
+        borrow.own(SCRATCH, scratch, scratch.base + start, length);
+        borrow.offset = start;
+      } else {
+        Copy copy = Copy.range(bytes, offset, length);
+        borrow.own(COPIED, copy, copy.address, length);
+      }
+    }
+    return borrow;
+  }
+
   /** Lends UTF-8 text, NUL-terminated for C strings. */
   public static Borrow ofString(String text, boolean nulTerminated) {
     Borrow borrow = new Borrow();
@@ -237,7 +262,7 @@ public final class Borrow {
    */
   void lendArray(byte[] array, boolean writable, boolean nulTerminated, int threshold) {
     if (!nulTerminated && array.length >= threshold && ImageInfo.inImageRuntimeCode())
-      Pins.pin(this, array);
+      Pins.pin(this, array, 0, array.length);
     else lendCopy(array, null, writable, nulTerminated);
   }
 
@@ -324,7 +349,8 @@ public final class Borrow {
   private void lendCopy(
       byte[] bytes, @Nullable Object source, boolean writable, boolean nulTerminated) {
     long size = (long) bytes.length + (nulTerminated ? 1 : 0);
-    Scratch scratch = size <= Scratch.LARGEST ? Scratch.push(bytes, nulTerminated) : null;
+    Scratch scratch =
+        size <= Scratch.LARGEST ? Scratch.push(bytes, 0, bytes.length, nulTerminated) : null;
     if (scratch != null) {
       int start = (int) (scratch.top - Scratch.reservation(size));
       own(SCRATCH, scratch, scratch.base + start, bytes.length);
@@ -565,9 +591,19 @@ public final class Borrow {
     }
 
     static Copy fill(Copy copy, byte[] bytes, boolean nulTerminated) {
+      return fill(copy, bytes, 0, bytes.length, nulTerminated);
+    }
+
+    @TruffleBoundary
+    static Copy range(byte[] bytes, int offset, int length) {
+      return fill(region(length), bytes, offset, length, false);
+    }
+
+    private static Copy fill(
+        Copy copy, byte[] bytes, int offset, int length, boolean nulTerminated) {
       try {
-        MemorySegment.copy(bytes, 0, copy.segment, ValueLayout.JAVA_BYTE, 0, bytes.length);
-        if (nulTerminated) copy.segment.set(ValueLayout.JAVA_BYTE, bytes.length, (byte) 0);
+        MemorySegment.copy(bytes, offset, copy.segment, ValueLayout.JAVA_BYTE, 0, length);
+        if (nulTerminated) copy.segment.set(ValueLayout.JAVA_BYTE, length, (byte) 0);
         return copy;
       } catch (RuntimeException | Error failure) {
         release(copy, null, null);
@@ -637,9 +673,9 @@ public final class Borrow {
 
   /** Native Image pinning; loaded only inside an image, where {@link PinnedObject} exists. */
   static final class Pins {
-    static void pin(Borrow borrow, byte[] array) {
+    static void pin(Borrow borrow, byte[] array, int offset, int length) {
       PinnedObject pin = PinnedObject.create(array);
-      borrow.own(PINNED, pin, pin.addressOfArrayElement(0).rawValue(), array.length);
+      borrow.own(PINNED, pin, pin.addressOfArrayElement(offset).rawValue(), length);
     }
 
     static void unpin(Object pin) {
@@ -782,14 +818,14 @@ public final class Borrow {
      * result is an existing object, so the caller's borrow stays out of this call.
      */
     @TruffleBoundary
-    static @Nullable Scratch push(byte[] bytes, boolean nulTerminated) {
+    static @Nullable Scratch push(byte[] bytes, int offset, int length, boolean nulTerminated) {
       Scratch scratch = Scratches.CURRENT.get();
-      long size = (long) bytes.length + (nulTerminated ? 1 : 0);
+      long size = (long) length + (nulTerminated ? 1 : 0);
       MemorySegment block = scratch.reserve(size);
       if (block == null) return null;
       int start = (int) scratch.top;
-      MemorySegment.copy(bytes, 0, block, ValueLayout.JAVA_BYTE, start, bytes.length);
-      if (nulTerminated) block.set(ValueLayout.JAVA_BYTE, start + bytes.length, (byte) 0);
+      MemorySegment.copy(bytes, offset, block, ValueLayout.JAVA_BYTE, start, length);
+      if (nulTerminated) block.set(ValueLayout.JAVA_BYTE, start + length, (byte) 0);
       scratch.top = start + reservation(size);
       return scratch;
     }

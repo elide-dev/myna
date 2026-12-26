@@ -1418,6 +1418,32 @@ class TruffleRuntimeTest {
   }
 
   @Test
+  void inputRangesCopyOnlyTheirWindowAndUnwind() {
+    byte[] data = new byte[65536];
+    for (int n : new int[] {0, 32, 64, 4096, 8192, 32768}) {
+      int start = n == 0 ? data.length : 3;
+      java.util.Arrays.fill(data, (byte) 42);
+      java.util.Arrays.fill(data, start, start + n, (byte) 7);
+      Borrow b = Borrow.ofRange(data, start, n);
+      try {
+        assertEquals(n, b.length());
+        assertNotEquals(0, b.address());
+        if (n != 0) {
+          var view = MemorySegment.ofAddress(b.address()).reinterpret(n);
+          assertEquals(7, view.get(ValueLayout.JAVA_BYTE, 0));
+          assertEquals(7, view.get(ValueLayout.JAVA_BYTE, n - 1));
+        }
+        assertThrows(
+            IndexOutOfBoundsException.class, () -> Borrow.ofRange(data, 3, Integer.MAX_VALUE));
+      } finally {
+        b.release();
+      }
+    }
+    assertThrows(IndexOutOfBoundsException.class, () -> Borrow.ofRange(data, -1, 1));
+    assertThrows(IndexOutOfBoundsException.class, () -> Borrow.ofRange(data, 0, -1));
+  }
+
+  @Test
   void borrowsOfLargeArraysCopyOnHotSpot() throws Exception {
     byte[] large = new byte[Borrow.pinThreshold() + 1];
     large[Borrow.pinThreshold()] = 42;

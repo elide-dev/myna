@@ -291,6 +291,7 @@ public final class ConstsTruffle {
     }
     /** Transitioning import consts_blocking_status through the Native Image binding. */
     public static final class blockingStatus_Cell extends NativeCell {
+        public static blockingStatus_Cell create() { return new blockingStatus_Cell(); }
         @Node.Child private PointerCoercion coerce_session;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
@@ -317,6 +318,7 @@ public final class ConstsTruffle {
     }
     /** Leaf import consts_set_level through the Native Image binding. */
     public static final class setLevel_Cell extends NativeCell {
+        public static setLevel_Cell create() { return new setLevel_Cell(); }
         @Node.Child private IntegerCoercion coerce_level;
         @Node.Child private PointerCoercion coerce_session;
         /**
@@ -343,6 +345,7 @@ public final class ConstsTruffle {
     }
     /** Leaf import consts_status through the Native Image binding. */
     public static final class status_Cell extends NativeCell {
+        public static status_Cell create() { return new status_Cell(); }
         @Node.Child private PointerCoercion coerce_view;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no

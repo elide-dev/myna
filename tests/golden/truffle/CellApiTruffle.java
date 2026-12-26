@@ -85,6 +85,7 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_add through the Native Image binding. */
     public static final class add_Cell extends NativeCell {
+        public static add_Cell create() { return new add_Cell(); }
         @Node.Child private IntegerCoercion coerce_left;
         @Node.Child private IntegerCoercion coerce_right;
         /**
@@ -114,6 +115,7 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_checksum through the Native Image binding. */
     public static final class checksum_Cell extends NativeCell {
+        public static checksum_Cell create() { return new checksum_Cell(); }
         @Node.Child private BytesCoercion coerce_bytes;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
@@ -122,6 +124,15 @@ public final class CellApiTruffle {
          */
         public static long invoke(long bytes, long count) {
             return CellApi.checksum(WordFactory.pointer(bytes), count);
+        }
+        /** Checked read-only ranges, valid only for this call. */
+        public static long invoke(byte[] bytes, int bytes$offset, int bytes$length) {
+            Borrow bytes$borrow = Borrow.ofRange(bytes, bytes$offset, bytes$length);
+            try {
+                return invoke(bytes$borrow.address(), bytes$length);
+            } finally {
+                bytes$borrow.release();
+            }
         }
         public checksum_Cell() {
             super("checksum", 1);
@@ -144,6 +155,7 @@ public final class CellApiTruffle {
     }
     /** Transitioning import cells_counter_create through the Native Image binding. */
     public static final class counterCreate_Cell extends NativeCell {
+        public static counterCreate_Cell create() { return new counterCreate_Cell(); }
         @Node.Child private IntegerCoercion coerce_start;
         private static final NativeResource.Destructor DESTRUCTOR = address -> CellApi.counterDestroy(WordFactory.pointer(address));
         /**
@@ -169,6 +181,7 @@ public final class CellApiTruffle {
     }
     /** Transitioning import cells_counter_destroy through the Native Image binding. */
     public static final class counterDestroy_Cell extends NativeCell {
+        public static counterDestroy_Cell create() { return new counterDestroy_Cell(); }
         public counterDestroy_Cell() {
             super("counterDestroy", 1);
         }
@@ -183,6 +196,7 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_counter_next through the Native Image binding. */
     public static final class counterNext_Cell extends NativeCell {
+        public static counterNext_Cell create() { return new counterNext_Cell(); }
         @Node.Child private PointerCoercion coerce_counter;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
@@ -209,6 +223,7 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_fill through the Native Image binding. */
     public static final class fill_Cell extends NativeCell {
+        public static fill_Cell create() { return new fill_Cell(); }
         @Node.Child private BytesCoercion coerce_bytes;
         @Node.Child private IntegerCoercion coerce_value;
         /**
@@ -240,6 +255,7 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_low_byte through the Native Image binding. */
     public static final class lowByte_Cell extends NativeCell {
+        public static lowByte_Cell create() { return new lowByte_Cell(); }
         @Node.Child private IntegerCoercion coerce_value;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
@@ -266,6 +282,7 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_peek through the Native Image binding. */
     public static final class peek_Cell extends NativeCell {
+        public static peek_Cell create() { return new peek_Cell(); }
         @Node.Child private PointerCoercion coerce_cell;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
@@ -292,6 +309,7 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_poke through the Native Image binding. */
     public static final class poke_Cell extends NativeCell {
+        public static poke_Cell create() { return new poke_Cell(); }
         @Node.Child private PointerCoercion coerce_cell;
         @Node.Child private IntegerCoercion coerce_value;
         /**
@@ -318,6 +336,7 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_raw_length through the Native Image binding. */
     public static final class rawLength_Cell extends NativeCell {
+        public static rawLength_Cell create() { return new rawLength_Cell(); }
         @Node.Child private PointerCoercion coerce_text;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
@@ -344,6 +363,7 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_scale through the Native Image binding. */
     public static final class scale_Cell extends NativeCell {
+        public static scale_Cell create() { return new scale_Cell(); }
         @Node.Child private FloatingCoercion coerce_value;
         @Node.Child private FloatingCoercion coerce_factor;
         /**
@@ -373,6 +393,7 @@ public final class CellApiTruffle {
     }
     /** Transitioning import cells_sleepy_add through the Native Image binding. */
     public static final class sleepyAdd_Cell extends NativeCell {
+        public static sleepyAdd_Cell create() { return new sleepyAdd_Cell(); }
         @Node.Child private IntegerCoercion coerce_left;
         @Node.Child private IntegerCoercion coerce_right;
         /**
@@ -402,6 +423,7 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_strlen through the Native Image binding. */
     public static final class strlen_Cell extends NativeCell {
+        public static strlen_Cell create() { return new strlen_Cell(); }
         @Node.Child private BytesCoercion coerce_text;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
@@ -432,6 +454,7 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_widen through the Native Image binding. */
     public static final class widen_Cell extends NativeCell {
+        public static widen_Cell create() { return new widen_Cell(); }
         @Node.Child private IntegerCoercion coerce_small;
         @Node.Child private IntegerCoercion coerce_medium;
         @Node.Child private IntegerCoercion coerce_wide;

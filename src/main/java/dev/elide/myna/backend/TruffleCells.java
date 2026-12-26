@@ -123,7 +123,7 @@ public final class TruffleCells implements Backend {
     var body = new StringBuilder();
     for (Cell cell : cells) emit(m, cell, config, ffm, bindings, charUnsigned, imports, body);
     for (Signature callback : m.callbacks())
-      if (callback.truffleUpcall()) upcall(m, callback, imports, body);
+      if (callback.truffleUpcall()) TruffleUpcalls.generate(m, callback, imports, body);
     if (ffm && !cells.isEmpty()) helpers(imports, body);
     if (declaresConstants(m)) imports.add(RUNTIME + "NativeConstants");
     if (!m.enums().isEmpty()) imports.add("com.oracle.truffle.api.strings.TruffleString");
@@ -181,33 +181,6 @@ public final class TruffleCells implements Backend {
           .append("_Cell().function();\n    }\n");
     constants(m, out);
     return out.append(body).append("}\n").toString();
-  }
-
-  /** A registration wraps an existing direct FFM upcall and inherits its exception policy. */
-  private static void upcall(Module m, Signature callback, Set<String> imports, StringBuilder out) {
-    imports.add(RUNTIME + "UpcallTarget");
-    imports.add("com.oracle.truffle.api.CallTarget");
-    imports.add("com.oracle.truffle.api.TruffleContext");
-    imports.add("java.lang.foreign.Arena");
-    imports.add("java.lang.foreign.MemorySegment");
-    out.append(
-        """
-            public static final class %1$sUpcall {
-                private %1$sUpcall() {}
-                /** Enter this context on the calling thread for each delivery. */
-                public static MemorySegment bind(TruffleContext context, CallTarget target, long sentinel, Arena arena) {
-                    return register(UpcallTarget.entering(context, target), sentinel, arena);
-                }
-                /** Register and invoke only with the target's context already entered. */
-                public static MemorySegment bindEntered(CallTarget target, long sentinel, Arena arena) {
-                    return register(UpcallTarget.entered(target), sentinel, arena);
-                }
-                private static MemorySegment register(UpcallTarget target, long sentinel, Arena arena) {
-                    return %2$s.%1$sUpcalls.createDirect(target::callLong, sentinel, arena);
-                }
-            }
-        """
-            .formatted(callback.name(), m.ffmClass()));
   }
 
   /** Whether the module declares anything {@link #constants} emits. */
@@ -867,6 +840,8 @@ public final class TruffleCells implements Backend {
       if (ffm) invokeMethod.append(guarded(statement));
       else invokeMethod.append("            ").append(statement);
       invokeMethod.append("        }\n");
+      if (!ffm && !address && cell.creates() == null)
+        TruffleRanges.generate(cell.borrows(), bindings, parameters, returns, invokeMethod);
       call = "invoke(" + String.join(", ", forwarded) + ")";
       if (scoped) {
         // The cell's own call. invoke takes addresses only, so a segment lent by the guest would
@@ -1232,6 +1207,11 @@ public final class TruffleCells implements Backend {
         .append("    public static final class ")
         .append(f.name())
         .append("_Cell extends NativeCell {\n")
+        .append("        public static ")
+        .append(f.name())
+        .append("_Cell create() { return new ")
+        .append(f.name())
+        .append("_Cell(); }\n")
         .append(fields);
     if (cell.creates() != null) {
       Function destroy =

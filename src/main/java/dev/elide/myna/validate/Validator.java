@@ -35,6 +35,7 @@ public final class Validator {
           "nofree",
           "native_leaf",
           "direct_call",
+          "truffle_heap_max",
           "truffle_cell",
           "truffle_raw_pointers");
   private static final Pattern IDENTIFIER = Pattern.compile("[a-zA-Z][a-zA-Z0-9_]*");
@@ -174,10 +175,7 @@ public final class Validator {
       if (signature.truffleUpcall()) {
         require(
             module.truffleConfig() != null, "truffle_upcall requires module truffle_cells=true");
-        require(
-            signature.returns() == Scalar.I64
-                && signature.parameters().stream().allMatch(p -> p.type() == Scalar.I64),
-            "truffle_upcall requires i64 parameters and an i64 return on " + signature.name());
+        validateUpcall(module, signature);
       }
       require(
           (signature.ffmTarget() != null && signature.returns() != Scalar.VOID)
@@ -300,7 +298,9 @@ public final class Validator {
         identifier(parameter.name());
         require(params.add(parameter.name()), "duplicate parameter: " + parameter.name());
         type(parameter.type(), pointable, signatures, false);
-        require(parameter.facts().isEmpty(), "contracts on callback parameters are not supported");
+        require(
+            signature.truffleUpcall() || parameter.facts().isEmpty(),
+            "contracts on callback parameters are not supported");
         // Native Image invokes with signed Java carriers; see NativeImage#widened.
         require(
             parameter.type() != Scalar.U8 && parameter.type() != Scalar.U16,
@@ -612,6 +612,29 @@ public final class Validator {
           !buffer.enabled() || buffer.approved(),
           "truffle_buffer requires explicit_contract or compiler_proven");
     }
+    Fact bound = function.facts().get("truffle_heap_max");
+    if (bound != null) {
+      var inputs =
+          module.borrows().stream().filter(b -> b.function().equals(function.name())).toList();
+      require(
+          bound.provenance() == Provenance.EXPLICIT_CONTRACT
+              && positive("truffle_heap_max", bound.value()) <= Integer.MAX_VALUE
+              && Seam.truffleCell(module, function)
+              && Seam.nativeLeaf(function)
+              && module.nativeConfig() != null
+              && module.nativeConfig().requireStatic()
+              && inputs.size() == 2
+              && function.parameters().size() == 4
+              && inputs.stream().noneMatch(b -> b.batch() || b.held())
+              && function.parameters().stream()
+                  .allMatch(p ->
+                      p.type() instanceof Scalar
+                          || (p.access() == Access.READ && !p.facts().containsKey("align")))
+              && Set.of(Scalar.I32, Scalar.I64, Scalar.U64, Scalar.F64)
+                  .contains(function.returns()),
+          "truffle_heap_max requires an explicit positive int bound, a static leaf with two"
+              + " unaligned read-only call borrows and i32, i64, u64 or f64 result");
+    }
     if (!Seam.truffleCell(module, function)) return;
     String advice = "; opt out with truffle_cell=false@explicit_contract on " + function.name();
     require(
@@ -718,7 +741,10 @@ public final class Validator {
   private static void facts(Map<String, Fact> facts, Set<String> allowed, boolean strict) {
     facts.forEach((key, fact) -> {
       require(allowed.contains(key), "unknown or unsupported contract: " + key);
-      if (!key.equals("align") && !key.equals("dereferenceable") && !key.equals("truffle_owner"))
+      if (!key.equals("truffle_heap_max")
+          && !key.equals("align")
+          && !key.equals("dereferenceable")
+          && !key.equals("truffle_owner"))
         require(
             fact.value().equals("true") || fact.value().equals("false"),
             "boolean contract required for " + key);
@@ -782,6 +808,82 @@ public final class Validator {
             && !KEYWORDS.contains(name)
             && !name.startsWith("seamPadding"),
         "invalid or reserved identifier: " + name);
+  }
+
+  /** Callback conversions apply only at the guest boundary and never add native attributes. */
+  private static void validateUpcall(Module module, Signature signature) {
+    String where = " on truffle_upcall " + signature.name();
+    require(
+        Set.of(Scalar.VOID, Scalar.I32, Scalar.I64, Scalar.F64).contains(signature.returns()),
+        "unsupported return" + where);
+    boolean output = false;
+    Set<String> lengths = new HashSet<>();
+    for (Parameter p : signature.parameters()) {
+      if (p.facts().isEmpty()) {
+        if (p.type() instanceof Pointer pointer) {
+          require(
+              pointer.pointee() == Scalar.VOID || pointer.pointee() instanceof Named,
+              "unsupported context pointer" + where);
+        } else {
+          require(
+              Set.of(Scalar.I32, Scalar.U32, Scalar.I64, Scalar.F64, Scalar.BOOL)
+                  .contains(p.type()),
+              "unsupported parameter" + where);
+        }
+        continue;
+      }
+      var contract = p.facts().entrySet().iterator().next();
+      String kind = contract.getKey();
+      String value = contract.getValue().value();
+      require(
+          p.facts().size() == 1 && contract.getValue().provenance() == Provenance.EXPLICIT_CONTRACT,
+          "expected one explicit conversion contract" + where);
+      require(
+          p.ownership() == Ownership.BORROWED, "conversion requires ownership=borrowed" + where);
+      boolean result = kind.equals("truffle_result");
+      require(p.access() == (result ? Access.WRITE : Access.READ), "wrong pointer access" + where);
+      switch (kind) {
+        case "truffle_text", "truffle_bytes" ->
+            require(p.type().equals(new Pointer(Scalar.U8)), "expected ptr<u8>" + where);
+        case "truffle_value", "truffle_values", "truffle_result" ->
+            require(
+                p.type() instanceof Pointer ptr
+                    && ptr.pointee() instanceof Named name
+                    && module.structs().stream()
+                        .anyMatch(s -> s.name().equals(name.name()) && taggedLayout(s)),
+                "expected tagged layout {tag, bits, data, length}" + where);
+        default -> throw new IllegalArgumentException("unknown conversion " + kind + where);
+      }
+      if (result || kind.equals("truffle_value")) {
+        require(value.equals("true"), "expected true" + where);
+        if (result) {
+          require(
+              !output && signature.returns() == Scalar.VOID && !p.nullable(),
+              "expected one non-null result on void callback" + where);
+          output = true;
+        }
+      } else {
+        require(
+            lengths.add(value)
+                && signature.parameters().stream()
+                    .anyMatch(n ->
+                        n.name().equals(value)
+                            && Set.of(Scalar.I32, Scalar.U32, Scalar.I64).contains(n.type())),
+            "expected distinct i32, u32 or i64 length parameter" + where);
+      }
+    }
+  }
+
+  private static boolean taggedLayout(Struct s) {
+    return s.size() == 32
+        && s.fields().stream()
+            .map(Field::name)
+            .toList()
+            .equals(List.of("tag", "bits", "data", "length"))
+        && s.fields().stream()
+            .map(Field::type)
+            .toList()
+            .equals(List.of(Scalar.U64, Scalar.U64, new Pointer(Scalar.U8), Scalar.U64));
   }
 
   private static void require(boolean test, String message) {
