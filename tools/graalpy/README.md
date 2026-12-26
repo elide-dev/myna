@@ -56,6 +56,13 @@ when two lookups return the same object and address.
 It also calls `fcntl` with ordinary and large integer arguments on a
 temporary file descriptor for the null device.
 
+[The native library check](native_libraries.py) runs in its own process with
+`-Dpolyglot.python.CompressionModulesBackend=native` and
+`-Dpolyglot.python.PosixModuleBackend=native`. It round-trips zlib, bzip2,
+LZMA and a temporary file. Both .16 images need the native compression
+setting for bzip2. With the default Java backend the embedded host throws
+in `NativeBz2Support.createStream` before it reaches a native invoker.
+
 Linux verification also runs `--isolated-contexts` on both runtimes with
 `python.IsolateNativeModules=true`. The host closes the first context and
 unbinds before it creates the second one. Both must have distinct C API

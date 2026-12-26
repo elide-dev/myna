@@ -80,6 +80,8 @@ def main():
     run(SDK / "native-image", *flags, "-cp", cp, entry, "-o", binary)
     run(WORK / binary)
     run(WORK / binary, "--measure")
+    run(WORK / binary, "-Dpolyglot.python.CompressionModulesBackend=native",
+        "-Dpolyglot.python.PosixModuleBackend=native", HERE / "native_libraries.py")
     if platform.system() == "Linux":
         run(WORK / binary, "--isolated-contexts")
     if options.profile:
