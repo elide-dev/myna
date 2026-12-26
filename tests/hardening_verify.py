@@ -703,7 +703,7 @@ SECTIONS {
 
 # test_bitcode_reader_crash_is_malformed_input: the size of the module the pinned clang compiles from
 # SOURCE, and a one-byte patch (offset, byte before, byte after) that crashes the pinned bitcode reader.
-CRASHING_SIZE = 3520
+CRASHING_SIZE = 3516
 CRASHING_PATCH = (1042, 0x14, 0x15)
 PT_LOAD = 1
 PT_GNU_PROPERTY = 0x6474e553
