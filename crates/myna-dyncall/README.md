@@ -1,6 +1,6 @@
 # myna-dyncall
 
-This workspace crate provides scalar call plans and C object layout for
+This workspace crate provides scalar and aggregate call plans and C object layout for
 64-bit little-endian targets. The caller classifies each signature once,
 then calls `Plan::marshal` with raw argument bits and a reusable `Frame`.
 The low bits of each input carry its value. Floating-point inputs and
@@ -27,12 +27,36 @@ separate homogeneous floating-point aggregate rules and reserves x8 for
 indirect results. Windows x64 uses positional slots and caller-owned
 copies for records outside the 1, 2, 4 and 8-byte classes.
 
-This classification API has no wire encoding or executable aggregate
-call path yet. Supplying initialized object storage, copying indirect
-arguments and collecting multi-register results remain work for the
-caller. With the pinned toolchain, `cargo test -p myna-dyncall` checks
-front-end carrier choices against Clang LLVM IR on five target triples.
-Separate tests cover register exhaustion and stack offsets.
+With the pinned toolchain, `cargo test -p myna-dyncall` checks front-end
+carrier choices against Clang LLVM IR on five target triples. Separate
+tests cover register exhaustion, stack offsets and descriptor encoding.
+
+## MDA version 1
+
+`aggregate::encode(abi, args, result)` classifies a fixed prototype and
+encodes the moves for a generated [record plan](../../tests/dyncall/README.md#aggregate-calls-and-error-capture).
+Use little-endian C object representations, including initialized padding.
+Each argument begins at a fresh input word. For an indirect argument the
+word holds the address of a private writable copy. Use the alignment in
+`Passing::Indirect` and keep each copy alive through the call. Objects are
+limited to 64 bytes and the whole signature to 255 input words.
+
+The 12-byte header starts with ASCII `MDA` and binary version 1, followed
+by the ABI byte and K as in MDC1. Bytes 6 through 9 contain result class,
+result bytes, Windows FP mask and input word count. The last two bytes
+are zero. Result classes are void (0), one GP or FP register (1 or 2),
+GP/GP, GP/FP, FP/GP and FP/FP pairs (3 through 6), homogeneous float
+and double aggregates (7 and 8), indirect (9), long double (10) and a
+homogeneous long double aggregate (11).
+
+Each remaining four-byte move holds a source word index, a byte offset in
+that word, the low eight bits of the destination byte offset, then one byte
+with destination bit 8 in bit 0, length in bits 1 through 4 and sign extension
+in bit 5. Bits 6 and 7 are zero. The destination is the concatenation of GP
+registers, FP registers and stack words. Windows overlays the first two banks
+in four positional words. Linux AArch64 reserves 16 bytes per SIMD register.
+All other register slots are eight bytes. The helper supplies hidden result
+addresses itself. No process address occurs in the descriptor.
 
 ## MDC version 1
 

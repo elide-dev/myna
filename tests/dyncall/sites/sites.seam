@@ -1,4 +1,4 @@
-module dc target=aarch64-apple-darwin java_package=fixture java_class=DynCall kind=dyncall truffle_cells=true
+module dc target=aarch64-apple-darwin java_package=fixture java_class=DynCall kind=dyncall capture=errno truffle_cells=true
 stack_words 0 8 32
 helpers struct16 long_double
 end

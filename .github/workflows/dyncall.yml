@@ -6,6 +6,7 @@ on:
     paths:
       - 'tests/dyncall/**'
       - 'src/main/java/dev/elide/myna/backend/DynamicCalls.java'
+      - 'src/main/java/dev/elide/myna/backend/DynamicHelpers.java'
       - 'tests/support.py'
       - 'scripts/trufflecheck.py'
       - 'tools/trufflecheck.json'

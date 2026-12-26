@@ -5,7 +5,7 @@ Run `mise exec -- python3 tests/dyncall/probe.py` on a supported host. The
 Artifacts in `build/dyncall` include the generated C callees, Java interfaces,
 runtime frames and executable. Pass `--count 0` for just the fixed cases.
 
-Each callee checks every argument and returns the negative one-based position
+Each scalar callee checks every argument and returns the negative one-based position
 of the first mismatch. A typed C call supplies the reference. The
 [Rust planner](../../crates/myna-dyncall/README.md) supplies the descriptor
 and packs the input bits. The harness selects a maximal Native Image
@@ -20,9 +20,14 @@ On Windows a raw positional prototype may omit required GP copies of
 floating-point arguments. The test fixture uses a C adapter compiled for
 each variadic signature with a duplicate mask. An assembly observer checks
 XMM0 and RCX before and after a typed C call to a variadic function with a
-named double. This verifies the compiler's register copies. A general
-runtime adapter for these signatures remains open. The call probes cover
-scalar arguments and integer and double returns.
+named double. This verifies the compiler's register copies. The generated Windows
+helper uses one C variadic prototype per positional mask and return class.
+
+The [aggregate corpus](records.py) checks the generated helpers against
+compiled C callees for mixed records, packed fields, homogeneous floating-point
+aggregates, indirect arguments and results, and long doubles. The caller checks
+every result byte except x87 padding, a guard after the result, and the error
+code that the callee sets according to the argument checks.
 
 ## Generated scalar call sites
 
@@ -30,15 +35,16 @@ Use the CLI to generate a module for the host target. For example, the
 [fixture](sites/sites.seam) requests all three stack capacities on Apple arm64.
 
 ```text
-module dc kind=dyncall target=aarch64-apple-darwin java_package=fixture java_class=DynCall abi=1 truffle_cells=true
+module dc kind=dyncall target=aarch64-apple-darwin java_package=fixture java_class=DynCall abi=1 truffle_cells=true capture=errno
 stack_words 0 8 32
+helpers struct16 long_double
 end
 ```
 
 Run `myna generate tests/dyncall/sites/sites.seam --out build/sites`. Use
 `--target` for a different triple. Keep the generated Native Image properties
-with the classes. The target, stack capacities, Truffle setting and format
-version contribute to the module fingerprint. An increasing subset of
+with the classes. The target, stack capacities, helper set, capture mode,
+slot count, Truffle setting and format version contribute to the module fingerprint. An increasing subset of
 `0 8 32` limits the emitted interfaces. K is the smallest supported capacity
 for the plan, even if the module omits that capacity.
 
@@ -70,9 +76,9 @@ node. The address can change on every call.
 
 On the JVM, each plan uses a cached FFM method handle. Very large Apple
 signatures may exceed the JVM method-handle limit. Native Image uses
-precompiled function-pointer calls. It rejects Windows variadic plans
-requiring floating-point register duplication. The executable format
-currently supports scalars and pointers only.
+precompiled function-pointer calls. On Windows, include `helpers struct16`
+and link the generated C object to support variadic floating-point arguments.
+Modules without the helper reject those plans on Native Image.
 
 After `mise run build`, run `mise run test:dyncall` on Linux x86-64 or
 arm64, or on Apple arm64. The integration fixture checks Rust descriptors
@@ -87,7 +93,45 @@ On a Windows x64 developer command prompt, set `GRAALVM_HOME` to the
 pinned SDK and run `python tests/dyncall/windows.py`. The test reads the
 same [named-double descriptors](../../crates/myna-dyncall/tests/named-double.tsv)
 as Rust and the Unix integration fixture. It invokes both prototypes on the
-JVM and requires explicit rejection of the variadic FP plan in Native Image.
+JVM and Native Image and verifies both register copies for the generated adapter.
+
+## Aggregate calls and error capture
+
+Use `helpers struct16` for register pairs, homogeneous aggregates, hidden
+result pointers and Windows positional adapters. Add `long_double` for x87
+and binary128 returns. Compile `DynCall-helpers.c` as C11 for the same target,
+as a separate translation unit without LTO. Link the object into Native Image.
+For JVM FFM load the shared library and supply its `SymbolLookup`. The helper
+uses the target ABI's register and stack conventions with maximal prototypes.
+These are ABI-specific indirect calls. A toolchain enforcing exact C function
+types can reject them. Keep all protections enabled and use typed bindings
+on such targets.
+
+Use Rust's [MDA1 encoder](../../crates/myna-dyncall/README.md#mda-version-1)
+for fixed prototypes. For scalar signatures, including variadic tails,
+`RecordPlan` accepts the same MDC1 descriptors as `Plan`.
+
+```java
+var plan = DynCall.RecordPlan.decode(bytes, lookup); // null lookup on SVM
+long[] scratch = new long[plan.scratchWords()];
+try (var arena = Arena.ofConfined()) {
+  var result = arena.allocate(Math.max(1, plan.resultBytes()), 16);
+  int error = plan.call(address, rawArguments, scratch, result.address());
+  // Read the C result from result before leaving the arena.
+}
+```
+
+Pack `inputWords()` words in declaration order as described by MDA1.
+The caller supplies fresh private copies for indirect arguments and retains
+all memory through the call. Never share mutable scratch, copies or output
+between active calls. Use a `RecordCallNode` child from compiled Truffle.
+Record calls always use normal transitions. The generated C code captures
+the selected error immediately after the call, before returning to Java.
+Set the module default with `capture=errno` or, on Windows,
+`capture=last_error` or `capture=wsa`. With no capture the error is zero.
+Override the default by passing a third string to `RecordPlan.decode`.
+The scalar `Plan.call` API returns only the result word and never captures
+errors.
 
 ## Native callbacks
 
@@ -106,6 +150,9 @@ with a positive integer in place of N. Size this process-wide Graal pool for
 all simultaneous FFM upcalls. Omitting the option or setting it to zero
 allows ordinary FFM runtime allocation. The fixture uses two to exercise
 exhaustion. Myna sets no deployment default.
+To request a process-wide pool in generated Native Image properties, add
+`slots count=16384` (or another positive count) after `stack_words` and
+before `helpers`. Coordinate the setting across modules in a single image.
 
 ```java
 try (var owner = new DynCall.CallbackContext(1)) {

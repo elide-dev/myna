@@ -417,6 +417,27 @@ Both linkage configuration and handwritten type mappings are serialized and fing
 
 A callback in a module with `truffle_cells=true` can set `truffle_upcall=true`. Parameters may be `i32`, `u32`, `i64`, `f64`, `bool`, `ptr<void>` or pointers to declared layouts. Results may be `i32`, `i64`, `f64` or `void`. A borrowed `ptr<u8>` with read access requires `truffle_text=LENGTH@explicit_contract` or `truffle_bytes=LENGTH@explicit_contract`. Tagged records use `truffle_value`, `truffle_values` and `truffle_result`. See [native callbacks into a guest](truffle-cells.md#native-callbacks-into-a-guest) for the layout, ownership and calling conventions.
 
+## Runtime call plans
+
+A `kind=dyncall` module emits precompiled call sites for runtime signatures.
+Declare `stack_words` as an increasing subset of `0 8 32`. The optional
+`slots` directive configures the image-wide linked callback pool. The
+optional `helpers` directive emits a C companion for aggregate results,
+Windows variadic floating-point calls and error capture.
+
+```text
+module dc kind=dyncall target=aarch64-apple-darwin java_package=fixture java_class=DynCall abi=1 truffle_cells=true capture=errno
+stack_words 0 8 32
+slots count=16384
+helpers struct16 long_double
+end
+```
+
+`capture` sets the default error source for `RecordPlan` and requires helpers.
+Choose `none` (the default), `errno`, or on Windows `last_error` or `wsa`.
+See [dynamic calls](../tests/dyncall/README.md) for linking, lifetime and
+transition requirements.
+
 ## FFM callback targets and static JNI
 
 Callbacks may additionally declare `ffm_java=qualified.Class.method ffm_sentinel=INTEGER`. For an `i32` or `i64` status both fields are required. A `void` callback may declare `ffm_java` alone and must omit the sentinel. Its adapter discards exceptions; the target must record any failure the caller needs to observe. The generated FFM upcall invokes the public static target with FFM carriers, catches Java exceptions and, for status returns, returns the reserved sentinel. The hosted Feature registers this static target for AOT upcalls. These fields are independent of the SVM `java_type` interface mapping and are included in the ABI fingerprint.
