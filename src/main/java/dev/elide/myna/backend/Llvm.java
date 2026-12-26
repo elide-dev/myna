@@ -73,6 +73,7 @@ public final class Llvm implements Backend {
       // These facts configure binding providers; they are not LLVM IR attributes.
       if (name.equals("native_leaf")
           || name.equals("direct_call")
+          || name.equals("truffle_heap_max")
           || name.equals("truffle_cell")
           || name.equals("truffle_raw_pointers")
           || name.equals("truffle_owner")

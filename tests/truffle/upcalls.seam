@@ -1,0 +1,28 @@
+module cells target=aarch64-apple-darwin truffle_cells=true
+struct SqlValue size=32 align=8
+  field tag type=u64 offset=0
+  field bits type=u64 offset=8
+  field data type=ptr<u8> offset=16
+  field length type=u64 offset=24
+end
+callback Numeric return=f64 truffle_upcall=true
+  param ctx type=ptr<void>
+  param x type=f64
+  param y type=i32
+  param wide type=u32
+  param enabled type=bool
+end
+callback Query return=void truffle_upcall=true
+  param ctx type=ptr<SqlValue>
+  param text type=ptr<u8> ownership=borrowed access=read truffle_text=n@explicit_contract
+  param n type=i32
+  param data type=ptr<u8> ownership=borrowed access=read truffle_bytes=size@explicit_contract
+  param size type=u32
+  param first type=ptr<SqlValue> ownership=borrowed access=read truffle_value=true@explicit_contract
+  param args type=ptr<SqlValue> ownership=borrowed access=read truffle_values=count@explicit_contract
+  param count type=i64
+  param out type=ptr<SqlValue> ownership=borrowed access=write nullable=false truffle_result=true@explicit_contract
+end
+import checkQuery symbol=myna_check_query return=i32 error=no_failure native_leaf=false@explicit_contract truffle_cell=false@explicit_contract
+  param target type=fn<Query>
+end

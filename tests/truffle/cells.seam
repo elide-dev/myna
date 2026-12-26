@@ -354,3 +354,12 @@ import merge symbol=cells_batch_merge return=u64 error=no_failure nounwind=true@
   param depLengths type=ptr<i64> nullable=true ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
   param depCount type=i32
 end
+
+borrow sameBytes left length=leftLength lifetime=call
+borrow sameBytes right length=rightLength lifetime=call
+import sameBytes symbol=cells_same_bytes return=i32 error=no_failure nounwind=true@explicit_contract truffle_heap_max=256@explicit_contract
+  param left type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
+  param leftLength type=u64
+  param right type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
+  param rightLength type=u64
+end

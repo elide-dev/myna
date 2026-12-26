@@ -70,7 +70,9 @@ existing fingerprint.
 ## Native callbacks into a guest
 
 A callback can opt in to a generated upcall cell in a module with `truffle_cells=true`.
-The supported signature has zero or more signed `i64` parameters and a signed `i64` result.
+It can take `i32`, `u32`, `i64`, `f64` and `bool` parameters, context pointers and borrowed
+values. Return types include `i32`, `i64`, `f64` and `void`. Any native import that can call back
+must declare `native_leaf=false@explicit_contract`.
 
 ```text
 module hooks target=x86_64-unknown-linux-gnu java_package=my.hooks java_class=Hooks truffle_cells=true
@@ -96,13 +98,68 @@ can use `bindEntered(target, sentinel, arena)` during registration and hold the 
 entered on the delivery thread across the whole batch. Each callback still runs synchronously.
 Use a language adapter target that captures the receiver and any closure environment it needs.
 
-The factory uses the generated receiver-bound FFM stub, so the C function pointer has the declared
-signature even when the native API has no user-data argument. A Truffle entry root owns a
-`DirectCallNode` to the guest. The guest receives boxed Java `Long` arguments and must
-return a `Long`. Exceptions, null and other result types produce the supplied sentinel.
-Reserve a sentinel the native caller can distinguish from a successful result. The generated
-FFM binding and its hosted foreign feature must be included in the Native Image together
-with the Truffle binding and `myna-truffle.jar`. The opt-in changes the seam fingerprint.
+The receiver-bound FFM stub has the declared C signature. Include the FFM binding and its hosted
+foreign feature in a Native Image together with the Truffle binding and `myna-truffle.jar`.
+The opt-in and pointer conversion contracts change the seam fingerprint.
+
+### Typed targets and failures
+
+Use the constructor with a generated functional interface to keep primitive arguments unboxed
+through Myna's adapter. The interface carries `@HostAccess.Optimized` so a host can request a
+typed adapter with `value.as(HooksTruffle.ReducerUpcall.Target.class)`. Host access policy still
+applies. Guest language conversion may allocate. The `CallTarget` path uses a `DirectCallNode`
+and Java's boxed `Object[]` convention. Both paths widen `u32` to a nonnegative `long`.
+An unconverted `ptr<void>` or pointer to a declared layout arrives as a raw `long` address.
+Only trusted host adapters should receive these addresses.
+
+```java
+try (Arena arena = Arena.ofConfined()) {
+    var registration = new HooksTruffle.ReducerUpcall(Long::sum, -1L, arena);
+    long result = producer.reduce(registration.stub());
+    Throwable failure = registration.takeFailure();
+    if (failure != null) throw failure;
+    return result;
+}
+```
+
+For a `CallTarget`, `entering(context, target, sentinel, arena)` and `entered(target, sentinel, arena)`
+also return a registration. A numeric result must match the boxed carrier exactly. Exceptions,
+null and wrong types return the chosen sentinel. A `void` callback omits the sentinel and reports
+failures through the registration alone. `takeFailure()` returns and clears the first failure
+since the previous take. Use a separate registration per operation if independent concurrent or
+nested failures need attribution. Recursive deliveries have independent input scopes.
+
+For Native Image producers with user data, `ReducerUpcall.Direct.ENTRY.getFunctionPointer()`
+resolves an AOT entry at run time. Its ABI prepends the calling thread's current `IsolateThread`
+and the `ObjectHandle` returned by `ObjectHandles.getGlobal().create(registration)` to the declared
+arguments. Pass the live handle for that exact registration type in the same isolate. Destroy it
+with `ObjectHandles.getGlobal().destroy(handle)` after the last call in a `finally` block.
+The thread must already be attached, and `entered` requires the owning guest context to be entered.
+
+### Borrowed values
+
+See the [query fixture](../tests/truffle/upcalls.seam) and [native checks](../tests/truffle/upcalls.c).
+Each conversion requires `ownership=borrowed`, `access=read` and `@explicit_contract`, except for
+the output slot, which requires `access=write nullable=false`. Lengths and counts each name a
+distinct `i32`, `u32` or `i64` parameter. The guest receives each converted argument in pointer
+order with those length and count arguments removed. The native producer guarantees all indicated
+extents through the callback. A null data pointer requires zero length.
+
+| Contract on the pointer | Guest argument |
+| --- | --- |
+| `truffle_text=n@explicit_contract` on `ptr<u8>` | `n` UTF-8 bytes validated and copied to a `TruffleString` |
+| `truffle_bytes=n@explicit_contract` on `ptr<u8>` | Read-only `UpcallBytes` view of `n` bytes, valid on the delivery thread until return |
+| `truffle_value=true@explicit_contract` | One decoded tagged record |
+| `truffle_values=n@explicit_contract` | An `Object[]` of `n` decoded records |
+| `truffle_result=true@explicit_contract` | The adapter writes the guest result into this slot on a `void` callback |
+
+Tagged pointers refer to a declared 32-byte struct with fields `tag: u64`, `bits: u64`,
+`data: ptr<u8>` and `length: u64`, in that order. Tags 0, 1, 2, 3 and 4 stand for
+`NativeVoid.INSTANCE` (SQL null), signed `Long`, `Double`, `TruffleString` and `UpcallBytes`.
+Numbers use the raw bits word. Text and blobs use the data pointer and byte length. A guest
+can also return a `byte[]` blob. Returned text and bytes are copied into the registration arena.
+Keep it open until native code has copied the result. Initialize the output slot before calling
+and check the registration for failure before consuming it.
 
 ## The generated class
 
@@ -143,6 +200,37 @@ nothing, borrows nothing and allocates nothing, so the caller keeps each address
 call. It is the entry for host code that already holds native values: host code is compiled ahead
 of time, where the argument array, boxed carriers, `NativePointer` and `Borrow` objects of
 `execute` are not scalar-replaced. The cell's own `execute` methods coerce and then call it.
+
+The DSL processor can adopt a fresh cell with `@Cached(neverDefault = true) CellApiTruffle.add_Cell cell`.
+Every cell has a static `create()` factory. Use `@Cached.Shared("add")` on corresponding parameters
+to share one child across specializations of the same node. Each node still owns its own child.
+See [the consumer fixture](../tests/truffle/CachedAdd.java).
+
+### Typed byte ranges on Native Image
+
+The raw overload stays available. For one or two read-only call borrows with no extra
+alignment requirement, the overload replaces each input pointer with a `byte[]`, an `int`
+offset and an `int` length and omits the associated length carrier. Other carriers, including
+native output addresses, stay in ABI order. For example, `checksum_Cell.invoke(bytes, 3, 32)`
+reads 32 bytes starting at byte 3. Empty ranges are allowed at the end of an array. Arrays
+must be present. Use the raw path for absent nullable inputs. Constructors and batches
+keep their existing APIs.
+
+The ordinary overload chooses scratch space or a scoped pin using the requested length.
+It releases borrows in reverse order on every exit. The leaf or transition policy is unchanged.
+An explicitly bounded two-input static leaf can instead opt into
+`truffle_heap_max=256@explicit_contract`. This promises synchronous, bounded, nonblocking,
+non-reentrant work, even on overlap. Both inputs must be read-only and non-capturing, without
+alignment facts. The function takes only the two buffer and length pairs and returns
+`i32`, `i64`, `u64` or `f64`. It must never retain, return or publish either address.
+
+The checked entry runs behind a Truffle boundary, verifies both windows and the per-input
+maximum, then resolves any linked leaf pointer before entering an uninterruptible AOT helper.
+Only that helper derives heap addresses and it calls the leaf once. It uses the pinned SDK's
+array layout and word intrinsics. Use `scripts/compile-native-bindings.py` or add
+`--add-exports=org.graalvm.word/org.graalvm.word.impl=ALL-UNNAMED` to javac and keep the
+generated Native Image metadata. The maximum governs this overload only. Ordinary guest calls
+use the existing borrow machinery. See [the two-input declaration](../tests/truffle/cells.seam).
 
 Partial evaluation inlines only methods of build-time-initialized classes, so every class that
 takes part in a compiled guest call must initialize at image build time: `myna-truffle.jar` carries

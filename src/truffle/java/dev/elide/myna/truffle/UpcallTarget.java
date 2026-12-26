@@ -11,7 +11,7 @@ import com.oracle.truffle.api.nodes.RootNode;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
-/** A signed-i64 guest callback bound to one registration and one language calling convention. */
+/** A guest callback bound to one registration and one language calling convention. */
 public final class UpcallTarget {
   private final @Nullable TruffleContext context;
   private final RootCallTarget entry;
@@ -47,10 +47,15 @@ public final class UpcallTarget {
    * target must already bind any closure state its language requires and return a {@link Long}.
    */
   public long callLong(Object... arguments) {
-    if (context == null) return (long) entry.call(arguments);
+    return (long) Objects.requireNonNull(call(arguments), "signed i64 callback result");
+  }
+
+  /** The typed adapter checks the result after dispatch. A void guest may return null. */
+  public @Nullable Object call(Object... arguments) {
+    if (context == null) return entry.call(arguments);
     var previous = context.enter(null);
     try {
-      return (long) entry.call(arguments);
+      return entry.call(arguments);
     } finally {
       context.leave(null, previous);
     }
@@ -65,14 +70,13 @@ public final class UpcallTarget {
     }
 
     @Override
-    public Object execute(VirtualFrame frame) {
-      var result = guest.call(frame.getArguments());
-      return Objects.requireNonNull((Long) result, "signed i64 callback result");
+    public @Nullable Object execute(VirtualFrame frame) {
+      return guest.call(frame.getArguments());
     }
 
     @Override
     public String getName() {
-      return "Myna i64 upcall";
+      return "Myna upcall";
     }
 
     @Override

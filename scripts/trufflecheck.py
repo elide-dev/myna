@@ -521,6 +521,8 @@ def main():
         if name == 'cells':
             sources.append(ROOT / 'tests/truffle/Directives.java')
         options = ('-proc:none',) if name == 'cells-ffm' else ('-proc:none', '--module-path', os.pathsep.join(map(str, api)))
+        if name == 'cells':
+            options += ('--add-exports=org.graalvm.word/org.graalvm.word.impl=ALL-UNNAMED',)
         found, exits[name], crashed[name] = javac(name, out, sources, [*sdk, truffle_jar, *truffle.values(), analyzers['jspecify']],
                                    checkers, flags, options, failures)
         findings += found

@@ -15,9 +15,18 @@ def build_upcall_fixture(work, generator, jars, *, benchmark):
     gen = work / "generated"
     work.mkdir(parents=True, exist_ok=True)
     shutil.rmtree(gen, ignore_errors=True)
-    run(*generator, "generate", source / "upcalls.seam", "--out", gen, "--target", TARGET)
+    seam = source / "upcalls.seam"
+    kernels = [source / "kernel.c"]
+    if not benchmark:
+        combined = work / "upcalls.seam"
+        # Reuse the benchmark image and foreign feature without changing its measured seam.
+        extra = (ROOT / "tests/truffle/upcalls.seam").read_text().split("\n", 1)[1]
+        combined.write_text(seam.read_text() + "\n" + extra)
+        seam = combined
+        kernels.append(ROOT / "tests/truffle/upcalls.c")
+    run(*generator, "generate", seam, "--out", gen, "--target", TARGET)
     library = work / LIB_NAME
-    run("cc", "-O3", "-shared", "-fPIC", "-pthread", "-I", gen, source / "kernel.c", "-o", library)
+    run("cc", "-O3", "-shared", "-fPIC", "-pthread", "-I", gen, *kernels, "-o", library)
     classes = work / "classes"
     shutil.rmtree(classes, ignore_errors=True)
     sources = sorted(source.glob("*.java"))

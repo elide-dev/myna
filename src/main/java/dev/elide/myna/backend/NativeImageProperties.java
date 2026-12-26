@@ -23,12 +23,18 @@ public final class NativeImageProperties implements Backend {
     boolean hasLiterals = module.functions().stream().anyMatch(f -> f.callback() != null);
     String result =
         "# Myna binding ABI 2: preserve symbolic metadata / runtime-address separation.\n";
+    String heapExports =
+        module.functions().stream().anyMatch(f -> f.facts().containsKey("truffle_heap_max"))
+            ? " --add-exports=org.graalvm.word/org.graalvm.word.impl=ALL-UNNAMED"
+                  + " --add-exports=org.graalvm.nativeimage.guest.staging/com.oracle.svm.guest.staging.core.hub=ALL-UNNAMED"
+            : "";
     boolean imports =
         module.functions().stream().anyMatch(f -> f.direction() == Seam.Direction.IMPORT);
     if (leaves.isEmpty() && imports)
       // The import addresses are CGlobalData symbols, as the leaves' are.
       return result
           + "JavaArgs ="
+          + heapExports
           + " --add-exports=org.graalvm.nativeimage.guest.staging/com.oracle.svm.guest.staging.c=ALL-UNNAMED\n"
           + "Args = --initialize-at-build-time="
           + type
@@ -49,6 +55,7 @@ public final class NativeImageProperties implements Backend {
     }
     return result
         + "JavaArgs ="
+        + heapExports
         + " --add-exports=org.graalvm.nativeimage.guest.staging/com.oracle.svm.guest.staging.c=ALL-UNNAMED\n"
         + "Args = --initialize-at-build-time="
         + type
@@ -87,7 +94,8 @@ public final class NativeImageProperties implements Backend {
             .collect(Collectors.joining())
         + module.callbacks().stream()
             .filter(Seam.Signature::truffleUpcall)
-            .map(c -> "," + type + "$" + c.name() + "Upcall")
+            .map(c ->
+                "," + type + "$" + c.name() + "Upcall," + type + "$" + c.name() + "Upcall$Direct")
             .collect(Collectors.joining())
         + module.enums().stream()
             .map(e -> "," + type + "$" + e.name() + "Names")
