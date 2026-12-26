@@ -2,7 +2,7 @@
 
 This opt-in experiment builds a GraalPy host with one linked C entry point
 per builtin. It uses the GraalVM version from
-[tools/graalvm.json](../graalvm.json). The pinned 25.7.0-elide.7 build
+[tools/graalvm.json](../graalvm.json). The pinned 25.7.0-elide.16 build
 has 547 builtin IDs. Another 29 direct upcall targets in its metadata
 are outside the registry and stay with GraalPy.
 
@@ -18,14 +18,6 @@ GraalPy keeps its context-local reverse map, Java implementations, GIL,
 conversions, reference counts and downcalls. Pointers are resolved at
 runtime. The JVM uses the original FFM implementation. This depends on
 GraalPy internals and needs revalidation after each update.
-
-In 25.7.0-elide.7, GraalPy's `fcntl` implementation calls `Number.intValue()`.
-Native Image analysis follows that call to `BigInteger` and `BigDecimal`,
-which Truffle cannot compile at runtime. Both probe images use
-[FcntlBoundary.java](FcntlBoundary.java) to mark those two `intValue()`
-methods as Truffle boundaries. Their original implementations run as
-ahead-of-time compiled code. The annotations apply throughout each probe
-image. They are specific to this release and stay out of Myna artifacts.
 
 ## Build and compare
 
@@ -68,12 +60,15 @@ outside the timed interval. This includes loading the native library and
 initializing types. It cannot isolate the cost of registering stubs.
 The driver alternates which engine runs first and retains raw samples,
 CPU information and hashes in `build/graalpy/startup.json`. Both images
-use `-Ob`. These measurements are for development.
+use `-Ob`. These measurements are for development. A manual run of the
+GraalPy C API upcalls workflow also builds the matching FFM control and
+publishes the 12 paired samples as `graalpy-capi-startup`. Both Linux
+images in that run retain ELF symbols and relocations (`--bolt`).
 
 ## Run upstream tests
 
 Use a trusted checkout of the GraalPy source used for the distribution.
-The pinned release uses revision `b8575bb7c43d1d328f62071042c06d5aa03891cc`.
+The pinned release uses revision `c5ef66e2e4ebb6bd845c9f60ff4169bc324d6ec9`.
 Set `GRAALPY_SRC` to the root of that checkout. The host enables full
 access for native extension tests. Each extension test invocation owns one process and
 one bound isolate. Join every native worker and finish all calls before
@@ -106,12 +101,39 @@ does not run a BOLT optimization or measure throughput.
 
 ## Downcall decision
 
-Keep the current downcalls until Linux profiles of a native GraalPy
-engine are available. Use `perf record` with call stacks on
-`macro/c-pydantic-validate.py` and the `micro/numpy` workloads, retaining
-matching symbols. Count samples in downcall and upcall stubs, transitions
-and trampolines only once. Keep conversion, reference management and
-Python execution separate. Cross-check call counts on the JVM with
-`-Dpython.CAPITiming=1000`. [Issue #266](https://github.com/elide-dev/myna/issues/266)
-requires at least 10% of macro cycles in the call mechanism before
-replacing downcalls. Startup timings cannot answer that question.
+[Issue #266](https://github.com/elide-dev/myna/issues/266) requires at least
+10% of Pydantic macro cycles in the call mechanism before replacing
+downcalls. Startup timing and JVM call counts cannot establish this.
+The adapter keeps FFM downcalls until that threshold is verified.
+
+On Linux with access to user-mode cycle counters, use the same trusted
+GraalPy source checkout as above and a matching GraalPy site-packages
+directory containing NumPy and Pydantic 2.12.5 with their dependencies.
+Use a new output directory for each run. The first command builds a
+separate optimized FFM engine with symbol names retained. The second runs
+the macro and each NumPy microbenchmark in a fresh process. Add
+`--case c-pydantic-validate` to run just the macro.
+
+```sh
+mise exec -- python3 tools/graalpy/verify.py --reference --profile
+mise exec -- python3 tools/graalpy/profile_calls.py "$GRAALPY_SRC" "$SITE_PACKAGES" build/graalpy/profile-1
+```
+
+The [driver](profile_calls.py) keeps the exact executable, build and host
+metadata, source hashes and each raw `perf.data` recording. It uses
+`perf record` with FIFO acknowledgements to enable sampling only around
+the [guest workload](profile_workload.py) after setup and warmup.
+The JVM runs the same script twice with `-Dpython.CAPITiming=1000`.
+Subtract the warmup-only count from the full count in each `self.json`
+and consult the retained logs for the call mix.
+
+Inspect the stacks in `perf report -i <case>/perf.data` and match the
+sampled instructions against the executable. In `self.json` sum only
+the periods for samples in transition code, trampolines or upcall and
+downcall stubs, then divide by the total period including unknowns.
+The file groups by symbol and binary and counts each sampled instruction
+once. For symbols containing both bridge and application instructions,
+inspect individual IPs in the original recording. Keep conversion,
+reference management and Python execution separate. Repeat the profiles
+before making the decision and keep the current backend if uncertainty
+spans the threshold.

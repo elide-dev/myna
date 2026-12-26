@@ -28,7 +28,10 @@ def main():
     parser.add_argument("--reference", action="store_true", help="build the FFM engine without Myna upcalls")
     parser.add_argument("--jvm-only", action="store_true")
     parser.add_argument("--bolt", action="store_true", help="retain Linux ELF symbols and relocations for perf2bolt")
+    parser.add_argument("--profile", action="store_true", help="optimized Linux FFM control for perf record")
     options = parser.parse_args()
+    if options.profile and (not options.reference or options.jvm_only or options.bolt or platform.system() != "Linux"):
+        parser.error("--profile requires --reference on Linux, without --bolt or --jvm-only")
     if options.bolt and (platform.system() != "Linux" or options.jvm_only):
         parser.error("--bolt requires a Linux Native Image build")
     target = {("Darwin", "arm64"): "aarch64-apple-darwin", ("Linux", "aarch64"): "aarch64-unknown-linux-gnu",
@@ -42,9 +45,6 @@ def main():
     cp = os.pathsep.join(map(str, jars))
     objects = []
     sources = [HERE / "Smoke.java"]
-    # Keep the fcntl workaround identical in both images and recheck it on the next SDK bump.
-    if VERSION == "25.7.0-elide.7" and not options.jvm_only:
-        sources.append(HERE / "FcntlBoundary.java")
     if options.reference:
         sources.append(HERE / "reference/Backend.java")
     else:
@@ -59,6 +59,9 @@ def main():
     if options.bolt:
         binary += "-bolt"
         objects.extend(["-H:-StripDebugInfo", "-H:-DeleteLocalSymbols", "-H:NativeLinkerOption=-Wl,--emit-relocs"])
+    if options.profile:
+        binary += "-profile"
+        objects.extend(["-H:-StripDebugInfo", "-H:-DeleteLocalSymbols"])
     classes = WORK / (binary + "-classes")
     if classes.exists():
         shutil.rmtree(classes)
@@ -71,13 +74,21 @@ def main():
         run(SDK / "java", "--enable-native-access=ALL-UNNAMED", "-cp", cp, entry, "--isolated-contexts")
     if options.jvm_only:
         return
-    run(SDK / "native-image", "-Ob", "-H:+AddAllCharsets", "-J-Xmx16g", "-J--enable-native-access=ALL-UNNAMED",
-        "--enable-native-access=ALL-UNNAMED", "-H:+UnlockExperimentalVMOptions", *objects,
-        "-H:-UnlockExperimentalVMOptions", "-cp", cp, entry, "-o", binary)
+    flags = ["-O3" if options.profile else "-Ob", "-H:+AddAllCharsets", "-J-Xmx16g",
+             "-J--enable-native-access=ALL-UNNAMED", "--enable-native-access=ALL-UNNAMED",
+             "-H:+UnlockExperimentalVMOptions", *objects, "-H:-UnlockExperimentalVMOptions"]
+    run(SDK / "native-image", *flags, "-cp", cp, entry, "-o", binary)
     run(WORK / binary)
     run(WORK / binary, "--measure")
     if platform.system() == "Linux":
         run(WORK / binary, "--isolated-contexts")
+    if options.profile:
+        from measure import digest
+        metadata = {"graalvm": VERSION, "flags": flags, "binary_sha256": digest(WORK / binary),
+                    "classes_sha256": {str(p.relative_to(classes)): digest(p) for p in classes.rglob("*.class")},
+                    "jars_sha256": {jar.name: digest(jar) for jar in jars},
+                    "source_sha256": {p.name: digest(p) for p in [*sources, HERE / "verify.py", HERE / "pom.xml"]}}
+        (WORK / (binary + ".json")).write_text(json.dumps(metadata, indent=2) + "\n")
 
 
 if __name__ == "__main__":

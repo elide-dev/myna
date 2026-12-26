@@ -22,10 +22,15 @@ def digest(path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--pairs", type=int, default=12)
+    parser.add_argument("--bolt", action="store_true", help="use both Linux ELF builds with relocations")
     args = parser.parse_args()
     if args.pairs < 2:
         parser.error("at least two pairs required")
     modes = ["engine", "reference"]
+    flags = ["-Ob", "-H:+AddAllCharsets", "-J-Xmx16g"]
+    if args.bolt:
+        modes = [m + "-bolt" for m in modes]
+        flags.extend(["-H:-StripDebugInfo", "-H:-DeleteLocalSymbols", "-H:NativeLinkerOption=-Wl,--emit-relocs"])
     sources = [p for p in (ROOT / "tools/graalpy").rglob("*") if p.suffix in (".java", ".py", ".xml")]
     sources.extend(WORK / path for path in ("graalpy.seam", "capi-table.c", "bindings/seam-attach.c",
                                             "bindings/MynaCApi.java", "bindings/MynaCApiDirectives.java"))
@@ -36,7 +41,7 @@ def main():
             "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, cwd=ROOT).strip(),
             "binary_sha256": {mode: digest(WORK / mode) for mode in modes},
             "toolchain": json.loads((ROOT / "tools/graalvm.json").read_text())["version"],
-            "native_image_flags": ["-Ob", "-H:+AddAllCharsets", "-J-Xmx16g"], "samples": []}
+            "native_image_flags": flags, "samples": []}
     for i in range(args.pairs):
         for mode in modes[::1 if i % 2 == 0 else -1]:
             result = subprocess.run([WORK / mode, "--measure"], text=True, stdout=subprocess.PIPE, check=True, cwd=WORK)
