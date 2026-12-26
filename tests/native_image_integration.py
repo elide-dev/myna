@@ -34,6 +34,25 @@ def disassembly(app, prefix, method, evidence):
 
 
 class NativeImageIntegrationTests(unittest.TestCase):
+    def test_capture_imports(self):
+        """Read errno before a leaf or a transitioning import hands control back to Java."""
+        fixture = ROOT / "tests/capture"
+        work = ROOT / "build/capture"
+        work.mkdir(parents=True, exist_ok=True)
+        generated = work / "generated"
+        run(BINARY, "generate", fixture / "capture.seam", "--target", TARGET, "--out", generated)
+        classes = work / "classes"
+        compile_native(classes, generated, generated / "Probe.java", generated / "ProbeDirectives.java",
+                       fixture / "CaptureMain.java")
+        objects = []
+        for source in (generated / "seam-capture.c", fixture / "provider.c"):
+            obj = work / (source.stem + ".o")
+            run("cc", "-std=c11", "-O2", "-Wall", "-Werror", "-I", generated, "-c", source, "-o", obj)
+            objects.append(f"-H:NativeLinkerOption={obj}")
+        native_image("-Ob", "-cp", classes, "-H:+UnlockExperimentalVMOptions", *objects,
+                     "-H:-UnlockExperimentalVMOptions", "fixture.capture.CaptureMain", "-o", work / "capture")
+        self.assertEqual(run(work / "capture").stdout.strip(), "capture OK")
+
     def test_attach_exports(self):
         """Exercise the existing thread and attach, callback and detach on a new pthread."""
         fixture = ROOT / "tests/attach"

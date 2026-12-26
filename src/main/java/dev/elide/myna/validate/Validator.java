@@ -136,6 +136,18 @@ public final class Validator {
         module.targetTriple() != null && TARGETS.contains(module.targetTriple()),
         "unsupported or missing target; supported: " + new TreeSet<>(TARGETS));
     TargetAbi abi = Seam.targetAbi(module.targetTriple());
+    if (abi.dataModel().equals("LLP64")) {
+      require(
+          !module.functions().isEmpty()
+              && module.functions().stream().allMatch(f -> f.capture() != null)
+              && module.structs().isEmpty()
+              && module.callbacks().isEmpty()
+              && module.truffleConfig() == null
+              && module.resources().isEmpty()
+              && module.borrows().isEmpty()
+              && !module.rustImplementation(),
+          "Windows static seams support only simple capturing imports");
+    }
     Set<String> types = new HashSet<>();
     for (String opaque : module.opaqueTypes()) {
       identifier(opaque);
@@ -343,6 +355,7 @@ public final class Validator {
       require(
           rustAliases.add(rustAlias),
           "Rust alias " + rustAlias + " collides with another function's alias");
+      if (function.capture() != null) validateCapture(module, function, abi);
       var previous = symbols.put(function.symbol(), function);
       if (function.variadicAfter() != null) {
         require(
@@ -808,6 +821,28 @@ public final class Validator {
             && !KEYWORDS.contains(name)
             && !name.startsWith("seamPadding"),
         "invalid or reserved identifier: " + name);
+  }
+
+  private static void validateCapture(Module module, Function f, TargetAbi abi) {
+    String mode = Objects.requireNonNull(f.capture());
+    require(
+        mode.equals("errno")
+            || (abi.dataModel().equals("LLP64") && Set.of("last_error", "wsa").contains(mode)),
+        "capture requires errno or, on Windows, last_error or wsa");
+    require(
+        !abi.rustOnly()
+            && f.direction() == Direction.IMPORT
+            && f.variadicAfter() == null
+            && !enabled(f.facts(), "noreturn")
+            && !(f.returns() instanceof Named)
+            && f.parameters().stream().noneMatch(p -> p.type() instanceof Named),
+        "capture requires a returning 64-bit target import without by-value records or variadics");
+    String method = f.name() + "Captured";
+    require(
+        module.functions().stream()
+            .noneMatch(
+                other -> other.name().equals(method) || other.name().equals(method + "Native")),
+        "logical name collides with generated capture method " + method);
   }
 
   /** Callback conversions apply only at the guest boundary and never add native attributes. */

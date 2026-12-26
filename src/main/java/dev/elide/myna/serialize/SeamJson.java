@@ -222,6 +222,7 @@ public final class SeamJson {
         + quote(f.name())
         + ",\"symbolName\":"
         + quote(f.symbol())
+        + (f.capture() == null ? "" : ",\"capture\":" + quote(f.capture()))
         + (f.variadicAfter() == null ? "" : ",\"variadicAfter\":" + quote(f.variadicAfter()))
         + ",\"direction\":"
         + quote(f.direction().name())

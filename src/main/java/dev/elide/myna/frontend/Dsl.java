@@ -417,6 +417,7 @@ public final class Dsl {
               require(cc.equals("c"), "only cc=c is supported");
               var returnsGroup = group(options);
               String variadicAfter = options.remove("variadic_after");
+              String capture = options.remove("capture");
               functions.add(
                   new Function(
                       header[1],
@@ -432,7 +433,8 @@ public final class Dsl {
                       Isolation.valueOf(isolate.toUpperCase(Locale.ROOT)),
                       facts(options),
                       returnsGroup,
-                      variadicAfter));
+                      variadicAfter,
+                      capture));
             }
             header = null;
             options = null;

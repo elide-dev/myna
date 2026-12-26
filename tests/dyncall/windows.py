@@ -26,6 +26,13 @@ def main():
     source = ROOT / "src/main/java"
     # The Windows runner compiles the generator directly without elide install.
     run(JDK / "javac", "-cp", jspecify_jar(), "-d", "compiler", *sorted(source.rglob("*.java")))
+    # The static companion and the dynamic sites share the same Windows error channels.
+    capture = ROOT / "tests/capture"
+    run(JDK / "java", "-cp", "compiler", "dev.elide.myna.cli.Main", "generate",
+        capture / "windows.seam", "--out", "capture")
+    run("cl", "/nologo", "/MD", "/O2", "/std:c11", "/Icapture", "capture/seam-capture.c",
+        capture / "windows.c", "Ws2_32.lib", "/Fe:capture-probe.exe")
+    run(WORK / "capture-probe.exe")
     (WORK / "windows.seam").write_text(
         "module dc target=x86_64-pc-windows-msvc java_package=fixture java_class=DynCall kind=dyncall\n"
         "stack_words 0\nhelpers struct16 long_double\nend\n")

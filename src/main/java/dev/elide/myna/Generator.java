@@ -36,6 +36,11 @@ public final class Generator {
     var outputs = new TreeMap<String, String>();
     outputs.put("seam.json", abi.json());
     outputs.put("seam.abi", abi.value() + "\n");
+    if (module.functions().stream().anyMatch(f -> f.capture() != null)) {
+      if (rustOnly)
+        throw new IllegalArgumentException("capture requires C and Native Image output");
+      outputs.put("seam-capture.c", CapturedImports.generate(module, abi));
+    }
     if (module.functions().stream().anyMatch(Seam.Function::attaches)) {
       if (rustOnly)
         throw new IllegalArgumentException("isolate=attach requires Native Image output");

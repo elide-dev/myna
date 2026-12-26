@@ -71,6 +71,7 @@ public final class Seam {
           "x86_64-apple-darwin", LP64_LITTLE,
           "aarch64-unknown-linux-gnu", LP64_LITTLE_AAPCS64,
           "x86_64-unknown-linux-gnu", LP64_LITTLE,
+          "x86_64-pc-windows-msvc", new TargetAbi("LLP64", "little"),
           "wasm32-unknown-unknown", ILP32_LITTLE);
 
   public static TargetAbi targetAbi(@Nullable String triple) {
@@ -268,7 +269,41 @@ public final class Seam {
       Isolation isolation,
       SortedMap<String, Fact> facts,
       @Nullable GroupRef returnsGroup,
-      @Nullable String variadicAfter) {
+      @Nullable String variadicAfter,
+      @Nullable String capture) {
+    public Function(
+        String name,
+        String symbol,
+        Direction direction,
+        Type returns,
+        List<Parameter> parameters,
+        ErrorConvention error,
+        @Nullable String sentinel,
+        @Nullable String javaTarget,
+        @Nullable String include,
+        @Nullable String callback,
+        Isolation isolation,
+        SortedMap<String, Fact> facts,
+        @Nullable GroupRef returnsGroup,
+        @Nullable String variadicAfter) {
+      this(
+          name,
+          symbol,
+          direction,
+          returns,
+          parameters,
+          error,
+          sentinel,
+          javaTarget,
+          include,
+          callback,
+          isolation,
+          facts,
+          returnsGroup,
+          variadicAfter,
+          null);
+    }
+
     public boolean isolateThread() {
       return isolation == Isolation.THREAD;
     }
