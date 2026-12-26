@@ -19,6 +19,31 @@ public final class Sites {
   @CFunction("dc_address")
   static native long address(int index);
 
+  static final class RecordRoot extends RootNode {
+    @Child private DynCall.RecordCallNode call;
+
+    RecordRoot(DynCall.RecordPlan plan) {
+      super(null);
+      call = new DynCall.RecordCallNode(plan);
+    }
+
+    @Override
+    public Object execute(VirtualFrame frame) {
+      Object[] args = frame.getArguments();
+      int error = call.execute((long) args[0], (long[]) args[1], (long[]) args[2], (long) args[3]);
+      return CompilerDirectives.inCompiledCode() ? error : -1;
+    }
+  }
+
+  static void compiledRecord(
+      DynCall.RecordPlan plan, long target, long[] raw, long[] scratch, long output) {
+    var guest = new RecordRoot(plan).getCallTarget();
+    for (int j = 0; j < 64; j++) {
+      int error = (int) guest.call(target, raw, scratch, output);
+      if (error != 42 && (j >= 10 || error != -1)) throw new AssertionError("compiled MDA1");
+    }
+  }
+
   static final class CallRoot extends RootNode {
     @Child private DynCall.DynCallNode call;
 
@@ -113,6 +138,8 @@ public final class Sites {
     SymbolLookup lookup =
         image ? null : SymbolLookup.libraryLookup(Path.of(args[1]), Arena.global());
     var cases = Files.readAllLines(Path.of(args[0]));
+    Path records = Path.of(args[0]).resolveSibling("records");
+    if (!image) Records.run(records, lookup, null);
     byte[] inc = null, single = null;
     long singleAddress = 0;
     Runnable reentry = null;
@@ -216,6 +243,7 @@ public final class Sites {
               .build()) {
         context.enter();
         try {
+          Records.run(records, null, Sites::compiledRecord);
           reentry.run();
           compiled(DynCall.Plan.decode(inc), address(0), address(1));
           compiled(DynCall.Plan.boundedLeaf(inc), address(0), address(1));

@@ -55,6 +55,57 @@ class DynamicCallsTest {
   }
 
   @Test
+  void helpersAndSlots() throws Exception {
+    String extended = SOURCE.replace("end", "slots count=16384\nhelpers struct16 long_double\nend");
+    var seen = new java.util.HashSet<String>();
+    for (String target :
+        List.of(
+            "x86_64-unknown-linux-gnu",
+            "x86_64-unknown-linux-musl",
+            "aarch64-unknown-linux-gnu",
+            "aarch64-apple-darwin",
+            "x86_64-pc-windows-msvc")) {
+      var calls = DynamicCalls.read(extended, Optional.of(target)).orElseThrow();
+      var files = calls.generate();
+      assertTrue(seen.add(calls.fingerprint()));
+      assertTrue(files.get("seam.json").contains("\"helpers\":[\"struct16\",\"long_double\"]"));
+      assertTrue(
+          files
+              .get("META-INF/native-image/fixture.DynCall/native-image.properties")
+              .contains("-H:ForeignUpcallSlots=16384"));
+      assertTrue(
+          files
+              .get("DynCall-helpers.c")
+              .contains("myna_dc_" + calls.fingerprint().substring(0, 24) + "_8"));
+      assertTrue(files.get("DynCall.java").contains("class RecordPlan"));
+      if (target.contains("windows")) {
+        assertTrue(files.get("DynCall-helpers.c").contains("(*)(double, ...)"));
+        assertTrue(files.get("DynCall.java").contains("invokeHelperLeaf"));
+        assertFalse(files.get("DynCall.java").contains("requires duplicate register adapter"));
+        OwnershipTest.compileJava(files, "DynCall.java");
+      }
+    }
+    var smaller =
+        DynamicCalls.read(
+                extended
+                    .replace(" long_double", "")
+                    .replace("16384", "1")
+                    .replace("abi=1", "truffle_cells=true"),
+                Optional.empty())
+            .orElseThrow();
+    assertTrue(seen.add(smaller.fingerprint()));
+    assertTrue(smaller.generate().get("DynCall.java").contains("class RecordCallNode"));
+    for (String invalid :
+        List.of("slots count=0", "slots count=4", "helpers invalid", "helpers struct16")) {
+      String source =
+          SOURCE.replace(
+              "end", invalid + (invalid.endsWith("4") || invalid.endsWith("16") ? "" : "\nend"));
+      assertThrows(
+          IllegalArgumentException.class, () -> DynamicCalls.read(source, Optional.empty()));
+    }
+  }
+
+  @Test
   void bindingsNamedNumberCompile() throws Exception {
     var source = SOURCE.replace("java_class=DynCall", "java_class=Number");
     var calls = DynamicCalls.read(source, Optional.empty()).orElseThrow();

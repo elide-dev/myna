@@ -1,3 +1,4 @@
 module dynamic kind=dyncall abi=1 target=aarch64-apple-darwin java_package=bench java_class=Dynamic
 stack_words 0 8
+helpers struct16
 end

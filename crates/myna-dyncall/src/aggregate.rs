@@ -1,8 +1,8 @@
 // Copyright the Myna contributors.
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-//! Classify fixed C prototypes with aggregates. This model records placement only.
-//! It does not lower a call, allocate indirect buffers, or extend the scalar wire format.
+//! Classify fixed C prototypes with aggregates. Use [encode] for the MDA1
+//! helper descriptor. Indirect arguments require caller-owned, aligned copies.
 //! Arrays can appear inside records. C array parameters decay to pointers. Bitfields
 //! remain layout-only and cannot be used to construct a by-value argument here.
 
@@ -33,6 +33,7 @@ pub struct Type {
     abi: Abi,
     layout: Layout,
     kind: Kind,
+    signed: bool,
     /// Element width of a homogeneous floating-point object.
     float: Option<u8>,
     leaves: [Leaf; 16],
@@ -41,7 +42,9 @@ pub struct Type {
 
 impl Type {
     pub fn scalar(abi: Abi, scalar: Scalar) -> Self {
-        Self::primitive(abi, Layout::scalar(abi, scalar), scalar.floating(), false)
+        let mut value = Self::primitive(abi, Layout::scalar(abi, scalar), scalar.floating(), false);
+        value.signed = matches!(scalar, Scalar::I8 | Scalar::I16 | Scalar::I32);
+        value
     }
 
     pub fn long_double(abi: Abi) -> Self {
@@ -59,6 +62,7 @@ impl Type {
         Self {
             abi,
             kind: Kind::Scalar,
+            signed: false,
             float: floating.then_some(layout.alignment()),
             leaves,
             x87,
@@ -102,6 +106,7 @@ impl Type {
             abi,
             layout,
             kind,
+            signed: false,
             float,
             leaves: [Leaf::default(); 16],
             x87: false,
@@ -168,6 +173,8 @@ pub enum Error {
     MixedAbi,
     BareArray,
     StackOverflow,
+    ObjectTooLarge,
+    FrameTooLarge,
 }
 
 impl fmt::Display for Error {
@@ -176,6 +183,8 @@ impl fmt::Display for Error {
             Self::MixedAbi => "all values must use the signature's ABI",
             Self::BareArray => "array values are only valid inside aggregate types",
             Self::StackOverflow => "call exceeds 32 stack words",
+            Self::ObjectTooLarge => "MDA1 objects are limited to 64 bytes",
+            Self::FrameTooLarge => "MDA1 inputs are limited to 255 words",
         })
     }
 }
@@ -393,4 +402,114 @@ impl Bank {
             self.spill(bytes, t.layout.alignment().max(8))?,
         ))
     }
+}
+
+/// Encode the register and stack moves for a fixed C prototype (MDA1). Each
+/// by-value C object occupies ceil(size/8) little-endian input words, including
+/// initialized padding. An indirect argument occupies a single word containing
+/// the address of an aligned, writable, private copy for this invocation.
+/// A separate native output buffer receives the result's C object representation.
+pub fn encode(abi: Abi, args: &[&Type], result: Option<&Type>) -> Result<Vec<u8>, Error> {
+    let sig = Signature::classify(abi, args, result)?;
+    let size = |ty: &Type| {
+        u8::try_from(ty.width())
+            .ok()
+            .filter(|&n| n <= 64)
+            .ok_or(Error::ObjectTooLarge)
+    };
+    let width = result.map_or(Ok(0), size)?;
+    let class = match &sig.result {
+        None => 0,
+        Some(Passing::Indirect { .. }) => 9,
+        Some(Passing::X87) => 10,
+        Some(Passing::Registers(parts)) => match parts[0].register {
+            Location::Gp(_) if parts.len() == 1 => 1,
+            Location::Gp(_) if matches!(parts[1].register, Location::Gp(_)) => 3,
+            Location::Gp(_) => 4,
+            Location::Fp(_) if parts.len() == 1 && width <= 8 => 2,
+            Location::Fp(_) if parts.len() == 1 => 10,
+            Location::Fp(_) if matches!(parts[1].register, Location::Gp(_)) => 5,
+            Location::Fp(_) if abi == Abi::SysV => 6,
+            Location::Fp(_) if parts[0].bytes == 4 => 7,
+            Location::Fp(_) if parts[0].bytes == 8 => 8,
+            Location::Fp(_) => 11,
+            _ => unreachable!("invalid result register"),
+        },
+        Some(Passing::Stack(_)) => unreachable!("stack result"),
+    };
+    let mut out = vec![
+        b'M',
+        b'D',
+        b'A',
+        1,
+        abi as u8,
+        sig.stack_words,
+        class,
+        width,
+        0,
+        0,
+        0,
+        0,
+    ];
+    let fp_width = if abi == Abi::Aapcs64 { 16 } else { 8 };
+    let fp_base = if abi == Abi::WindowsX64 {
+        0
+    } else {
+        abi.gp_slots() * 8
+    };
+    let stack_base = if abi == Abi::WindowsX64 {
+        32
+    } else {
+        fp_base + fp_width * 8
+    };
+    let mut base = 0u8;
+    for (&arg, passing) in args.iter().zip(sig.arguments.iter()) {
+        let width = size(arg)?;
+        let words = if matches!(passing, Passing::Indirect { .. }) {
+            1
+        } else {
+            width.div_ceil(8)
+        };
+        let next = base.checked_add(words).ok_or(Error::FrameTooLarge)?;
+        let mut emit = |loc: Location, mut offset: u8, len: u8, signed: bool| {
+            let mut dest = match loc {
+                Location::Gp(n) => u16::from(n) * 8,
+                Location::Fp(n) => {
+                    if abi == Abi::WindowsX64 {
+                        out[8] |= 1 << n;
+                    }
+                    u16::from(fp_base + n * fp_width)
+                }
+                Location::Stack(n) => u16::from(stack_base) + u16::from(n),
+                Location::GpAndFp(_) => unreachable!("fixed prototype"),
+            };
+            // Splitting at both word boundaries also handles packed Darwin spills.
+            let end = offset + len;
+            while offset < end {
+                let [lo, hi] = dest.to_le_bytes();
+                let count = (end - offset).min(8 - offset % 8).min(8 - lo % 8);
+                out.extend([
+                    base + offset / 8,
+                    offset % 8,
+                    lo,
+                    hi | (count << 1) | (u8::from(signed) << 5),
+                ]);
+                dest += u16::from(count);
+                offset += count;
+            }
+        };
+        match passing {
+            Passing::Indirect { pointer, .. } => emit(*pointer, 0, 8, false),
+            Passing::Stack(n) => emit(Location::Stack(*n), 0, width, false),
+            Passing::Registers(parts) => {
+                for p in parts {
+                    emit(p.register, p.offset, p.bytes, arg.signed);
+                }
+            }
+            Passing::X87 => unreachable!("x87 argument"),
+        }
+        base = next;
+    }
+    out[9] = base;
+    Ok(out)
 }

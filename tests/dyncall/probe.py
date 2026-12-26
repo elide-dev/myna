@@ -8,6 +8,9 @@ import platform
 import random
 import struct
 import subprocess
+import sys
+
+import records
 
 HERE = Path(__file__).resolve().parent
 WORK = HERE.parents[1] / "build/dyncall"
@@ -167,17 +170,34 @@ def main():
     generate(abi, args.count, WORK)
     def run(*cmd):
         subprocess.run(cmd, cwd=WORK, check=True)
+    # Compile the actual generated Java and C helper code on all five hosts.
+    sys.path.insert(0, str(HERE.parent))
+    from support import jspecify_jar
+    source = HERE.parents[1] / "src/main/java"
+    run(home / "bin/javac", "-cp", jspecify_jar(), "-d", "compiler", *sorted(source.rglob("*.java")))
+    target = {"apple": "aarch64-apple-darwin", "aapcs": "aarch64-unknown-linux-gnu",
+              "sysv": "x86_64-unknown-linux-musl" if args.musl else "x86_64-unknown-linux-gnu",
+              "win": "x86_64-pc-windows-msvc"}[abi]
+    (WORK / "records.seam").write_text((HERE / "sites/sites.seam").read_text().replace("truffle_cells=true", ""))
+    run(home / "bin/java", "-cp", "compiler", "dev.elide.myna.cli.Main", "generate",
+        "records.seam", "--target", target, "--out", "generated")
+    records.generate(("sysv", "aapcs", "apple", "win").index(abi), WORK, args.count)
+    helpers = ["records.c", "generated/DynCall-helpers.c"]
     win = abi == "win"
     obj = WORK / ("targets.obj" if win else "targets.o")
     if win:
         run("ml64", "/nologo", "/c", HERE / "registers.asm")
         run("cl", "/nologo", "/c", "targets.c")
+        run("cl", "/nologo", "/c", "/std:c11", "/O2", *helpers)
     else:
         run(os.environ.get("CC", "cc"), "-fPIC", "-Werror", "-c", "targets.c", "-o", obj)
-    run(home / "bin/javac", "Probe.java")
+        run(os.environ.get("CC", "cc"), "-std=c11", "-O2", "-fPIC", "-Werror", "-c", *helpers)
+    run(home / "bin/javac", "-d", ".", "Probe.java", HERE / "sites/Records.java", "generated/DynCall.java")
+    helper_objects = [(WORK / Path(name).stem).with_suffix(obj.suffix) for name in helpers]
     run(home / ("bin/native-image.cmd" if win else "bin/native-image"), "-Ob",
         *(["--static", "--libc=musl", "-H:CCompilerPath=/usr/bin/musl-gcc"] if args.musl else []),
         "-H:+UnlockExperimentalVMOptions", f"-H:NativeLinkerOption={obj}",
+        *(f"-H:NativeLinkerOption={path}" for path in helper_objects),
         *([f"-H:NativeLinkerOption={WORK / 'registers.obj'}"] if win else []), "-H:-UnlockExperimentalVMOptions",
         "-cp", ".", "Probe", "-o", "probe")
     run(WORK / ("probe.exe" if win else "probe"))
