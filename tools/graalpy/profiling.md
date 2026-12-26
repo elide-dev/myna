@@ -112,3 +112,27 @@ Cycle samples can land after the instruction that incurred the cost.
 A sufficiently large share in this subset alone can establish the
 combined 10% gate from [issue #266](https://github.com/elide-dev/myna/issues/266).
 It cannot establish a downcall-only speedup.
+
+## Local decision for 25.7.0-elide.16
+
+On a Linux x86-64 Threadripper PRO 9965WX, the optimized FFM control
+cleared the 10% gate in three fresh processes. Each ran four warmups and
+six measured rounds of 200,000 Pydantic validations. The denominator
+includes unresolved samples. The JVM checks used two cumulative snapshots
+from the same process per trial.
+
+| Trial | Samples | Low upcall stub share of cycle periods | Unresolved share | JVM C API calls |
+|---|---:|---:|---:|---:|
+| 1 | 11,534 | 42.23% | 12.84% | 32,400,000 |
+| 2 | 11,772 | 40.43% | 13.63% | 32,400,000 |
+| 3 | 12,198 | 42.97% | 12.25% | 32,400,000 |
+
+Seven sampled low stubs contained a locked thread transition and a
+separate call to the high stub. Samples concentrated on the locked
+instruction or its successor. Sampling skid limits attribution to a
+single instruction. No samples resolved to a standalone downcall stub.
+
+All 57 NumPy workloads recorded positive JVM call count deltas. The
+112,122 native samples ranged from 79 to 12,897 per case. Eight workers
+ran on disjoint core sets, so these profiles provide workload coverage
+only. Neither experiment measures an end-to-end speedup.
