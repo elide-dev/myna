@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent / "sites"
 sys.path.insert(0, str(HERE.parent.parent))
 from support import BINARY, ROOT, TARGET, compile_native, native_image, run
 from truffle_integration import truffle_jars
+import records
 
 WORK = ROOT / "build/dyncall-sites"
 ABI = {"x86_64-unknown-linux-gnu": 0, "aarch64-unknown-linux-gnu": 1, "aarch64-apple-darwin": 2}[TARGET]
@@ -101,10 +102,14 @@ def main():
     other.write_text((HERE / "sites.seam").read_text().replace("DynCall", "Other").replace("truffle_cells=true", ""))
     run(BINARY, "generate", other, "--out", WORK / "other", "--target", other_target)
     specs = descriptors()
-    obj = WORK / "targets.o"
+    records.generate(ABI,WORK)
     library = WORK / ("libtargets.dylib" if sys.platform == "darwin" else "libtargets.so")
-    run("cc", "-std=c11", "-Wall", "-Werror", "-O2", "-fPIC", "-c", HERE / "targets.c", "-o", obj)
-    run("cc", "-dynamiclib" if sys.platform == "darwin" else "-shared", obj, "-pthread", "-o", library)
+    objects = []
+    for source in (HERE / "targets.c", generated / "DynCall-helpers.c", WORK / "records.c"):
+        obj=WORK / (source.stem + ".o")
+        run("cc", "-std=c11", "-Wall", "-Werror", "-O2", "-fPIC", "-c", source, "-o", obj)
+        objects.append(obj)
+    run("cc", "-dynamiclib" if sys.platform == "darwin" else "-shared", *objects, "-pthread", "-o", library)
     jars = truffle_jars()
     modules = [jars[name] for name in ("truffle-api", "truffle-runtime", "truffle-compiler", "polyglot",
                                        "collections", "nativeimage", "word", "jniutils", "nativebridge")]
@@ -112,21 +117,21 @@ def main():
     compile_native(classes, generated, generated / "DynCall.java", WORK / "other/Other.java",
                    callbacks / "HandlersFFM.java", callbacks / "HandlersForeignFeature.java",
                    ROOT / "benchmarks/upcalls/dyncall/Dispatch.java",
-                   HERE / "Sites.java", HERE / "Reentry.java", HERE / "Conformance.java", classpath=modules)
+                   HERE / "Sites.java", HERE / "Records.java", HERE / "Reentry.java", HERE / "Conformance.java", classpath=modules)
     cp = os.pathsep.join(map(str, [classes, *modules]))
     print(run("java", "--enable-native-access=ALL-UNNAMED", "-cp", cp, "fixture.Sites", specs, library).stdout, flush=True)
     app = WORK / "sites"
     build = native_image("-O2", "--macro:truffle-svm", "--enable-native-access=ALL-UNNAMED",
                          "--features=fixture.HandlersForeignFeature,fixture.Conformance$Registration",
-                         "--initialize-at-build-time=fixture.Conformance,fixture.Sites$CallRoot,fixture.Reentry$Literal",
+                         "--initialize-at-build-time=fixture.Conformance,fixture.Sites$CallRoot,fixture.Sites$RecordRoot,fixture.Reentry$Literal",
                          "--module-path", os.pathsep.join(map(str, modules)),
                          "-H:+UnlockExperimentalVMOptions", "-H:+PrintRuntimeCompileMethods",
                          "-H:ForeignUpcallSlots=2", "-H:-DeleteLocalSymbols", "-H:-StripDebugInfo",
-                         f"-H:NativeLinkerOption={obj}", "-H:-UnlockExperimentalVMOptions",
+                         *(f"-H:NativeLinkerOption={obj}" for obj in objects), "-H:-UnlockExperimentalVMOptions",
                          "-cp", classes, "fixture.Sites", "-o", app,
                          timeout=600 if sys.platform == "darwin" else 300)
     (WORK / "build.log").write_text(build.stdout + build.stderr)
-    for method in ("DynCall$DynCallNode.execute", "DynCall$Plan.call", "DynCall.invoke", "DynCall.invokeWords"):
+    for method in ("DynCall$DynCallNode.execute", "DynCall$RecordCallNode.execute", "DynCall$RecordPlan.call", "DynCall$Plan.call", "DynCall.invoke", "DynCall.invokeWords"):
         if f"fixture.{method}%%R(" not in build.stdout:
             raise AssertionError(f"{method} unavailable to runtime compilation")
     print(run(app, specs).stdout, flush=True)

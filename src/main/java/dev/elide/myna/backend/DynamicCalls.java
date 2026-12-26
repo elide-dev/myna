@@ -7,7 +7,7 @@ import dev.elide.myna.serialize.SeamJson;
 import java.util.*;
 import javax.lang.model.SourceVersion;
 
-/** Build-time call sites for MDC1 scalar plans. No entry address is captured by the image. */
+/** Build-time call sites for MDC1 and MDA1 plans. No entry address is captured by the image. */
 public final class DynamicCalls {
   private final String name;
   private final String target;
@@ -16,8 +16,17 @@ public final class DynamicCalls {
   private final int abi;
   private final List<Integer> sizes;
   private final boolean truffle;
+  private final int slots;
+  private final List<String> helpers;
 
-  private DynamicCalls(String name, Map<String, String> options, List<Integer> sizes) {
+  private DynamicCalls(
+      String name,
+      Map<String, String> options,
+      List<Integer> sizes,
+      int slots,
+      List<String> helpers) {
+    this.slots = slots;
+    this.helpers = helpers;
     this.name = name;
     target = options.getOrDefault("target", "");
     api = options.getOrDefault("java_class", "");
@@ -27,7 +36,7 @@ public final class DynamicCalls {
         || !simple(name)
         || !simple(api)
         || api.matches(
-            "Math|java|com|record|yield|var|sealed|permits|Plan|Adapter|RawCallback|CallbackContext|Callback|CallbackLimitException|Arena|AutoCloseable|OutOfMemoryError|Site[0-9]+|SuppressWarnings|Object|Long|Integer|Double|Float|String|System|Node|Arrays|DynCallNode|CFunctionPointer|CFunction|InvokeCFunctionPointer|WordFactory|ImageInfo|MethodHandle|Linker|MemorySegment|MemoryLayout|ValueLayout|FunctionDescriptor|IllegalArgumentException|IllegalStateException|UnsupportedOperationException|Throwable|RuntimeException|Error|AssertionError"))
+            "Math|java|com|record|yield|var|sealed|permits|RecordPlan|RecordCallNode|SymbolLookup|Plan|Adapter|RawCallback|CallbackContext|Callback|CallbackLimitException|Arena|AutoCloseable|OutOfMemoryError|Site[0-9]+|SuppressWarnings|Object|Long|Integer|Double|Float|String|System|Node|Arrays|DynCallNode|CFunctionPointer|CFunction|InvokeCFunctionPointer|WordFactory|ImageInfo|MethodHandle|Linker|MemorySegment|MemoryLayout|ValueLayout|FunctionDescriptor|IllegalArgumentException|IllegalStateException|UnsupportedOperationException|Throwable|RuntimeException|Error|AssertionError"))
       throw new IllegalArgumentException("invalid dyncall name, java_package or java_class");
     if (!Set.of("true", "false").contains(options.getOrDefault("truffle_cells", "false"))
         || !options.getOrDefault("abi", "1").equals("1")
@@ -66,12 +75,25 @@ public final class DynamicCalls {
     }
     override.ifPresent(t -> opts.put("target", t));
     String[] stack = lines.hasNext() ? lines.next().split("\\s+") : new String[0];
-    if (stack.length < 2
-        || !stack[0].equals("stack_words")
-        || !lines.hasNext()
-        || !lines.next().equals("end")
-        || lines.hasNext())
-      throw new IllegalArgumentException("dyncall expects stack_words followed by end");
+    if (stack.length < 2 || !stack[0].equals("stack_words"))
+      throw new IllegalArgumentException("dyncall expects stack_words");
+    int slots = 0;
+    List<String> helpers = List.of();
+    String line = (lines.hasNext() ? lines.next() : "");
+    if (line.startsWith("slots count=")) {
+      slots = Integer.parseInt(line.substring("slots count=".length()));
+      if (slots <= 0) throw new IllegalArgumentException("expected positive slot count");
+      line = (lines.hasNext() ? lines.next() : "");
+    }
+    if (line.startsWith("helpers ")) {
+      helpers = Arrays.stream(line.split("\\s+")).skip(1).toList();
+      if (!helpers.equals(List.of("struct16"))
+          && !helpers.equals(List.of("struct16", "long_double")))
+        throw new IllegalArgumentException("expected helpers struct16 [long_double]");
+      line = (lines.hasNext() ? lines.next() : "");
+    }
+    if (!line.equals("end") || lines.hasNext())
+      throw new IllegalArgumentException("dyncall expects end");
     var sizes = new ArrayList<Integer>();
     for (int i = 1; i < stack.length; i++) {
       int k = Integer.parseInt(stack[i]);
@@ -79,7 +101,7 @@ public final class DynamicCalls {
         throw new IllegalArgumentException("stack_words must be an increasing subset of 0 8 32");
       sizes.add(k);
     }
-    return Optional.of(new DynamicCalls(header[1], opts, sizes));
+    return Optional.of(new DynamicCalls(header[1], opts, sizes, slots, helpers));
   }
 
   public String name() {
@@ -88,9 +110,18 @@ public final class DynamicCalls {
 
   private String json() {
     return """
-    {"kind":"dyncall","abi":1,"generatorVersion":"%s","name":"%s","target":"%s","java_package":"%s","java_class":"%s","truffle_cells":%s,"stack_words":%s}
+    {"kind":"dyncall","abi":1,"generatorVersion":"%s","name":"%s","target":"%s","java_package":"%s","java_class":"%s","truffle_cells":%s,"stack_words":%s%s%s}
     """
-        .formatted(Seam.VERSION, name, target, pkg, api, truffle, sizes);
+        .formatted(
+            Seam.VERSION,
+            name,
+            target,
+            pkg,
+            api,
+            truffle,
+            sizes,
+            slots == 0 ? "" : ",\"slots\":" + slots,
+            helpers.isEmpty() ? "" : ",\"helpers\":[\"" + String.join("\",\"", helpers) + "\"]");
   }
 
   public String fingerprint() {
@@ -110,9 +141,24 @@ public final class DynamicCalls {
     source.append("  private static final int ABI = ").append(abi).append(";\n");
     String options = String.join(", ", sizes.stream().map(String::valueOf).toList());
     String boundary = truffle ? "@com.oracle.truffle.api.CompilerDirectives.TruffleBoundary" : "";
+    boolean windowsAdapter = abi == 3 && !helpers.isEmpty();
     source.append(CALLBACKS.replace("@BOUNDARY@", boundary));
     source.append(
         PLAN.replace("@SIZES@", options)
+            .replace(
+                "@REJECT_DUPLICATE@",
+                windowsAdapter
+                    ? ""
+                    : """
+                    if(ImageInfo.inImageCode() && bytes[7]!=0)
+                      throw new UnsupportedOperationException("Windows variadic FP requires duplicate register adapter");
+                    """)
+            .replace(
+                "@DUPLICATE@",
+                windowsAdapter
+                    ? "if(variadicFP) return extend(result,helper(words-4,(site&1)!=0,address,"
+                          + " (site/4/33<<8)|(result>=10?2:1),0,scratch));"
+                    : "")
             .replace(
                 "@FINAL@",
                 truffle
@@ -120,13 +166,27 @@ public final class DynamicCalls {
                     : "")
             .replace("@BOUNDARY@", boundary)
             .replace("@UNROLL@", truffle ? "@com.oracle.truffle.api.nodes.ExplodeLoop" : ""));
+    if (!helpers.isEmpty()) {
+      var generator =
+          new DynamicHelpers(abi, sizes, helpers.contains("long_double"), truffle, fingerprint());
+      out.put(api + "-helpers.c", generator.generate(source));
+    }
     if (truffle) source.append(NODE);
     String qualified = pkg + "." + api;
     String init = qualified + "$Plan$Adapter";
     if (truffle) init += "," + qualified + "," + qualified + "$Plan," + qualified + "$DynCallNode";
+    if (truffle && !helpers.isEmpty())
+      init += "," + qualified + "$RecordPlan," + qualified + "$RecordCallNode";
     out.put(
         "META-INF/native-image/" + qualified + "/native-image.properties",
-        "Args = --initialize-at-build-time=" + init + "\n");
+        "Args = --initialize-at-build-time="
+            + init
+            + (slots == 0
+                ? ""
+                : " -H:+UnlockExperimentalVMOptions -H:ForeignUpcallSlots="
+                    + slots
+                    + " -H:-UnlockExperimentalVMOptions")
+            + "\n");
     var dispatch = dispatcher("invoke");
     var words = dispatcher("invokeWords");
     for (int mask = 0; mask < (abi == 3 ? 16 : 1); mask++)
@@ -317,7 +377,7 @@ public final class DynamicCalls {
           private final int result, words, site;
           private final int gpUsed, fpUsed, stackUsed;
           private final MethodHandle jvm;
-          private final boolean callbackEligible;
+          private final boolean callbackEligible, variadicFP;
 
           /** Use a normal native transition, including for calls which can block or call Java. */
           @BOUNDARY@
@@ -368,8 +428,19 @@ public final class DynamicCalls {
             }
             if(stack>256 || (stack==0?0:stack<=64?8:32)!=k || mask!=bytes[6]
                 || bytes[7]!=(fixed==255?0:mask)) throw invalid();
-            if(ImageInfo.inImageCode() && bytes[7]!=0)
-              throw new UnsupportedOperationException("Windows variadic FP requires duplicate register adapter");
+            variadicFP=bytes[7]!=0;
+            @REJECT_DUPLICATE@
+            host();
+            site=(mask*33+k)*4+(result>=10?2:0)+(leaf?1:0);
+            words=direct?0:REGISTERS+k;
+            gpUsed=ABI==3?Math.min(count,4):gp;
+            fpUsed=fp;
+            stackUsed=(stack+7)>>>3;
+            callbackEligible=!leaf && fixed==255;
+            jvm=ImageInfo.inImageCode()?null:handle(fixed);
+          }
+
+          private static void host() {
             String arch=System.getProperty("os.arch"), os=System.getProperty("os.name");
             boolean arm=arch.equals("aarch64") || arch.equals("arm64");
             boolean x64=arch.equals("amd64") || arch.equals("x86_64");
@@ -379,13 +450,6 @@ public final class DynamicCalls {
               case 2 -> arm && os.equals("Mac OS X");
               default -> x64 && os.startsWith("Windows");
             })) throw new IllegalArgumentException("wrong host for generated call sites");
-            site=(mask*33+k)*4+(result>=10?2:0)+(leaf?1:0);
-            words=direct?0:REGISTERS+k;
-            gpUsed=ABI==3?Math.min(count,4):gp;
-            fpUsed=fp;
-            stackUsed=(stack+7)>>>3;
-            callbackEligible=!leaf && fixed==255;
-            jvm=ImageInfo.inImageCode()?null:handle(fixed);
           }
 
           private static IllegalArgumentException invalid() {
@@ -426,6 +490,7 @@ public final class DynamicCalls {
               if(shift==0) scratch[dest]=value;
               else scratch[dest] |= value << shift;
             }
+            @DUPLICATE@
             return extend(result,invoke(site,address,scratch));
           }
 

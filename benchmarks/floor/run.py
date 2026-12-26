@@ -7,12 +7,13 @@ import json
 import os
 from pathlib import Path
 import platform
-import random
 import shutil
 import statistics
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "benchmarks"))
+from gate import fork_order
 SOURCE = Path(__file__).resolve().parent
 WORK = ROOT / 'build/floor'
 sys.path.insert(0, str(ROOT / 'benchmarks/comparison'))
@@ -43,7 +44,7 @@ def build():
     cpu_flags=['-march=armv8-a'] if sys.platform=='linux' and platform.machine()=='aarch64' else []
     flags=['-O3',*cpu_flags,'-fPIC','-I',home/'include','-I',home/'include'/('darwin' if sys.platform=='darwin' else 'linux')]
     cc=os.environ['CC']
-    for source, output in ((ROOT/'benchmarks/comparison/kernel.c','kernel.o'),(SOURCE/'batch.c','batch.o'),(SOURCE/'native.c','caller.o')):
+    for source, output in ((ROOT/'benchmarks/comparison/kernel.c','kernel.o'),(SOURCE/'batch.c','batch.o'),(generated/'dynamic/Dynamic-helpers.c','helpers.o'),(SOURCE/'native.c','caller.o')):
         execute(cc,*flags,'-c',source,'-o',WORK/output)
     execute(cc,WORK/'caller.o',WORK/'kernel.o',WORK/'batch.o','-o',WORK/'native')
     # Generator names its direct binding according to java_class, not the filename suffix.
@@ -55,7 +56,7 @@ def build():
         shutil.copytree(directory/'META-INF',classes/'META-INF',dirs_exist_ok=True)
     args=['-O3','-march=compatibility','--initialize-at-build-time=bench.Generated','-cp',str(classes),
           '-H:+UnlockExperimentalVMOptions','-H:-DeleteLocalSymbols',
-          f'-H:NativeLinkerOption={WORK / "kernel.o"}',f'-H:NativeLinkerOption={WORK / "batch.o"}',
+          f'-H:NativeLinkerOption={WORK / "kernel.o"}',f'-H:NativeLinkerOption={WORK / "batch.o"}',f'-H:NativeLinkerOption={WORK / "helpers.o"}',
           '-H:-UnlockExperimentalVMOptions','bench.Floor','-o',str(WORK/'svm')]
     result=native_image(*args)
     (WORK/'build.log').write_text(result.stdout+result.stderr)
@@ -69,13 +70,13 @@ def build():
     (WORK/'stress.log').write_text(stress.stdout+stress.stderr)
     files=[*SOURCE.glob('*'),*sorted((ROOT/'examples/leaf-pointer').glob('*')),ROOT/'benchmarks/comparison/kernel.c',ROOT/'benchmarks/comparison/Measure.java',
            ROOT/'benchmarks/comparison/boundary.seam',ROOT/'benchmarks/comparison/run.py',ROOT/'tests/support.py',
-           ROOT/'mise.lock',ROOT/'tools/graalvm.json',*generator_sources]
+           ROOT/'mise.lock',ROOT/'tools/graalvm.json',ROOT / 'benchmarks/gate.py', *generator_sources]
     versions={name:execute(*command).stdout for name,command in {
         'clang':(cc,'--version'),'graalvm':(home/'bin/native-image','--version')}.items()}
     metadata={'workload':'leaf-floor-v2','binding_abi':2,'revision':execute('git','rev-parse','HEAD').stdout.strip(),
               'dirty':execute('git','status','--porcelain').stdout,'target':TARGET,'commands':commands,'versions':versions,
               'sources':{str(p.relative_to(ROOT)):digest(p) for p in files if p.is_file()},
-              'binaries':{str((WORK/p).relative_to(ROOT)):digest(WORK/p) for p in ('native','svm','kernel.o','batch.o','caller.o')},
+              'binaries':{str((WORK/p).relative_to(ROOT)):digest(WORK/p) for p in ('native','svm','kernel.o','batch.o','helpers.o','caller.o')},
               'annotation_jar_sha256':digest(shared),'graalvm':json.loads((ROOT/'tools/graalvm.json').read_text()),
               'execution_profile':{'native_image_cpu':'compatibility','c_cpu_flags':cpu_flags,'lto':False}}
     (WORK/'build.json').write_text(json.dumps(metadata,indent=2)+'\n')
@@ -87,12 +88,11 @@ def measure(args):
             if digest(ROOT/name)!=expected: raise RuntimeError('Changed since build: '+name)
     batches=['batch-'+str(n) for n in (4,16,64,256)]
     cases={'native':['control','direct','indirect','identity-direct','identity-indirect','identity-direct-unrolled4','identity-indirect-unrolled4',*batches],
-           'svm':['control','generated-normal','manual-normal','dyncall-k0','dyncall-k0-leaf','manual-spill','dyncall-k8','generated-leaf','manual-leaf','inline-pointer','inline-pointer-u4','inline-pointer-u16','identity-inline-pointer-u4','identity-inline-pointer-u16','identity-generated','identity-manual','identity-inline-pointer',*batches,*['java-'+b for b in batches]]}
+           'svm':['control','generated-normal','manual-normal','dyncall-k0','dyncall-k0-leaf','manual-spill','dyncall-k8','manual-struct16','dyncall-struct16','generated-leaf','manual-leaf','inline-pointer','inline-pointer-u4','inline-pointer-u16','identity-inline-pointer-u4','identity-inline-pointer-u16','identity-generated','identity-manual','identity-inline-pointer',*batches,*['java-'+b for b in batches]]}
     results=[];schedule=[(mode,name) for mode,names in cases.items() for name in names]
-    random.Random(args.seed).shuffle(schedule)
     logs=args.output.parent/(args.output.stem+'-logs');logs.mkdir(parents=True,exist_ok=True)
     for fork in range(args.forks):
-        for mode,name in schedule[fork%len(schedule):]+schedule[:fork%len(schedule)]:
+        for mode,name in fork_order('floor', schedule, args.seed, fork):
             path=(logs/f'{fork}-{mode}-{name}.jsonl').resolve();path.unlink(missing_ok=True)
             command=([WORK/'svm',f'-Dmyna.bench.results={path}',name,args.iterations] if mode=='svm'
                      else [WORK/'native',name,args.iterations,path])
@@ -122,7 +122,7 @@ def report(path):
     for r in data['results']:
         groups.setdefault((r['mode'],r['case'],r['batch']),[]).append(statistics.median(s['ns']/s['iterations'] for s in r['samples']))
     lines=['# Native call floor and bounded batching','',f"Source: `{data['build']['revision']}`; {data['forks']} processes/case; smoke: {data['smoke']}.",'',
-           'One operation is one scalar call (identity or recurrence, as labeled). Batches retain each noinline native scalar call; no control subtraction.',
+           'Each operation is one scalar or struct16 call (identity or recurrence, as labeled). Batches retain each noinline native scalar call; no control subtraction.',
            'Native and SVM execute identical linked kernel objects. Generated leaves use binding ABI 2 defaults; custom pointers and bounded Java batches are additional internal Graal API experiments.', '',
            '| Runtime | Case | Batch | Median ns/op | Process min–max | ns/boundary including work |',
            '|---|---|---:|---:|---:|---:|']

@@ -54,6 +54,37 @@ public final class Floor {
     };
   }
 
+  @CFunction("myna_bench_pair_address") static native long pairAddress();
+  @CFunction("myna_bench_pair_manual")
+  static native void manualPair(long address, long value, long check, long output);
+
+  static void struct16(String name, int count) throws Throwable {
+    int abi = System.getProperty("os.name").equals("Mac OS X") ? 2
+        : System.getProperty("os.arch").equals("aarch64") ? 1 : 0;
+    // MDA1 pair of uint64_t. Both inputs and both results use GP0 and GP1.
+    byte[] bytes={'M','D','A',1,(byte)abi,0,3,16,0,2,0,0,0,0,0,16,1,0,8,16};
+    var plan=Dynamic.RecordPlan.decode(bytes,null,"none");
+    long[] raw=new long[2], scratch=new long[plan.scratchWords()];
+    long address=pairAddress();
+    boolean manual=name.equals("manual-struct16");
+    try(var arena=java.lang.foreign.Arena.ofConfined()) {
+      long output=arena.allocate(16,16).address();
+      FloorMeasure.run(name,count,(n,x)-> {
+        org.graalvm.word.Pointer pointer=org.graalvm.word.WordFactory.pointer(output);
+        long check=0;
+        for(int i=0;i<n;i++) {
+          if(manual) manualPair(address,x,check,output);
+          else {
+            raw[0]=x; raw[1]=check;
+            plan.call(address,raw,scratch,output);
+          }
+          x=pointer.readLong(0); check=pointer.readLong(8);
+        }
+        return x^check;
+      });
+    }
+  }
+
   static volatile byte[] allocation;
   static void stress() throws Exception {
     LongLeaf fn=LeafBindings.resolve();
@@ -86,6 +117,7 @@ public final class Floor {
     if(args[0].equals("stress")) { stress(); return; }
     String name=args[0]; int count=Integer.parseInt(args[1]);
     if (count <= 0 || count % 256 != 0) throw new IllegalArgumentException("count must be a positive multiple of 256");
+    if(name.equals("manual-struct16") || name.equals("dyncall-struct16")) { struct16(name,count); return; }
     defaultPointer=Generated.leafLeafPointer();
     pointer=name.startsWith("identity-") ? identityAddress() : LeafBindings.resolve();
     Measure.Loop loop = switch(name) {

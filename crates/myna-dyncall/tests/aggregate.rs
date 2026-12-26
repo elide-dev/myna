@@ -382,3 +382,59 @@ fn arm_spilled_records_match_clang() -> Test {
     }
     Ok(())
 }
+
+#[test]
+fn helper_descriptors() -> Test {
+    use myna_dyncall::aggregate::encode;
+    let s = Type::scalar(SysV, I8);
+    let i = Type::scalar(SysV, I64);
+    let d = Type::scalar(SysV, F64);
+    let pair = Type::record(SysV, Struct, &[&i, &i], None)?;
+    assert_eq!(
+        encode(SysV, &[&pair, &s], Some(&pair))?,
+        [
+            b'M', b'D', b'A', 1, 0, 0, 3, 16, 0, 3, 0, 0, 0, 0, 0, 16, 1, 0, 8, 16, 2, 0, 16, 34,
+        ]
+    );
+    let mixed = Type::record(SysV, Struct, &[&i, &d], None)?;
+    let reverse = Type::record(SysV, Struct, &[&d, &i], None)?;
+    let doubles = Type::record(SysV, Struct, &[&d, &d], None)?;
+    assert_eq!(encode(SysV, &[], None)?[6], 0);
+    assert_eq!(encode(SysV, &[], Some(&i))?[6], 1);
+    assert_eq!(encode(SysV, &[], Some(&d))?[6], 2);
+    assert_eq!(encode(SysV, &[&reverse], Some(&mixed))?[6], 4);
+    assert_eq!(encode(SysV, &[&mixed], Some(&reverse))?[6], 5);
+    assert_eq!(encode(SysV, &[&doubles], Some(&doubles))?[6], 6);
+    let ld = Type::long_double(SysV);
+    assert_eq!(encode(SysV, &[&ld], Some(&ld))?[6], 10);
+    let too_large = Type::record(SysV, Struct, &[&i.array(9)?], None)?;
+    assert_eq!(
+        encode(SysV, &[], Some(&too_large)),
+        Err(Error::ObjectTooLarge)
+    );
+    assert_eq!(
+        encode(SysV, &[&too_large], None),
+        Err(Error::ObjectTooLarge)
+    );
+    let b = Type::scalar(AppleArm64, U8);
+    assert_eq!(
+        encode(AppleArm64, &[&b; 256], None),
+        Err(Error::FrameTooLarge)
+    );
+    let f = Type::scalar(Aapcs64, F32);
+    let d = Type::scalar(Aapcs64, F64);
+    let q = Type::long_double(Aapcs64);
+    for (class, t) in [(7, f), (8, d), (11, q.clone())] {
+        let hfa = Type::record(Aapcs64, Struct, &[&t.array(3)?], None)?;
+        assert_eq!(encode(Aapcs64, &[&hfa], Some(&hfa))?[6], class);
+    }
+    assert_eq!(encode(Aapcs64, &[&q], Some(&q))?[6], 10);
+    let d = Type::scalar(WindowsX64, F64);
+    let indirect = Type::record(WindowsX64, Struct, &[&d, &d], None)?;
+    let win = encode(WindowsX64, &[&indirect, &d], Some(&indirect))?;
+    assert_eq!(&win[6..], [9, 16, 4, 2, 0, 0, 0, 0, 8, 16, 1, 0, 16, 16]);
+    let upper = encode(Aapcs64, &[&q; 16], None)?;
+    assert_eq!(upper[5], 32);
+    assert_eq!(&upper[upper.len() - 4..], [31, 0, 56, 17]);
+    Ok(())
+}

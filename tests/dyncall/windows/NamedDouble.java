@@ -21,15 +21,11 @@ public final class NamedDouble {
       throw new AssertionError("Unexpected result " + Double.longBitsToDouble(result));
   }
 
-  static void unsupported(Runnable decode) {
-    try {
-      decode.run();
-    } catch (UnsupportedOperationException expected) {
-      if (!expected.getMessage().contains("duplicate register adapter")) throw expected;
-      return;
-    }
-    throw new AssertionError("Windows variadic FP plan accepted without the duplicate adapter");
-  }
+  @CFunction("dc_variadic_address")
+  static native long variadicAddress();
+
+  @CFunction("dc_probe_address")
+  static native long probeAddress();
 
   @SuppressWarnings("restricted")
   public static void main(String[] args) throws Exception {
@@ -44,8 +40,17 @@ public final class NamedDouble {
     if (ImageInfo.inImageRuntimeCode()) {
       check(DynCall.Plan.decode(fixed), fixedAddress(), 2.25);
       check(DynCall.Plan.boundedLeaf(fixed), fixedAddress(), 2.25);
-      unsupported(() -> DynCall.Plan.decode(variadic));
-      unsupported(() -> DynCall.Plan.boundedLeaf(variadic));
+      check(DynCall.Plan.decode(variadic), variadicAddress(), 3.25);
+      check(DynCall.Plan.boundedLeaf(variadic), variadicAddress(), 3.25);
+      // Observe RCX and XMM0 before the callee homes arguments.
+      byte[] probe = variadic.clone();
+      probe[10] = 5;
+      for (var plan :
+          new DynCall.Plan[] {DynCall.Plan.decode(probe), DynCall.Plan.boundedLeaf(probe)}) {
+        long[] raw = {Double.doubleToRawLongBits(1.25)};
+        if (plan.call(probeAddress(), raw, new long[plan.scratchWords()]) != 1)
+          throw new AssertionError("missing duplicated FP register");
+      }
     } else {
       try (var arena = Arena.ofConfined()) {
         var library = SymbolLookup.libraryLookup(Path.of(args[1]), arena);

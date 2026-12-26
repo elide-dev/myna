@@ -19,6 +19,7 @@ public class Probe {
   }
 
   public static void main(String[] args) throws Exception {
+    fixture.Records.probe(Path.of("records"));
     int failures = 0;
     var frames = Files.readAllLines(Path.of("frames"));
     for (String frame : frames) {
