@@ -139,7 +139,7 @@ final class RustOwnership {
                         .filter(f -> f.name().equals(name))
                         .findFirst()
                         .orElseThrow());
-            if (call.align(b) > 1) aligns.add(call.align(b));
+            if (!call.batched() && call.align(b) > 1) aligns.add(call.align(b));
           }
     for (long align : aligns)
       out.append("    #[repr(align(")

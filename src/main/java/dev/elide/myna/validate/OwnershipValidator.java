@@ -206,13 +206,20 @@ final class OwnershipValidator {
                   + r.creates().getFirst());
       // Several constructors are named after their imports beside the generated members.
       if (r.creates().size() > 1)
-        for (String name : r.creates())
+        for (String name : r.creates()) {
+          if (m.ownedResources().contains(r)
+              && m.borrows().stream().anyMatch(b -> b.function().equals(name) && b.held())
+              && m.borrows().stream().noneMatch(b -> b.function().equals(name) && b.batch()))
+            require(
+                !r.creates().contains("with_" + name),
+                "with_" + name + " is reserved for the scoped constructor of " + name);
           require(
               !GENERATED_MEMBERS.contains(name),
               "a resource constructor's wrapper is named after its import, which "
                   + name
                   + " shadows: "
                   + form);
+        }
       require(
           destroy.returns() == Scalar.VOID && destroy.parameters().size() == 1,
           "resource destroy must take one pointer and return void: " + r.destroy());

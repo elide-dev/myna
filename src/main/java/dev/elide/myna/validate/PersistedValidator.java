@@ -406,12 +406,18 @@ final class PersistedValidator {
       PersistedLayout layout, String what, String owner, List<Member> members, boolean node) {
     var d = layout.module.persisted();
     var generated = new HashSet<String>();
+    var javaNames = new HashSet<String>();
     for (Member m : members)
       at(
           d,
           what + " " + owner + " member",
           m.name(),
-          () -> member(layout, what + " " + owner, m, node, generated));
+          () -> {
+            member(layout, what + " " + owner, m, node, generated);
+            String java = PersistedLayout.javaMemberName(m.name());
+            require(
+                javaNames.add(java), "member " + m.name() + " collides with Java member " + java);
+          });
   }
 
   private static void member(
@@ -526,7 +532,7 @@ final class PersistedValidator {
   private static void lowerName(String where, String name) {
     require(
         !PersistedLayout.RUST_KEYWORDS.contains(name), where + " " + name + " is a Rust keyword");
-    String java = Names.lowerCamel(name.toUpperCase(Locale.ROOT));
+    String java = PersistedLayout.javaMemberName(name);
     require(
         !PersistedLayout.JAVA_KEYWORDS.contains(java),
         where + " " + name + " is the Java keyword " + java);

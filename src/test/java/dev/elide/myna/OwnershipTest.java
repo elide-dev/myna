@@ -2561,6 +2561,34 @@ class OwnershipTest {
   }
 
   @Test
+  void scopedConstructorReservesItsRustName() throws Exception {
+    String conflict = heldShapes().replace("docOpen", "with_docMixed");
+    var error =
+        assertThrows(
+            IllegalArgumentException.class, () -> Generator.generate(Dsl.parse(conflict), true));
+    assertTrue(error.getMessage().contains("with_docMixed is reserved"), error.getMessage());
+  }
+
+  @Test
+  void heldConstructorWithBatchEmitsNoUnusedAlignedStatic() throws Exception {
+    String batch =
+        heldShapes()
+            .replace(
+                "borrow winOpen data",
+                "borrow winOpen parts lengths=sizes count=count lifetime=call\nborrow winOpen data")
+            .replace(
+                "  param out type=",
+                """
+                  param parts type=ptr<ptr<u8>> nullable=true ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
+                  param sizes type=ptr<u64> nullable=true ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
+                  param count type=u64
+                """
+                    + "  param out type=");
+    String rust = Generator.generate(Dsl.parse(batch), true).get("seam.rs");
+    assertFalse(rust.contains("EMPTY_32"), rust);
+  }
+
+  @Test
   void heldBuffersInEveryShapeOfConstructor() throws Exception {
     String HELD_SHAPES = heldShapes();
     var output = Generator.generate(Dsl.parse(HELD_SHAPES), true);

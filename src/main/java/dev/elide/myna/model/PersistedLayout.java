@@ -338,4 +338,9 @@ public final class PersistedLayout {
   public static String rustModule(String family) {
     return rustEscape(snake(family));
   }
+
+  /** Java writer parameter or record component for a persisted member. */
+  public static String javaMemberName(String member) {
+    return Names.lowerCamel(member.toUpperCase(java.util.Locale.ROOT));
+  }
 }

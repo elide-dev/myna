@@ -511,6 +511,10 @@ class PersistedFormatsTest {
       {"header cap", "header fn", "header word fn is a Rust keyword"},
       {"  root Root\n", "  root Nope\n", "root Nope is not a node or kind of family F"},
       {"  root Root\n", "  root Root,Root\n", "root Root is listed twice"},
+      {"string name", "string x1\n  field x_1 type=u8", "collides with Java member x1"},
+      {
+        "  string s\nend", "  string a_b\n  field a__b type=u8\nend", "collides with Java member aB"
+      },
       {"string name", "string Name", "lowercase letters, digits and underscores: Name"},
       {"string name", "string index", "member name index is taken by a generated accessor"},
       {"string name", "string int", "member int is the Java keyword int"},
