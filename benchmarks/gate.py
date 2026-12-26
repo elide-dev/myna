@@ -73,12 +73,19 @@ PAIRS = {
 }
 
 
-def fork_order(suite, cases, seed, fork):
+def fork_order(suite, cases, seed, fork, comparisons=()):
     """Keep matched processes adjacent and reverse each pair on alternate forks."""
     remaining = set(cases)
     if len(remaining) != len(cases):
         raise ValueError("Duplicate benchmark case")
     blocks = []
+    # Ungated experiments can also group their matched controls. A filtered run may
+    # omit any of them. Leave singletons in the ordinary shuffled case list.
+    for group in comparisons:
+        selected = [case for case in group if case in remaining]
+        if len(selected) > 1:
+            remaining.difference_update(selected)
+            blocks.append(selected)
     for mode, generated, reference, _, _ in PAIRS[suite]:
         pair = [(mode, generated), (mode, reference)] if mode else [generated, reference]
         if remaining.issuperset(pair):
@@ -89,7 +96,10 @@ def fork_order(suite, cases, seed, fork):
     # each fork so a long-running unrelated case does not always precede the same pair.
     rng = random.Random(seed)
     for block in blocks:
-        if len(block) == 2 and (rng.getrandbits(1) ^ (fork % 2)):
+        if len(block) > 2:
+            offset = (rng.randrange(len(block)) + fork) % len(block)
+            block[:] = block[offset:] + block[:offset]
+        elif len(block) == 2 and (rng.getrandbits(1) ^ (fork % 2)):
             block.reverse()
     random.Random(seed + fork).shuffle(blocks)
     return [case for block in blocks for case in block]

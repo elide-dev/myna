@@ -415,6 +415,10 @@ Both linkage configuration and handwritten type mappings are serialized and fing
 
 `truffle_cells=true` on the module generates `<NativeClass>Truffle.java`: one Truffle cell per import, calling the module's existing bindings with language-neutral coercions from `myna-truffle`. `truffle_backend=native|ffm`, `truffle_coercion=strict|wrap` and `truffle_transitions=direct|boundary` refine it and require the option. Per import, `truffle_cell=false@explicit_contract` opts out (required for by-value records and callback parameters) and `truffle_raw_pointers=true@explicit_contract` accepts guest numbers as pointers. Per byte-pointer parameter, `truffle_buffer=true@explicit_contract` lends raw bytes (no terminator, heap arrays pinned when large) where the parameter would otherwise be treated as a C string; it is a provider fact, not an LLVM attribute. The configuration is serialized under `"truffle"` and fingerprinted; descriptors without it keep their fingerprints. See [Truffle native cells](truffle-cells.md).
 
+A static native leaf with two read-only call borrows can opt into
+[`truffle_heap_max=N@explicit_contract`](truffle-cells.md#typed-byte-ranges-on-native-image).
+This bounds each array window in the typed overload and leaves the raw signature unchanged.
+
 A callback in a module with `truffle_cells=true` can set `truffle_upcall=true`. Parameters may be `i32`, `u32`, `i64`, `f64`, `bool`, `ptr<void>` or pointers to declared layouts. Results may be `i32`, `i64`, `f64` or `void`. A borrowed `ptr<u8>` with read access requires `truffle_text=LENGTH@explicit_contract` or `truffle_bytes=LENGTH@explicit_contract`. Tagged records use `truffle_value`, `truffle_values` and `truffle_result`. See [native callbacks into a guest](truffle-cells.md#native-callbacks-into-a-guest) for the layout, ownership and calling conventions.
 
 ## Runtime call plans

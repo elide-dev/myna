@@ -1,5 +1,5 @@
 # Truffle cell workloads over the shared comparison kernel plus borrow and string targets.
-module cells_bench abi=1 target=aarch64-apple-darwin java_package=bench java_class=Cells truffle_cells=true
+module cells_bench abi=1 target=aarch64-apple-darwin java_package=bench java_class=Cells truffle_cells=true c_library=cellsheap c_library_static=true
 # A guest-visible constant (CellsTruffle.constants().Mode.zero) against the literal 0.
 enum Mode type=i64
   value zero = 0
@@ -93,4 +93,14 @@ import scannedRelease symbol=myna_bench_scanned_release return=void error=no_fai
   param scanned type=ptr<Scanned> nullable=false ownership=transferred_to_callee access=read_write
 end
 import createdTotal symbol=myna_bench_created_total return=i64 error=no_failure
+end
+
+# A bounded read-only comparison with overlapping windows permitted.
+borrow equal left length=n lifetime=call
+borrow equal right length=m lifetime=call
+import equal symbol=myna_bench_equal return=i32 error=no_failure nounwind=true@explicit_contract truffle_heap_max=256@explicit_contract
+  param left type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
+  param n type=u64
+  param right type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
+  param m type=u64
 end

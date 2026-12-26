@@ -111,3 +111,20 @@ heap array copied for each call through `Borrow.ofArray`, as the cell copies it;
 `glue-ffm-slab-native`, `-shared`, `-heap` and `-mixed` lend both byte buffers as global segments,
 as segments of one shared arena, as copied heap arrays, and one global segment and one heap array,
 and `typed-ffm-slab-native`, `-shared` and `-mixed` repeat three of them through `executeLong`.
+
+### Checked heap windows
+
+Run `mise exec -- python3 benchmarks/cells/run.py run --cases range --counters --output build/cells/windows.json`
+after the build. The single-input cases sum 0, 32, 64, 4096 or 8192 bytes starting at offset 3
+in a 64 KiB slab. The manual control uses dedicated scratch space below 256 bytes and a scoped
+pin above it. The typed version uses the regular thread-local scratch stack and pin threshold.
+The two-input cases compare equal 16, 32, 64 and 256 byte regions at offsets 3 and 387 in
+one slab. The generated and manual bounded helpers use no pins or copies. The generic control
+takes two call borrows, so each call copies twice below the threshold and pins twice at 256.
+The two-input groups rotate across forks. These comparisons are advisory.
+
+The optional counters surround each complete measured loop. macOS reports process-wide
+instructions and cycles via `proc_pid_rusage`. Linux requires perf event headers and
+permission to read pinned user-space counters on the benchmark thread. A missing or stalled
+counter fails a requested counter run. Omit `--counters` for ordinary timing. Compare only
+matching scopes. Filtered runs are marked as smoke tests, even with five forks.

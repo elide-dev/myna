@@ -46,6 +46,13 @@ class GateTest(unittest.TestCase):
                 previous = order
             self.assertCountEqual(gate.fork_order(suite, cases[1:], 1, 0), cases[1:])
 
+    def test_rotating_three_way_controls(self):
+        group = ['typed', 'hand', 'generic']
+        orders = [gate.fork_order('cells', group, 19, fork, [group]) for fork in range(3)]
+        for position in range(3):
+            self.assertCountEqual([order[position] for order in orders], group)
+        self.assertCountEqual(gate.fork_order('cells', group[:2], 19, 0, [group]), group[:2])
+
     def test_consistent_regression_fails(self):
         # The November 10 typed critical FFM gap: +15%, every process slower.
         self.assertEqual(failures({'generated': [1.595, 1.598, 1.601, 1.610, 1.646],
