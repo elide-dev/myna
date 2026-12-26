@@ -6,7 +6,7 @@ import java.lang.invoke.MethodHandle;
 
 public final class MynaFFM {
     private MynaFFM() {}
-    public static final String ABI_FINGERPRINT = "4a3cf09f818a2e752f918bff403b0b7afd1a9c8a3c3a592f9a26c2fe4fbc86d5";
+    public static final String ABI_FINGERPRINT = "92089ab792c0a7b82a40b90c8db359f9856b087de35b9291cd8a6f131f7a510a";
     static {
         if (ValueLayout.ADDRESS.byteSize() != 8) throw new ExceptionInInitializerError("64-bit seam target required");
     }
