@@ -20,6 +20,8 @@ import statistics
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "benchmarks"))
+from gate import fork_order
 SOURCE = Path(__file__).resolve().parent
 WORK = ROOT / 'build/cells'
 TRUFFLE_JAR = ROOT / '.dev/artifacts/jar/myna-truffle/myna-truffle.jar'
@@ -163,7 +165,7 @@ def build():
                      '-H:+UnlockExperimentalVMOptions', '-H:-CheckToolchain', f'-H:CCompilerPath={cc}',
                      '-H:-UnlockExperimentalVMOptions', *args])
     files = [*sorted(SOURCE.glob('*')), nfi_shim, ROOT / 'benchmarks/comparison/kernel.c', ROOT / 'tests/support.py',
-             ROOT / 'tests/truffle_integration.py', ROOT / 'tools/graalvm.json', ROOT / 'tools/truffle.json', *generator_sources]
+             ROOT / 'tests/truffle_integration.py', ROOT / 'tools/graalvm.json', ROOT / 'tools/truffle.json', ROOT / 'benchmarks/gate.py', *generator_sources]
     versions = {name: execute(*command).stdout for name, command in {
         'clang': (cc, '--version'), 'graalvm': (home / 'bin/native-image', '--version')}.items()}
     metadata = {'workload': WORKLOAD, 'binding_abi': 2, 'revision': execute('git', 'rev-parse', 'HEAD').stdout.strip(),
@@ -186,11 +188,10 @@ def measure(args):
     library = next(name for name in metadata['binaries'] if 'libcellsbench' in name)
     schedule = [name for name in CASES if re.search(args.cases, name)]
     if not schedule: raise RuntimeError('No case matches ' + args.cases)
-    random.Random(args.seed).shuffle(schedule)
     results = []
     logs = args.output.parent / (args.output.stem + '-logs'); logs.mkdir(parents=True, exist_ok=True)
     for fork in range(args.forks):
-        for name in schedule[fork % len(schedule):] + schedule[:fork % len(schedule)]:
+        for name in fork_order('cells', schedule, args.seed, fork):
             path = (logs / f'{fork}-{name}.jsonl').resolve(); path.unlink(missing_ok=True)
             count = iterations_for(name, args.iterations)
             options = [f'-Dmyna.bench.results={path}', f'-Dmyna.bench.library={ROOT / library}']

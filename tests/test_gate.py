@@ -29,6 +29,23 @@ def failures(cases, tolerance=0.02):
 
 
 class GateTest(unittest.TestCase):
+    def test_schedule_balances_order_and_preserves_filtered_cases(self):
+        for suite, pairs in gate.PAIRS.items():
+            cases = [(mode, case) if mode else case
+                     for mode, gen, ref, _, _ in pairs for case in (gen, ref)]
+            cases.append('control')
+            for fork in range(5):
+                order = gate.fork_order(suite, cases, 1729, fork)
+                self.assertEqual(order, gate.fork_order(suite, cases, 1729, fork))
+                self.assertCountEqual(order, cases)
+                for left, right in zip(cases[::2], cases[1::2]):
+                    delta = order.index(left) - order.index(right)
+                    self.assertEqual(abs(delta), 1)
+                    if fork:
+                        self.assertEqual(delta, previous.index(right) - previous.index(left))
+                previous = order
+            self.assertCountEqual(gate.fork_order(suite, cases[1:], 1, 0), cases[1:])
+
     def test_consistent_regression_fails(self):
         # The November 10 typed critical FFM gap: +15%, every process slower.
         self.assertEqual(failures({'generated': [1.595, 1.598, 1.601, 1.610, 1.646],

@@ -13,7 +13,7 @@ through its `NativeFunction` wrapper from the host) that contains the whole meas
 polyglot context compiles immediately, in the foreground, single tier, and fails on compilation
 failure; every measured sample must observe `CompilerDirectives.inCompiledCode()` and the process
 must print an `opt done` trace, otherwise the run fails. Ten warmup and ten retained samples per
-process, five processes per case, seeded rotated case order, a current-thread Java heap allocation
+process, five processes per case, seeded case order with adjacent matched pairs and alternating first side, a current-thread Java heap allocation
 counter with its own canary, and an independent Python oracle for every checksum match the other
 harnesses. Controls are not subtracted.
 

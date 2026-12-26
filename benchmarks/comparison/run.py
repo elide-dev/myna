@@ -14,6 +14,8 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "benchmarks"))
+from gate import fork_order
 sys.path.insert(0, str(ROOT / "tests"))
 from support import jspecify_jar, TARGET, native_image, run
 SOURCE = Path(__file__).resolve().parent
@@ -126,7 +128,7 @@ def build():
         path = WORK / f"{name}.asm"
         execute(llvm / "llvm-objdump", "--disassemble", WORK / name, output=path)
         assembly.append(path)
-    sources = [*SOURCE.glob("*"), *generator_sources, ROOT / "tests/support.py", ROOT / "mise.lock", ROOT / "tools/graalvm.json"]
+    sources = [ROOT / "benchmarks/gate.py", *SOURCE.glob("*"), *generator_sources, ROOT / "tests/support.py", ROOT / "mise.lock", ROOT / "tools/graalvm.json"]
     binaries = [WORK / "native", WORK / "ffm-aot", library, archive, symbols, WORK / "kernel.o", *wrappers,
                 *classes.rglob("*.class")]
     versions = {}
@@ -186,13 +188,11 @@ def measure(args):
         if digest(ROOT / name) != expected:
             raise RuntimeError(f"Binary changed since build: {name}")
     schedule = [(mode, name) for mode, names in CASES.items() for name in names]
-    random.Random(args.seed).shuffle(schedule)
     samples = []
     logs = args.output.parent / (args.output.stem + "-logs")
     logs.mkdir(parents=True, exist_ok=True)
     for fork in range(args.forks):
-        # Rotate orders across forks; each case gets its own fresh process.
-        order = schedule[fork % len(schedule):] + schedule[:fork % len(schedule)]
+        order = fork_order('comparison', schedule, args.seed, fork)
         for mode, name in order:
             samples_file = logs / f"{fork}-{mode}-{name}.jsonl"
             samples_file.unlink(missing_ok=True)
