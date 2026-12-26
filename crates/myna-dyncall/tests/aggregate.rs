@@ -438,3 +438,52 @@ fn helper_descriptors() -> Test {
     assert_eq!(&upper[upper.len() - 4..], [31, 0, 56, 17]);
     Ok(())
 }
+
+#[test]
+fn variadic_records_use_the_target_calling_convention() -> Test {
+    use myna_dyncall::aggregate::{encode, encode_with_fixed};
+    let d = Type::scalar(AppleArm64, F64);
+    let f = Type::scalar(AppleArm64, F32);
+    let b = Type::scalar(AppleArm64, I8);
+    let hfa = Type::record(AppleArm64, Struct, &[&f.array(3)?], None)?;
+    let large = Type::record(AppleArm64, Struct, &[&d.array(5)?], None)?;
+    let args = [&d, &hfa, &large, &d];
+    let apple = Signature::classify_with_fixed(AppleArm64, &args, None, Some(1))?;
+    assert_eq!(
+        *apple.arguments,
+        [
+            regs(&[(Fp(0), 0, 8)]),
+            Stack(0),
+            Indirect {
+                pointer: Location::Stack(16),
+                alignment: 8
+            },
+            Stack(24),
+        ]
+    );
+    assert_eq!(apple.stack_words, 8);
+    assert_ne!(
+        encode(AppleArm64, &args, None)?,
+        encode_with_fixed(AppleArm64, &args, None, Some(1))?
+    );
+    for bad in [0, 5] {
+        assert_eq!(
+            Signature::classify_with_fixed(AppleArm64, &args, None, Some(bad)),
+            Err(Error::InvalidFixedCount)
+        );
+    }
+    for small in [&b, &f] {
+        assert_eq!(
+            encode_with_fixed(AppleArm64, &[&d, small], None, Some(1)),
+            Err(Error::UnpromotedTail)
+        );
+    }
+    let win_d = Type::scalar(WindowsX64, F64);
+    let win = Signature::classify_with_fixed(WindowsX64, &[&win_d], None, Some(1))?;
+    assert_eq!(win.arguments[0], regs(&[(Location::GpAndFp(0), 0, 8)]));
+    assert_eq!(
+        encode_with_fixed(WindowsX64, &[&win_d], None, Some(1))?[8],
+        1
+    );
+    Ok(())
+}

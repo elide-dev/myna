@@ -124,6 +124,38 @@ class DynamicCallsTest {
   }
 
   @Test
+  void guestCoercionIsOptIn() {
+    String truffle = SOURCE.replace("abi=1", "truffle_cells=true");
+    assertFalse(
+        DynamicCalls.read(truffle, Optional.empty())
+            .orElseThrow()
+            .generate()
+            .get("DynCall.java")
+            .contains("dev.elide.myna.truffle"));
+    for (String policy : List.of("strict", "wrap")) {
+      var calls =
+          DynamicCalls.read(
+                  truffle.replace(
+                      "truffle_cells=true", "truffle_cells=true truffle_coercion=" + policy),
+                  Optional.empty())
+              .orElseThrow();
+      var source = calls.generate();
+      assertTrue(
+          source
+              .get("DynCall.java")
+              .contains("CoercionPolicy." + policy.toUpperCase(java.util.Locale.ROOT)));
+      assertTrue(source.get("DynCall.java").contains("executeGuest("));
+      assertTrue(source.get("seam.json").contains("\"truffle_coercion\":\"" + policy + "\""));
+    }
+    for (String header :
+        List.of("truffle_coercion=strict", "truffle_cells=true truffle_coercion=bad")) {
+      assertThrows(
+          IllegalArgumentException.class,
+          () -> DynamicCalls.read(SOURCE.replace("abi=1", header), Optional.empty()));
+    }
+  }
+
+  @Test
   void bindingsNamedNumberCompile() throws Exception {
     var source = SOURCE.replace("java_class=DynCall", "java_class=Number");
     var calls = DynamicCalls.read(source, Optional.empty()).orElseThrow();

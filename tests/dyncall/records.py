@@ -9,6 +9,8 @@ FIELDS = dict(i="Q", d="d", q="e", A="QQ", B="Qd", C="dQ", D="dd",
               E="fff", F="dddd", G="BQ", H="QQQQQQQQ", I="ee")
 HEADER = """
 #include <errno.h>
+#include <stdarg.h>
+#include <string.h>
 #include <stdint.h>
 typedef uint64_t i;
 typedef double d;
@@ -59,22 +61,44 @@ def generate(abi, work, count=1024):
     rng = random.Random(264)
     # Up to eight argument objects. At most three 64-byte objects or 32 stack words.
     cases = ["AAdi", "ii", "AA", "BCqE", "GDG", "HH", "Iq", "qq", "EFF", "DFE", "q" + "i"*10 + "q"]
+    cases.extend(["Ad:ABd", "Ai:ii", "Hd:qEH", "Fi:EFd", "Gi:i", "EAd:GHq", "Bi:"])
     for _ in range(count):
         sig = "".join(rng.choices(list(FIELDS), k=rng.randint(2, 8)))
         if sum(max(8, len(argument(abi, kind, 0))) for kind in sig[1:]) <= 200:
             cases.append(sig)
+            if rng.randrange(2):
+                # Keep the last named argument a scalar suitable for va_start.
+                at = rng.randint(1, len(sig)-1)
+                cases.append(sig[:at]+rng.choice("id")+":"+sig[at:])
     plans = subprocess.check_output(
         ["cargo", "run", "--quiet", "--locked", "-p", "myna-dyncall", "--example", "records", "--", str(abi)],
         input="\n".join(cases) + "\n", text=True)
     c, addresses, rows = [HEADER], [], []
+    refs, reference_names = [HEADER], []
     for index, (case, line) in enumerate(zip(cases, plans.splitlines(), strict=True)):
         plan, indirect = line.split()
-        result, args = case[0], case[1:]
-        params = ", ".join(f"{t} a{j}" for j, t in enumerate(args))
+        fixed, separator, tail = case[1:].partition(":")
+        result, args = case[0], fixed + tail
+        params = ", ".join(f"{t} a{j}" for j, t in enumerate(fixed))
+        read = []
+        if separator:
+            params += ", ..."
+            read.append(f"va_list ap; va_start(ap,a{len(fixed)-1});")
+            for j, kind in enumerate(tail, start=len(fixed)):
+                read.append(f"{kind} a{j}=va_arg(ap,{kind});")
+            read.append("va_end(ap);")
         checks = " && ".join(f"a{j}{suffix} == {val}" for j, t in enumerate(args)
                              for suffix, val in fields(t, j))
         function = f"dc_record{index}"
-        c.append(f"{result} {function}({params}) {{ errno = ({checks}) ? 42 : 1; return {literal(result, 10)}; }}")
+        c.append(f"{result} {function}({params}) {{ {' '.join(read)} errno = ({checks}) ? 42 : 1; "
+                 f"return {literal(result, 10)}; }}")
+        # A separately compiled caller supplies an independent typed C reference.
+        # Explicit casts keep variadic arguments at exactly the declared C widths.
+        values = ", ".join((f"({t})" if t.islower() else "") + literal(t, j) for j, t in enumerate(args))
+        refs.append(f"extern {result} {function}({params});")
+        refs.append(f"static int ref{index}(void *out) {{ {result} value = {function}({values}); "
+                    "int status=errno; memcpy(out,&value,sizeof(value)); return status; }")
+        reference_names.append(f"ref{index}")
         addresses.append(f"(uintptr_t)&{function}")
         words = []
         for j, (t, indirect_arg) in enumerate(zip(args, indirect, strict=True)):
@@ -87,5 +111,9 @@ def generate(abi, work, count=1024):
     c.append("uintptr_t dc_record_address(int n) { static const uintptr_t table[] = {")
     c.append(",\n".join(addresses))
     c.append("}; return table[n]; }")
+    refs.append("int dc_record_reference(int n, void *out) { static int (*const table[])(void *) = {")
+    refs.append(",\n".join(reference_names))
+    refs.append("}; return table[n](out); }")
+    (work / "references.c").write_text("\n".join(refs) + "\n")
     (work / "records.c").write_text("\n".join(c) + "\n")
     (work / "records").write_text("\n".join(rows) + "\n")

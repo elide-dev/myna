@@ -3,6 +3,7 @@
 package fixture;
 
 import java.lang.foreign.*;
+import java.lang.invoke.MethodHandle;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -13,6 +14,26 @@ import org.graalvm.nativeimage.c.function.CFunction;
 public final class Records {
   @CFunction("dc_record_address")
   static native long address(int index);
+
+  @CFunction("dc_record_reference")
+  static native int reference(int index, long output);
+
+  @SuppressWarnings("restricted")
+  private static MethodHandle referenceHandle(SymbolLookup lookup) {
+    return Linker.nativeLinker()
+        .downcallHandle(
+            lookup.find("dc_record_reference").orElseThrow(),
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
+  }
+
+  private static int reference(MethodHandle handle, int index, MemorySegment output) {
+    if (ImageInfo.inImageCode()) return reference(index, output.address());
+    try {
+      return (int) handle.invokeExact(index, output);
+    } catch (Throwable ex) {
+      throw new AssertionError(ex);
+    }
+  }
 
   interface Compiled {
     void check(DynCall.RecordPlan plan, long target, long[] raw, long[] scratch, long output);
@@ -32,6 +53,7 @@ public final class Records {
   }
 
   static void run(Path cases, SymbolLookup lookup, Compiled compiled) throws Exception {
+    MethodHandle typed = ImageInfo.inImageCode() ? null : referenceHandle(lookup);
     int index = 0;
     for (String line : Files.readAllLines(cases)) {
       String[] parts = line.split(" ");
@@ -84,6 +106,10 @@ public final class Records {
             throw new AssertionError("MDA1 uncaptured");
           output.fill((byte) 0xa5);
         }
+        var direct = arena.allocate(80, 16).fill((byte) 0xa5);
+        int status = reference(typed, index, direct);
+        if (status != 42)
+          throw new AssertionError(sig + " case " + index + " typed C status " + status);
         int error = plan.call(target, raw, scratch, output.address());
         if (error != 42)
           throw new AssertionError(sig + " case " + index + " arguments or errno " + error);
@@ -94,6 +120,8 @@ public final class Records {
               && j < expected.length
               && j % 16 >= 10) continue;
           byte want = j < expected.length ? expected[j] : (byte) 0xa5;
+          if (direct.get(ValueLayout.JAVA_BYTE, j) != want)
+            throw new AssertionError(sig + " case " + index + " typed C byte " + j);
           if (output.get(ValueLayout.JAVA_BYTE, j) != want)
             throw new AssertionError(sig + " case " + index + " output byte " + j);
         }

@@ -178,11 +178,11 @@ def main():
     target = {"apple": "aarch64-apple-darwin", "aapcs": "aarch64-unknown-linux-gnu",
               "sysv": "x86_64-unknown-linux-musl" if args.musl else "x86_64-unknown-linux-gnu",
               "win": "x86_64-pc-windows-msvc"}[abi]
-    (WORK / "records.seam").write_text((HERE / "sites/sites.seam").read_text().replace("truffle_cells=true", ""))
+    (WORK / "records.seam").write_text((HERE / "sites/sites.seam").read_text().replace("truffle_cells=true truffle_coercion=strict", ""))
     run(home / "bin/java", "-cp", "compiler", "dev.elide.myna.cli.Main", "generate",
         "records.seam", "--target", target, "--out", "generated")
     records.generate(("sysv", "aapcs", "apple", "win").index(abi), WORK, args.count)
-    helpers = ["records.c", "generated/DynCall-helpers.c"]
+    helpers = ["records.c", "references.c", "generated/DynCall-helpers.c"]
     win = abi == "win"
     obj = WORK / ("targets.obj" if win else "targets.o")
     if win:

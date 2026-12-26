@@ -150,7 +150,7 @@ record DynamicHelpers(
         values.add("a" + i);
       }
       c.append(") {\n  ii value = ((ii (*)(")
-          .append(types)
+          .append(abi == 0 ? "uint64_t, ..." : types.toString())
           .append("))target)(")
           .append(values)
           .append(");\n  memcpy((void *)out, &value, sizeof(value));\n}\n");
