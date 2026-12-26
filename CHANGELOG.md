@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.30.0](https://github.com/elide-dev/myna/compare/v0.29.0...v0.30.0) (2026-12-26)
+
+
+### Features
+
+* capture native error state on typed imports before returning to Java ([fbe496b](https://github.com/elide-dev/myna/commit/fbe496bf132a67e74e6994edcbc9cfb3f3f5b3b6))
+* **dyncall:** classify variadic aggregates and coerce compiled guest arguments ([5d34283](https://github.com/elide-dev/myna/commit/5d34283f610047cb1fe99d180045fbca5aabf087))
+* **dyncall:** default error capture per module and verify overrides ([e0f63a9](https://github.com/elide-dev/myna/commit/e0f63a9b997195d0ca420fb2391ea01d003e6754))
+* **dyncall:** generate aggregate helpers and test ABI and error capture ([7a5768b](https://github.com/elide-dev/myna/commit/7a5768b54a245bad9ad192e43f071229498ae697))
+* **graalpy:** exercise the .16 builtin table and add paired profiling for downcall selection ([fb25049](https://github.com/elide-dev/myna/commit/fb2504997dcb8ba9e4ae5636a29d4a86d6c11495))
+* **graalpy:** link checked downcall signatures after profiling the FFM control ([421159c](https://github.com/elide-dev/myna/commit/421159ca27732a08e5ce4a7e1859adefd2c8ba53))
+* **truffle:** generate checked heap ranges, cached cell factories and typed upcalls ([09c5b77](https://github.com/elide-dev/myna/commit/09c5b77394a097e93a0f5171be6dfa469a6e6ce3))
+
+
+### Bug Fixes
+
+* **truffle:** close unpublished pins on failure and isolate generated identifiers ([1523138](https://github.com/elide-dev/myna/commit/15231382e0f65a7ffd9adab102361d51f8a17a95))
+* validate generated member names and omit unused Rust alignment statics ([f15be50](https://github.com/elide-dev/myna/commit/f15be503db9d38584a41c0e218baeccf101dfcef))
+
+
+### Performance Improvements
+
+* **cells:** compare checked windows against handwritten and scoped borrows with hardware counters ([ece677a](https://github.com/elide-dev/myna/commit/ece677a416ccdf12480d7f7af13bfd06c8992bc1))
+* pair benchmark processes and stabilize the JMH heap and sampling budget ([669bc4a](https://github.com/elide-dev/myna/commit/669bc4acafe93f1998f405d910717b1753e578cb))
+
 ## [0.29.0](https://github.com/elide-dev/myna/compare/v0.28.1...v0.29.0) (2026-12-21)
 
 
