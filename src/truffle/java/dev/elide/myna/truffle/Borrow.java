@@ -675,7 +675,12 @@ public final class Borrow {
   static final class Pins {
     static void pin(Borrow borrow, byte[] array, int offset, int length) {
       PinnedObject pin = PinnedObject.create(array);
-      borrow.own(PINNED, pin, pin.addressOfArrayElement(offset).rawValue(), length);
+      try {
+        borrow.own(PINNED, pin, pin.addressOfArrayElement(offset).rawValue(), length);
+      } catch (Throwable failure) {
+        pin.close();
+        throw failure;
+      }
     }
 
     static void unpin(Object pin) {
