@@ -227,6 +227,8 @@ public final class CHeader implements Backend {
                       .map(p -> Types.c(m, p) + " " + p.name())
                       .toList()));
       out.append(");\n");
+      if (declared.capture() != null)
+        out.append(CapturedImports.prototype(m, declared)).append(";\n");
       if (wrapped) wrapper(m, declared, lowered, out);
       if (importRef) importReference(m, lowered, out);
     }

@@ -1,0 +1,10 @@
+module probe target=aarch64-apple-darwin java_package=fixture.capture java_class=Probe
+import plus symbol=myna_capture_plus return=i32 error=no_failure capture=errno
+  param input type=i32
+  param increment type=u8
+end
+import ratio symbol=myna_capture_ratio return=f64 error=no_failure capture=errno native_leaf=false@explicit_contract
+  param numerator type=f64
+end
+import signalError symbol=myna_capture_signal return=void error=no_failure capture=errno
+end

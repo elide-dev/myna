@@ -21,7 +21,7 @@ generated C name `<MODULE>_ABI_VERSION` are rejected.
 
 Optional `java_package=dev.example.io` and `java_class=IoNatives` name the generated Java: the Native Image class becomes `IoNatives`, the FFM class `IoNativesFFM`, and the Feature `IoNativesForeignFeature`, each named `<class>.java`. Defaults are `dev.elide.myna.generated` and `MynaNative`/`MynaFFM`/`MynaForeignFeature`. Naming is part of the canonical JSON and fingerprint only when set.
 
-Supported targets: `aarch64-apple-darwin`, `x86_64-apple-darwin`, `aarch64-unknown-linux-gnu`, `x86_64-unknown-linux-gnu` and `wasm32-unknown-unknown`. The first four are modeled explicitly as 64-bit little-endian targets; no global assumption about other ABIs is made. `wasm32-unknown-unknown` is a 32-bit little-endian target for Rust producers ([32-bit targets](#32-bit-targets)). The CLI's `--target` overrides the descriptor target before validation/fingerprinting.
+The general targets are `aarch64-apple-darwin`, `x86_64-apple-darwin`, `aarch64-unknown-linux-gnu`, `x86_64-unknown-linux-gnu` and `wasm32-unknown-unknown`. The first four are modeled explicitly as 64-bit little-endian targets; no global assumption about other ABIs is made. `wasm32-unknown-unknown` is a 32-bit little-endian target for Rust producers ([32-bit targets](#32-bit-targets)). The CLI's `--target` overrides the descriptor target before validation/fingerprinting. Static `x86_64-pc-windows-msvc` support is limited to [capturing imports](#capturing-native-error-state).
 
 The canonical descriptor records the target's resolved ABI class (`"targetAbi": {"dataModel":"LP64","byteOrder":"little"}`, with `,"charUnsigned":true` on AAPCS64 Linux), not its triple. Struct sizes, alignments and offsets, scalar widths and Java carriers follow from the class alone, so targets in one class produce the same fingerprint and byte-identical `seam.json`, `seam.abi`, `seam.h`, `seam.rs`, Java and Native Image metadata. Only the LLVM contracts (`seam.ll`, `seam-jni.ll`) name the triple: sub-word argument extension and by-value lowering are target conventions that the native compiler and the Java linker each apply for the platform they run on, and `myna apply` still rejects contracts for a different target. The C `char` signedness is part of the ABI class because the Truffle cells observe it: x86-64 and Apple arm64 (`signed` `char`) share one LP64 little-endian class, and `aarch64-unknown-linux-gnu` (AAPCS64 Linux, `unsigned` `char`) is its own class. `myna validate INPUT.seam --targets TRIPLE,...` validates every listed target and fails unless they share one fingerprint.
 
@@ -151,6 +151,41 @@ end
 Binding ABI 2 imports default to inlineable no-transition leaf calls and require `error=no_failure`, describing an ABI where language exceptions do not cross the boundary. This does **not** infer `nounwind` or mean an operation cannot return an application error code.
 
 Exports require a public static `java=qualified.Class.method` and an explicit isolate mode. With `isolate=thread`, an `isolate_thread` pointer is prepended to the normalized ABI and all backend signatures. The implementation method receives only the declared parameters. The caller creates/attaches an isolate before invoking an export. Pointer carriers are typed where Native Image has one (`ptr<u8>`/`ptr<i8>` → `CCharPointer`, `ptr<ptr<u8>>` → `CCharPointerPointer`, `ptr<void>` → `VoidPointer`, `ptr<i32>` → `CIntPointer`, …) and `org.graalvm.word.PointerBase` otherwise. `include=qualified.Predicate` sets `@CEntryPoint(include = …)`, a `BooleanSupplier` that decides per image whether the export is built. Read-only pointer parameters of exports carry `@CConst`, which reaches the C headers Native Image writes. `seam.rs` also defines `<Name>Fn` function-pointer types for every function, for callers that resolve symbols dynamically.
+
+### Capturing native error state
+
+An import with `capture=errno` keeps its existing entry points and gains a Native Image
+companion named `<name>Captured`. Compile the generated `seam-capture.c` as C11 against the
+matching `seam.h` and link it with the same C runtime as the provider. The companion calls
+`<symbol>_myna_capture` with the original arguments and a final `uint32_t *` output slot.
+The shim saves the thread's error value immediately after the call, before control returns to
+Java. It preserves the native result and the import's original transition policy.
+
+```text
+import readCode symbol=provider_read return=i32 error=no_failure capture=errno native_leaf=false@explicit_contract
+  param id type=i32
+end
+```
+
+```java
+CIntPointer slot = StackValue.get(CIntPointer.class);
+int result = MynaNative.readCodeCaptured(id, slot);
+int saved = slot.read();
+```
+
+The caller supplies a live, writable, aligned slot separate from the arguments. The shim
+neither clears nor interprets the error channel. Check the operation's documented failure
+condition before using the saved bits. The attribute enters the canonical descriptor and
+fingerprint. Capture requires fixed, returning imports on a 64-bit target. By-value records
+and `--rust-only` are unsupported. The ordinary Rust, FFM and Truffle entry points continue
+to call the original symbol. See [the executable fixture](../tests/capture/CaptureMain.java).
+
+The static `x86_64-pc-windows-msvc` target uses the little-endian LLP64 class. It accepts
+modules consisting of capturing imports without records, callbacks, resource or buffer
+wrappers, Rust implementations or Truffle cells. Alongside `errno`, Windows accepts
+`capture=last_error` for `GetLastError()` and `capture=wsa` for `WSAGetLastError()`.
+Link `Ws2_32.lib` for Winsock. Use `Integer.toUnsignedLong(saved)` for an unsigned DWORD.
+See [the Windows probe](../tests/capture/windows.c).
 
 ### Attaching a native caller
 

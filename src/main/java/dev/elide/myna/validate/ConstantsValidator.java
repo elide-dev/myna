@@ -763,7 +763,8 @@ final class ConstantsValidator {
     // The C shim declares its own symbols alongside the imported header. Check these once
     // for the module, even when it contains no constants.
     boolean attach = m.functions().stream().anyMatch(Function::attaches);
-    if (!m.declaresConstants() && !attach) return;
+    boolean capture = m.functions().stream().anyMatch(f -> f.capture() != null);
+    if (!m.declaresConstants() && !attach && !capture) return;
     String upper = m.name().toUpperCase(Locale.ROOT);
     // Only const, enum and flag names are checked against the header's own macros, and only they
     // need the fingerprint in the header-check macro's name.
@@ -796,6 +797,16 @@ final class ConstantsValidator {
               "atomic_compare_exchange_strong")) claim(claimed, name, "isolate=attach bridge");
       for (Function f : m.functions())
         if (f.attaches()) claim(claimed, f.symbol() + "_myna_entry", "attached export " + f.name());
+    }
+    if (capture) {
+      if (!attach) claim(claimed, "errno", "error capture");
+      if ("x86_64-pc-windows-msvc".equals(m.targetTriple())) {
+        claim(claimed, "GetLastError", "error capture");
+        claim(claimed, "WSAGetLastError", "error capture");
+      }
+      for (Function f : m.functions())
+        if (f.capture() != null)
+          claim(claimed, f.symbol() + "_myna_capture", "capture of " + f.name());
     }
     if (m.abiDeclared()) claim(claimed, Names.abiVersionMacro(m), "module abi= version");
     // Opaque and record names are struct tags, the namespace of the generated bits structs.

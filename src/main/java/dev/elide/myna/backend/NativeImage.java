@@ -178,6 +178,7 @@ public final class NativeImage implements Backend {
         if (f.parameters().stream().anyMatch(NativeImage::readOnlyPointer))
           imports.add("org.graalvm.nativeimage.c.type.CConst");
       }
+      if (f.capture() != null) carrierImport(imports, new Pointer(Scalar.U32));
       carrierImport(imports, f.returns());
       f.abiParameters().forEach(p -> carrierImport(imports, p.type()));
     }
@@ -423,97 +424,101 @@ public final class NativeImage implements Backend {
     }
     for (Function f : m.functions().stream().map(d -> ByValue.lower(m, d)).toList()) {
       typedWrappers(m, f, out);
+      if (f.capture() != null) method(m, CapturedImports.binding(f), Seam.nativeLeaf(f), out);
       boolean direct = Seam.directCall(f);
       if (Seam.nativeLeaf(f) && !direct) {
         leafWrapper(m, f, out);
         continue;
       }
-      boolean lowered =
-          f.direction() == Direction.IMPORT
-              && f.parameters().stream().anyMatch(p -> unsignedSmall(p.type()));
-      if (lowered) {
-        out.append("    public static ")
-            .append(javaType(m, f.returns()))
-            .append(' ')
-            .append(f.name())
-            .append('(')
-            .append(
-                String.join(
-                    ", ",
-                    f.parameters().stream().map(p -> carrier(m, p) + " " + p.name()).toList()))
-            .append(") {\n        ")
-            .append(f.returns() == Scalar.VOID ? "" : "return ")
-            .append(f.name())
-            .append("Native(")
-            .append(
-                String.join(
-                    ", ",
-                    f.parameters().stream()
-                        .map(p -> unsignedSmall(p.type()) ? widened(p.type(), p.name()) : p.name())
-                        .toList()))
-            .append(");\n    }\n");
-      }
-      if (direct)
-        out.append(
-            "    /** Direct native leaf: reads nothing from the image heap, so it may run before"
-                + " the heap is mapped. */\n");
-      if (f.direction() == Direction.IMPORT)
-        out.append("    @CFunction(value = ")
-            .append(SeamJson.quote(f.symbol()))
-            .append(direct ? ", transition = CFunction.Transition.NO_TRANSITION" : "")
-            .append(lowered ? ")\n    private static native " : ")\n    public static native ");
-      else
-        out.append("    @CEntryPoint(name = ")
-            .append(SeamJson.quote(f.attaches() ? f.symbol() + "_myna_entry" : f.symbol()))
-            .append(f.include() == null ? "" : ", include = " + f.include() + ".class")
-            .append(")\n    public static ");
-      boolean widenReturn = f.direction() == Direction.EXPORT && small(f.returns());
-      out.append(widenReturn ? "int" : javaType(m, f.returns()))
-          .append(' ')
-          .append(f.name())
-          .append(lowered ? "Native" : "")
-          .append('(');
-      if (f.attaches()) {
-        out.append("org.graalvm.nativeimage.IsolateThread isolate_thread");
-        if (!f.parameters().isEmpty()) out.append(", ");
-      }
-      out.append(
-          String.join(
-              ", ",
-              f.abiParameters().stream()
-                  .map(p ->
-                      (f.direction() == Direction.EXPORT && readOnlyPointer(p) ? "@CConst " : "")
-                          + (lowered && unsignedSmall(p.type()) ? "int" : carrier(m, p))
-                          + " "
-                          + p.name())
-                  .toList()));
-      if (f.direction() == Direction.IMPORT) {
-        out.append(");\n");
-        continue;
-      }
-      out.append(") {\n");
-      boolean translate = f.error() != ErrorConvention.ABORT;
-      if (translate) out.append("        try {\n");
-      out.append(translate ? "            " : "        ");
-      if (f.returns() != Scalar.VOID) out.append("return ");
-      String call =
-          f.javaTarget()
-              + "("
-              + String.join(", ", f.parameters().stream().map(Parameter::name).toList())
-              + ")";
-      out.append(widenReturn ? widened(f.returns(), call) : call).append(";\n");
-      if (translate) {
-        out.append("        } catch (Throwable failure) {\n            return ");
-        if (f.error() == ErrorConvention.NULL_SENTINEL) out.append("WordFactory.nullPointer()");
-        else {
-          out.append(f.sentinel());
-          if (f.returns() == Scalar.I64) out.append('L');
-        }
-        out.append(";\n        }\n");
-      }
-      out.append("    }\n");
+      method(m, f, direct, out);
     }
     return out.append("}\n").toString();
+  }
+
+  private static void method(Module m, Function f, boolean direct, StringBuilder out) {
+    boolean lowered =
+        f.direction() == Direction.IMPORT
+            && f.parameters().stream().anyMatch(p -> unsignedSmall(p.type()));
+    if (lowered) {
+      out.append("    public static ")
+          .append(javaType(m, f.returns()))
+          .append(' ')
+          .append(f.name())
+          .append('(')
+          .append(
+              String.join(
+                  ", ", f.parameters().stream().map(p -> carrier(m, p) + " " + p.name()).toList()))
+          .append(") {\n        ")
+          .append(f.returns() == Scalar.VOID ? "" : "return ")
+          .append(f.name())
+          .append("Native(")
+          .append(
+              String.join(
+                  ", ",
+                  f.parameters().stream()
+                      .map(p -> unsignedSmall(p.type()) ? widened(p.type(), p.name()) : p.name())
+                      .toList()))
+          .append(");\n    }\n");
+    }
+    if (direct)
+      out.append(
+          "    /** Direct native leaf: reads nothing from the image heap, so it may run before"
+              + " the heap is mapped. */\n");
+    if (f.direction() == Direction.IMPORT)
+      out.append("    @CFunction(value = ")
+          .append(SeamJson.quote(f.symbol()))
+          .append(direct ? ", transition = CFunction.Transition.NO_TRANSITION" : "")
+          .append(lowered ? ")\n    private static native " : ")\n    public static native ");
+    else
+      out.append("    @CEntryPoint(name = ")
+          .append(SeamJson.quote(f.attaches() ? f.symbol() + "_myna_entry" : f.symbol()))
+          .append(f.include() == null ? "" : ", include = " + f.include() + ".class")
+          .append(")\n    public static ");
+    boolean widenReturn = f.direction() == Direction.EXPORT && small(f.returns());
+    out.append(widenReturn ? "int" : javaType(m, f.returns()))
+        .append(' ')
+        .append(f.name())
+        .append(lowered ? "Native" : "")
+        .append('(');
+    if (f.attaches()) {
+      out.append("org.graalvm.nativeimage.IsolateThread isolate_thread");
+      if (!f.parameters().isEmpty()) out.append(", ");
+    }
+    out.append(
+        String.join(
+            ", ",
+            f.abiParameters().stream()
+                .map(p ->
+                    (f.direction() == Direction.EXPORT && readOnlyPointer(p) ? "@CConst " : "")
+                        + (lowered && unsignedSmall(p.type()) ? "int" : carrier(m, p))
+                        + " "
+                        + p.name())
+                .toList()));
+    if (f.direction() == Direction.IMPORT) {
+      out.append(");\n");
+      return;
+    }
+    out.append(") {\n");
+    boolean translate = f.error() != ErrorConvention.ABORT;
+    if (translate) out.append("        try {\n");
+    out.append(translate ? "            " : "        ");
+    if (f.returns() != Scalar.VOID) out.append("return ");
+    String call =
+        f.javaTarget()
+            + "("
+            + String.join(", ", f.parameters().stream().map(Parameter::name).toList())
+            + ")";
+    out.append(widenReturn ? widened(f.returns(), call) : call).append(";\n");
+    if (translate) {
+      out.append("        } catch (Throwable failure) {\n            return ");
+      if (f.error() == ErrorConvention.NULL_SENTINEL) out.append("WordFactory.nullPointer()");
+      else {
+        out.append(f.sentinel());
+        if (f.returns() == Scalar.I64) out.append('L');
+      }
+      out.append(";\n        }\n");
+    }
+    out.append("    }\n");
   }
 
   /** A carrier narrower than C's {@code int}, the type of a narrow {@code INTn_C} macro. */

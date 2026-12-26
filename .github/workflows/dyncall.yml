@@ -5,6 +5,8 @@ on:
   pull_request:
     paths:
       - 'tests/dyncall/**'
+      - 'tests/capture/**'
+      - 'src/main/java/dev/elide/myna/backend/CapturedImports.java'
       - 'src/main/java/dev/elide/myna/backend/DynamicCalls.java'
       - 'src/main/java/dev/elide/myna/backend/DynamicHelpers.java'
       - 'tests/support.py'

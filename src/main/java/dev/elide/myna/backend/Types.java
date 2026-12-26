@@ -188,6 +188,7 @@ final class Types {
   static String extension(Type type, @Nullable String target) {
     if (!(type instanceof Scalar s) || s.bytes >= 4 || s == Scalar.VOID) return "";
     if ("aarch64-unknown-linux-gnu".equals(target)) return "";
+    if ("x86_64-pc-windows-msvc".equals(target) && s != Scalar.BOOL) return "";
     return switch (s) {
       case CHAR, I8, I16 -> "signext";
       default -> "zeroext";

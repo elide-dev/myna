@@ -1,0 +1,6 @@
+module cap target=x86_64-pc-windows-msvc
+import capturedWin return=i32 error=no_failure capture=last_error
+  param x type=i16
+end
+import capturedSocket return=void error=no_failure capture=wsa
+end

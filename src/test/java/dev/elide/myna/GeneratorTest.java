@@ -739,6 +739,9 @@ class GeneratorTest {
     for (String t : Validator.TARGETS)
       if (!Seam.targetAbi(t).rustOnly())
         byClass.computeIfAbsent(Seam.targetAbi(t), k -> new ArrayList<>()).add(t);
+    // Windows has a distinct LLP64 class and accepts only the capture fixtures.
+    assertEquals(
+        List.of("x86_64-pc-windows-msvc"), byClass.remove(new TargetAbi("LLP64", "little")));
     assertEquals(2, byClass.size(), "signed-char and unsigned-char LP64-little ABI classes");
     for (String example :
         List.of("examples/buffer.seam", "examples/ownership.seam", "examples/truffle.seam")) {
