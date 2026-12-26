@@ -71,7 +71,10 @@ CREATES = [f'{kind}-{PIN_SIZE}' for kind in ('direct-create-adopt', 'glue-create
 # NativeBytes' scalar buffer messages (a write and a read per step of the recurrence) over a global,
 # a shared and a confined segment: the cost of the scope check the messages make before raw access.
 BUFFERS = ['buffer-native', 'buffer-shared', 'buffer-confined']
-CASES = SCALAR + BUFFERS + STRINGS + SLAB + BORROWS + PINS + FFM_SUMS + FFM_SLAB + CREATES
+WINDOWS = [[f'{kind}-sum-range-{n}' for kind in ('typed', 'hand')] for n in (0, 32, 64, 4096, 8192)]
+WINDOWS += [[f'{kind}-ranges-{n}' for kind in ('typed', 'hand', 'generic')] for n in (16, 32, 64, 256)]
+RANGES = [name for group in WINDOWS for name in group]
+CASES = RANGES + SCALAR + BUFFERS + STRINGS + SLAB + BORROWS + PINS + FFM_SUMS + FFM_SLAB + CREATES
 MODULES = ('truffle-api', 'truffle-runtime', 'truffle-compiler', 'polyglot', 'collections', 'nativeimage', 'word',
            'jniutils', 'nativebridge', 'truffle-nfi', 'truffle-nfi-libffi')
 
@@ -88,6 +91,7 @@ def iterations_for(name, iterations):
     return max(65536, iterations * 64 // max(size, 64)) // 256 * 256
 
 def expected(name, count, seed):
+    if '-ranges-' in name: return seed + count
     if '-sum-' in name or '-create-' in name:
         size = int(name.rsplit('-', 1)[1])
         return (seed + count * sum((i * 31 + 7) & 0xff for i in range(size))) % (1 << 64)
@@ -133,6 +137,7 @@ def build():
     cc = os.environ['CC']
     execute(cc, *flags, '-c', ROOT / 'benchmarks/comparison/kernel.c', '-o', WORK / 'kernel.o')
     execute(cc, *flags, '-c', SOURCE / 'native.c', '-o', WORK / 'cells.o')
+    execute(os.environ['AR'], 'rcs', WORK / 'libcellsheap.a', WORK / 'cells.o')
     nfi_shim = ROOT / 'benchmarks/native/nfi_memfd.c'
     execute(cc, *flags, '-c', nfi_shim, '-o', WORK / 'nfi.o')
     library = WORK / ('libcellsbench.dylib' if sys.platform == 'darwin' else 'libcellsbench.so')
@@ -144,7 +149,7 @@ def build():
                                                       'FfmCellsDirectives.java'))]
     sdk = [home / 'lib/svm' / name for name in ('svm-shared.jar', 'svm-guest-staging.jar', 'svm-guest.jar')]
     # The benchmark language (NFI loader) is the one DSL-processed source; generated cells stay DSL-free.
-    execute('javac', '-processorpath', jars['truffle-dsl-processor'],
+    execute('javac', '--add-exports=org.graalvm.word/org.graalvm.word.impl=ALL-UNNAMED', '-processorpath', jars['truffle-dsl-processor'],
             '-cp', os.pathsep.join(map(str, [*sdk, TRUFFLE_JAR, *jars.values()])), '-d', classes, *java_sources)
     for name in ('native', 'ffm', 'boundary'):
         shutil.copytree(generated / name / 'META-INF', classes / 'META-INF', dirs_exist_ok=True)
@@ -155,7 +160,7 @@ def build():
             # Consumer node classes must initialize at build time, or partial evaluation stops at them.
             '--initialize-at-build-time=bench.nodes',
             '-H:+UnlockExperimentalVMOptions', '-H:-DeleteLocalSymbols',
-            f'-H:NativeLinkerOption={WORK / "kernel.o"}', f'-H:NativeLinkerOption={WORK / "cells.o"}', f'-H:NativeLinkerOption={WORK / "nfi.o"}',
+            f'-H:NativeLinkerOption={WORK / "kernel.o"}', f'-H:CLibraryPath={WORK}', f'-H:NativeLinkerOption={WORK / "nfi.o"}',
             '-H:-UnlockExperimentalVMOptions', 'bench.CellBench', '-o', str(WORK / 'svm')]
     # One -O3 truffle-svm image with every benchmark cell: slower than the test images, and
     # over five minutes on the shared ARM runners.
@@ -172,7 +177,7 @@ def build():
                 'dirty': execute('git', 'status', '--porcelain').stdout, 'target': TARGET, 'commands': commands, 'versions': versions,
                 'cases': CASES, 'sizes': list(SIZES), 'allocation_scope': 'current-thread-java-heap',
                 'sources': {str(p.relative_to(ROOT)): digest(p) for p in files if p.is_file()},
-                'binaries': {str((WORK / p).relative_to(ROOT)): digest(WORK / p) for p in ('svm', 'kernel.o', 'cells.o', library.name)},
+                'binaries': {str((WORK / p).relative_to(ROOT)): digest(WORK / p) for p in ('svm', 'kernel.o', 'cells.o', 'libcellsheap.a', library.name)},
                 'jars': {'myna-truffle': digest(TRUFFLE_JAR), **{name: digest(path) for name, path in jars.items()}},
                 'graalvm': json.loads((ROOT / 'tools/graalvm.json').read_text()),
                 'execution_profile': {'native_image_cpu': 'compatibility', 'c_cpu_flags': cpu_flags, 'lto': False,
@@ -191,10 +196,11 @@ def measure(args):
     results = []
     logs = args.output.parent / (args.output.stem + '-logs'); logs.mkdir(parents=True, exist_ok=True)
     for fork in range(args.forks):
-        for name in fork_order('cells', schedule, args.seed, fork):
+        for name in fork_order('cells', schedule, args.seed, fork, WINDOWS):
             path = (logs / f'{fork}-{name}.jsonl').resolve(); path.unlink(missing_ok=True)
             count = iterations_for(name, args.iterations)
             options = [f'-Dmyna.bench.results={path}', f'-Dmyna.bench.library={ROOT / library}']
+            if args.counters: options.append('-Dmyna.bench.counters=true')
             if '-pin-' in name or '-mixed-' in name: options.append('-Dmyna.truffle.pinThreshold=1')
             if '-copy-' in name: options.append('-Dmyna.truffle.pinThreshold=2147483647')
             command = [WORK / 'svm', *options, name, count]
@@ -215,6 +221,7 @@ def measure(args):
             results.append({'case': name, 'fork': fork, 'iterations': count, 'command': list(map(str, command)), 'samples': samples})
     data = {'build': metadata, 'host': {'platform': platform.platform(), 'machine': platform.machine(), 'cpu': cpu},
             'forks': args.forks, 'iterations': args.iterations, 'seed': args.seed,
+            'counter_scope': ('darwin-process' if sys.platform == 'darwin' else 'linux-user-thread') if args.counters else None,
             'cases': args.cases,
             'smoke': args.forks < 5 or args.iterations < 1_000_000 or len(schedule) < len(CASES), 'results': results}
     args.output.write_text(json.dumps(data, indent=2) + '\n'); report(args.output)
@@ -236,6 +243,14 @@ def report(path):
         boot = sorted(statistics.median(rng.choices(values, k=len(values))) for _ in range(10000))
         ci = f'{boot[249]:.3f}–{boot[9749]:.3f}' if len(values) >= 5 else 'insufficient forks'
         lines.append(f'| {name} | {statistics.median(values):.3f} | {min(values):.3f}–{max(values):.3f} | {ci} | {max(allocations[name]):.6g} |')
+    if data.get('counter_scope'):
+        lines += ['', 'Counters around each compiled loop including measurement overhead (' + data['counter_scope'] + ').',
+                  '', '| Case | Median instructions/op | Median cycles/op |', '|---|---:|---:|']
+        for name in sorted(groups):
+            def median(event):
+                return statistics.median(statistics.median(s[event] / s['iterations'] for s in r['samples'])
+                                         for r in data['results'] if r['case'] == name)
+            lines.append(f"| {name} | {median('instructions'):.2f} | {median('cycles'):.2f} |")
     path.with_suffix('.md').write_text('\n'.join(lines) + '\n')
 
 if __name__ == '__main__':
@@ -245,6 +260,7 @@ if __name__ == '__main__':
     parser.add_argument('--forks', type=int, default=5)
     parser.add_argument('--iterations', type=int, default=16777216)
     parser.add_argument('--seed', type=int, default=1729)
+    parser.add_argument('--counters', action='store_true', help='require instruction and cycle counters around each sample')
     parser.add_argument('--cases', default='', help='regular expression selecting cases; a partial run is a smoke run')
     args = parser.parse_args()
     if args.forks < 1 or args.iterations < 256:

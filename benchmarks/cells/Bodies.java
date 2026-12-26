@@ -113,6 +113,10 @@ public abstract class Bodies extends NativeCell {
   }
 
   public static Bodies create(String name) {
+    if (name.contains("-ranges-")) {
+      int size = Integer.parseInt(name.substring(name.lastIndexOf('-') + 1));
+      return new RangePair(name, size, name.startsWith("typed-") ? 0 : name.startsWith("hand-") ? 1 : 2);
+    }
     if (name.contains("-create-")) {
       int size = Integer.parseInt(name.substring(name.lastIndexOf('-') + 1));
       String kind = name.substring(0, name.lastIndexOf('-'));
@@ -130,6 +134,7 @@ public abstract class Bodies extends NativeCell {
       int size = Integer.parseInt(name.substring(name.lastIndexOf('-') + 1));
       String kind = name.substring(0, name.lastIndexOf('-'));
       return switch (kind) {
+        case "typed-sum-range", "hand-sum-range" -> new RangeSum(name, size, name.startsWith("hand-"));
         case "direct-sum" -> new DirectSum(name, size);
         case "glue-sum-native" -> new GlueSum(name, NativeBytes.of(nativePattern(size), false));
         case "glue-sum-pin", "glue-sum-copy" -> new GlueSum(name, new HeapBytes(pattern(size), false));
@@ -1036,4 +1041,90 @@ public abstract class Bodies extends NativeCell {
       return x;
     }
   }
+  /** Same offsets and backing array for all strategies. Only the requested bytes are summed. */
+  static final class RangeSum extends Bodies {
+    private final int size;
+    private final boolean hand;
+    private byte[] bytes = new byte[1 << 16];
+    private final long scratch = Arena.global().allocate(256).address();
+
+    RangeSum(String name, int size, boolean hand) {
+      super(name);
+      this.size = size;
+      this.hand = hand;
+      System.arraycopy(pattern(size), 0, bytes, 3, size);
+    }
+
+    @CompilerDirectives.TruffleBoundary
+    static long manual(byte[] bytes, int offset, int size, long scratch, long salt) {
+      java.util.Objects.checkFromIndexSize(offset, size, bytes.length);
+      if (size < 256) {
+        MemorySegment.copy(bytes, offset, MemorySegment.ofAddress(scratch).reinterpret(256),
+            ValueLayout.JAVA_BYTE, 0, size);
+        return Cells.sum(WordFactory.pointer(scratch), size, salt);
+      }
+      try (var pin = PinnedObject.create(bytes)) {
+        return Cells.sum(pin.addressOfArrayElement(offset), size, salt);
+      }
+    }
+
+    @Override long run(int count, long x, Object extra) {
+      for (int i = 0; i < count; i++)
+        x = hand ? manual(bytes, 3, size, scratch, x) : CellsTruffle.sum_Cell.invoke(bytes, 3, size, x);
+      return x;
+    }
+  }
+
+  static final class RangePair extends Bodies {
+    private final int size;
+    private final int mode;
+    private byte[] bytes = pattern(1024);
+
+    RangePair(String name, int size, int mode) {
+      super(name);
+      this.size = size;
+      this.mode = mode;
+      System.arraycopy(bytes, 3, bytes, 387, size);
+    }
+
+    @CompilerDirectives.TruffleBoundary
+    static int manual(byte[] a, int off, int n, byte[] b, int start, int m) {
+      java.util.Objects.checkFromIndexSize(off, n, a.length);
+      java.util.Objects.checkFromIndexSize(start, m, b.length);
+      java.util.Objects.checkIndex(n, 257);
+      java.util.Objects.checkIndex(m, 257);
+      return compare(Cells.equalLeafPointer(), a, off, n, b, start, m);
+    }
+
+    @com.oracle.svm.shared.Uninterruptible(reason = "Two bounded heap inputs to one leaf")
+    static int compare(Cells.equal_Leaf target, byte[] a, int off, int n, byte[] b, int start, int m) {
+      int base = com.oracle.svm.guest.staging.core.hub.LayoutEncoding.getArrayBaseOffsetAsInt(
+          com.oracle.svm.guest.staging.core.hub.DynamicHub.fromClass(byte[].class).getLayoutEncoding());
+      return target.invoke(
+          WordFactory.pointer(org.graalvm.word.impl.Word.objectToUntrackedPointer(a).add(base).add(off).rawValue()), n,
+          WordFactory.pointer(org.graalvm.word.impl.Word.objectToUntrackedPointer(b).add(base).add(start).rawValue()), m);
+    }
+
+    static int generic(byte[] bytes, int size) {
+      Borrow a = Borrow.ofRange(bytes, 3, size);
+      try {
+        Borrow b = Borrow.ofRange(bytes, 387, size);
+        try {
+          return CellsTruffle.equal_Cell.invoke(a.address(), size, b.address(), size);
+        } finally { b.release(); }
+      } finally { a.release(); }
+    }
+
+    @Override long run(int count, long x, Object extra) {
+      for (int i = 0; i < count; i++) {
+        x += switch (mode) {
+          case 0 -> CellsTruffle.equal_Cell.invoke(bytes, 3, size, bytes, 387, size);
+          case 1 -> manual(bytes, 3, size, bytes, 387, size);
+          default -> generic(bytes, size);
+        };
+      }
+      return x;
+    }
+  }
+
 }

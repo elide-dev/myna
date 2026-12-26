@@ -13,10 +13,17 @@ import org.graalvm.polyglot.Value;
  * fork's CFunctionRuntimeCompilationTest does, and every measured sample must observe compiled code.
  */
 public final class CellBench {
+  @org.graalvm.nativeimage.c.function.CFunction("myna_bench_instructions")
+  private static native long instructions();
+
+  @org.graalvm.nativeimage.c.function.CFunction("myna_bench_cycles")
+  private static native long cycles();
+
   static volatile long sink;
   static volatile Object canary;
 
   static long expected(String name, int count, long seed) {
+    if (name.contains("-ranges-")) return seed + count;
     if (name.contains("-sum-") || name.contains("-create-")) {
       int size = Integer.parseInt(name.substring(name.lastIndexOf('-') + 1));
       long sum = 0;
@@ -61,23 +68,33 @@ public final class CellBench {
         long canaryBytes = allocation.getThreadAllocatedBytes(threadId) - canaryStart;
         if (canaryBytes < 4096) throw new AssertionError("Allocation counter canary failed");
         var output = new StringBuilder();
+        boolean pmu = Boolean.getBoolean("myna.bench.counters");
         int interpretedWarmups = 0;
         for (int sample = -10; sample < 10; ++sample) {
           long seed = 123456789L + sample;
           long expected = expected(name, count, seed);
+          long ins = pmu ? instructions() : 0;
+          long ticks = pmu ? cycles() : 0;
+          if (pmu && ins < 0) throw new AssertionError("Hardware counters unavailable");
           long allocatedBefore = allocation.getThreadAllocatedBytes(threadId);
           long start = System.nanoTime();
           long result = callable.execute(count, seed, extra).asLong();
           long elapsed = System.nanoTime() - start;
           long allocatedBytes = allocation.getThreadAllocatedBytes(threadId) - allocatedBefore;
+          if (pmu) {
+            ins = instructions() - ins;
+            ticks = cycles() - ticks;
+            if (ins <= 0 || ticks <= 0) throw new AssertionError("Missing hardware counter delta");
+          }
           sink = result;
           if (result != expected) throw new AssertionError("checksum: " + name + " got " + result + " expected " + expected);
           boolean compiled = Bodies.lastCompiled;
           if (sample < 0 && !compiled) interpretedWarmups++;
           if (sample >= 0 && !compiled) throw new AssertionError("measured sample ran outside compiled code: " + name);
           if (sample >= 0) output.append(String.format(Locale.ROOT,
-              "{\"case\":\"%s\",\"sample\":%d,\"iterations\":%d,\"ns\":%d,\"checksum\":%d,\"allocated_bytes\":%d,\"allocation_canary_bytes\":%d,\"compiled\":%b,\"interpreted_warmups\":%d}%n",
-              name, sample, count, elapsed, result, allocatedBytes, canaryBytes, compiled, interpretedWarmups));
+              "{\"case\":\"%s\",\"sample\":%d,\"iterations\":%d,\"ns\":%d,\"checksum\":%d,\"allocated_bytes\":%d,\"allocation_canary_bytes\":%d,\"compiled\":%b,\"interpreted_warmups\":%d%s}%n",
+              name, sample, count, elapsed, result, allocatedBytes, canaryBytes, compiled, interpretedWarmups,
+              pmu ? ",\"instructions\":" + ins + ",\"cycles\":" + ticks : ""));
         }
         java.nio.file.Files.writeString(java.nio.file.Path.of(System.getProperty("myna.bench.results")), output);
       } finally {
