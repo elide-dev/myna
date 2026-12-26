@@ -17,6 +17,7 @@ public final class DynamicCalls {
   private final List<Integer> sizes;
   private final boolean truffle;
   private final int slots;
+  private final String capture;
   private final List<String> helpers;
 
   private DynamicCalls(
@@ -50,6 +51,13 @@ public final class DynamicCalls {
           case "x86_64-pc-windows-msvc" -> 3;
           default -> throw new IllegalArgumentException("unsupported dyncall target: " + target);
         };
+    capture = options.getOrDefault("capture", "none");
+    if (!capture.equals("none")
+        && (helpers.isEmpty()
+            || !(capture.equals("errno")
+                || (abi == 3 && Set.of("last_error", "wsa").contains(capture)))))
+      throw new IllegalArgumentException(
+          "capture requires helpers and an error source for this target");
     this.sizes = List.copyOf(sizes);
   }
 
@@ -68,7 +76,8 @@ public final class DynamicCalls {
     for (int i = 2; i < header.length; i++) {
       var part = header[i].split("=", 2);
       if (part.length != 2
-          || !Set.of("abi", "target", "kind", "java_package", "java_class", "truffle_cells")
+          || !Set.of(
+                  "abi", "target", "kind", "java_package", "java_class", "truffle_cells", "capture")
               .contains(part[0])
           || opts.put(part[0], part[1]) != null)
         throw new IllegalArgumentException("unknown or duplicate dyncall option: " + header[i]);
@@ -110,7 +119,7 @@ public final class DynamicCalls {
 
   private String json() {
     return """
-    {"kind":"dyncall","abi":1,"generatorVersion":"%s","name":"%s","target":"%s","java_package":"%s","java_class":"%s","truffle_cells":%s,"stack_words":%s%s%s}
+    {"kind":"dyncall","abi":1,"generatorVersion":"%s","name":"%s","target":"%s","java_package":"%s","java_class":"%s","truffle_cells":%s,"stack_words":%s%s%s%s}
     """
         .formatted(
             Seam.VERSION,
@@ -120,6 +129,7 @@ public final class DynamicCalls {
             api,
             truffle,
             sizes,
+            capture.equals("none") ? "" : ",\"capture\":\"" + capture + "\"",
             slots == 0 ? "" : ",\"slots\":" + slots,
             helpers.isEmpty() ? "" : ",\"helpers\":[\"" + String.join("\",\"", helpers) + "\"]");
   }
@@ -157,7 +167,7 @@ public final class DynamicCalls {
                 "@DUPLICATE@",
                 windowsAdapter
                     ? "if(variadicFP) return extend(result,helper(words-4,(site&1)!=0,address,"
-                          + " (site/4/33<<8)|(result>=10?2:1),0,scratch));"
+                        + " (site/4/33<<8)|(result>=10?2:1),0,scratch));"
                     : "")
             .replace(
                 "@FINAL@",
@@ -168,7 +178,8 @@ public final class DynamicCalls {
             .replace("@UNROLL@", truffle ? "@com.oracle.truffle.api.nodes.ExplodeLoop" : ""));
     if (!helpers.isEmpty()) {
       var generator =
-          new DynamicHelpers(abi, sizes, helpers.contains("long_double"), truffle, fingerprint());
+          new DynamicHelpers(
+              abi, sizes, helpers.contains("long_double"), truffle, fingerprint(), capture);
       out.put(api + "-helpers.c", generator.generate(source));
     }
     if (truffle) source.append(NODE);

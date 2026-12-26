@@ -85,6 +85,24 @@ class DynamicCallsTest {
         OwnershipTest.compileJava(files, "DynCall.java");
       }
     }
+    for (String mode : List.of("last_error", "wsa", "errno")) {
+      String header = extended.replace("abi=1", "capture=" + mode);
+      var windows = DynamicCalls.read(header, Optional.of("x86_64-pc-windows-msvc")).orElseThrow();
+      assertTrue(seen.add(windows.fingerprint()));
+      assertTrue(
+          windows.generate().get("DynCall.java").contains("decode(bytes,lookup,\"" + mode + "\")"));
+      if (!mode.equals("errno"))
+        assertThrows(
+            IllegalArgumentException.class, () -> DynamicCalls.read(header, Optional.empty()));
+    }
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> DynamicCalls.read(SOURCE.replace("abi=1", "capture=errno"), Optional.empty()));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            DynamicCalls.read(
+                extended.replace("abi=1", "capture=bogus"), Optional.of("x86_64-pc-windows-msvc")));
     var smaller =
         DynamicCalls.read(
                 extended

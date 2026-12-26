@@ -38,7 +38,7 @@ public final class Records {
       String sig = parts[0];
       byte[] descriptor = HexFormat.of().parseHex(parts[1]);
       byte[] expected = HexFormat.of().parseHex(parts[2]);
-      var plan = DynCall.RecordPlan.decode(descriptor, lookup, "errno");
+      var plan = DynCall.RecordPlan.decode(descriptor, lookup);
       long[] raw = new long[plan.inputWords()];
       long[] scratch = new long[plan.scratchWords()];
       Arrays.fill(scratch, -1);
@@ -67,6 +67,22 @@ public final class Records {
             reject(() -> DynCall.RecordPlan.decode(bad, lookup, "none"));
           }
           if (compiled != null) compiled.check(plan, target, raw, scratch, output.address());
+        }
+        if (index == 1) {
+          byte[] scalar = {'M', 'D', 'C', 1, descriptor[4], 0, 0, 0, -1, 1, 8, 0, 8, 0, 0, 0};
+          var capture = DynCall.RecordPlan.decode(scalar, lookup);
+          if (capture.call(target, raw, scratch, output.address()) != 42
+              || output.get(ValueLayout.JAVA_LONG, 0) != 111L)
+            throw new AssertionError("MDC1 capture");
+        }
+        if (index == 2) {
+          var uncaptured = DynCall.RecordPlan.decode(descriptor, lookup, "none");
+          if (uncaptured.call(target, raw, new long[uncaptured.scratchWords()], output.address())
+                  != 0
+              || output.get(ValueLayout.JAVA_LONG, 0) != 111L
+              || output.get(ValueLayout.JAVA_LONG, 8) != 112L)
+            throw new AssertionError("MDA1 uncaptured");
+          output.fill((byte) 0xa5);
         }
         int error = plan.call(target, raw, scratch, output.address());
         if (error != 42)

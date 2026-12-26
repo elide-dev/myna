@@ -7,7 +7,12 @@ import java.util.StringJoiner;
 
 /** C return carriers that a Java function-pointer prototype cannot describe. */
 record DynamicHelpers(
-    int abi, List<Integer> sizes, boolean extended, boolean truffle, String fingerprint) {
+    int abi,
+    List<Integer> sizes,
+    boolean extended,
+    boolean truffle,
+    String fingerprint,
+    String capture) {
   private static final List<String> RESULTS =
       List.of(
           "void",
@@ -154,6 +159,7 @@ record DynamicHelpers(
     }
     source.append(
         PLAN.replace("@SYMBOL@", symbol)
+            .replace("@CAPTURE@", capture)
             .replace("@DIRECT@", direct)
             .replace("@REGISTERS@", Integer.toString(registers()))
             .replace("@SIZES@", String.join(",", sizes.stream().map(String::valueOf).toList()))
@@ -252,8 +258,38 @@ record DynamicHelpers(
 
           /** Use the lookup of the compiled helper library on the JVM. SVM links the helper directly. */
           @BOUNDARY@
+          public static RecordPlan decode(byte[] bytes, SymbolLookup lookup) {
+            return decode(bytes,lookup,"@CAPTURE@");
+          }
+
+          @BOUNDARY@
           public static RecordPlan decode(byte[] bytes, SymbolLookup lookup, String capture) {
-            return new RecordPlan(bytes.clone(),lookup,capture);
+            byte[] b=bytes.clone();
+            return new RecordPlan(b.length>=3 && b[2]=='C' ? scalar(b) : b,lookup,capture);
+          }
+
+          // Reuse full MDC1 validation, including variadic promotions, positional
+          // masks and Darwin stack packing, then widen Linux ARM SIMD slots.
+          private static byte[] scalar(byte[] b) {
+            Plan scalar=new Plan(b,false);
+            int result=scalar.result;
+            b[2]='A';
+            b[7]=(byte)(result==0?0:Plan.width(result));
+            b[8]=b[6];
+            b[6]=(byte)(result==0?0:result>=10?2:1);
+            b[10]=0;
+            for(int i=0;i<scalar.moves.length;i++) {
+              int move=scalar.moves[i], t=move&255, dest=move>>>8&255;
+              boolean signed=dest<Plan.GP && (t==1 || t==3 || t==5);
+              if(ABI==1 && dest>=Plan.GP) dest+=Math.min(dest-Plan.GP,8);
+              int offset=dest*8+(move>>>19);
+              int j=12+4*i;
+              b[j]=(byte)i;
+              b[j+1]=0;
+              b[j+2]=(byte)offset;
+              b[j+3]=(byte)((offset>>>8)|(Plan.width(t)<<1)|(signed?32:0));
+            }
+            return b;
           }
 
           private static IllegalArgumentException invalid() {

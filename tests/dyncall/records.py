@@ -58,7 +58,7 @@ def literal(kind, pos):
 def generate(abi, work, count=1024):
     rng = random.Random(264)
     # Up to eight argument objects. At most three 64-byte objects or 32 stack words.
-    cases = ["AAdi", "BCqE", "GDG", "HH", "Iq", "qq", "EFF", "DFE", "q" + "i"*10 + "q"]
+    cases = ["AAdi", "ii", "AA", "BCqE", "GDG", "HH", "Iq", "qq", "EFF", "DFE", "q" + "i"*10 + "q"]
     for _ in range(count):
         sig = "".join(rng.choices(list(FIELDS), k=rng.randint(2, 8)))
         if sum(max(8, len(argument(abi, kind, 0))) for kind in sig[1:]) <= 200:
