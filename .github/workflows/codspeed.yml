@@ -63,7 +63,7 @@ jobs:
   benchmarks:
     needs: build-jmh
     name: Run benchmarks (${{ matrix.shard }})
-    # Two forks with 15 s of warmup per case keep JIT convergence out of the
+    # Three fixed-heap forks with 15 s of warmup per case keep JIT convergence out of the
     # measured rounds. Shards keep that within the old wall-clock budget;
     # CodSpeed merges results from every job in this workflow run.
     strategy:

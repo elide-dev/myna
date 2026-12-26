@@ -11,9 +11,9 @@ import org.openjdk.jmh.annotations.*;
 
 /** Each code generation backend in isolation, on a validated module. */
 @State(Scope.Benchmark)
-@Fork(2)
+@Fork(value = 3, jvmArgsAppend = {"-Xms512m", "-Xmx512m", "-XX:+AlwaysPreTouch"})
 @Warmup(iterations = 15, time = 1)
-@Measurement(iterations = 5, time = 1)
+@Measurement(iterations = 8, time = 1)
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
 public class BackendBenchmark {
   @Param({"buffer", "synthetic"})

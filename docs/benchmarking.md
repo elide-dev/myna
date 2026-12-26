@@ -163,7 +163,9 @@ claims. Medians, process ranges and bootstrap intervals describe the observed
 runs, not universal hardware limits. Compare results only for matching workload,
 compiler/runtime, transition policy and hardware profiles.
 
-CodSpeed's generator JMH wall series uses the PR #29 harness. Each case runs two forks with 15 one-second warmup and five measured iterations: shorter warmup left Graal JIT convergence inside the measured rounds and produced 10-17% swings between identical commits. The workflow shards the JMH cases across four jobs, which CodSpeed merges into one report. Separate native
+Comparison, floor and cell runs shuffle blocks separately for each fork. Each gated pair runs in adjacent processes, alternating which side starts. This limits exposure to host drift. The seed and the runner and gate hashes accompany the samples. The tolerance and separation tests are unchanged.
+
+CodSpeed's generator and backend JMH cases run three forks with 15 one-second warmup and eight measured iterations each. Each fork pre-touches a fixed 512 MiB heap to keep heap expansion out of the measured rounds. Earlier short warmups left Graal JIT convergence inside the measured rounds and produced 10–17% swings between identical commits. Treat the harness change as a new baseline. CodSpeed merges the three JMH shards into one report. Separate native
 wall and simulation jobs exercise inline, owned and borrowed value construction.
 These use its pinned instrument-hooks submodule and fail if instrumentation was
 requested but is absent. Native wall-time runs retain 30 raw measured rounds after

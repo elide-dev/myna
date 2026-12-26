@@ -20,6 +20,7 @@ allowance stops that gap from growing and should shrink when the gap is fixed.
 import argparse
 import json
 from pathlib import Path
+import random
 import statistics
 import sys
 
@@ -70,6 +71,28 @@ PAIRS = {
          'as scan, and the owner keeps the held borrow until its release'),
     ],
 }
+
+
+def fork_order(suite, cases, seed, fork):
+    """Keep matched processes adjacent and reverse each pair on alternate forks."""
+    remaining = set(cases)
+    if len(remaining) != len(cases):
+        raise ValueError("Duplicate benchmark case")
+    blocks = []
+    for mode, generated, reference, _, _ in PAIRS[suite]:
+        pair = [(mode, generated), (mode, reference)] if mode else [generated, reference]
+        if remaining.issuperset(pair):
+            remaining.difference_update(pair)
+            blocks.append(pair)
+    blocks.extend([case] for case in cases if case in remaining)
+    # Randomize which side runs first independently of the block order. Reshuffle blocks
+    # each fork so a long-running unrelated case does not always precede the same pair.
+    rng = random.Random(seed)
+    for block in blocks:
+        if len(block) == 2 and (rng.getrandbits(1) ^ (fork % 2)):
+            block.reverse()
+    random.Random(seed + fork).shuffle(blocks)
+    return [case for block in blocks for case in block]
 
 
 def process_medians(results):

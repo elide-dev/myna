@@ -4,6 +4,7 @@ name: Truffle cell costs
   workflow_dispatch:
   pull_request:
     paths:
+      - 'benchmarks/gate.py'
       - 'benchmarks/cells/**'
       - 'src/main/java/**'
       - 'src/truffle/**'

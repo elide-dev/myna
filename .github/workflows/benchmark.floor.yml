@@ -4,6 +4,7 @@ name: Native call floor
   workflow_dispatch:
   pull_request:
     paths:
+      - 'benchmarks/gate.py'
       - 'benchmarks/floor/**'
       - 'src/main/java/**'
       - 'benchmarks/comparison/boundary.seam'

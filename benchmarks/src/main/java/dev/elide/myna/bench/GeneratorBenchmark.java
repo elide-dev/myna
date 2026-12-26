@@ -15,9 +15,9 @@ import org.openjdk.jmh.annotations.*;
  * they run once per build, not at run time, and their timings were noisy.
  */
 @State(Scope.Benchmark)
-@Fork(2)
+@Fork(value = 3, jvmArgsAppend = {"-Xms512m", "-Xmx512m", "-XX:+AlwaysPreTouch"})
 @Warmup(iterations = 15, time = 1)
-@Measurement(iterations = 5, time = 1)
+@Measurement(iterations = 8, time = 1)
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
 public class GeneratorBenchmark {
   @Param({"buffer", "ownership", "elide_lzma", "bemo", "synthetic"})
