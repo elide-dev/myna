@@ -5,6 +5,8 @@ package fixture;
 import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.frame.VirtualFrame;
 import com.oracle.truffle.api.nodes.RootNode;
+import dev.elide.myna.truffle.NativeCellException;
+import dev.elide.myna.truffle.NativePointer;
 import java.lang.foreign.Arena;
 import java.lang.foreign.SymbolLookup;
 import java.nio.file.Files;
@@ -42,6 +44,70 @@ public final class Sites {
       int error = (int) guest.call(target, raw, scratch, output);
       if (error != 42 && (j >= 10 || error != -1)) throw new AssertionError("compiled MDA1");
     }
+  }
+
+  static final class GuestRoot extends RootNode {
+    @Child private DynCall.DynCallNode node;
+
+    GuestRoot(DynCall.Plan plan) {
+      super(null);
+      node = new DynCall.DynCallNode(plan);
+    }
+
+    @Override
+    public Object execute(VirtualFrame frame) {
+      Object[] args = frame.getArguments();
+      long address = (long) args[0];
+      Object[] guest = (Object[]) args[1];
+      long[] raw = (long[]) args[2];
+      long[] scratch = (long[]) args[3];
+      long mismatch = 0;
+      for (int i = 0; i < 4096; i++) {
+        mismatch |=
+            node.executeGuest(address, guest, raw, scratch) ^ Double.doubleToRawLongBits(3.75);
+      }
+      return CompilerDirectives.inCompiledCode() && mismatch == 0;
+    }
+  }
+
+  static volatile Object allocationCanary;
+
+  static void allocated(DynCall.Plan plan, long address) {
+    var target = new GuestRoot(plan).getCallTarget();
+    Object[] guest = {-1, 255, -2, 65535, -3, 4294967295L, 1.25d, 2.5f};
+    long[] raw = new long[plan.arity()], scratch = new long[plan.scratchWords()];
+    var bean =
+        (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+    if (!bean.isThreadAllocatedMemorySupported())
+      throw new AssertionError("missing allocation counter");
+    bean.setThreadAllocatedMemoryEnabled(true);
+    long thread = Thread.currentThread().threadId();
+    for (int i = 0; i < 32; i++) target.call(address, guest, raw, scratch);
+    long start = bean.getThreadAllocatedBytes(thread);
+    allocationCanary = new byte[4096];
+    if (start < 0 || bean.getThreadAllocatedBytes(thread) - start < 4096)
+      throw new AssertionError("invalid allocation counter");
+    long before = bean.getThreadAllocatedBytes(thread);
+    Object correct = target.call(address, guest, raw, scratch);
+    long bytes = bean.getThreadAllocatedBytes(thread) - before;
+    // Allow only the host-to-root invocation, far below one heap object per iteration.
+    if (!Boolean.TRUE.equals(correct) || bytes < 0 || bytes > 1024)
+      throw new AssertionError("compiled guest call failed or allocated " + bytes);
+    System.out.println("MDC1 guest allocated " + bytes + " bytes over 4096 compiled calls");
+  }
+
+  static void guestPointers(DynCall.Plan plan, long address) {
+    var node = new DynCall.DynCallNode(plan);
+    long[] raw = {0}, scratch = new long[plan.scratchWords()];
+    if (node.executeGuest(address, new Object[] {NativePointer.of(address)}, raw, scratch)
+        != address) throw new AssertionError("pointer coercion");
+    reject(() -> node.executeGuest(address, new Object[0], raw, scratch));
+    try {
+      node.executeGuest(address, new Object[] {address}, raw, scratch);
+    } catch (NativeCellException expected) {
+      return;
+    }
+    throw new AssertionError("unexpected raw pointer");
   }
 
   static final class CallRoot extends RootNode {
@@ -140,7 +206,7 @@ public final class Sites {
     var cases = Files.readAllLines(Path.of(args[0]));
     Path records = Path.of(args[0]).resolveSibling("records");
     if (!image) Records.run(records, lookup, null);
-    byte[] inc = null, single = null;
+    byte[] inc = null, single = null, mixed = null;
     long singleAddress = 0;
     Runnable reentry = null;
     for (int i = 0; i < cases.size(); i++) {
@@ -182,7 +248,10 @@ public final class Sites {
         Reentry.dispatch(plan, target);
         continue;
       }
-      if (name.equals("echo")) expected = raw[0] = target;
+      if (name.equals("echo")) {
+        expected = raw[0] = target;
+        guestPointers(plan, target);
+      }
       Reentry.raw(name, descriptor, plan, raw, expected);
       if (i == 0) {
         invalid(descriptor, target);
@@ -191,6 +260,7 @@ public final class Sites {
       }
       long[] scratch = new long[plan.scratchWords()];
       if (name.equals("mixed")) {
+        mixed = descriptor;
         reject(() -> plan.call(target, raw, new long[scratch.length - 1]));
       }
       boolean direct =
@@ -245,6 +315,8 @@ public final class Sites {
         try {
           Records.run(records, null, Sites::compiledRecord);
           reentry.run();
+          allocated(DynCall.Plan.decode(mixed), address(2));
+          allocated(DynCall.Plan.boundedLeaf(mixed), address(2));
           compiled(DynCall.Plan.decode(inc), address(0), address(1));
           compiled(DynCall.Plan.boundedLeaf(inc), address(0), address(1));
           compiledFloat(DynCall.Plan.decode(single), singleAddress);

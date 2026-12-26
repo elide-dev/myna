@@ -35,6 +35,14 @@ tests cover register exhaustion, stack offsets and descriptor encoding.
 
 `aggregate::encode(abi, args, result)` classifies a fixed prototype and
 encodes the moves for a generated [record plan](../../tests/dyncall/README.md#aggregate-calls-and-error-capture).
+For variadic calls, use `aggregate::encode_with_fixed(abi, args, result,
+Some(named_count))` and `Signature::classify_with_fixed`. Supply the count
+even for an empty variadic tail. Promote tail scalars as C requires. Records,
+including homogeneous float aggregates, retain their field types. Apple arm64
+starts each tail argument on an eight-byte stack boundary. Windows x64
+duplicates floating-point arguments in positional GP registers. The
+target-specific moves use the existing MDA1 encoding.
+
 Use little-endian C object representations, including initialized padding.
 Each argument begins at a fresh input word. For an indirect argument the
 word holds the address of a private writable copy. Use the alignment in

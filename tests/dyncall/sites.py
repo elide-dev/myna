@@ -11,7 +11,7 @@ import sys
 HERE = Path(__file__).resolve().parent / "sites"
 sys.path.insert(0, str(HERE.parent.parent))
 from support import BINARY, ROOT, TARGET, compile_native, native_image, run
-from truffle_integration import truffle_jars
+from truffle_integration import truffle_jars, TRUFFLE_JAR
 import records
 
 WORK = ROOT / "build/dyncall-sites"
@@ -99,13 +99,13 @@ def main():
     run(BINARY, "generate", HERE / "callbacks.seam", "--out", callbacks, "--target", TARGET)
     other_target = "aarch64-apple-darwin" if ABI == 0 else "x86_64-unknown-linux-gnu"
     other = WORK / "other.seam"
-    other.write_text((HERE / "sites.seam").read_text().replace("DynCall", "Other").replace("truffle_cells=true", ""))
+    other.write_text((HERE / "sites.seam").read_text().replace("DynCall", "Other").replace("truffle_cells=true truffle_coercion=strict", ""))
     run(BINARY, "generate", other, "--out", WORK / "other", "--target", other_target)
     specs = descriptors()
     records.generate(ABI,WORK)
     library = WORK / ("libtargets.dylib" if sys.platform == "darwin" else "libtargets.so")
     objects = []
-    for source in (HERE / "targets.c", generated / "DynCall-helpers.c", WORK / "records.c"):
+    for source in (HERE / "targets.c", generated / "DynCall-helpers.c", WORK / "records.c", WORK / "references.c"):
         obj=WORK / (source.stem + ".o")
         run("cc", "-std=c11", "-Wall", "-Werror", "-O2", "-fPIC", "-c", source, "-o", obj)
         objects.append(obj)
@@ -117,21 +117,21 @@ def main():
     compile_native(classes, generated, generated / "DynCall.java", WORK / "other/Other.java",
                    callbacks / "HandlersFFM.java", callbacks / "HandlersForeignFeature.java",
                    ROOT / "benchmarks/upcalls/dyncall/Dispatch.java",
-                   HERE / "Sites.java", HERE / "Records.java", HERE / "Reentry.java", HERE / "Conformance.java", classpath=modules)
-    cp = os.pathsep.join(map(str, [classes, *modules]))
+                   HERE / "Sites.java", HERE / "Records.java", HERE / "Reentry.java", HERE / "Conformance.java", classpath=[TRUFFLE_JAR,*modules])
+    cp = os.pathsep.join(map(str, [classes, TRUFFLE_JAR,*modules]))
     print(run("java", "--enable-native-access=ALL-UNNAMED", "-cp", cp, "fixture.Sites", specs, library).stdout, flush=True)
     app = WORK / "sites"
     build = native_image("-O2", "--macro:truffle-svm", "--enable-native-access=ALL-UNNAMED",
                          "--features=fixture.HandlersForeignFeature,fixture.Conformance$Registration",
-                         "--initialize-at-build-time=fixture.Conformance,fixture.Sites$CallRoot,fixture.Sites$RecordRoot,fixture.Reentry$Literal",
+                         "--initialize-at-build-time=fixture.Conformance,fixture.Sites$CallRoot,fixture.Sites$RecordRoot,fixture.Sites$GuestRoot,fixture.Reentry$Literal",
                          "--module-path", os.pathsep.join(map(str, modules)),
                          "-H:+UnlockExperimentalVMOptions", "-H:+PrintRuntimeCompileMethods",
                          "-H:ForeignUpcallSlots=2", "-H:-DeleteLocalSymbols", "-H:-StripDebugInfo",
                          *(f"-H:NativeLinkerOption={obj}" for obj in objects), "-H:-UnlockExperimentalVMOptions",
-                         "-cp", classes, "fixture.Sites", "-o", app,
+                         "-cp",os.pathsep.join(map(str,[classes,TRUFFLE_JAR])), "fixture.Sites", "-o", app,
                          timeout=600 if sys.platform == "darwin" else 300)
     (WORK / "build.log").write_text(build.stdout + build.stderr)
-    for method in ("DynCall$DynCallNode.execute", "DynCall$RecordCallNode.execute", "DynCall$RecordPlan.call", "DynCall$Plan.call", "DynCall.invoke", "DynCall.invokeWords"):
+    for method in ("DynCall$DynCallNode.execute", "DynCall$DynCallNode.executeGuest", "DynCall$RecordCallNode.execute", "DynCall$RecordPlan.call", "DynCall$Plan.call", "DynCall.invoke", "DynCall.invokeWords"):
         if f"fixture.{method}%%R(" not in build.stdout:
             raise AssertionError(f"{method} unavailable to runtime compilation")
     print(run(app, specs).stdout, flush=True)

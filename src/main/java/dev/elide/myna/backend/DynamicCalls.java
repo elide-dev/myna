@@ -17,6 +17,7 @@ public final class DynamicCalls {
   private final List<Integer> sizes;
   private final boolean truffle;
   private final int slots;
+  private final String coercion;
   private final String capture;
   private final List<String> helpers;
 
@@ -51,6 +52,11 @@ public final class DynamicCalls {
           case "x86_64-pc-windows-msvc" -> 3;
           default -> throw new IllegalArgumentException("unsupported dyncall target: " + target);
         };
+    coercion = options.getOrDefault("truffle_coercion", "");
+    if (options.containsKey("truffle_coercion")
+        && (!truffle || api.equals("dev") || !Set.of("strict", "wrap").contains(coercion)))
+      throw new IllegalArgumentException(
+          "truffle_coercion requires truffle_cells=true and strict or wrap");
     capture = options.getOrDefault("capture", "none");
     if (!capture.equals("none")
         && (helpers.isEmpty()
@@ -77,7 +83,14 @@ public final class DynamicCalls {
       var part = header[i].split("=", 2);
       if (part.length != 2
           || !Set.of(
-                  "abi", "target", "kind", "java_package", "java_class", "truffle_cells", "capture")
+                  "abi",
+                  "target",
+                  "kind",
+                  "java_package",
+                  "java_class",
+                  "truffle_cells",
+                  "capture",
+                  "truffle_coercion")
               .contains(part[0])
           || opts.put(part[0], part[1]) != null)
         throw new IllegalArgumentException("unknown or duplicate dyncall option: " + header[i]);
@@ -119,7 +132,7 @@ public final class DynamicCalls {
 
   private String json() {
     return """
-    {"kind":"dyncall","abi":1,"generatorVersion":"%s","name":"%s","target":"%s","java_package":"%s","java_class":"%s","truffle_cells":%s,"stack_words":%s%s%s%s}
+    {"kind":"dyncall","abi":1,"generatorVersion":"%s","name":"%s","target":"%s","java_package":"%s","java_class":"%s","truffle_cells":%s,"stack_words":%s%s%s%s%s}
     """
         .formatted(
             Seam.VERSION,
@@ -129,6 +142,7 @@ public final class DynamicCalls {
             api,
             truffle,
             sizes,
+            coercion.isEmpty() ? "" : ",\"truffle_coercion\":\"" + coercion + "\"",
             capture.equals("none") ? "" : ",\"capture\":\"" + capture + "\"",
             slots == 0 ? "" : ",\"slots\":" + slots,
             helpers.isEmpty() ? "" : ",\"helpers\":[\"" + String.join("\",\"", helpers) + "\"]");
@@ -182,7 +196,15 @@ public final class DynamicCalls {
               abi, sizes, helpers.contains("long_double"), truffle, fingerprint(), capture);
       out.put(api + "-helpers.c", generator.generate(source));
     }
-    if (truffle) source.append(NODE);
+    if (truffle) {
+      source.append(
+          NODE.replace("@SETUP@", coercion.isEmpty() ? "" : "this.coercions=createCoercions(plan);")
+              .replace(
+                  "@GUEST@",
+                  coercion.isEmpty()
+                      ? ""
+                      : GUEST.replace("@POLICY@", coercion.toUpperCase(Locale.ROOT))));
+    }
     String qualified = pkg + "." + api;
     String init = qualified + "$Plan$Adapter";
     if (truffle) init += "," + qualified + "," + qualified + "$Plan," + qualified + "$DynCallNode";
@@ -371,13 +393,60 @@ public final class DynamicCalls {
       """
         public static final class DynCallNode extends com.oracle.truffle.api.nodes.Node {
           private final Plan plan;
-          public DynCallNode(Plan plan) { this.plan = java.util.Objects.requireNonNull(plan); }
+          public DynCallNode(Plan plan) {
+            this.plan = java.util.Objects.requireNonNull(plan);
+            @SETUP@
+          }
+          @GUEST@
           public long execute(long address, long[] raw, long[] scratch) {
             com.oracle.truffle.api.CompilerAsserts.partialEvaluationConstant(plan);
             return plan.call(address, raw, scratch);
           }
         }
       """;
+  private static final String GUEST =
+      """
+          @Children private final dev.elide.myna.truffle.Coercion[] coercions;
+
+          private static dev.elide.myna.truffle.Coercion[] createCoercions(Plan plan) {
+            var nodes=new dev.elide.myna.truffle.Coercion[plan.arity()];
+            for(int i=0;i<nodes.length;i++) {
+              int kind=plan.moves[i]&255;
+              String parameter="arg"+i;
+              nodes[i]=switch(kind) {
+                case 9 -> new dev.elide.myna.truffle.PointerCoercion("dyncall",parameter,false,false);
+                case 10,11 -> new dev.elide.myna.truffle.FloatingCoercion("dyncall",parameter);
+                default -> new dev.elide.myna.truffle.IntegerCoercion("dyncall",parameter,
+                    Plan.width(kind)*8,(kind&1)==0,dev.elide.myna.truffle.CoercionPolicy.@POLICY@);
+              };
+            }
+            return nodes;
+          }
+
+          /** Coerce into caller-owned, per-invocation words. Pointers must remain live through the call. */
+          @com.oracle.truffle.api.nodes.ExplodeLoop
+          public long executeGuest(long address,Object[] arguments,long[] raw,long[] scratch) {
+            com.oracle.truffle.api.CompilerAsserts.partialEvaluationConstant(plan);
+            if(arguments.length!=coercions.length || raw.length!=coercions.length || raw==scratch) {
+              com.oracle.truffle.api.CompilerDirectives.transferToInterpreter();
+              throw new IllegalArgumentException("bad guest call frame");
+            }
+            for(int i=0;i<coercions.length;i++) {
+              Object argument=arguments[i];
+              var node=coercions[i];
+              raw[i]=switch(plan.moves[i]&255) {
+                case 9 -> ((dev.elide.myna.truffle.PointerCoercion)node).execute(argument);
+                case 10 -> Integer.toUnsignedLong(Float.floatToRawIntBits(
+                    (float)((dev.elide.myna.truffle.FloatingCoercion)node).execute(argument)));
+                case 11 -> Double.doubleToRawLongBits(
+                    ((dev.elide.myna.truffle.FloatingCoercion)node).execute(argument));
+                default -> ((dev.elide.myna.truffle.IntegerCoercion)node).execute(argument);
+              };
+            }
+            return execute(address,raw,scratch);
+          }
+      """;
+
   private static final String PLAN =
       """
         /** A trusted native signature, validated once. Values are raw bits in declaration order. */

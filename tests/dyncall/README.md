@@ -25,9 +25,12 @@ helper uses one C variadic prototype per positional mask and return class.
 
 The [aggregate corpus](records.py) checks the generated helpers against
 compiled C callees for mixed records, packed fields, homogeneous floating-point
-aggregates, indirect arguments and results, and long doubles. The caller checks
-every result byte except x87 padding, a guard after the result, and the error
-code that the callee sets according to the argument checks.
+aggregates, indirect arguments and results, and long doubles. Both fixed
+and variadic signatures include records. A second translation unit generates
+a direct, fully typed C call for each signature. The harness compares that
+reference and the generated helper against expected result bytes, excluding
+x87 padding. It also checks a guard after the result and the error code
+that the callee sets according to the argument checks.
 
 ## Generated scalar call sites
 
@@ -35,7 +38,7 @@ Use the CLI to generate a module for the host target. For example, the
 [fixture](sites/sites.seam) requests all three stack capacities on Apple arm64.
 
 ```text
-module dc kind=dyncall target=aarch64-apple-darwin java_package=fixture java_class=DynCall abi=1 truffle_cells=true capture=errno
+module dc kind=dyncall target=aarch64-apple-darwin java_package=fixture java_class=DynCall abi=1 truffle_cells=true truffle_coercion=strict capture=errno
 stack_words 0 8 32
 helpers struct16 long_double
 end
@@ -74,6 +77,18 @@ no re-entry or safepoints. Truffle callers can adopt a
 `execute(address, rawArguments, scratch)`. The plan is constant for the
 node. The address can change on every call.
 
+Add `truffle_coercion=strict` (or `wrap` for integer truncation) and include
+`myna-truffle.jar` to use `executeGuest(address, arguments, raw, scratch)`.
+The node adopts an integer, floating-point or pointer coercion for each
+argument. Pass an existing guest argument array, a `long[plan.arity()]`
+and separate `long[plan.scratchWords()]` per active invocation. A nested
+callback must supply its own arrays. The result follows the raw-word
+convention of `Plan.call`. A pointer argument must be a non-null interop
+pointer to live native storage. Callers retain its owner for the full call.
+A scalar plan lacks the lifetime and length contracts needed to borrow a
+guest buffer safely. The fixture checks compiled guest coercions under
+both transition policies with a thread-allocation counter and a canary.
+
 On the JVM, each plan uses a cached FFM method handle. Very large Apple
 signatures may exceed the JVM method-handle limit. Native Image uses
 precompiled function-pointer calls. On Windows, include `helpers struct16`
@@ -94,6 +109,7 @@ pinned SDK and run `python tests/dyncall/windows.py`. The test reads the
 same [named-double descriptors](../../crates/myna-dyncall/tests/named-double.tsv)
 as Rust and the Unix integration fixture. It invokes both prototypes on the
 JVM and Native Image and verifies both register copies for the generated adapter.
+It also checks capture of Win32 and Winsock errors in the image.
 
 ## Aggregate calls and error capture
 
@@ -108,7 +124,9 @@ types can reject them. Keep all protections enabled and use typed bindings
 on such targets.
 
 Use Rust's [MDA1 encoder](../../crates/myna-dyncall/README.md#mda-version-1)
-for fixed prototypes. For scalar signatures, including variadic tails,
+for fixed prototypes and `aggregate::encode_with_fixed(abi, args, result,
+Some(named_count))` for variadic ones. Apply C default promotions to scalar
+tail arguments. For scalar signatures, including variadic tails,
 `RecordPlan` accepts the same MDC1 descriptors as `Plan`.
 
 ```java

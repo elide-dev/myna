@@ -1,7 +1,7 @@
 // Copyright the Myna contributors.
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-//! Classify fixed C prototypes with aggregates. Use [encode] for the MDA1
+//! Classify C prototypes with aggregates. Use [encode] for the MDA1
 //! helper descriptor. Indirect arguments require caller-owned, aligned copies.
 //! Arrays can appear inside records. C array parameters decay to pointers. Bitfields
 //! remain layout-only and cannot be used to construct a by-value argument here.
@@ -175,6 +175,8 @@ pub enum Error {
     StackOverflow,
     ObjectTooLarge,
     FrameTooLarge,
+    InvalidFixedCount,
+    UnpromotedTail,
 }
 
 impl fmt::Display for Error {
@@ -185,13 +187,19 @@ impl fmt::Display for Error {
             Self::StackOverflow => "call exceeds 32 stack words",
             Self::ObjectTooLarge => "MDA1 objects are limited to 64 bytes",
             Self::FrameTooLarge => "MDA1 inputs are limited to 255 words",
+            Self::InvalidFixedCount => {
+                "expected at least one fixed argument and no more than the arity"
+            }
+            Self::UnpromotedTail => {
+                "apply C default argument promotions before classifying the tail"
+            }
         })
     }
 }
 
 impl std::error::Error for Error {}
 
-/// Fixed-prototype classification. Byte ranges describe the original C object.
+/// C prototype classification. Byte ranges describe the original C object.
 /// Register ordinals refer to each ABI's argument bank or its separate return bank.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Signature {
@@ -203,6 +211,20 @@ pub struct Signature {
 
 impl Signature {
     pub fn classify(abi: Abi, arguments: &[&Type], result: Option<&Type>) -> Result<Self, Error> {
+        Self::classify_with_fixed(abi, arguments, result, None)
+    }
+
+    /// Set `fixed` for a variadic prototype, including one with an empty tail.
+    /// Scalar arguments in the tail require default argument promotions.
+    pub fn classify_with_fixed(
+        abi: Abi,
+        arguments: &[&Type],
+        result: Option<&Type>,
+        fixed: Option<usize>,
+    ) -> Result<Self, Error> {
+        if fixed.is_some_and(|n| n == 0 || n > arguments.len()) {
+            return Err(Error::InvalidFixedCount);
+        }
         let result = result
             .map(|t| Bank::default().place(abi, t, true))
             .transpose()?;
@@ -220,7 +242,31 @@ impl Signature {
         }
         let arguments = arguments
             .iter()
-            .map(|t| bank.place(abi, t, false))
+            .enumerate()
+            .map(|(index, t)| {
+                if fixed.is_some_and(|n| index >= n) {
+                    if t.kind == Kind::Scalar && (t.width() < 4 || t.float == Some(4)) {
+                        return Err(Error::UnpromotedTail);
+                    }
+                    if abi == Abi::AppleArm64 {
+                        // Every unnamed argument starts on an eight-byte boundary
+                        // on the stack. The ordinary spill logic still decides
+                        // whether a composite is direct (including HFA) or indirect.
+                        bank.gp = 8;
+                        bank.fp = 8;
+                        bank.stack = bank.stack.next_multiple_of(8);
+                    }
+                }
+                let mut value = bank.place(abi, t, false)?;
+                if abi == Abi::WindowsX64
+                    && fixed.is_some()
+                    && let Passing::Registers(parts) = &mut value
+                    && let Location::Fp(slot) = parts[0].register
+                {
+                    parts[0].register = Location::GpAndFp(slot);
+                }
+                Ok(value)
+            })
             .collect::<Result<_, _>>()?;
         Ok(Self {
             result,
@@ -410,7 +456,19 @@ impl Bank {
 /// the address of an aligned, writable, private copy for this invocation.
 /// A separate native output buffer receives the result's C object representation.
 pub fn encode(abi: Abi, args: &[&Type], result: Option<&Type>) -> Result<Vec<u8>, Error> {
-    let sig = Signature::classify(abi, args, result)?;
+    encode_with_fixed(abi, args, result, None)
+}
+
+/// Encode a fixed or variadic prototype. Passing a named count applies
+/// target-specific variadic rules during classification. The resulting moves
+/// have the same MDA1 representation. No decoder needs to reclassify a tail.
+pub fn encode_with_fixed(
+    abi: Abi,
+    args: &[&Type],
+    result: Option<&Type>,
+    fixed: Option<usize>,
+) -> Result<Vec<u8>, Error> {
+    let sig = Signature::classify_with_fixed(abi, args, result, fixed)?;
     let size = |ty: &Type| {
         u8::try_from(ty.width())
             .ok()
@@ -474,14 +532,13 @@ pub fn encode(abi: Abi, args: &[&Type], result: Option<&Type>) -> Result<Vec<u8>
         let mut emit = |loc: Location, mut offset: u8, len: u8, signed: bool| {
             let mut dest = match loc {
                 Location::Gp(n) => u16::from(n) * 8,
-                Location::Fp(n) => {
+                Location::Fp(n) | Location::GpAndFp(n) => {
                     if abi == Abi::WindowsX64 {
                         out[8] |= 1 << n;
                     }
                     u16::from(fp_base + n * fp_width)
                 }
                 Location::Stack(n) => u16::from(stack_base) + u16::from(n),
-                Location::GpAndFp(_) => unreachable!("fixed prototype"),
             };
             // Splitting at both word boundaries also handles packed Darwin spills.
             let end = offset + len;
