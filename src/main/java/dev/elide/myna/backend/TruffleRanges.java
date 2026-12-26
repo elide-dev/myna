@@ -25,7 +25,8 @@ final class TruffleRanges {
     var args = new ArrayList<String>();
     for (int i = 0; i < raw.size(); i++) {
       var p = f.parameters().get(i);
-      String n = p.name();
+      // Keep heap arguments out of the namespace used by fully qualified SDK names.
+      String n = (bound == null ? "" : "$") + p.name();
       var buffer = call.buffer(p);
       var length = call.length(p);
       if (buffer != null && inputs.contains(buffer)) {
@@ -41,7 +42,7 @@ final class TruffleRanges {
                     + n
                     + "$offset).rawValue())");
       } else if (length != null && inputs.contains(length)) {
-        args.add(length.parameter() + "$length");
+        args.add((bound == null ? "" : "$") + length.parameter() + "$length");
       } else {
         params.add(raw.get(i));
         args.add(n);
