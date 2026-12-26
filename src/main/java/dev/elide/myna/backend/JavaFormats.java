@@ -566,7 +566,7 @@ public final class JavaFormats {
   }
 
   private static String javaName(String member) {
-    return Names.lowerCamel(member.toUpperCase(Locale.ROOT));
+    return PersistedLayout.javaMemberName(member);
   }
 
   /** Encodes one scalar, string or ref member held in Java expression {@code v}. */
