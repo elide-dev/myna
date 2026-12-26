@@ -54,7 +54,7 @@ def main():
             run(os.environ["CC"], "-std=c11", "-O2", "-Wall", "-Werror", "-Ibindings", "-c", src, "-o", obj)
             objects.append(f"-H:NativeLinkerOption={obj}")
         sources.extend(["bindings/MynaCApi.java", "bindings/MynaCApiDirectives.java",
-                        HERE / "StaticBuiltins.java", HERE / "Backend.java"])
+                        "GraalPyCalls.java", HERE / "StaticBuiltins.java", HERE / "Backend.java"])
     binary = "reference" if options.reference else "engine"
     if options.bolt:
         binary += "-bolt"

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from profile_calls import call_count, periods, workloads
+from profile_calls import call_count, jvm_counts, periods, workloads
 from profile_workload import run
 
 
@@ -28,8 +28,18 @@ class ProfileTest(unittest.TestCase):
     def test_use_last_cumulative_count(self):
         self.assertEqual(call_count("  Total:   50  1ms\n  Total:  178  27ms\n"), 178)
 
+    def test_use_same_process_counts_excluding_teardown(self):
+        log = ("Total: 30 1ms\nMyna C API warmup complete\nTotal: 31 2ms\n"
+               "Myna C API workload complete\nTotal: 39 3ms\nMyna C API counts complete\nTotal: 91 4ms\n")
+        self.assertEqual(jvm_counts(log), {"warmup": 30, "full": 39})
+        with self.assertRaises(ValueError):
+            jvm_counts(log.replace("Total: 39 3ms", ""))
+        with self.assertRaises(RuntimeError):
+            jvm_counts(log.replace("Total: 39", "Total: 30"))
+
     @patch.object(sys, "path", sys.path.copy())
-    def test_numpy_and_pydantic_entry_points(self):
+    @patch("profile_workload.time.sleep")
+    def test_numpy_and_pydantic_entry_points(self, sleep):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             macro, = workloads(root)

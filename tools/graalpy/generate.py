@@ -71,6 +71,61 @@ def emit(entries, target, out):
     (out / "capi-table.c").write_text("\n".join(table) + "\n")
 
 
+def downcalls(listing, out):
+    types = {"J": "long", "I": "int", "D": "double", "F": "float", "V": "void"}
+    sites, owners = {}, {}
+    for row in listing.splitlines():
+        owner, index, name, descriptor = row.split()
+        static = index == "-1"
+        if not re.fullmatch(r"\([JIFD]*\)[JIFDV]", descriptor) or (static and not descriptor.startswith("(J")):
+            raise ValueError("unexpected downcall descriptor " + descriptor)
+        params = descriptor[1:-2]
+        result = types[descriptor[-1]]
+        args = params[1:] if static else params
+        key = args + "_" + descriptor[-1]
+        sites[key] = f"    @InvokeCFunctionPointer {result} invoke({', '.join(f'{types[t]} a{i}' for i, t in enumerate(args))});"
+        methods = owners.setdefault(owner, [])
+        if not static and int(index) != len(methods):
+            raise ValueError("unexpected library symbol index")
+        address = "a0" if static else f'lookup({index}, "{name}")'
+        declaration = ", ".join(f"{types[t]} a{i}" for i, t in enumerate(params))
+        forwarded = ", ".join(f"a{i}" for i in range(int(static), len(params)))
+        call = f"((GraalPyCalls.Site{key}) WordFactory.pointer(address)).invoke({forwarded});"
+        methods.append(f"""
+  @Substitute
+  @TruffleBoundary(allowInlining = true, transferToInterpreterOnException = false)
+  {'public static ' if static else ''}{result} {name}({declaration}) {{
+    long address = {address};
+    if (address == 0) throw new IllegalStateException("Null GraalPy function pointer");
+    {'' if result == 'void' else 'return '}{call}
+  }}""")
+    if not sites:
+        raise ValueError("no GraalPy downcalls")
+    lines = ["""package dev.elide.myna.graalpy;
+
+import com.oracle.svm.core.annotate.Alias;
+import com.oracle.svm.core.annotate.Substitute;
+import com.oracle.svm.core.annotate.TargetClass;
+import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
+import org.graalvm.nativeimage.c.function.CFunctionPointer;
+import org.graalvm.nativeimage.c.function.InvokeCFunctionPointer;
+import org.graalvm.word.WordFactory;
+
+final class GraalPyCalls {"""]
+    for key, site in sites.items():
+        lines.extend([f"  interface Site{key} extends CFunctionPointer {{", site, "  }"])
+    lines.append("}")
+    for owner, methods in owners.items():
+        lines.extend(["", f'@TargetClass(className = "com.oracle.graal.python.{owner}")',
+                      f"final class Target_{owner.split('.')[-1]} {{"])
+        if owner.startswith("runtime."):
+            lines.append("  @Alias private native long lookup(int index, String name);")
+        lines.extend(methods)
+        lines.append("}")
+    (out / "GraalPyCalls.java").write_text("\n".join(lines) + "\n")
+    print(f"Generated {sum(map(len, owners.values()))} downcalls across {len(sites)} transition signatures")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("jar", type=Path)
@@ -81,6 +136,10 @@ def main():
     options = parser.parse_args()
     entries = builtins(options.jar, options.classpath)
     emit(entries, options.target, options.out)
+    sdk = Path(os.environ["GRAALVM_HOME"]) / "bin"
+    listing = subprocess.check_output([sdk / "java", Path(__file__).with_name("DowncallProbe.java"),
+                                       options.jar], text=True)
+    downcalls(listing, options.out)
     subprocess.run([options.myna, "generate", options.out / "graalpy.seam", "--out", options.out / "bindings"], check=True)
     print(f"Generated {len(entries)} builtin upcalls")
 

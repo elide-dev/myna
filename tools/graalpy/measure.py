@@ -32,7 +32,7 @@ def main():
         modes = [m + "-bolt" for m in modes]
         flags.extend(["-H:-StripDebugInfo", "-H:-DeleteLocalSymbols", "-H:NativeLinkerOption=-Wl,--emit-relocs"])
     sources = [p for p in (ROOT / "tools/graalpy").rglob("*") if p.suffix in (".java", ".py", ".xml")]
-    sources.extend(WORK / path for path in ("graalpy.seam", "capi-table.c", "bindings/seam-attach.c",
+    sources.extend(WORK / path for path in ("graalpy.seam", "capi-table.c", "GraalPyCalls.java", "bindings/seam-attach.c",
                                             "bindings/MynaCApi.java", "bindings/MynaCApiDirectives.java"))
     cpu = (subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"], text=True).strip()
            if platform.system() == "Darwin" else subprocess.check_output(["lscpu"], text=True))

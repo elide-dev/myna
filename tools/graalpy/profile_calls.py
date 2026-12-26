@@ -35,11 +35,21 @@ def periods(lines):
 
 
 def call_count(log):
-    # The shutdown hook emits a final cumulative report after the interval reports.
+    # Read the last complete interval before the marker.
     counts = re.findall(r"^\s*Total:\s+(\d+)\s+\d+ms", log, re.MULTILINE)
     if not counts:
         raise ValueError("missing GraalPy CAPITiming report")
     return int(counts[-1])
+
+
+def jvm_counts(log):
+    before, rest = log.split("Myna C API warmup complete", 1)
+    _, rest = rest.split("Myna C API workload complete", 1)
+    after, _ = rest.split("Myna C API counts complete", 1)
+    counts = {"warmup": call_count(before), "full": call_count(after)}
+    if counts["full"] <= counts["warmup"]:
+        raise RuntimeError("no additional C API calls recorded")
+    return counts
 
 
 def workloads(source):
@@ -62,20 +72,17 @@ def record(output, benchmark, packages, warmup, rounds, cp):
                    output / CONTROL.name, *args, str(rounds), ctl, ack]
         with (folder / "native.log").open("w") as log:
             subprocess.run(command, check=True, stdout=log, stderr=subprocess.STDOUT)
+    if re.search(r"lost [1-9]\d* chunks", (folder / "native.log").read_text(), re.IGNORECASE):
+        raise RuntimeError("perf lost samples, retry on a quieter host or lower the sampling frequency")
     leaves = subprocess.check_output(["perf", "script", "-i", data, "--hide-call-graph",
                                       "-F", "period,ip,sym,dso"], text=True)
     result = periods(leaves.splitlines())
-    counts = {}
-    for name, count in [("warmup", 0), ("full", rounds)]:
-        with (folder / f"jvm-{name}.log").open("w+") as log:
-            subprocess.run(["java", "--enable-native-access=ALL-UNNAMED", "-Dpython.CAPITiming=1000",
-                            "-cp", cp, "dev.elide.myna.graalpy.Smoke", *args, str(count)],
-                           check=True, stdout=log, stderr=subprocess.STDOUT)
-            log.seek(0)
-            counts[name] = call_count(log.read())
-    if counts["full"] <= counts["warmup"]:
-        raise RuntimeError("no additional C API calls recorded")
-    result["jvm_calls"] = counts
+    with (folder / "jvm.log").open("w+") as log:
+        subprocess.run(["java", "--enable-native-access=ALL-UNNAMED", "-Dpython.CAPITiming=1000",
+                        "-cp", cp, "dev.elide.myna.graalpy.Smoke", *args, str(rounds)],
+                       check=True, stdout=log, stderr=subprocess.STDOUT)
+        log.seek(0)
+        result["jvm_calls"] = jvm_counts(log.read())
     result["perf_data_sha256"] = digest(data)
     (folder / "self.json").write_text(json.dumps(result, indent=2) + "\n")
 
@@ -119,6 +126,9 @@ def main():
         "perf": subprocess.check_output(["perf", "version"], text=True).strip(),
         "warmup": args.warmup, "rounds": args.rounds,
         "packages": sorted(p.name for p in args.packages.glob("*.dist-info")),
+        "extensions_sha256": {str(p.relative_to(args.packages)): digest(p)
+                              for p in sorted(args.packages.rglob("*.so"))},
+        "cpus": sorted(os.sched_getaffinity(0)),
     }
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     for benchmark in cases:
