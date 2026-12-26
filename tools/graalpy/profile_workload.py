@@ -4,6 +4,7 @@
 from importlib.metadata import version
 from pathlib import Path
 import sys
+import time
 
 
 def ensure_packages(**requirements):
@@ -29,8 +30,16 @@ def run(args):
     for _ in range(int(warmups)):
         workload()
     if not controls:
+        # CAPITiming prints cumulative reports once per second. Surround the
+        # measured rounds with settled snapshots from this same JVM. Sleeping
+        # is confined to the JVM count check, outside any perf measurement.
+        time.sleep(2.2)
+        print("Myna C API warmup complete", flush=True)
         for _ in range(int(rounds)):
             workload()
+        print("Myna C API workload complete", flush=True)
+        time.sleep(2.2)
+        print("Myna C API counts complete", flush=True)
         return
 
     # Acknowledge both transitions. Import, setup, warmup and teardown must stay outside perf.

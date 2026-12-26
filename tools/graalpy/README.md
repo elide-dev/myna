@@ -1,4 +1,4 @@
-# Static GraalPy C API upcalls
+# Linked GraalPy C API crossings
 
 This opt-in experiment builds a GraalPy host with one linked C entry point
 per builtin. It uses the GraalVM version from
@@ -13,9 +13,19 @@ JAR's direct-upcall metadata. It emits a Myna module of typed
 `isolate=attach` exports and C code that maps each ID to its linked
 function address. The probe is absent from the runtime class path.
 
-The Myna substitution changes only the builtin pointer lookup.
+The upcall substitution changes only the builtin pointer lookup.
+For downcalls, [DowncallProbe](DowncallProbe.java) reads the compiled
+primitive invokers with the JDK class file API. It checks the handle
+count, arguments, return carrier and each library lookup index and name.
+The generator supplies a Native Image substitution for each validated
+method. In the pinned build this covers 84 extension and C API invokers
+and 228 POSIX and compression functions using 72 distinct
+`@InvokeCFunctionPointer` interfaces. All calls use normal transitions.
+The library substitutions reuse the original per-context lookup cache.
+Handwritten loader operations and other FFM uses outside the generated
+invokers are unchanged.
 GraalPy keeps its context-local reverse map, Java implementations, GIL,
-conversions, reference counts and downcalls. Pointers are resolved at
+conversions, reference counts and exception handling. Pointers are resolved at
 runtime. The JVM uses the original FFM implementation. This depends on
 GraalPy internals and needs revalidation after each update.
 
@@ -104,7 +114,9 @@ does not run a BOLT optimization or measure throughput.
 [Issue #266](https://github.com/elide-dev/myna/issues/266) requires at least
 10% of Pydantic macro cycles in the call mechanism before replacing
 downcalls. Startup timing and JVM call counts cannot establish this.
-The adapter keeps FFM downcalls until that threshold is verified.
+The [Linux measurement](profiling.md) cleared the threshold in three
+Pydantic runs. This is a gate on combined crossing costs. It does not
+predict the savings from replacing downcalls individually.
 
 On Linux with access to user-mode cycle counters, use the same trusted
 GraalPy source checkout as above and a matching GraalPy site-packages
@@ -123,9 +135,10 @@ The [driver](profile_calls.py) keeps the exact executable, build and host
 metadata, source hashes and each raw `perf.data` recording. It uses
 `perf record` with FIFO acknowledgements to enable sampling only around
 the [guest workload](profile_workload.py) after setup and warmup.
-The JVM runs the same script twice with `-Dpython.CAPITiming=1000`.
-Subtract the warmup-only count from the full count in each `self.json`
-and consult the retained logs for the call mix.
+The JVM runs the same script with `-Dpython.CAPITiming=1000`. Subtract
+the count just after warmup from the full count in each `self.json`.
+Both cumulative reports come from the same JVM before context teardown.
+Consult the retained logs for the call mix.
 
 Inspect the stacks in `perf report -i <case>/perf.data` and match the
 sampled instructions against the executable. In `self.json` sum only

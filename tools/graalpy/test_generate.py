@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from generate import PACKAGE, REGISTRY, emit, match_registry
+from generate import PACKAGE, REGISTRY, downcalls, emit, match_registry
 
 
 class RegistryTest(unittest.TestCase):
@@ -42,3 +42,23 @@ class RegistryTest(unittest.TestCase):
                         [dict(self.entries[0], parameterTypes=["void"]), self.entries[1]]):
             with self.assertRaises(ValueError):
                 match_registry(entries, self.listing)
+
+
+class DowncallTest(unittest.TestCase):
+    def test_retains_lookup_and_transitions_and_shares_shapes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            downcalls("builtins.objects.cext.capi.ExternalFunctionInvoker -1 invokeTEST (JJDI)I\n"
+                      "runtime.SampleGen 0 init ()V\nruntime.SampleGen 1 helper (JDI)I", Path(temp))
+            source = (Path(temp) / "GraalPyCalls.java").read_text()
+            self.assertEqual(2, source.count("@InvokeCFunctionPointer"))
+            self.assertEqual(3, source.count("@Substitute"))
+            self.assertIn('long address = lookup(1, "helper");', source)
+            self.assertIn("long address = a0;", source)
+            self.assertIn("WordFactory.pointer(address)).invoke(a1, a2, a3)", source)
+            self.assertNotIn("NO_TRANSITION", source)
+
+    def test_invalid_or_stateful_bridges_are_not_substituted(self):
+        for bad in ("", "runtime.SampleGen 1 ptr ()I", "runtime.SampleGen 0 ptr (JLjava/lang/Object;)V",
+                    "builtins.objects.cext.capi.ExternalFunctionInvoker -1 invokeTEST (D)I"):
+            with tempfile.TemporaryDirectory() as temp, self.assertRaises(ValueError):
+                downcalls(bad, Path(temp))
