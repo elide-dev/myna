@@ -6,6 +6,7 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -344,7 +345,8 @@ public final class SnapshotsMain {
             throw new AssertionError("Bytes vs Segment dump mismatch");
           }
         }
-        System.out.print(dumpBytes);
+        System.out.write(dumpBytes.getBytes(StandardCharsets.UTF_8));
+        System.out.flush();
       }
       case "verdict" -> {
         for (int i = 1; i < args.length; i++) {
