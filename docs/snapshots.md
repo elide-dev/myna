@@ -81,7 +81,7 @@ Blocks are top-level declarations in the module:
 
 - `snapshot NAME version=N magic=M [pinned=HEX16] [draft=true] [svm=true|false] … end`. `version` is a positive
   `u32`. `magic` is a `u32`, unique among the module's snapshots and persisted formats. Body lines:
-  - `limit KEY=VALUE`, one per line. All three are required: `max_bytes` (48 to 2147483640), `max_rows`
+  - `limit KEY=VALUE`, one per line. All three are required: `max_bytes` (48 to 2147483639), `max_rows`
     (1 to 2147483647), and `max_strings` (0 to 2147483647).
   - `header NAME`: optional (at most one). Names a `u32` header word checked by a caller predicate during validation.
   - `root TABLE[,TABLE…]`: required. Lists the tables of this snapshot allowed as the frame root.
@@ -136,7 +136,8 @@ bytes (`WIRE_RULES = 1`). A frame consists of:
   `u32 reserved = 0`.
 - **Strings**: `u32 ends[string_count]` (cumulative UTF-8 end offsets) followed by `u8 utf8[string_bytes]`,
   zero-padded to 8 bytes.
-- **Row-reference pool**: `u32 refs[ref_count]`, zero-padded to 8 bytes.
+- **Row-reference pool**: `u32 refs[ref_count]`, zero-padded to 8 bytes. Non-empty `rows` slices occupy
+  non-overlapping ranges in ascending table, row, and column order.
 - **Blob pool**: `u8 blobs[blob_bytes]`, zero-padded to 8 bytes. Non-empty `list` slices start at a byte offset
   aligned to the element scalar width (`1`, `2`, `4`, or `8`).
 - **Row tables**: for each table `t` in sorted order, `row_count[t] * stride[t]` bytes:

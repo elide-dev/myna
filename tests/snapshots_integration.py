@@ -52,8 +52,8 @@ class SnapshotFrame:
         return self.table_starts[table_idx] + row_idx * self.strides[table_idx]
 
 
-# Sorted tables in Hir: 0 = Expr (stride 32), 1 = ModuleUnit (stride 16), 2 = Symbol (stride 40)
-HIR_STRIDES = [32, 16, 40]
+# Sorted tables in Hir: 0 = Expr (stride 32), 1 = ModuleUnit (stride 16), 2 = Symbol (stride 56)
+HIR_STRIDES = [32, 16, 56]
 
 
 def error_cases(hir_bytes, tiny_bytes):
@@ -78,6 +78,62 @@ def error_cases(hir_bytes, tiny_bytes):
     hir_case("bad-root-row", "BadRoot", lambda f: f.u32(24, 99))
     hir_case("bad-string-ends", "BadStringTable", lambda f: f.u32(f.strings_start + 4, 0))
     hir_case("bad-utf8", "BadUtf8", lambda f: f.b.__setitem__(f.sbytes_start, 0xFF))
+    hir_case(
+        "bad-utf8-overlong2",
+        "BadUtf8",
+        lambda f: (
+            f.b.__setitem__(f.sbytes_start, 0xC0),
+            f.b.__setitem__(f.sbytes_start + 1, 0x80),
+        ),
+    )
+    hir_case(
+        "bad-utf8-overlong3",
+        "BadUtf8",
+        lambda f: (
+            f.b.__setitem__(f.sbytes_start, 0xE0),
+            f.b.__setitem__(f.sbytes_start + 1, 0x80),
+            f.b.__setitem__(f.sbytes_start + 2, 0x80),
+        ),
+    )
+    hir_case(
+        "bad-utf8-surrogate",
+        "BadUtf8",
+        lambda f: (
+            f.b.__setitem__(f.sbytes_start, 0xED),
+            f.b.__setitem__(f.sbytes_start + 1, 0xA0),
+            f.b.__setitem__(f.sbytes_start + 2, 0x80),
+        ),
+    )
+    hir_case(
+        "bad-utf8-overlong4",
+        "BadUtf8",
+        lambda f: (
+            f.b.__setitem__(f.sbytes_start, 0xF0),
+            f.b.__setitem__(f.sbytes_start + 1, 0x80),
+            f.b.__setitem__(f.sbytes_start + 2, 0x80),
+            f.b.__setitem__(f.sbytes_start + 3, 0x80),
+        ),
+    )
+    hir_case(
+        "bad-utf8-above-max",
+        "BadUtf8",
+        lambda f: (
+            f.b.__setitem__(f.sbytes_start, 0xF4),
+            f.b.__setitem__(f.sbytes_start + 1, 0x90),
+            f.b.__setitem__(f.sbytes_start + 2, 0x80),
+            f.b.__setitem__(f.sbytes_start + 3, 0x80),
+        ),
+    )
+    hir_case("bad-utf8-trunc-end", "BadUtf8", lambda f: f.b.__setitem__(f.sbytes_start + 8, 0xE2))
+    hir_case(
+        "bad-utf8-bad-cont",
+        "BadUtf8",
+        lambda f: (
+            f.b.__setitem__(f.sbytes_start, 0xE2),
+            f.b.__setitem__(f.sbytes_start + 1, 0x82),
+            f.b.__setitem__(f.sbytes_start + 2, 0x20),
+        ),
+    )
     # Expr row 0 is IntLit(tag=0, span 0..8, value i64 at 16..24, bool at 24, trailing 25..32)
     hir_case("bad-tag", "BadTag", lambda f: f.u16(f.row_at(0, 0), 999))
     hir_case("bad-tag-reserved", "BadRow", lambda f: f.u16(f.row_at(0, 0) + 2, 1))
@@ -87,9 +143,12 @@ def error_cases(hir_bytes, tiny_bytes):
     hir_case("bad-enum", "BadValue", lambda f: f.b.__setitem__(f.row_at(0, 2) + 12, 99))
     hir_case("bad-align-gap", "BadRow", lambda f: f.b.__setitem__(f.row_at(0, 2) + 13, 1))
     hir_case("bad-row-ref", "BadRef", lambda f: f.u32(f.row_at(0, 2) + 16, 999))
-    # Symbol row 0: name u32 at 0, doc u32 at 4, modifiers u16 at 8, pad 10..12
+    # Symbol row 0: name u32 at 0, doc u32 at 4, modifiers u16 at 8, overloads at 16, polarity i8 at 40, sentinel i64 at 48
     hir_case("bad-string-id", "BadString", lambda f: f.u32(f.row_at(2, 0), 999))
     hir_case("bad-flags", "BadValue", lambda f: f.u16(f.row_at(2, 0) + 8, 0x100))
+    hir_case("bad-i8-enum", "BadValue", lambda f: f.b.__setitem__(f.row_at(2, 0) + 40, 0xFE))
+    hir_case("bad-i64-enum", "BadValue", lambda f: f.u32(f.row_at(2, 0) + 48, 99))
+    hir_case("aliased-rows", "BadPool", lambda f: f.u32(f.row_at(2, 0) + 16, 0))
     # Expr row 3 is Call(tag=3, callee at 12, args (off,cnt) at 16..24, weights (off,cnt) at 24..32)
     hir_case("field-too-long", "FieldTooLong", lambda f: f.u32(f.row_at(0, 3) + 20, 99))
     hir_case("bad-list-align", "BadPool", lambda f: f.u32(f.row_at(0, 3) + 24, 1))
@@ -236,7 +295,12 @@ class SnapshotsTests(unittest.TestCase):
         j_dump = run(*self.java, "dump", out_rust / "hir-full.bin").stdout
         self.assertEqual(r_dump, j_dump)
         self.assertIn("IntLit(32,true)", r_dump)
-        self.assertIn("StrLit(hello café)", r_dump)
+        self.assertIn("StrLit(hello café — 🦀✓)", r_dump)
+        self.assertIn("Binary(16,", r_dump)
+        self.assertIn("Binary(20,", r_dump)
+        self.assertIn("pol=-16 sent=-9223372036854775808", r_dump)
+        self.assertIn("pol=-1 sent=-20", r_dump)
+        self.assertIn("pol=16 sent=16", r_dump)
         self.assertIn("Call(sym=0,args=[2],weights=[1.5, -2.25])", r_dump)
 
     def test_writer_errors_match(self):
@@ -322,6 +386,19 @@ class SnapshotsTests(unittest.TestCase):
         native_dump = run(svm_bin, bins / "hir-full.bin").stdout
         rust_dump = run(self.rust, "dump", bins / "hir-full.bin").stdout
         self.assertEqual(native_dump, rust_dump)
+
+        # Verify NativeSnapshot Pointer reader verdicts (including UTF-8 and aliased rows) match Rust.
+        hir_bytes = (bins / "hir-full.bin").read_bytes()
+        tiny_bytes = (bins / "hirtiny.bin").read_bytes()
+        svm_reject_dir = self.work / "svm-rejects"
+        svm_reject_dir.mkdir()
+        for name, (payload, _) in sorted(error_cases(hir_bytes, tiny_bytes).items()):
+            if not name.startswith("hirtiny-"):
+                (svm_reject_dir / f"{name}.bin").write_bytes(payload)
+        hir_files = sorted(svm_reject_dir.glob("*.bin"))
+        native_verdicts = run(svm_bin, "verdict", *hir_files).stdout
+        rust_verdicts = run(self.rust, "verdict", *hir_files).stdout
+        self.assertEqual(native_verdicts, rust_verdicts)
 
 
 if __name__ == "__main__":

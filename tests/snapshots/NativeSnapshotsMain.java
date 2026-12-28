@@ -14,12 +14,40 @@ public final class NativeSnapshotsMain {
   private NativeSnapshotsMain() {}
 
   /**
-   * Validates and dumps the given snapshot file from unmanaged native memory.
+   * Validates and dumps or checks snapshot files from unmanaged native memory.
    *
-   * @param args single path to an encoded {@code Hir} snapshot file
-   * @throws Exception if reading the input file fails
+   * @param args either a single snapshot path to dump or {@code verdict <paths...>}
+   * @throws Exception if reading an input file fails
    */
   public static void main(String[] args) throws Exception {
+    if (args[0].equals("verdict")) {
+      for (int i = 1; i < args.length; i++) {
+        Path p = Path.of(args[i]);
+        String name = p.getFileName().toString();
+        byte[] raw = Files.readAllBytes(p);
+        Pointer mem = UnmanagedMemory.malloc(WordFactory.unsigned(Math.max(1, raw.length)));
+        try {
+          for (int b = 0; b < raw.length; b++) mem.writeByte(b, raw[b]);
+          int[] err = HirNativeSnapshot.checkPointer(mem, raw.length, hw -> hw <= 5);
+          if (err == null) {
+            HirNativeSnapshot v = HirNativeSnapshot.fromPointer(mem, raw.length, hw -> hw <= 5);
+            System.out.println(name + " OK " + v.exprCount());
+          } else {
+            System.out.println(
+                name
+                    + " ERR "
+                    + HirSnapshot.errorName(err[0])
+                    + " "
+                    + Integer.toUnsignedLong(err[1])
+                    + " "
+                    + err[2]);
+          }
+        } finally {
+          UnmanagedMemory.free(mem);
+        }
+      }
+      return;
+    }
     byte[] raw = Files.readAllBytes(Path.of(args[0]));
     Pointer mem = UnmanagedMemory.malloc(WordFactory.unsigned(Math.max(1, raw.length)));
     try {

@@ -176,7 +176,6 @@ public final class RustSnapshots {
     if (c.group() == null) return "Check::None";
     if (c.group().kind() == GroupKind.ENUM) {
       var group = requireNonNull(l.enumGroup(c.group().name()));
-      var sorted = new TreeSet<String>();
       int bits = group.type().bytes * 8;
       BigInteger mod = BigInteger.ONE.shiftLeft(bits);
       var unsignedVals = new TreeSet<BigInteger>();
@@ -185,6 +184,7 @@ public final class RustSnapshots {
         if (v.signum() < 0) v = v.add(mod);
         unsignedVals.add(v);
       }
+      var sorted = new ArrayList<String>(unsignedVals.size());
       for (BigInteger v : unsignedVals) sorted.add("0x" + v.toString(16));
       return "Check::Enum(&[" + String.join(", ", sorted) + "])";
     }
@@ -1386,6 +1386,10 @@ public final class RustSnapshots {
               let fingerprint = rd_u64(bytes, 8);
               let header_word = rd_u32(bytes, 16);
               let table_count = rd_u32(bytes, 44);
+              const MAX_PEEK_TABLES: u64 = if TABLE_COUNT > 4096 { TABLE_COUNT as u64 } else { 4096 };
+              if (table_count as u64) > MAX_PEEK_TABLES {
+                  return Err(err(ErrorKind::BadHeader, 44, None));
+              }
               let dir_end = 48u64 + 8u64 * (table_count as u64);
               if (bytes.len() as u64) < dir_end {
                   return Err(err(ErrorKind::BadLength, bytes.len(), None));
@@ -1515,6 +1519,7 @@ public final class RustSnapshots {
                   p += 1;
               }
 
+              let mut next_ref = 0u64;
               t = 0;
               while t < TABLE_COUNT {
                   let td = &TABLES[t];
@@ -1531,9 +1536,9 @@ public final class RustSnapshots {
                           if rd_u16(bytes, row_base + 2) != 0 {
                               return Err(err(ErrorKind::BadRow, row_base + 2, Some(r)));
                           }
-                          validate_cols(bytes, row_base, r, 4, td.common, string_count, ref_count, blob_bytes, refs_start, &row_counts)?;
+                          validate_cols(bytes, row_base, r, 4, td.common, string_count, ref_count, blob_bytes, refs_start, &row_counts, &mut next_ref)?;
                           let vd = &td.variants[v_idx];
-                          validate_cols(bytes, row_base, r, td.common_end, vd.cols, string_count, ref_count, blob_bytes, refs_start, &row_counts)?;
+                          validate_cols(bytes, row_base, r, td.common_end, vd.cols, string_count, ref_count, blob_bytes, refs_start, &row_counts, &mut next_ref)?;
                           let mut z = vd.end;
                           while z < td.stride {
                               if bytes[row_base + z] != 0 {
@@ -1542,7 +1547,7 @@ public final class RustSnapshots {
                               z += 1;
                           }
                       } else {
-                          validate_cols(bytes, row_base, r, 0, td.common, string_count, ref_count, blob_bytes, refs_start, &row_counts)?;
+                          validate_cols(bytes, row_base, r, 0, td.common, string_count, ref_count, blob_bytes, refs_start, &row_counts, &mut next_ref)?;
                           let mut z = td.common_end;
                           while z < td.stride {
                               if bytes[row_base + z] != 0 {
@@ -1580,6 +1585,7 @@ public final class RustSnapshots {
               blob_bytes: u32,
               refs_start: usize,
               row_counts: &[u32; TABLE_COUNT],
+              next_ref: &mut u64,
           ) -> Result<(), SnapshotError> {
               let mut i = 0usize;
               while i < cols.len() {
@@ -1640,8 +1646,11 @@ public final class RustSnapshots {
                           if col.max != 0 && cnt > col.max as u64 {
                               return Err(err(ErrorKind::FieldTooLong, at + 4, Some(r)));
                           }
-                          if off + cnt > ref_count as u64 {
+                          if off + cnt > ref_count as u64 || (cnt != 0 && off < *next_ref) {
                               return Err(err(ErrorKind::BadPool, at, Some(r)));
+                          }
+                          if cnt != 0 {
+                              *next_ref = off + cnt;
                           }
                           let mut k = 0usize;
                           while k < cnt as usize {
@@ -1939,10 +1948,18 @@ public final class RustSnapshots {
                               }
                           }
                       }
+                      let mut table_caps = [0usize; TABLE_COUNT];
+                      for t in 0..TABLE_COUNT {
+                          let byte_len = (self.rows[t].len() as u64)
+                              .checked_mul(TABLES[t].stride as u64)
+                              .filter(|&n| n <= MAX_BYTES as u64)
+                              .ok_or_else(|| werr(WriteErrorKind::TooLarge))?;
+                          table_caps[t] = byte_len as usize;
+                      }
                       let mut ref_pool: Vec<u32> = Vec::new();
                       let mut blob_pool: Vec<u8> = Vec::new();
                       let mut table_bytes: [Vec<u8>; TABLE_COUNT] = core::array::from_fn(|t| {
-                          Vec::with_capacity(self.rows[t].len() * TABLES[t].stride)
+                          Vec::with_capacity(table_caps[t])
                       });
                       for t in 0..TABLE_COUNT {
                           let td = &TABLES[t];
