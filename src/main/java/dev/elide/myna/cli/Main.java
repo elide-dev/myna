@@ -11,6 +11,7 @@ import dev.elide.myna.model.Persisted;
 import dev.elide.myna.model.PersistedLayout;
 import dev.elide.myna.model.Seam;
 import dev.elide.myna.model.Seam.Module;
+import dev.elide.myna.model.SnapshotLayout;
 import dev.elide.myna.serialize.Fingerprint;
 import dev.elide.myna.validate.Validator;
 import java.io.*;
@@ -243,6 +244,9 @@ public final class Main {
     for (PersistedLayout layout : PersistedLayout.of(module))
       for (Persisted.Format f : layout.formats)
         if (f.draft()) out.println("draft format " + f.name() + " pinned=" + layout.fingerprint(f));
+    for (SnapshotLayout layout : SnapshotLayout.of(module))
+      if (layout.snapshot.draft())
+        out.println("draft snapshot " + layout.snapshot.name() + " pinned=" + layout.fingerprint());
   }
 
   public static void write(Map<String, String> outputs, Path destination) throws IOException {

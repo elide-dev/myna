@@ -397,6 +397,14 @@ validating reader for Rust (`formats.rs`) and Java (`<Family>Nodes`, `<Family>Wr
 `<Format>Reader`). Each format carries a layout fingerprint that `pinned=` locks. See
 [persisted formats](formats.md).
 
+## Arena snapshots and sum-tables
+
+`snapshot` and `table` declare 8-byte-aligned arena frames of fixed-stride tables and discriminated sum-tables
+(`variant NAME tag=N`) with O(1) indexed row access, forward and cyclic row reservations, worker-shard merging,
+and zero-copy borrowed cursors for Rust (`snapshots.rs`, including `wasm32-unknown-unknown` via `--rust-only`),
+Java (`<Name>Snapshot`, `<Name>Writer`, `<Name>Exception`), and Native Image (`<Name>NativeSnapshot`). Each
+snapshot carries a 64-bit layout fingerprint locked with `pinned=`. See [arena snapshots](snapshots.md).
+
 ## Determinism
 
 Declarations and fact keys are sorted, parameter/field order is preserved, and output includes no timestamps or input paths. `seam.abi` is the SHA-256 of canonical `seam.json` including target ABI class, generator/schema version, ABI shape, Java adaptation, and fact provenance. It intentionally changes when contracts change, even if the C signature remains identical. Constants, enum values and flag bits sort by name, and numbers are canonical decimal strings, so a hex or decimal spelling in the source does not change the fingerprint. Fingerprints detect drift; they do not prove semantic correctness or authenticate a provider binary.

@@ -6,6 +6,7 @@ import dev.elide.myna.model.Persisted;
 import dev.elide.myna.model.Seam;
 import dev.elide.myna.model.Seam.*;
 import dev.elide.myna.model.Seam.Module;
+import dev.elide.myna.model.Snapshots;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.file.Files;
@@ -69,6 +70,7 @@ public final class Dsl {
     int fixedCount = 0;
     var fields = new ArrayList<Field>();
     PersistedDsl persisted = null; // created by the first persisted-format directive
+    SnapshotDsl snapshots = null; // created by the first snapshot or table block
     var lines = source.split("\\R", -1);
     String previous = null; // the directive of the previous non-blank line
     var includes = new HashSet<Path>(); // the real paths of the files already included
@@ -267,6 +269,15 @@ public final class Dsl {
             if (persisted == null) persisted = new PersistedDsl();
             persisted.open(words, i + 1);
           }
+          case "snapshot", "table" -> {
+            require(
+                name != null && header == null && words.length >= 2,
+                "expected a named top-level block");
+            header = words;
+            options = options(words, 2);
+            if (snapshots == null) snapshots = new SnapshotDsl();
+            snapshots.open(words, i + 1);
+          }
           case "value" -> {
             require(header != null && header[0].equals("enum"), "value requires an enum block");
             require(words.length == 4 && words[2].equals("="), "expected: value NAME = INTEGER");
@@ -329,6 +340,10 @@ public final class Dsl {
               persisted.line(words, header, i + 1);
               continue;
             }
+            if (header != null && header[0].equals("table") && words.length >= 3) {
+              java.util.Objects.requireNonNull(snapshots).line(words, header, i + 1);
+              continue;
+            }
             require(
                 header != null && header[0].equals("struct") && words.length >= 3,
                 "field requires a struct block");
@@ -383,6 +398,8 @@ public final class Dsl {
                 || header[0].equals("node")
                 || header[0].equals("element")) {
               java.util.Objects.requireNonNull(persisted).end(header, options);
+            } else if (header[0].equals("snapshot") || header[0].equals("table")) {
+              java.util.Objects.requireNonNull(snapshots).end(header, options);
             } else if (header[0].equals("struct")) {
               structs.add(
                   new Struct(
@@ -440,10 +457,20 @@ public final class Dsl {
             options = null;
           }
           default -> {
-            require(PersistedDsl.DIRECTIVES.contains(words[0]), "unknown directive: " + words[0]);
-            if (name == null) throw new IllegalArgumentException("missing module");
-            if (persisted == null) persisted = new PersistedDsl();
-            persisted.line(words, header, i + 1);
+            if (header != null && (header[0].equals("snapshot") || header[0].equals("table"))) {
+              require(SnapshotDsl.DIRECTIVES.contains(words[0]), "unknown directive: " + words[0]);
+              java.util.Objects.requireNonNull(snapshots).line(words, header, i + 1);
+            } else {
+              require(
+                  PersistedDsl.DIRECTIVES.contains(words[0])
+                      || SnapshotDsl.DIRECTIVES.contains(words[0]),
+                  "unknown directive: " + words[0]);
+              require(
+                  PersistedDsl.DIRECTIVES.contains(words[0]), words[0] + " requires a table block");
+              if (name == null) throw new IllegalArgumentException("missing module");
+              if (persisted == null) persisted = new PersistedDsl();
+              persisted.line(words, header, i + 1);
+            }
           }
         }
       } catch (IllegalArgumentException e) {
@@ -471,7 +498,8 @@ public final class Dsl {
         flagSets,
         abiDeclared,
         rustBinding,
-        persisted == null ? Persisted.Declarations.EMPTY : persisted.declarations());
+        persisted == null ? Persisted.Declarations.EMPTY : persisted.declarations(),
+        snapshots == null ? Snapshots.Declarations.EMPTY : snapshots.declarations());
   }
 
   /** Parses the constants-only seam at {@code path} and adds its declarations to the lists. */

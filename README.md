@@ -165,6 +165,7 @@ record layouts, and static JNI.
 | Call native code from a Truffle language | [Truffle example](examples/truffle.seam) · [Guest integration](docs/truffle-guests.md) · [Cells and callbacks](docs/truffle-cells.md) |
 | Read Rust Serde or C++ values directly in Native Image | [Value tape example](examples/values.seam) · [Value ABI and allocators](docs/values.md) |
 | Generate versioned readers and writers for on-disk data | [Format example](tests/formats/doc.seam) · [Persisted formats](docs/formats.md) |
+| Build arena snapshots and discriminated sum-tables | [Snapshot example](tests/snapshots/hir.seam) · [Arena snapshots](docs/snapshots.md) |
 | Apply optimizer contracts or inspect object files | [ThinLTO integration](docs/thinlto.md) · [Hardening compatibility](docs/hardening.md) |
 
 ### Contracts and portability

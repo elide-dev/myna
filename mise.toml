@@ -57,6 +57,10 @@ run = "scripts/python.sh tests/e2e.py"
 description = "Generated Rust and Java persisted-format writers and readers agree (myna#167)"
 run = "scripts/python.sh tests/formats_integration.py"
 
+[tasks."test:snapshots"]
+description = "Generated Rust, Java and Native Image arena snapshot writers and readers agree"
+run = "scripts/python.sh tests/snapshots_integration.py"
+
 [tasks."test:llvm"]
 run = ["scripts/python.sh tests/llvm_integration.py", "scripts/python.sh tests/hardening_verify.py"]
 

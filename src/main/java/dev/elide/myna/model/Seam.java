@@ -909,7 +909,52 @@ public final class Seam {
       List<FlagSet> flagSets,
       boolean abiDeclared,
       RustBinding rustBinding,
-      Persisted.Declarations persisted) {
+      Persisted.Declarations persisted,
+      Snapshots.Declarations snapshots) {
+    /** A module without arena snapshots. */
+    public Module(
+        String name,
+        int abiVersion,
+        @Nullable String targetTriple,
+        @Nullable String javaPackage,
+        @Nullable String javaClass,
+        List<String> opaqueTypes,
+        List<Struct> structs,
+        List<Signature> callbacks,
+        List<Function> functions,
+        List<Resource> resources,
+        List<BufferBorrow> borrows,
+        @Nullable NativeConfig nativeConfig,
+        @Nullable TruffleConfig truffleConfig,
+        List<Constant> constants,
+        List<EnumGroup> enums,
+        List<FlagSet> flagSets,
+        boolean abiDeclared,
+        RustBinding rustBinding,
+        Persisted.Declarations persisted) {
+      this(
+          name,
+          abiVersion,
+          targetTriple,
+          javaPackage,
+          javaClass,
+          opaqueTypes,
+          structs,
+          callbacks,
+          functions,
+          resources,
+          borrows,
+          nativeConfig,
+          truffleConfig,
+          constants,
+          enums,
+          flagSets,
+          abiDeclared,
+          rustBinding,
+          persisted,
+          Snapshots.Declarations.EMPTY);
+    }
+
     /** A module whose Rust implementer items are the trait's, or none. */
     public Module(
         String name,
@@ -1226,6 +1271,7 @@ public final class Seam {
       flagSets = flagSets.stream().sorted(Comparator.comparing(FlagSet::name)).toList();
       structs = canonicalCases(structs, enums);
       persisted = Objects.requireNonNullElse(persisted, Persisted.Declarations.EMPTY);
+      snapshots = Objects.requireNonNullElse(snapshots, Snapshots.Declarations.EMPTY);
     }
 
     /**
@@ -1283,7 +1329,8 @@ public final class Seam {
           flagSets,
           abiDeclared,
           rustBinding,
-          persisted);
+          persisted,
+          snapshots);
     }
 
     /** Whether the module generates Rust implementer items, in either binding. */
@@ -1327,7 +1374,7 @@ public final class Seam {
      * the format files, without the C header, LLVM contracts or Native Image and FFM bindings.
      */
     public boolean formatsOnly() {
-      return !persisted.families().isEmpty()
+      return (!persisted.families().isEmpty() || !snapshots.snapshots().isEmpty())
           && opaqueTypes.isEmpty()
           && structs.isEmpty()
           && callbacks.isEmpty()

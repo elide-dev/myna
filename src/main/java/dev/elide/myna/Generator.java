@@ -52,20 +52,26 @@ public final class Generator {
       outputs.putAll(rust.files());
       if (RustFormats.applies(module))
         outputs.put(RustFormats.FILENAME, new RustFormats().generate(module));
+      if (RustSnapshots.applies(module))
+        outputs.put(RustSnapshots.FILENAME, new RustSnapshots().generate(module));
       return Collections.unmodifiableSortedMap(outputs);
     }
     if (module.functions().stream().anyMatch(f -> f.variadicAfter() != null))
       throw new IllegalArgumentException("variadic imports require generate --rust-only");
     if (module.formatsOnly()) {
-      // No call boundary: the records and the formats, nothing to link or bind.
+      // No call boundary: the records and the formats/snapshots, nothing to link or bind.
       var rust = new RustFfi();
       outputs.put(rust.filename(module), rust.generate(module, abi));
       if (JavaConstants.applies(module)) {
         var constants = new JavaConstants();
         outputs.put(constants.filename(module), constants.generate(module));
       }
-      outputs.put(RustFormats.FILENAME, new RustFormats().generate(module));
-      outputs.putAll(new JavaFormats().generate(module));
+      if (RustFormats.applies(module))
+        outputs.put(RustFormats.FILENAME, new RustFormats().generate(module));
+      if (JavaFormats.applies(module)) outputs.putAll(new JavaFormats().generate(module));
+      if (RustSnapshots.applies(module))
+        outputs.put(RustSnapshots.FILENAME, new RustSnapshots().generate(module));
+      if (JavaSnapshots.applies(module)) outputs.putAll(new JavaSnapshots().generate(module));
       return Collections.unmodifiableSortedMap(outputs);
     }
     var c = new CHeader();
@@ -100,6 +106,9 @@ public final class Generator {
     if (RustFormats.applies(module))
       outputs.put(RustFormats.FILENAME, new RustFormats().generate(module));
     if (JavaFormats.applies(module)) outputs.putAll(new JavaFormats().generate(module));
+    if (RustSnapshots.applies(module))
+      outputs.put(RustSnapshots.FILENAME, new RustSnapshots().generate(module));
+    if (JavaSnapshots.applies(module)) outputs.putAll(new JavaSnapshots().generate(module));
     if (module.truffleConfig() != null) {
       var cells = new TruffleCells();
       outputs.put(cells.filename(module), cells.generate(module, abi));

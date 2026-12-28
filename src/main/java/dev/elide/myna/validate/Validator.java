@@ -579,6 +579,7 @@ public final class Validator {
     OwnershipValidator.validate(module);
     ViewsValidator.validate(module);
     PersistedValidator.validate(module);
+    SnapshotValidator.validate(module);
   }
 
   /**
