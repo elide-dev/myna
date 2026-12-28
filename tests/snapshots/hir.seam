@@ -5,6 +5,26 @@ enum BinOp type=u8
   value add = 1
   value sub = 2
   value mul = 3
+  value shl = 16
+  value shr = 17
+  value bit_xor = 20
+end
+
+enum Polarity type=i8
+  value contravariant = -16
+  value neg = -1
+  value invariant = 0
+  value covariant = 1
+  value wide_covariant = 16
+end
+
+enum SignedSentinel type=i64
+  value min_mark = -9223372036854775808
+  value back_20 = -20
+  value back_1 = -1
+  value unset = 0
+  value ok = 2
+  value jump_16 = 16
 end
 
 flags Modifiers type=u16
@@ -13,7 +33,7 @@ flags Modifiers type=u16
   bit suspend_fn = 2
 end
 
-snapshot Hir version=1 magic=0x31524948 pinned=6f8b765ea7a81dc3 svm=true
+snapshot Hir version=1 magic=0x31524948 pinned=ce8765505748a6b8 svm=true
   limit max_bytes=65536
   limit max_rows=256
   limit max_strings=64
@@ -48,6 +68,8 @@ table Symbol snapshot=Hir
   rows overloads table=Symbol max=16
   list line_table type=u32 max=64
   field metadata type=bytes max=128
+  field polarity type=i8 enum=Polarity
+  field sentinel type=i64 enum=SignedSentinel
 end
 
 table Expr snapshot=Hir

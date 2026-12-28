@@ -4,6 +4,8 @@ package fixture.snapshots;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -22,7 +24,7 @@ public final class SnapshotsMain {
     int symAdd = w1.reserveSymbol();
     int eTen = w1.addExpr_IntLit(0, 2, 10L, false);
     int eHex = w1.addExpr_IntLit(5, 9, 0x20L, true);
-    int eSum = w1.addExpr_Binary(0, 9, (byte) 1, eTen, eHex);
+    int eSum = w1.addExpr_Binary(0, 9, (byte) 2, eTen, eHex);
     int eRec = w1.addExpr_Call(10, 20, symAdd, new int[] {eSum}, new double[] {1.5, -2.25});
     w1.putSymbol(
         symAdd,
@@ -32,13 +34,18 @@ public final class SnapshotsMain {
         eRec,
         new int[] {symAdd},
         new int[] {10, 12, 15},
-        new byte[] {(byte) 0xCA, (byte) 0xFE, (byte) 0xBA});
+        new byte[] {(byte) 0xCA, (byte) 0xFE, (byte) 0xBA},
+        (byte) -16,
+        Long.MIN_VALUE);
 
     HirWriter w2 = new HirWriter();
     int sGreet = w2.string("greet");
     w2.string("add");
-    int sHello = w2.string("hello café");
-    int eStr = w2.addExpr_StrLit(30, 42, sHello);
+    int sHello = w2.string("hello caf\u00e9 \u2014 \uD83E\uDD80\u2713");
+    int eStr = w2.addExpr_StrLit(30, 48, sHello);
+    int eShlLhs = w2.addExpr_IntLit(50, 52, 3L, false);
+    int eShl = w2.addExpr_Binary(50, 56, (byte) 16, eShlLhs, eShlLhs);
+    int eXor = w2.addExpr_Binary(50, 60, (byte) 20, eShl, eShlLhs);
     int symGreet =
         w2.addSymbol(
             sGreet,
@@ -47,12 +54,41 @@ public final class SnapshotsMain {
             eStr,
             new int[0],
             new int[0],
-            new byte[0]);
+            new byte[0],
+            (byte) -1,
+            -20L);
+    int sBits = w2.string("bits");
+    int symBits =
+        w2.addSymbol(
+            sBits,
+            HirWriter.NO_REF,
+            (short) 0b001,
+            eXor,
+            new int[] {symGreet},
+            new int[0],
+            new byte[0],
+            (byte) 16,
+            16L);
 
     HirWriter.Remap remap = w1.merge(w2);
     int mappedGreet = remap.symbol(symGreet);
-    int modUnit = w1.addModuleUnit(sMod, new int[] {symAdd, mappedGreet});
-    return w1.finishModuleUnit(3, modUnit);
+    int mappedBits = remap.symbol(symBits);
+    int modUnit = w1.addModuleUnit(sMod, new int[] {symAdd, mappedGreet, mappedBits});
+    byte[] out = w1.finishModuleUnit(3, modUnit);
+    if (HirSnapshot.peekBytes(out).totalRows() != 12) {
+      throw new AssertionError("expected peek totalRows=12");
+    }
+    byte[] badPeek = out.clone();
+    ByteBuffer.wrap(badPeek).order(ByteOrder.LITTLE_ENDIAN).putInt(44, 4097);
+    try {
+      HirSnapshot.peekBytes(badPeek);
+      throw new AssertionError("expected BadHeader for huge table_count");
+    } catch (HirException e) {
+      if (e.kind() != HirSnapshot.ERR_BAD_HEADER || e.offset() != 44L) {
+        throw new AssertionError("unexpected peek failure: " + e);
+      }
+    }
+    return out;
   }
 
   private static byte[] buildTiny() {
@@ -118,6 +154,10 @@ public final class SnapshotsMain {
           .append(docStr)
           .append(" mods=")
           .append(Short.toUnsignedInt(sc.modifiers()))
+          .append(" pol=")
+          .append(sc.polarity())
+          .append(" sent=")
+          .append(sc.sentinel())
           .append(" body=")
           .append(bodyStr)
           .append(" ov=")
@@ -228,7 +268,21 @@ public final class SnapshotsMain {
       recordWriteError(
           out,
           "bad-flags",
-          () -> w.addSymbol(s, -1, (short) 0x100, -1, new int[0], new int[0], new byte[0]));
+          () ->
+              w.addSymbol(
+                  s, -1, (short) 0x100, -1, new int[0], new int[0], new byte[0], (byte) 0, 0L));
+      recordWriteError(
+          out,
+          "bad-i8-enum",
+          () ->
+              w.addSymbol(
+                  s, -1, (short) 0, -1, new int[0], new int[0], new byte[0], (byte) -2, 0L));
+      recordWriteError(
+          out,
+          "bad-i64-enum",
+          () ->
+              w.addSymbol(
+                  s, -1, (short) 0, -1, new int[0], new int[0], new byte[0], (byte) 0, -2L));
     }
     {
       HirWriter w = new HirWriter();
@@ -244,11 +298,13 @@ public final class SnapshotsMain {
       recordWriteError(out, "unfilled-finish", () -> w.finishModuleUnit(1, m));
       HirWriter wOther = new HirWriter();
       recordWriteError(out, "unfilled-merge", () -> wOther.merge(w));
-      w.putSymbol(sym, s, -1, (short) 0, -1, new int[0], new int[0], new byte[0]);
+      w.putSymbol(sym, s, -1, (short) 0, -1, new int[0], new int[0], new byte[0], (byte) 0, 0L);
       recordWriteError(
           out,
           "already-populated",
-          () -> w.putSymbol(sym, s, -1, (short) 0, -1, new int[0], new int[0], new byte[0]));
+          () ->
+              w.putSymbol(
+                  sym, s, -1, (short) 0, -1, new int[0], new int[0], new byte[0], (byte) 0, 0L));
     }
     {
       HirTinyWriter w = new HirTinyWriter();

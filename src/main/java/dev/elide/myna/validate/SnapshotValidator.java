@@ -116,7 +116,20 @@ final class SnapshotValidator {
           "root_row",
           "string",
           "string_count",
-          "byte_length");
+          "byte_length",
+          "pointer",
+          "string_pointer",
+          "pointer_at",
+          "from_pointer",
+          "check_pointer",
+          "from_bytes",
+          "check_bytes",
+          "peek_bytes",
+          "from_segment",
+          "check_segment",
+          "peek_segment",
+          "error_class",
+          "error_name");
 
   private static final Set<String> OBJECT_METHODS =
       Set.of(
@@ -220,7 +233,8 @@ final class SnapshotValidator {
           javaClass(javaClasses, s.name() + "Writer", s.name());
           javaClass(javaClasses, s.name() + "Exception", s.name());
           if (layout.svmEnabled()) javaClass(javaClasses, s.name() + "NativeSnapshot", s.name());
-          require(s.version() >= 1, "version must be positive");
+          require(s.version() >= 1 && s.version() <= 0xFFFF_FFFFL, "version must be 1..4294967295");
+          require(s.magic() >= 0 && s.magic() <= 0xFFFF_FFFFL, "magic must be 0..4294967295");
           var l = s.limits();
           require(
               l.maxBytes() >= 48 && l.maxBytes() <= Integer.MAX_VALUE - 8,
@@ -228,14 +242,9 @@ final class SnapshotValidator {
           require(
               l.maxRows() >= 1 && l.maxRows() <= Integer.MAX_VALUE,
               "max_rows must be 1..2147483647");
-          require(l.maxStrings() <= Integer.MAX_VALUE, "max_strings must be at most 2147483647");
-          if (s.headerWord() != null) {
-            require(
-                s.headerWord().matches(MEMBER_NAME)
-                    && !RESERVED_HEADER_WORDS.contains(s.headerWord()),
-                "invalid or reserved header word name: " + s.headerWord());
-            lowerName("header word", s.headerWord());
-          }
+          require(
+              l.maxStrings() >= 0 && l.maxStrings() <= Integer.MAX_VALUE,
+              "max_strings must be 0..2147483647");
           require(!layout.tables.isEmpty(), "snapshot declares no tables");
         });
 
@@ -266,8 +275,10 @@ final class SnapshotValidator {
                   c.name(),
                   () -> {
                     validateColumn(layout, "table " + t.name(), c, commonMembers);
-                    String j = PersistedLayout.javaMemberName(c.name());
-                    require(commonJava.add(j), "column " + c.name() + " collides in Java: " + j);
+                    for (String g : generatedNames(c)) {
+                      String j = PersistedLayout.javaMemberName(g);
+                      require(commonJava.add(j), "column " + c.name() + " collides in Java: " + j);
+                    }
                   });
             }
             var vNames = new HashSet<String>();
@@ -299,8 +310,11 @@ final class SnapshotValidator {
                           () -> {
                             validateColumn(
                                 layout, "table " + t.name() + " variant " + v.name(), c, vMembers);
-                            String j = PersistedLayout.javaMemberName(c.name());
-                            require(vJava.add(j), "column " + c.name() + " collides in Java: " + j);
+                            for (String g : generatedNames(c)) {
+                              String j = PersistedLayout.javaMemberName(g);
+                              require(
+                                  vJava.add(j), "column " + c.name() + " collides in Java: " + j);
+                            }
                           });
                     }
                   });
@@ -313,6 +327,29 @@ final class SnapshotValidator {
         "snapshot",
         s.name(),
         () -> {
+          if (s.headerWord() != null) {
+            String hw = s.headerWord();
+            var reservedRust = new HashSet<>(RESERVED_HEADER_WORDS);
+            var reservedJava = new HashSet<String>();
+            for (String r : RESERVED_HEADER_WORDS) {
+              reservedJava.add(PersistedLayout.javaMemberName(r));
+            }
+            for (var tl : layout.tables) {
+              String tPrefix = PersistedLayout.javaWriterMethod(tl.table().name());
+              String tSnake = PersistedLayout.snake(tl.table().name());
+              reservedJava.add(tPrefix + "Count");
+              reservedJava.add(tPrefix + "Cursor");
+              reservedRust.add(tSnake + "_count");
+              reservedRust.add(PersistedLayout.rustEscape(tSnake));
+              reservedRust.add(PersistedLayout.rustEscape(tSnake + "s"));
+            }
+            require(
+                hw.matches(MEMBER_NAME)
+                    && !reservedRust.contains(hw)
+                    && !reservedJava.contains(PersistedLayout.javaMemberName(hw)),
+                "invalid or reserved header word name: " + hw);
+            lowerName("header word", hw);
+          }
           var seenRoots = new HashSet<String>();
           for (String r : s.roots()) {
             require(
@@ -399,7 +436,7 @@ final class SnapshotValidator {
     String n = c.name();
     return switch (c.kind()) {
       case FIELD -> List.of(n);
-      case BYTES -> List.of(n, n + "_segment", n + "_pointer");
+      case BYTES -> List.of(n, n + "_offset", n + "_length");
       case STRING -> List.of(n, n + "_id", n + "_segment", n + "_pointer");
       case ROW -> List.of(n, n + "_id");
       case ROWS -> List.of(n, n + "_count", n + "_at");

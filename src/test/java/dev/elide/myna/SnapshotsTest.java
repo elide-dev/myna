@@ -25,6 +25,8 @@ import java.lang.foreign.MemorySegment;
 import java.lang.reflect.InvocationTargetException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -44,6 +46,8 @@ class SnapshotsTest {
           enum Op type=u8
             value add = 1
             value mul = 2
+            value shl = 16
+            value bit_xor = 20
           end
           enum WideEnum type=u64
             value zero = 0
@@ -523,6 +527,175 @@ class SnapshotsTest {
             table T snapshot=S
               field hash_code type=i32
             end
+            """,
+            // BYTES generated name collisions (_offset / _length)
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=64
+              limit max_rows=1
+              limit max_strings=1
+              root T
+            end
+            table T snapshot=S
+              field b type=bytes
+              field b_offset type=i64
+            end
+            """,
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=64
+              limit max_rows=1
+              limit max_strings=1
+              root T
+            end
+            table T snapshot=S
+              field b type=bytes
+              field b_length type=i32
+            end
+            """,
+            // Java camelCase collisions across generatedNames in common and variant columns
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=64
+              limit max_rows=1
+              limit max_strings=1
+              root T
+            end
+            table T snapshot=S
+              field b_1 type=bytes
+              field b1_offset type=i64
+            end
+            """,
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=64
+              limit max_rows=1
+              limit max_strings=1
+              root T
+            end
+            table T snapshot=S
+              variant V tag=1
+                string s_1
+                field s1_id type=i32
+            end
+            """,
+            // Header word collisions with generated table accessors and reserved names
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=64
+              limit max_rows=1
+              limit max_strings=1
+              header BadUpper
+              root T
+            end
+            table T snapshot=S
+              field x type=i32
+            end
+            """,
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=64
+              limit max_rows=1
+              limit max_strings=1
+              header t_count
+              root T
+            end
+            table T snapshot=S
+              field x type=i32
+            end
+            """,
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=64
+              limit max_rows=1
+              limit max_strings=1
+              header t_cursor
+              root T
+            end
+            table T snapshot=S
+              field x type=i32
+            end
+            """,
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=64
+              limit max_rows=1
+              limit max_strings=1
+              header t_1_count
+              root T1
+            end
+            table T1 snapshot=S
+              field x type=i32
+            end
+            """,
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=64
+              limit max_rows=1
+              limit max_strings=1
+              header t
+              root T
+            end
+            table T snapshot=S
+              field x type=i32
+            end
+            """,
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=64
+              limit max_rows=1
+              limit max_strings=1
+              header ts
+              root T
+            end
+            table T snapshot=S
+              field x type=i32
+            end
+            """,
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=64
+              limit max_rows=1
+              limit max_strings=1
+              header pointer
+              root T
+            end
+            table T snapshot=S
+              field x type=i32
+            end
+            """,
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=2147483640
+              limit max_rows=1
+              limit max_strings=1
+              root T
+            end
+            table T snapshot=S
+              field x type=i32
+            end
+            """,
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=64
+              limit max_rows=2147483648
+              limit max_strings=1
+              root T
+            end
+            table T snapshot=S
+              field x type=i32
+            end
+            """,
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=64
+              limit max_rows=1
+              limit max_strings=2147483648
+              root T
+            end
+            table T snapshot=S
+              field x type=i32
+            end
             """);
     for (String bad : badInputs) {
       assertThrows(
@@ -860,6 +1033,235 @@ class SnapshotsTest {
         assertEquals(
             "leaf", vSeg.getClass().getMethod("entry_Named_label", int.class).invoke(vSeg, 1));
       }
+    }
+  }
+
+  @Test
+  void programmaticBoundsEnumSortAndValidationHardening(@TempDir Path dir) throws Exception {
+    Module base =
+        parse(
+            """
+            snapshot S version=1 magic=1 draft=true
+              limit max_bytes=64
+              limit max_rows=4
+              limit max_strings=0
+              root T
+            end
+            table T snapshot=S
+              field x type=i32
+            end
+            """);
+    Validator.validate(base, true);
+    Snapshots.Snapshot ok = base.snapshots().snapshots().get(0);
+    List<Snapshots.Snapshot> badProgrammatic =
+        List.of(
+            new Snapshots.Snapshot("S", 0L, 1L, null, true, null, ok.limits(), null, ok.roots()),
+            new Snapshots.Snapshot("S", -1L, 1L, null, true, null, ok.limits(), null, ok.roots()),
+            new Snapshots.Snapshot(
+                "S", 0x1_0000_0000L, 1L, null, true, null, ok.limits(), null, ok.roots()),
+            new Snapshots.Snapshot("S", 1L, -1L, null, true, null, ok.limits(), null, ok.roots()),
+            new Snapshots.Snapshot(
+                "S", 1L, 0x1_0000_0000L, null, true, null, ok.limits(), null, ok.roots()),
+            new Snapshots.Snapshot(
+                "S",
+                1L,
+                1L,
+                null,
+                true,
+                null,
+                new Snapshots.Limits(64L, 4L, -1L),
+                null,
+                ok.roots()),
+            new Snapshots.Snapshot(
+                "S",
+                1L,
+                1L,
+                null,
+                true,
+                null,
+                new Snapshots.Limits(64L, 4L, Integer.MAX_VALUE + 1L),
+                null,
+                ok.roots()));
+    for (Snapshots.Snapshot s : badProgrammatic) {
+      Module badMod =
+          new Module(
+              base.name(),
+              base.abiVersion(),
+              base.targetTriple(),
+              base.javaPackage(),
+              base.javaClass(),
+              base.opaqueTypes(),
+              base.structs(),
+              base.callbacks(),
+              base.functions(),
+              base.resources(),
+              base.borrows(),
+              base.nativeConfig(),
+              base.truffleConfig(),
+              base.constants(),
+              base.enums(),
+              base.flagSets(),
+              base.abiDeclared(),
+              base.rustBinding(),
+              base.persisted(),
+              new Snapshots.Declarations(List.of(s), base.snapshots().tables()));
+      assertThrows(IllegalArgumentException.class, () -> Validator.validate(badMod, true));
+    }
+
+    // Enum values spanning >= 16 and negative signed i8/i64 across Rust and Java.
+    String enumSchema =
+        HEAD
+            + """
+            enum WideSpanOp type=u8
+              value zero = 0
+              value two = 2
+              value ten = 10
+              value sixteen = 16
+              value twenty = 20
+            end
+            enum SignedByte type=i8
+              value neg_sixteen = -16
+              value minus_one = -1
+              value zero = 0
+              value two = 2
+              value sixteen = 16
+            end
+            enum SignedQuad type=i64
+              value min_mark = -9223372036854775808
+              value minus_twenty = -20
+              value minus_one = -1
+              value zero = 0
+              value two = 2
+              value sixteen = 16
+            end
+            snapshot Guard version=1 magic=0x47524431 draft=true
+              limit max_bytes=120
+              limit max_rows=10
+              limit max_strings=0
+              root Rec
+            end
+            table Rec snapshot=Guard
+              field op type=u8 enum=WideSpanOp
+              field sb type=i8 enum=SignedByte
+              field sq type=i64 enum=SignedQuad
+              rows links table=Rec max=4
+            end
+            """;
+    Module m = Dsl.parse(enumSchema);
+    Validator.validate(m, true);
+    var generated = Generator.generate(m, true);
+    String rust = generated.get("snapshots.rs");
+    assertTrue(rust.contains("Check::Enum(&[0x0, 0x2, 0xa, 0x10, 0x14])"), rust);
+    assertTrue(rust.contains("Check::Enum(&[0x0, 0x2, 0x10, 0xf0, 0xff])"), rust);
+    assertTrue(
+        rust.contains(
+            "Check::Enum(&[0x0, 0x2, 0x10, 0x8000000000000000, 0xffffffffffffffec,"
+                + " 0xffffffffffffffff])"),
+        rust);
+
+    Path srcDir = dir.resolve("src");
+    Path clsDir = Files.createDirectories(dir.resolve("classes"));
+    var files = new ArrayList<String>();
+    for (var entry : generated.entrySet()) {
+      if (!entry.getKey().endsWith(".java")) continue;
+      Path f = srcDir.resolve("fixture/snap/" + entry.getKey());
+      Files.createDirectories(f.getParent());
+      Files.writeString(f, entry.getValue());
+      files.add(f.toString());
+    }
+    var compiler = ToolProvider.getSystemJavaCompiler();
+    var args = new ArrayList<>(List.of("-proc:none", "-Werror", "-d", clsDir.toString()));
+    args.addAll(files);
+    assertEquals(0, compiler.run(null, null, null, args.toArray(String[]::new)));
+
+    try (var loader = new URLClassLoader(new URL[] {clsDir.toUri().toURL()})) {
+      Class<?> writerCls = loader.loadClass("fixture.snap.GuardWriter");
+      Class<?> snapCls = loader.loadClass("fixture.snap.GuardSnapshot");
+      Class<?> exCls = loader.loadClass("fixture.snap.GuardException");
+      var addRec = writerCls.getMethod("addRec", byte.class, byte.class, long.class, int[].class);
+      var finish = writerCls.getMethod("finish", int.class);
+
+      // Valid >= 16 and negative signed enum values round-trip cleanly.
+      Object w = writerCls.getConstructor().newInstance();
+      int r0 = (int) addRec.invoke(w, (byte) 16, (byte) -16, Long.MIN_VALUE, new int[0]);
+      int r1 = (int) addRec.invoke(w, (byte) 20, (byte) -1, -20L, new int[] {r0});
+      int r2 = (int) addRec.invoke(w, (byte) 2, (byte) 16, 16L, new int[] {r0, r1});
+      // wait: 3 rows * 24 stride = 72 + 56 header/dir + 16 refs = 144 > 120 -> TooLarge!
+      // Verify tableByteLen > maxBytes check BEFORE packing when 6 rows * 24 = 144 > 120:
+      addRec.invoke(w, (byte) 0, (byte) 0, 0L, new int[0]);
+      addRec.invoke(w, (byte) 0, (byte) 0, 0L, new int[0]);
+      addRec.invoke(w, (byte) 0, (byte) 0, 0L, new int[0]);
+      var tooLarge = assertThrows(InvocationTargetException.class, () -> finish.invoke(w, r0));
+      assertEquals("TooLarge", exCls.getMethod("kindName").invoke(tooLarge.getCause()));
+
+      // Unlisted enum values rejected on write.
+      var badSignedByte =
+          assertThrows(
+              InvocationTargetException.class,
+              () -> addRec.invoke(w, (byte) 16, (byte) -2, 0L, new int[0]));
+      assertEquals("BadValue", exCls.getMethod("kindName").invoke(badSignedByte.getCause()));
+      var badSignedQuad =
+          assertThrows(
+              InvocationTargetException.class,
+              () -> addRec.invoke(w, (byte) 16, (byte) -1, -2L, new int[0]));
+      assertEquals("BadValue", exCls.getMethod("kindName").invoke(badSignedQuad.getCause()));
+
+      // Fit within max_bytes=120 with 2 rows (56 + 8 refs + 48 rows = 112 <= 120).
+      Object w2 = writerCls.getConstructor().newInstance();
+      int a0 = (int) addRec.invoke(w2, (byte) 16, (byte) -16, Long.MIN_VALUE, new int[0]);
+      addRec.setAccessible(true);
+      int a1 = (int) addRec.invoke(w2, (byte) 20, (byte) -1, -20L, new int[] {a0});
+      byte[] validBytes = (byte[]) finish.invoke(w2, a1);
+      Object view = snapCls.getMethod("fromBytes", byte[].class).invoke(null, (Object) validBytes);
+      assertEquals((byte) 16, view.getClass().getMethod("rec_op", int.class).invoke(view, 0));
+      assertEquals((byte) -16, view.getClass().getMethod("rec_sb", int.class).invoke(view, 0));
+      assertEquals(Long.MIN_VALUE, view.getClass().getMethod("rec_sq", int.class).invoke(view, 0));
+      assertEquals((byte) 20, view.getClass().getMethod("rec_op", int.class).invoke(view, 1));
+      assertEquals((byte) -1, view.getClass().getMethod("rec_sb", int.class).invoke(view, 1));
+      assertEquals(-20L, view.getClass().getMethod("rec_sq", int.class).invoke(view, 1));
+
+      // Aliased K_ROWS slice rejected with BadPool: build a 2-row frame where both have cnt=1,
+      // then patch row 1's K_ROWS offset to 0 (aliasing row 0's slice).
+      Object wAlias = writerCls.getConstructor().newInstance();
+      int x0 = (int) writerCls.getMethod("reserveRec").invoke(wAlias);
+      int x1 = (int) addRec.invoke(wAlias, (byte) 2, (byte) 2, 2L, new int[] {x0});
+      writerCls
+          .getMethod("putRec", int.class, byte.class, byte.class, long.class, int[].class)
+          .invoke(wAlias, x0, (byte) 16, (byte) 16, 16L, new int[] {x1});
+      byte[] twoSlices = (byte[]) finish.invoke(wAlias, x0);
+      // Layout: 48 header + 8 dir + 8 refs = 64 table_starts[0]; Rec stride=24, links at +16..24.
+      byte[] aliased = twoSlices.clone();
+      ByteBuffer.wrap(aliased).order(ByteOrder.LITTLE_ENDIAN).putInt(64 + 24 + 16, 0);
+      int[] aliasErr =
+          (int[])
+              snapCls
+                  .getMethod("checkBytes", byte[].class, int.class, int.class)
+                  .invoke(null, aliased, 0, aliased.length);
+      assertNotNull(aliasErr);
+      assertEquals("BadPool", snapCls.getMethod("errorName", int.class).invoke(null, aliasErr[0]));
+      assertEquals(1, aliasErr[2]);
+
+      // peekBytes bounds tc (> 4096 -> BadHeader at 44) and saturates totalRows to
+      // Integer.MAX_VALUE.
+      byte[] hugeTc = twoSlices.clone();
+      ByteBuffer.wrap(hugeTc).order(ByteOrder.LITTLE_ENDIAN).putInt(44, 4097);
+      var peekBadTc =
+          assertThrows(
+              InvocationTargetException.class,
+              () -> snapCls.getMethod("peekBytes", byte[].class).invoke(null, (Object) hugeTc));
+      assertEquals("BadHeader", exCls.getMethod("kindName").invoke(peekBadTc.getCause()));
+      assertEquals(44L, exCls.getMethod("offset").invoke(peekBadTc.getCause()));
+
+      byte[] saturated = new byte[48 + 16];
+      ByteBuffer sb = ByteBuffer.wrap(saturated).order(ByteOrder.LITTLE_ENDIAN);
+      sb.putInt(0, 0x47524431);
+      sb.putInt(4, 1);
+      sb.putInt(44, 2);
+      sb.putInt(48, 0x7FFF_FFFF);
+      sb.putInt(56, 100);
+      Object peekSat =
+          snapCls.getMethod("peekBytes", byte[].class).invoke(null, (Object) saturated);
+      assertEquals(Integer.MAX_VALUE, peekSat.getClass().getMethod("totalRows").invoke(peekSat));
     }
   }
 }

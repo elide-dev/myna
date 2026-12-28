@@ -1088,9 +1088,6 @@ public final class JavaSnapshots {
     boolean hasHeader = s.headerWord() != null;
     var out = new StringBuilder(head(module));
     out.append("import com.oracle.svm.shared.AlwaysInline;\n")
-        .append("import java.nio.ByteBuffer;\n")
-        .append("import java.nio.charset.CharacterCodingException;\n")
-        .append("import java.nio.charset.CodingErrorAction;\n")
         .append("import java.nio.charset.StandardCharsets;\n")
         .append("import java.util.Objects;\n");
     if (hasHeader) out.append("import java.util.function.IntPredicate;\n");
@@ -1231,16 +1228,45 @@ public final class JavaSnapshots {
 
           @Override
           boolean validUtf8(long at, int len) {
-            try {
-              StandardCharsets.UTF_8
-                  .newDecoder()
-                  .onMalformedInput(CodingErrorAction.REPORT)
-                  .onUnmappableCharacter(CodingErrorAction.REPORT)
-                  .decode(ByteBuffer.wrap(sliceBytes(at, len)));
-              return true;
-            } catch (CharacterCodingException e) {
-              return false;
+            long i = at;
+            long end = at + len;
+            while (i < end) {
+              while (i + 8L <= end
+                  && (ptr.readLong(WordFactory.signed(i)) & 0x8080_8080_8080_8080L) == 0L) {
+                i += 8L;
+              }
+              if (i >= end) break;
+              int b0 = ptr.readByte(WordFactory.signed(i)) & 0xff;
+              if (b0 < 0x80) {
+                i++;
+                continue;
+              }
+              int n;
+              int lo = 0x80;
+              int hi = 0xbf;
+              if (b0 >= 0xc2 && b0 <= 0xdf) {
+                n = 1;
+              } else if (b0 >= 0xe0 && b0 <= 0xef) {
+                n = 2;
+                if (b0 == 0xe0) lo = 0xa0;
+                else if (b0 == 0xed) hi = 0x9f;
+              } else if (b0 >= 0xf0 && b0 <= 0xf4) {
+                n = 3;
+                if (b0 == 0xf0) lo = 0x90;
+                else if (b0 == 0xf4) hi = 0x8f;
+              } else {
+                return false;
+              }
+              if (i + n >= end) return false;
+              int b1 = ptr.readByte(WordFactory.signed(i + 1L)) & 0xff;
+              if (b1 < lo || b1 > hi) return false;
+              for (int k = 2; k <= n; k++) {
+                int bk = ptr.readByte(WordFactory.signed(i + k)) & 0xff;
+                if (bk < 0x80 || bk > 0xbf) return false;
+              }
+              i += n + 1L;
             }
+            return true;
           }
         }
         """);
@@ -1809,6 +1835,7 @@ public final class JavaSnapshots {
         long stringsStart;
         long refsStart;
         long blobsStart;
+        private long nextRef;
         final long[] tableStarts = new long[TABLE_COUNT];
         final int[] rowCounts = new int[TABLE_COUNT];
 
@@ -1865,11 +1892,15 @@ public final class JavaSnapshots {
           long fp = i64(8L);
           int hw = i32(16L);
           long tc = Integer.toUnsignedLong(i32(44L));
+          if (tc > Math.max(4096L, TABLE_COUNT)) throw new $EX(ERR_BAD_HEADER, 44L, -1);
           long dirEnd = 48L + 8L * tc;
           if (byteLength < dirEnd) throw new $EX(ERR_BAD_LENGTH, byteLength, -1);
           long total = 0L;
-          for (long t = 0; t < tc; t++) total += Integer.toUnsignedLong(i32(48L + 8L * t));
-          return new Peek(magic, version, fp, hw, total > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) total);
+          for (long t = 0; t < tc; t++) {
+            total =
+                Math.min((long) Integer.MAX_VALUE, total + Integer.toUnsignedLong(i32(48L + 8L * t)));
+          }
+          return new Peek(magic, version, fp, hw, (int) total);
         }
 
         /** Returns the validated byte length of this snapshot frame.
@@ -1999,6 +2030,7 @@ public final class JavaSnapshots {
           for (long p = blobsStart + bb; p < tableStarts[0]; p++)
             if (i8(p) != 0) return new int[] {ERR_BAD_POOL, (int) p, -1};
 
+          nextRef = 0L;
           for (int t = 0; t < TABLE_COUNT; t++) {
             T td = TABLES[t];
             int count = rowCounts[t];
@@ -2084,7 +2116,9 @@ public final class JavaSnapshots {
                 long off = Integer.toUnsignedLong(i32(at));
                 long cnt = Integer.toUnsignedLong(i32(at + 4L));
                 if (col.max != 0L && cnt > col.max) return new int[] {ERR_FIELD_TOO_LONG, (int) (at + 4L), r};
-                if (off + cnt > rc) return new int[] {ERR_BAD_POOL, (int) at, r};
+                if (off + cnt > rc || (cnt != 0L && off < nextRef))
+                  return new int[] {ERR_BAD_POOL, (int) at, r};
+                if (cnt != 0L) nextRef = off + cnt;
                 long targetLimit = Integer.toUnsignedLong(rowCounts[col.target]);
                 for (long k = 0; k < cnt; k++) {
                   long elemAt = refsStart + (off + k) * 4L;
@@ -2552,12 +2586,21 @@ public final class JavaSnapshots {
             while (len % a != 0) push((byte) 0);
           }
           void push(byte b) {
-            if (len == buf.length) buf = Arrays.copyOf(buf, buf.length * 2);
+            if (len == buf.length)
+              buf =
+                  Arrays.copyOf(
+                      buf, (int) Math.min((long) Integer.MAX_VALUE - 8L, (long) buf.length * 2L));
             buf[len++] = b;
           }
           void write(byte[] src) {
             if (len + src.length > buf.length)
-              buf = Arrays.copyOf(buf, Math.max(buf.length * 2, len + src.length));
+              buf =
+                  Arrays.copyOf(
+                      buf,
+                      (int)
+                          Math.min(
+                              (long) Integer.MAX_VALUE - 8L,
+                              Math.max((long) buf.length * 2L, (long) len + src.length)));
             System.arraycopy(src, 0, buf, len, src.length);
             len += src.length;
           }
@@ -2568,7 +2611,13 @@ public final class JavaSnapshots {
           int len;
           void write(int[] src) {
             if (len + src.length > buf.length)
-              buf = Arrays.copyOf(buf, Math.max(buf.length * 2, len + src.length));
+              buf =
+                  Arrays.copyOf(
+                      buf,
+                      (int)
+                          Math.min(
+                              (long) Integer.MAX_VALUE - 8L,
+                              Math.max((long) buf.length * 2L, (long) len + src.length)));
             System.arraycopy(src, 0, buf, len, src.length);
             len += src.length;
           }
@@ -2589,7 +2638,9 @@ public final class JavaSnapshots {
           for (int t = 0; t < $SNAP_CLS.TABLE_COUNT; t++) {
             $SNAP_CLS.T td = TABLES[t];
             List<RowEntry> tRows = rows.get(t);
-            byte[] packed = new byte[tRows.size() * td.stride()];
+            long tableByteLen = (long) tRows.size() * td.stride();
+            if (tableByteLen > maxBytes) throw new $EX(WRITE_ERR_TOO_LARGE);
+            byte[] packed = new byte[(int) tableByteLen];
             for (int r = 0; r < tRows.size(); r++) {
               RowEntry entry = tRows.get(r);
               byte[] row = entry.bytes.clone();
