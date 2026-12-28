@@ -258,6 +258,51 @@ class JavadocTest {
     var jniModule = Dsl.parse(Files.readString(Path.of("examples/ownership.seam")));
     checkDoclint("static-jni", javaOnly(StaticJni.generate(jniModule)), Map.of());
 
+    // Arena snapshots + discriminated sum-tables (including NativeSnapshot over SVM Pointer)
+    String snapshotsDoc =
+        """
+        module snap_doc target=aarch64-apple-darwin java_package=fixture.snapdoc java_class=SnapDoc
+        enum Op type=u8
+          value add = 0
+          value sub = 1
+        end
+        flags Mods type=u16
+          bit inline_fn = 0
+        end
+        snapshot HirSnap version=1 magic=0x48495231 draft=true svm=true
+          limit max_bytes=65536
+          limit max_rows=4096
+          limit max_strings=1024
+          header revision
+          root Sym,Expr
+        end
+        table Sym snapshot=HirSnap
+          string name
+          string doc optional=true
+          field mods type=u16 flags=Mods
+          row init table=Expr optional=true
+          rows children table=Sym max=64
+          list spans type=u32 max=128
+          field meta type=bytes max=256
+        end
+        table Expr snapshot=HirSnap
+          field ty type=u32
+          variant ConstInt tag=0
+            field value type=i64
+            field exact type=bool
+          variant Binary tag=1
+            field op type=u8 enum=Op
+            row lhs table=Expr
+            row rhs table=Expr
+          variant Call tag=2
+            row callee table=Sym
+            rows args table=Expr max=32
+            list weights type=f64 max=16
+        end
+        """;
+    checkDoclint(
+        "snapshots-doc", javaOnly(Generator.generate(Dsl.parse(snapshotsDoc), true)), Map.of());
+
     // DynamicCalls + DynamicHelpers (with Truffle nodes, guest coercions, slots, and helpers)
     String dyncall =
         """

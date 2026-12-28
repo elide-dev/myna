@@ -1,0 +1,69 @@
+# Arena snapshot and discriminated sum-table integration fixture.
+module hir_fixture target=aarch64-apple-darwin java_package=fixture.snapshots
+
+enum BinOp type=u8
+  value add = 1
+  value sub = 2
+  value mul = 3
+end
+
+flags Modifiers type=u16
+  bit exported = 0
+  bit inline_fn = 1
+  bit suspend_fn = 2
+end
+
+snapshot Hir version=1 magic=0x31524948 pinned=6f8b765ea7a81dc3 svm=true
+  limit max_bytes=65536
+  limit max_rows=256
+  limit max_strings=64
+  header api_level
+  root ModuleUnit,Expr
+end
+
+snapshot HirTiny version=1 magic=0x32524948 pinned=dc312af7f892943a
+  limit max_bytes=256
+  limit max_rows=3
+  limit max_strings=2
+  root TinyItem
+end
+
+table TinyItem snapshot=HirTiny
+  string label
+  field payload type=bytes max=4
+  list nums type=u32 max=2
+  rows peers table=TinyItem max=2
+end
+
+table ModuleUnit snapshot=Hir
+  string name
+  rows symbols table=Symbol max=64
+end
+
+table Symbol snapshot=Hir
+  string name
+  string doc optional=true
+  field modifiers type=u16 flags=Modifiers
+  row body table=Expr optional=true
+  rows overloads table=Symbol max=16
+  list line_table type=u32 max=64
+  field metadata type=bytes max=128
+end
+
+table Expr snapshot=Hir
+  field span_start type=u32
+  field span_end type=u32
+  variant IntLit tag=0
+    field value type=i64
+    field hex_literal type=bool
+  variant StrLit tag=1
+    string text
+  variant Binary tag=2
+    field op type=u8 enum=BinOp
+    row lhs table=Expr
+    row rhs table=Expr
+  variant Call tag=3
+    row callee table=Symbol
+    rows args table=Expr max=16
+    list weights type=f64 max=8
+end

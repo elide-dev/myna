@@ -7,6 +7,8 @@ import dev.elide.myna.model.PersistedLayout;
 import dev.elide.myna.model.Seam;
 import dev.elide.myna.model.Seam.*;
 import dev.elide.myna.model.Seam.Module;
+import dev.elide.myna.model.SnapshotLayout;
+import dev.elide.myna.model.Snapshots;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.util.*;
@@ -93,6 +95,7 @@ public final class SeamJson {
         + groups(m)
         + ownership(m)
         + persisted(m)
+        + snapshots(m)
         + "\n}\n";
   }
 
@@ -340,6 +343,81 @@ public final class SeamJson {
               + "}");
     }
     return ",\n  \"families\": " + array(families) + ",\n  \"formats\": " + array(formats);
+  }
+
+  /**
+   * Arena snapshots and discriminated sum-tables, omitted when the module declares none so all
+   * existing descriptors preserve their canonical JSON and fingerprint.
+   */
+  private static String snapshots(Module m) {
+    if (m.snapshots().snapshots().isEmpty()) return "";
+    var list = new ArrayList<String>();
+    for (SnapshotLayout layout : SnapshotLayout.of(m)) {
+      Snapshots.Snapshot s = layout.snapshot;
+      var l = s.limits();
+      var tables = new ArrayList<String>();
+      for (SnapshotLayout.TableLayout tl : layout.tables) {
+        Snapshots.Table t = tl.table();
+        var variants = new ArrayList<String>();
+        for (SnapshotLayout.VariantLayout vl : tl.variants()) {
+          Snapshots.Variant v = vl.variant();
+          variants.add(
+              "{\"name\":"
+                  + quote(v.name())
+                  + ",\"tag\":"
+                  + v.tag()
+                  + ",\"columns\":"
+                  + columns(v.columns())
+                  + "}");
+        }
+        tables.add(
+            "{\"name\":"
+                + quote(t.name())
+                + ",\"common\":"
+                + columns(t.common())
+                + (variants.isEmpty() ? "" : ",\"variants\":" + array(variants))
+                + "}");
+      }
+      list.add(
+          "{\"name\":"
+              + quote(s.name())
+              + ",\"version\":"
+              + s.version()
+              + ",\"magic\":"
+              + s.magic()
+              + (s.svm() == null ? "" : ",\"svm\":" + s.svm())
+              + ",\"limits\":{\"maxBytes\":"
+              + l.maxBytes()
+              + ",\"maxRows\":"
+              + l.maxRows()
+              + ",\"maxStrings\":"
+              + l.maxStrings()
+              + "}"
+              + (s.headerWord() == null ? "" : ",\"headerWord\":" + quote(s.headerWord()))
+              + ",\"roots\":"
+              + array(s.roots().stream().map(SeamJson::quote).toList())
+              + ",\"tables\":"
+              + array(tables)
+              + "}");
+    }
+    return ",\n  \"snapshots\": " + array(list);
+  }
+
+  private static String columns(List<Snapshots.Column> columns) {
+    return array(
+        columns.stream()
+            .map(c ->
+                "{\"name\":"
+                    + quote(c.name())
+                    + ",\"kind\":"
+                    + quote(c.kind().text())
+                    + (c.scalar() == null ? "" : ",\"type\":" + quote(c.scalar().text()))
+                    + reference(c.group(), "")
+                    + (c.target() == null ? "" : ",\"target\":" + quote(c.target()))
+                    + (c.optional() ? ",\"optional\":true" : "")
+                    + (c.max() == null ? "" : ",\"max\":" + c.max())
+                    + "}")
+            .toList());
   }
 
   private static String members(List<Persisted.Member> members) {
