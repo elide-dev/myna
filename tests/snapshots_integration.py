@@ -213,7 +213,16 @@ class SnapshotsTests(unittest.TestCase):
             *java_sources,
             FIXTURE / "SnapshotsMain.java",
         )
-        cls.java = ("java", "--enable-native-access=ALL-UNNAMED", "-cp", classes, "fixture.snapshots.SnapshotsMain")
+        cls.java = (
+            "java",
+            "-Dfile.encoding=UTF-8",
+            "-Dstdout.encoding=UTF-8",
+            "-Dsun.stdout.encoding=UTF-8",
+            "--enable-native-access=ALL-UNNAMED",
+            "-cp",
+            classes,
+            "fixture.snapshots.SnapshotsMain",
+        )
 
     def test_no_std_and_wasm32_rust_only_generation(self):
         wasm_out = self.work / "wasm-generated"
