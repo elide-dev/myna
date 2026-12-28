@@ -10,12 +10,19 @@ public final class OwnedConstants {
         @interface Nullable {}
     }
 
-    /** enum Status: i32 */
+    /** enum Status: i32. */
     public static final class Status {
         private Status() {}
+        /** Value bad of enum Status. */
         public static final int BAD = -1;
+        /** Value ok of enum Status. */
         public static final int OK = 0;
-        /** The declared name of {@code value}, or null for an unlisted value. */
+        /**
+         * The declared name of {@code value}, or null for an unlisted value.
+         *
+         * @param value the raw enum carrier value
+         * @return the declared member name, or {@code null}
+         */
         @Myna$Annotations.Nullable public static String name(int value) {
             return switch (value) {
                 case BAD -> "bad";
@@ -25,15 +32,35 @@ public final class OwnedConstants {
         }
     }
 
-    /** flags Perms: u32 */
+    /** flags Perms: u32. */
     public static final class Perms {
         private Perms() {}
+        /** Bit mask for flag read (bit 0). */
         public static final int READ = 0x1;
+        /** Bit mask for flag write (bit 1). */
         public static final int WRITE = 0x2;
+        /** Mask of all declared bits and ranges of Perms. */
         public static final int ALL = 0x3;
+        /**
+         * True when flag read is set in {@code flags}.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean read(int flags) { return (flags & READ) != 0; }
+        /**
+         * True when flag write is set in {@code flags}.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean write(int flags) { return (flags & WRITE) != 0; }
-        /** True when {@code flags} has a bit no declared flag names. */
+        /**
+         * True when {@code flags} has a bit no declared flag names.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean hasUnknown(int flags) { return (flags & ~ALL) != 0; }
     }
 }

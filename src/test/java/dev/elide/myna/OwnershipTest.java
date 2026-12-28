@@ -272,7 +272,14 @@ class OwnershipTest {
     assertTrue(
         java.contains(
             """
-                /** Array convenience path; caller prevents conflicting concurrent array access. */
+                /** Array convenience path; caller prevents conflicting concurrent array access.
+                 * @param arg0 the call or array argument
+                 * @param arg1 the call or array argument
+                 * @param arg4 the call or array argument
+                 * @param arg5 the call or array argument
+                 * @param arg6 the call or array argument
+                 * @return the native return value
+                 */
                 public static int transfer(Api.Session arg0, byte[] arg1, byte[] arg4, org.graalvm.nativeimage.c.type.CIntPointer arg5, byte arg6) {
                     long length1 = arg1.length;
                     long length4 = arg4.length;
@@ -308,7 +315,7 @@ class OwnershipTest {
                 + "            } finally {\n"
                 + "                if (pin4 != null) pin4.close();\n"),
         none);
-    assertFalse(none.contains("return"), none);
+    assertFalse(none.contains("return;") || none.contains("return Api."), none);
   }
 
   @Test
@@ -342,11 +349,23 @@ class OwnershipTest {
         before.get("NativeApiOwnership.java"),
         java.replace(signature, "(NativeBuffer arg0) {\n")
             .replace(
+                "     * @param arg2 the call or buffer argument\n"
+                    + "     * @param arg3 the call or buffer argument\n"
+                    + "     * @param arg4 the call or buffer argument\n"
+                    + "     * @param arg5 the call or buffer argument\n",
+                "")
+            .replace(
                 "(byte[] arg0, org.graalvm.nativeimage.c.type.VoidPointer arg2,"
                     + " org.graalvm.nativeimage.c.type.WordPointer arg3,"
                     + " org.graalvm.nativeimage.c.type.CCharPointerPointer arg4,"
                     + " NativeApi.Ticket arg5) {\n",
                 "(byte[] arg0) {\n")
+            .replace(
+                "     * @param arg2 the call or array argument\n"
+                    + "     * @param arg3 the call or array argument\n"
+                    + "     * @param arg4 the call or array argument\n"
+                    + "     * @param arg5 the call or array argument\n",
+                "")
             .replace("(pointer, length, arg2, arg3, arg4, arg5);", "(pointer, length);"));
   }
 
@@ -1421,8 +1440,8 @@ class OwnershipTest {
                 + " Failure<? extends T> onFailure, int arg0, MemorySegment arg2) throws Throwable"
                 + " {\n"),
         ffm);
-    assertTrue(
-        ffm.contains("public interface Failure<T> { T failed(int status) throws Throwable; }"));
+    assertTrue(ffm.contains("public interface Failure<T> {"));
+    assertTrue(ffm.contains("T failed(int status) throws Throwable;"));
     assertTrue(ffm.contains("                status = binding.open(arg0, slot, arg2);\n"), ffm);
     assertTrue(ffm.contains("            if (!(status == 0)) return onFailure.failed(status);\n"));
     String java = output.get("ApiOwnership.java");
@@ -1431,7 +1450,8 @@ class OwnershipTest {
             "                status = ApiOwnership.open(arg0,"
                 + " org.graalvm.word.WordFactory.pointer(slot.rawValue()), arg2);\n"),
         java);
-    assertTrue(java.contains("public interface Failure<T> { T failed(int status); }"), java);
+    assertTrue(java.contains("public interface Failure<T> {"), java);
+    assertTrue(java.contains("T failed(int status);"), java);
     String rust = output.get("seam.rs");
     assertTrue(
         rust.contains(
@@ -2910,7 +2930,11 @@ class OwnershipTest {
     assertTrue(
         java.contains(
             """
-                /** Array convenience path; caller prevents conflicting concurrent array access. */
+                /** Array convenience path; caller prevents conflicting concurrent array access.
+                 * @param arg0 the call or array argument
+                 * @param arg2 the call or array argument
+                 * @return the native return value
+                 */
                 public static long decode(byte[] arg0, byte[] arg2) {
                     long length0 = arg0.length;
                     long length2 = arg2 == null ? 0 : arg2.length;
@@ -2936,7 +2960,10 @@ class OwnershipTest {
     assertTrue(
         java.contains(
             """
-                /** Array convenience path; caller prevents conflicting concurrent array access. */
+                /** Array convenience path; caller prevents conflicting concurrent array access.
+                 * @param arg0 the call or array argument
+                 * @return the native return value
+                 */
                 public static long tally(byte[] arg0) {
                     if (arg0 == null) {
                         long length = 0;
@@ -2977,7 +3004,9 @@ class OwnershipTest {
                         java.lang.ref.Reference.reachabilityFence(arg1);
                     }
                 }
-                /** Array convenience path; caller prevents conflicting concurrent array access. */
+                /** Array convenience path; caller prevents conflicting concurrent array access.
+                 * @param arg1 the call or array argument
+                 */
                 public static void clear(byte[] arg1) {
                     if (arg1 == null) {
                         long length = 0;

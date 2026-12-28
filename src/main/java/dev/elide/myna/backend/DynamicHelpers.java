@@ -175,7 +175,12 @@ record DynamicHelpers(
                   + " out);\n");
       pair =
           """
-              /** Two GP words in, two out. The caller supplies 16 writable bytes at output. */
+              /** Pass two words and store the returned pair.
+               * @param address the target function address
+               * @param first the first argument word
+               * @param second the second argument word
+               * @param output the address of 16 writable bytes
+               */
               public void callPair(long address,long first,long second,long output) {
                 if(!pairWords || count!=2 || address==0 || output==0)
                   throw new IllegalArgumentException("bad record pair");
@@ -265,9 +270,20 @@ record DynamicHelpers(
 
   private static final String NODE =
       """
+        /** Truffle node executing a pre-validated aggregate {@link RecordPlan}. */
         public static final class RecordCallNode extends com.oracle.truffle.api.nodes.Node {
           private final RecordPlan plan;
+          /** Creates an aggregate dynamic-call node for {@code plan}.
+           * @param plan the validated aggregate call plan
+           */
           public RecordCallNode(RecordPlan plan) { this.plan=java.util.Objects.requireNonNull(plan); }
+          /** Executes {@code plan} against {@code address} and writes aggregate output to {@code output}.
+           * @param address the target function address
+           * @param raw the input argument words
+           * @param scratch the caller-owned scratch words
+           * @param output the native output buffer address, or 0 for void
+           * @return the captured error code, or 0
+           */
           public int execute(long address,long[] raw,long[] scratch,long output) {
             com.oracle.truffle.api.CompilerAsserts.partialEvaluationConstant(plan);
             return plan.call(address,raw,scratch,output);
@@ -285,12 +301,22 @@ record DynamicHelpers(
           private final boolean pairWords;
           private final MethodHandle jvm;
 
-          /** Use the lookup of the compiled helper library on the JVM. SVM links the helper directly. */
+          /** Use the lookup of the compiled helper library on the JVM. SVM links the helper directly.
+           * @param bytes the encoded MDA1 or MDC1 plan bytes
+           * @param lookup the helper symbol lookup for JVM execution
+           * @return the validated aggregate plan
+           */
           @BOUNDARY@
           public static RecordPlan decode(byte[] bytes, SymbolLookup lookup) {
             return decode(bytes,lookup,"@CAPTURE@");
           }
 
+          /** Decodes an aggregate plan with an explicit error-capture mode.
+           * @param bytes the encoded MDA1 or MDC1 plan bytes
+           * @param lookup the helper symbol lookup for JVM execution
+           * @param capture the error-capture mode ({@code none}, {@code errno}, {@code last_error}, {@code wsa})
+           * @return the validated aggregate plan
+           */
           @BOUNDARY@
           public static RecordPlan decode(byte[] bytes, SymbolLookup lookup, String capture) {
             byte[] b=bytes.clone();
@@ -384,12 +410,27 @@ record DynamicHelpers(
             }
           }
 
+          /** Number of input words read from {@code raw}.
+           * @return the input word count
+           */
           public int inputWords() { return count; }
+          /** Number of scratch words required per invocation.
+           * @return the scratch word count
+           */
           public int scratchWords() { return ImageInfo.inImageCode() && pairWords?0:@REGISTERS@+k; }
+          /** Byte size written to {@code output}.
+           * @return the result size in bytes
+           */
           public int resultBytes() { return (int)(shape>>>16)&255; }
 
       @PAIR@
-          /** Return the captured error code. The caller owns aligned indirect copies and output storage. */
+          /** Return the captured error code. The caller owns aligned indirect copies and output storage.
+           * @param address the target function address
+           * @param raw the input argument words
+           * @param scratch the caller-owned scratch words
+           * @param output the native output buffer address, or 0 when {@link #resultBytes()} is 0
+           * @return the captured error code, or 0
+           */
           @UNROLL@
           public int call(long address,long[] raw,long[] scratch,long output) {
             if(address==0 || raw==scratch || raw.length!=count || scratch.length<scratchWords()

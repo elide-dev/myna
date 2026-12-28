@@ -50,7 +50,7 @@ public final class JavaConstants implements Backend {
       field(
           out,
           "    ",
-          "module abi=" + m.abiVersion() + ": i32",
+          "module abi=" + m.abiVersion() + ": i32.",
           Scalar.I32,
           "ABI_VERSION",
           Integer.toString(m.abiVersion()));
@@ -58,7 +58,7 @@ public final class JavaConstants implements Backend {
       field(
           out,
           "    ",
-          "const " + c.name() + ": " + c.type().text(),
+          "const " + c.name() + ": " + c.type().text() + ".",
           c.type(),
           c.name().toUpperCase(Locale.ROOT),
           Types.javaLiteral(c.type(), c.value(), c.type().text().startsWith("u")));
@@ -93,7 +93,7 @@ public final class JavaConstants implements Backend {
         .append(name)
         .append(": ")
         .append(type.text())
-        .append(" */\n    public static final class ")
+        .append(". */\n    public static final class ")
         .append(name)
         .append(" {\n        private ")
         .append(name)
@@ -106,7 +106,7 @@ public final class JavaConstants implements Backend {
       field(
           out,
           "        ",
-          null,
+          "Value " + v.name() + " of enum " + e.name() + ".",
           e.type(),
           v.name().toUpperCase(Locale.ROOT),
           Types.javaLiteral(e.type(), v.value(), false));
@@ -115,13 +115,18 @@ public final class JavaConstants implements Backend {
         field(
             out,
             "        ",
-            null,
+            "Switch key for " + v.name() + " of enum " + e.name() + ".",
             Scalar.I32,
             v.name().toUpperCase(Locale.ROOT) + "_KEY",
             Types.javaLiteral(Scalar.I32, v.value(), false));
     String carrier = Types.java(e.type());
     out.append(
-            "        /** The declared name of {@code value}, or null for an unlisted value. */\n")
+            "        /**\n"
+                + "         * The declared name of {@code value}, or null for an unlisted value.\n"
+                + "         *\n"
+                + "         * @param value the raw enum carrier value\n"
+                + "         * @return the declared member name, or {@code null}\n"
+                + "         */\n")
         .append("        @Myna$Annotations.Nullable public static String name(")
         .append(carrier)
         .append(" value) {\n");
@@ -156,7 +161,13 @@ public final class JavaConstants implements Backend {
                     + " equals. Java cannot\n"
                     + "         * switch on a {@code long}: {@code switch (key(raw)) { case ")
             .append(first)
-            .append("_KEY -> ... }}.\n         */\n");
+            .append(
+                "_KEY -> ... }}.\n"
+                    + "         *\n"
+                    + "         * @param value the raw carrier value\n"
+                    + "         * @return the {@code int} switch key, or {@link"
+                    + " Integer#MIN_VALUE}\n"
+                    + "         */\n");
       else
         out.append(
                 "        /**\n"
@@ -169,7 +180,13 @@ public final class JavaConstants implements Backend {
                     + "         * equals, so upper bits never alias a code: {@code switch"
                     + " (key(raw)) { case ")
             .append(first)
-            .append("_KEY -> ... }}.\n         */\n");
+            .append(
+                "_KEY -> ... }}.\n"
+                    + "         *\n"
+                    + "         * @param value the raw carrier value\n"
+                    + "         * @return the {@code int} switch key, or {@link"
+                    + " Integer#MIN_VALUE}\n"
+                    + "         */\n");
       out.append("        public static int key(long value) { return ")
           .append(keyTest(e.type()))
           .append(" ? (int) value : Integer.MIN_VALUE; }\n");
@@ -199,7 +216,7 @@ public final class JavaConstants implements Backend {
       field(
           out,
           "        ",
-          null,
+          "Bit mask for flag " + b.name() + " (bit " + b.bit() + ").",
           f.type(),
           b.name().toUpperCase(Locale.ROOT),
           Types.javaLiteral(f.type(), BigInteger.ONE.shiftLeft(b.bit()), true));
@@ -208,32 +225,47 @@ public final class JavaConstants implements Backend {
       field(
           out,
           "        ",
-          null,
+          "Bit width of range " + r.name() + ".",
           f.type(),
           upper + "_WIDTH",
           Types.javaLiteral(f.type(), BigInteger.valueOf(r.width()), false));
       field(
           out,
           "        ",
-          null,
+          "Low bit shift of range " + r.name() + ".",
           f.type(),
           upper + "_SHIFT",
           Types.javaLiteral(f.type(), BigInteger.valueOf(r.low()), false));
       field(
           out,
           "        ",
-          null,
+          "In-place bit mask of range " + r.name() + ".",
           f.type(),
           upper + "_MASK",
           Types.javaLiteral(f.type(), r.mask(), true));
     }
-    field(out, "        ", null, f.type(), "ALL", Types.javaLiteral(f.type(), f.all(), true));
+    field(
+        out,
+        "        ",
+        "Mask of all declared bits and ranges of " + f.name() + ".",
+        f.type(),
+        "ALL",
+        Types.javaLiteral(f.type(), f.all(), true));
     String carrier = Types.java(f.type());
     for (FlagBit b : f.bits())
-      predicate(out, Names.lowerCamel(b.name()), carrier, b.name().toUpperCase(Locale.ROOT));
+      predicate(
+          out,
+          "True when flag " + b.name() + " is set in {@code flags}.",
+          Names.lowerCamel(b.name()),
+          carrier,
+          b.name().toUpperCase(Locale.ROOT));
     for (FlagRange r : f.ranges()) range(m, r, carrier, out);
-    out.append("        /** True when {@code flags} has a bit no declared flag names. */\n");
-    predicate(out, "hasUnknown", carrier, "~ALL");
+    predicate(
+        out,
+        "True when {@code flags} has a bit no declared flag names.",
+        "hasUnknown",
+        carrier,
+        "~ALL");
     out.append("    }\n");
   }
 
@@ -260,14 +292,19 @@ public final class JavaConstants implements Backend {
     String work = carrier.equals("long") || value.equals("long") ? "long" : "int";
     String low = "0x" + r.valueMask().toString(16) + (work.equals("long") ? "L" : "");
     String read = "(flags >>> " + upper + "_SHIFT) & " + low;
-    out.append("        /** Range ")
+    out.append("        /**\n         * Range ")
         .append(r.name())
         .append(" (bits ")
         .append(r.low())
         .append("..")
         .append(r.high())
         .append(r.enumName() == null ? "" : ", enum " + r.enumName())
-        .append(") of {@code flags}. */\n        public static ")
+        .append(
+            ") of {@code flags}.\n"
+                + "         *\n"
+                + "         * @param flags the raw flags carrier\n"
+                + "         * @return the extracted range value\n"
+                + "         */\n        public static ")
         .append(value)
         .append(' ')
         .append(getter)
@@ -288,11 +325,17 @@ public final class JavaConstants implements Backend {
             + "_SHIFT) & "
             + upper
             + "_MASK)";
-    out.append("        /** {@code flags} with range ")
+    out.append("        /**\n         * {@code flags} with range ")
         .append(r.name())
         .append(" set to the low ")
         .append(r.width())
-        .append(" bits of {@code value}. */\n        public static ")
+        .append(
+            " bits of {@code value}.\n"
+                + "         *\n"
+                + "         * @param flags the raw flags carrier\n"
+                + "         * @param value the range value to store\n"
+                + "         * @return {@code flags} with the updated range\n"
+                + "         */\n        public static ")
         .append(carrier)
         .append(' ')
         .append(setter)
@@ -311,8 +354,17 @@ public final class JavaConstants implements Backend {
     return "(" + to + ") (" + expression + ")";
   }
 
-  private static void predicate(StringBuilder out, String name, String carrier, String mask) {
-    out.append("        public static boolean ")
+  private static void predicate(
+      StringBuilder out, String doc, String name, String carrier, String mask) {
+    out.append("        /**\n         * ")
+        .append(doc)
+        .append(
+            "\n"
+                + "         *\n"
+                + "         * @param flags the raw flags carrier\n"
+                + "         * @return {@code true} when matched\n"
+                + "         */\n")
+        .append("        public static boolean ")
         .append(name)
         .append('(')
         .append(carrier)

@@ -1355,6 +1355,7 @@ class GeneratorTest {
             + "param rec type=ptr<Rec>\n"
             + "end\n";
     String ni = generate(source).get("MynaNative.java");
+    String stripped = ni.replaceAll("(?s)\\n *?/\\*\\*.*?\\*/", "");
     String expected =
         """
             @CStruct(value = "Rec", addStructKeyword = true)
@@ -1411,7 +1412,7 @@ class GeneratorTest {
                 @CFieldAddress("unsigned8") CCharPointer addressOfUnsigned8();
             }
         """;
-    assertTrue(ni.contains(expected), ni);
+    assertTrue(stripped.contains(expected), ni);
     assertTrue(ni.contains("    public interface Handle extends PointerBase {}\n"), ni);
     for (String i :
         List.of(

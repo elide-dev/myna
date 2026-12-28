@@ -5,7 +5,13 @@ import org.graalvm.nativeimage.hosted.Feature;
 import org.graalvm.nativeimage.hosted.RuntimeClassInitialization;
 import org.graalvm.nativeimage.hosted.RuntimeForeignAccess;
 
+/** Registers FFM descriptors and upcall targets of {@link CellApiFFM} with Native Image. */
 public final class CellApiForeignFeature implements Feature {
+    /** Creates the Native Image feature. */
+    public CellApiForeignFeature() {}
+    /** Registers FFM downcalls, upcalls and initialization rules.
+     * @param access the hosted setup access
+     */
     @Override public void duringSetup(DuringSetupAccess access) {
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM");
         RuntimeForeignAccess.registerForDowncall(CellApiFFM.add_DESCRIPTOR);

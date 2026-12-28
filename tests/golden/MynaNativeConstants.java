@@ -4,6 +4,6 @@ package dev.elide.myna.generated;
 /** Named constants of seam buffer: literal primitives, no imports, no static initializer. */
 public final class MynaNativeConstants {
     private MynaNativeConstants() {}
-    /** module abi=1: i32 */
+    /** module abi=1: i32. */
     public static final int ABI_VERSION = 1;
 }

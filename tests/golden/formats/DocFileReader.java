@@ -5,13 +5,21 @@ package fixture.formats;
 public final class DocFileReader {
   private DocFileReader() {}
 
+  /** Magic word identifying this file format. */
   public static final int MAGIC = 0x31434f44;
+  /** Format version accepted by this reader. */
   public static final int VERSION = 1;
+  /** Fingerprint of the expected wire layout. */
   public static final long FINGERPRINT = 0x7677d659328f83e6L;
+  /** Largest accepted file in bytes. */
   public static final int MAX_BYTES = 268435456;
+  /** Maximum number of nodes in one file. */
   public static final int MAX_NODES = 4194304;
+  /** Maximum number of string-table entries. */
   public static final int MAX_STRINGS = 1048576;
+  /** Maximum supported nesting depth. */
   public static final int MAX_DEPTH = 128;
+  /** Maximum work budget for validation. */
   public static final int MAX_WORK = 16777216;
 
   static final DocNodes.F SPEC =
@@ -20,33 +28,63 @@ public final class DocFileReader {
   /**
    * Validates structure, limits and canonical form of {@code b[off, off + len)}: null when valid,
    * otherwise {@code {kind, offset, node}}.
+   * @param b the array containing the file
+   * @param off the file offset within the byte array
+   * @param len the number of available bytes
+   * @param accept the accepted header words
+   * @return null for valid input, otherwise the error kind, offset and node
    */
   public static int[] check(byte[] b, int off, int len, int[] accept) {
     return DocNodes.check(b, off, len, SPEC, accept, true);
   }
 
-  /** {@link #check} without the canonical-form stage. */
+  /** {@link #check} without the canonical-form stage.
+   * @param b the array containing the file
+   * @param off the file offset within the byte array
+   * @param len the number of available bytes
+   * @param accept the accepted header words
+   * @return null for structurally valid input, otherwise the error kind, offset and node
+   */
   public static int[] checkStructural(byte[] b, int off, int len, int[] accept) {
     return DocNodes.check(b, off, len, SPEC, accept, false);
   }
 
-  /** {@link #check}, throwing on failure. */
+  /** {@link #check}, throwing on failure.
+   * @param b the array containing the file
+   * @param off the file offset within the byte array
+   * @param len the number of available bytes
+   * @param accept the accepted header words
+   * @throws DocException when the file fails validation
+   */
   public static void require(byte[] b, int off, int len, int[] accept) {
     int[] e = check(b, off, len, accept);
     if (e != null) throw new DocException(e[0], e[1], e[2]);
   }
 
-  /** The header word of a validated file. */
+  /** The header word of a validated file.
+   * @param b the array containing the file
+   * @param off the file offset within the byte array
+   * @return the format-specific header word
+   */
   public static int headerWord(byte[] b, int off) {
     return DocNodes.rd32(b, off + 16);
   }
 
-  /** {@code (version << 32) | headerWord} when the input starts with this magic, else -1. */
+  /** {@code (version << 32) | headerWord} when the input starts with this magic, else -1.
+   * @param b the array containing the file
+   * @param off the file offset within the byte array
+   * @param len the number of available bytes
+   * @return the packed version and header word, or -1
+   */
   public static long peek(byte[] b, int off, int len) {
     return DocNodes.peek(b, off, len, MAGIC);
   }
 
-  /** The root node's index in a validated file. */
+  /** The root node's index in a validated file.
+   * @param b the array containing the file
+   * @param off the file offset within the byte array
+   * @return the root node index
+   */
   public static int root(byte[] b, int off) {
     return DocNodes.rd32(b, off + 28) - 1;
   }

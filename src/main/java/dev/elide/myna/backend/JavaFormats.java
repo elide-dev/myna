@@ -87,13 +87,18 @@ public final class JavaFormats {
         .append(" {\n  private ")
         .append(cls)
         .append("() {}\n\n");
-    out.append("  public static final int WIRE_RULES = ")
+    out.append(
+            "  /** The wire-rule version used by the generated codec. */\n"
+                + "  public static final int WIRE_RULES = ")
         .append(dev.elide.myna.model.Persisted.WIRE_RULES)
         .append(";\n");
     out.append(
         "  /** An absent optional reference. */\n  public static final int NO_REF = -1;\n\n");
     for (Node n : l.nodes)
-      out.append("  public static final int TAG_")
+      out.append("  /** Wire tag for a {@code ")
+          .append(n.name())
+          .append("} node. */\n")
+          .append("  public static final int TAG_")
           .append(Names.upperSnake(n.name()))
           .append(" = ")
           .append(n.tag())
@@ -107,13 +112,23 @@ public final class JavaFormats {
       int id = l.unions.indexOf(u);
       out.append("\n  /** The tag of the {@code ")
           .append(u.name())
-          .append("} element at {@code at}. */\n");
+          .append(
+              "} element at {@code at}.\n"
+                  + "   * @param b the array containing the file\n"
+                  + "   * @param at the absolute offset of the current element\n"
+                  + "   * @return the union variant tag\n"
+                  + "   */\n");
       out.append("  public static int ")
           .append(u.name())
           .append("_tag(byte[] b, int at) {\n    return rd16(b, at);\n  }\n");
       out.append("\n  /** The {@code ")
           .append(u.name())
-          .append("} element after the one at {@code at}. */\n");
+          .append(
+              "} element after the one at {@code at}.\n"
+                  + "   * @param b the array containing the file\n"
+                  + "   * @param at the absolute offset of the current element\n"
+                  + "   * @return the absolute offset of the following element\n"
+                  + "   */\n");
       out.append("  public static int ")
           .append(u.name())
           .append("_next(byte[] b, int at) {\n    return at + unionSize(")
@@ -232,6 +247,22 @@ public final class JavaFormats {
     return target.equals("any") ? "any node" : "a {@code " + target + "}";
   }
 
+  /** Documents the byte slice and cursor used by generated field accessors. */
+  private static String accessorDoc(String result, boolean node, boolean indexed) {
+    return "\n  /** Reads "
+        + result
+        + ".\n"
+        + "   * @param b the array containing the validated file\n"
+        + "   * @param base the offset of the file in the array\n"
+        + (node
+            ? "   * @param node the index of the containing node\n"
+            : "   * @param at the absolute offset of the inline element\n")
+        + (indexed ? "   * @param i the zero-based item index\n" : "")
+        + "   * @return "
+        + result
+        + "\n   */\n";
+  }
+
   /** Accessors of scalar, string and ref members at fixed offsets from absolute {@code at}. */
   private static void fixedAccessors(
       StringBuilder out,
@@ -244,9 +275,12 @@ public final class JavaFormats {
       Member m = members.get(i);
       String name = owner + "_" + m.name();
       String at = "at + " + offsets[i];
+      String field = "{@code " + owner + "." + m.name() + "}";
+      boolean node = !locate.isEmpty();
       switch (m.kind()) {
         case FIELD ->
-            out.append("\n  public static ")
+            out.append(accessorDoc("the value of " + field, node, false))
+                .append("  public static ")
                 .append(javaScalar(m.requireScalar()))
                 .append(' ')
                 .append(name)
@@ -258,7 +292,8 @@ public final class JavaFormats {
                 .append(read(m.requireScalar(), at))
                 .append(";\n  }\n");
         case STRING -> {
-          out.append("\n  public static int ")
+          out.append(accessorDoc("the string-table id of " + field, node, false))
+              .append("  public static int ")
               .append(name)
               .append("_id(")
               .append(params)
@@ -267,7 +302,8 @@ public final class JavaFormats {
               .append("    return rd32(b, ")
               .append(at)
               .append(");\n  }\n");
-          out.append("\n  public static String ")
+          out.append(accessorDoc("the decoded string for " + field, node, false))
+              .append("  public static String ")
               .append(name)
               .append("(")
               .append(params)
@@ -278,10 +314,16 @@ public final class JavaFormats {
               .append("));\n  }\n");
         }
         case REF ->
-            out.append("\n  /** The index of ")
-                .append(targetDoc(m.requireTarget()))
-                .append(m.optional() ? ", or {@link #NO_REF}" : "")
-                .append(". */\n  public static int ")
+            out.append(
+                    accessorDoc(
+                        "the index of "
+                            + targetDoc(m.requireTarget())
+                            + " for "
+                            + field
+                            + (m.optional() ? ", or {@link #NO_REF}" : ""),
+                        node,
+                        false))
+                .append("  public static int ")
                 .append(name)
                 .append("(")
                 .append(params)
@@ -305,12 +347,14 @@ public final class JavaFormats {
     for (int v = 0; v < variable.size(); v++) {
       Member m = variable.get(v);
       int slot = offsets[members.indexOf(m)];
+      String field = "{@code " + n.name() + "." + m.name() + "}";
       String name = n.name() + "_" + m.name();
       String start = "payload(b, at, " + l.nodes.indexOf(n) + ", " + v + ")";
       String count = "rd32(b, at + " + slot + ")";
       switch (m.kind()) {
         case BYTES ->
-            out.append("\n  public static byte[] ")
+            out.append(accessorDoc("a copy of the bytes in " + field, true, false))
+                .append("  public static byte[] ")
                 .append(name)
                 .append("(")
                 .append(params)
@@ -322,7 +366,8 @@ public final class JavaFormats {
                 .append(count)
                 .append(");\n  }\n");
         case REFS -> {
-          out.append("\n  public static int ")
+          out.append(accessorDoc("the number of items in " + field, true, false))
+              .append("  public static int ")
               .append(name)
               .append("_count(")
               .append(params)
@@ -331,9 +376,15 @@ public final class JavaFormats {
               .append("    return ")
               .append(count)
               .append(";\n  }\n");
-          out.append("\n  /** The index of ")
-              .append(targetDoc(m.requireTarget()))
-              .append(". */\n  public static int ")
+          out.append(
+                  accessorDoc(
+                      "the index of "
+                          + targetDoc(m.requireTarget())
+                          + " at the selected position in "
+                          + field,
+                      true,
+                      true))
+              .append("  public static int ")
               .append(name)
               .append("_at(")
               .append(params)
@@ -347,7 +398,8 @@ public final class JavaFormats {
         }
         case SCALAR_LIST -> {
           int w = PersistedLayout.scalarWidth(m.requireScalar());
-          out.append("\n  public static int ")
+          out.append(accessorDoc("the number of items in " + field, true, false))
+              .append("  public static int ")
               .append(name)
               .append("_count(")
               .append(params)
@@ -356,7 +408,8 @@ public final class JavaFormats {
               .append("    return ")
               .append(count)
               .append(";\n  }\n");
-          out.append("\n  /** The array offset of the first item. */\n  public static int ")
+          out.append(accessorDoc("the absolute offset of the first item of " + field, true, false))
+              .append("  public static int ")
               .append(name)
               .append("_offset(")
               .append(params)
@@ -365,7 +418,8 @@ public final class JavaFormats {
               .append("    return ")
               .append(start)
               .append(";\n  }\n");
-          out.append("\n  public static ")
+          out.append(accessorDoc("the selected item of " + field, true, true))
+              .append("  public static ")
               .append(javaScalar(m.requireScalar()))
               .append(' ')
               .append(name)
@@ -380,7 +434,8 @@ public final class JavaFormats {
               .append(";\n  }\n");
         }
         case ELEMENT_LIST, UNION_LIST -> {
-          out.append("\n  public static int ")
+          out.append(accessorDoc("the number of items in " + field, true, false))
+              .append("  public static int ")
               .append(name)
               .append("_count(")
               .append(params)
@@ -389,9 +444,16 @@ public final class JavaFormats {
               .append("    return ")
               .append(count)
               .append(";\n  }\n");
-          out.append("\n  /** A cursor at the first element; step with {@code ")
-              .append(m.requireTarget())
-              .append("_next}. */\n  public static int ")
+          out.append(
+                  accessorDoc(
+                      "the absolute offset of the first element of "
+                          + field
+                          + ", advanced with {@code "
+                          + m.requireTarget()
+                          + "_next}",
+                      true,
+                      false))
+              .append("  public static int ")
               .append(name)
               .append("_first(")
               .append(params)
@@ -418,7 +480,11 @@ public final class JavaFormats {
     if (e.tag() == null)
       out.append("\n  /** The {@code ")
           .append(e.name())
-          .append("} element after the one at {@code at}. */\n")
+          .append(
+              "} element after the one at {@code at}.\n"
+                  + "   * @param at the absolute offset of the current element\n"
+                  + "   * @return the absolute offset of the following element\n"
+                  + "   */\n")
           .append("  public static int ")
           .append(e.name())
           .append("_next(int at) {\n    return at + ")
@@ -447,18 +513,40 @@ public final class JavaFormats {
         .append(" {\n  private ")
         .append(cls)
         .append("() {}\n\n");
-    out.append("  public static final int MAGIC = 0x")
+    out.append(
+            "  /** Magic word identifying this file format. */\n"
+                + "  public static final int MAGIC = 0x")
         .append(Long.toHexString(f.magic()))
         .append(";\n");
-    out.append("  public static final int VERSION = ").append((int) f.version()).append(";\n");
-    out.append("  public static final long FINGERPRINT = 0x")
+    out.append(
+            "  /** Format version accepted by this reader. */\n"
+                + "  public static final int VERSION = ")
+        .append((int) f.version())
+        .append(";\n");
+    out.append(
+            "  /** Fingerprint of the expected wire layout. */\n"
+                + "  public static final long FINGERPRINT = 0x")
         .append(Long.toHexString(l.fingerprintWord(f)))
         .append("L;\n");
-    out.append("  public static final int MAX_BYTES = ").append(lim.maxBytes()).append(";\n");
-    out.append("  public static final int MAX_NODES = ").append(lim.maxNodes()).append(";\n");
-    out.append("  public static final int MAX_STRINGS = ").append(lim.maxStrings()).append(";\n");
-    out.append("  public static final int MAX_DEPTH = ").append(lim.maxDepth()).append(";\n");
-    out.append("  public static final int MAX_WORK = ").append(lim.maxWork()).append(";\n\n");
+    out.append("  /** Largest accepted file in bytes. */\n  public static final int MAX_BYTES = ")
+        .append(lim.maxBytes())
+        .append(";\n");
+    out.append(
+            "  /** Maximum number of nodes in one file. */\n  public static final int MAX_NODES = ")
+        .append(lim.maxNodes())
+        .append(";\n");
+    out.append(
+            "  /** Maximum number of string-table entries. */\n"
+                + "  public static final int MAX_STRINGS = ")
+        .append(lim.maxStrings())
+        .append(";\n");
+    out.append("  /** Maximum supported nesting depth. */\n  public static final int MAX_DEPTH = ")
+        .append(lim.maxDepth())
+        .append(";\n");
+    out.append(
+            "  /** Maximum work budget for validation. */\n  public static final int MAX_WORK = ")
+        .append(lim.maxWork())
+        .append(";\n\n");
     out.append("  static final ")
         .append(nodes)
         .append(".F SPEC =\n      new ")
@@ -472,6 +560,12 @@ public final class JavaFormats {
         .append("});\n");
     String params =
         header ? "byte[] b, int off, int len, int[] accept" : "byte[] b, int off, int len";
+    String validationParams =
+        "\n"
+            + "   * @param b the array containing the file\n"
+            + "   * @param off the file offset within the byte array\n"
+            + "   * @param len the number of available bytes\n"
+            + (header ? "   * @param accept the accepted header words\n" : "");
     String accept = header ? "accept" : "null";
     String args = header ? "b, off, len, accept" : "b, off, len";
     out.append(
@@ -479,7 +573,11 @@ public final class JavaFormats {
                 + "  /**\n"
                 + "   * Validates structure, limits and canonical form of {@code b[off, off +"
                 + " len)}: null when valid,\n")
-        .append("   * otherwise {@code {kind, offset, node}}.\n   */\n");
+        .append("   * otherwise {@code {kind, offset, node}}.")
+        .append(validationParams)
+        .append(
+            "   * @return null for valid input, otherwise the error kind, offset and node\n"
+                + "   */\n");
     out.append("  public static int[] check(")
         .append(params)
         .append(") {\n    return ")
@@ -487,7 +585,12 @@ public final class JavaFormats {
         .append(".check(b, off, len, SPEC, ")
         .append(accept)
         .append(", true);\n  }\n");
-    out.append("\n  /** {@link #check} without the canonical-form stage. */\n");
+    out.append("\n  /** {@link #check} without the canonical-form stage.")
+        .append(validationParams)
+        .append(
+            "   * @return null for structurally valid input, otherwise the error kind, offset and"
+                + " node\n"
+                + "   */\n");
     out.append("  public static int[] checkStructural(")
         .append(params)
         .append(") {\n    return ")
@@ -495,7 +598,11 @@ public final class JavaFormats {
         .append(".check(b, off, len, SPEC, ")
         .append(accept)
         .append(", false);\n  }\n");
-    out.append("\n  /** {@link #check}, throwing on failure. */\n");
+    out.append("\n  /** {@link #check}, throwing on failure.")
+        .append(validationParams)
+        .append("   * @throws ")
+        .append(exception)
+        .append(" when the file fails validation\n   */\n");
     out.append("  public static void require(")
         .append(params)
         .append(") {\n    int[] e = check(")
@@ -503,18 +610,35 @@ public final class JavaFormats {
         .append(");\n    if (e != null) throw new ")
         .append(exception)
         .append("(e[0], e[1], e[2]);\n  }\n");
-    out.append("\n  /** The header word of a validated file. */\n");
+    out.append(
+        "\n"
+            + "  /** The header word of a validated file.\n"
+            + "   * @param b the array containing the file\n"
+            + "   * @param off the file offset within the byte array\n"
+            + "   * @return the format-specific header word\n"
+            + "   */\n");
     out.append("  public static int headerWord(byte[] b, int off) {\n    return ")
         .append(nodes)
         .append(".rd32(b, off + 16);\n  }\n");
     out.append(
         "\n"
             + "  /** {@code (version << 32) | headerWord} when the input starts with this magic,"
-            + " else -1. */\n");
+            + " else -1.\n"
+            + "   * @param b the array containing the file\n"
+            + "   * @param off the file offset within the byte array\n"
+            + "   * @param len the number of available bytes\n"
+            + "   * @return the packed version and header word, or -1\n"
+            + "   */\n");
     out.append("  public static long peek(byte[] b, int off, int len) {\n    return ")
         .append(nodes)
         .append(".peek(b, off, len, MAGIC);\n  }\n");
-    out.append("\n  /** The root node's index in a validated file. */\n");
+    out.append(
+        "\n"
+            + "  /** The root node's index in a validated file.\n"
+            + "   * @param b the array containing the file\n"
+            + "   * @param off the file offset within the byte array\n"
+            + "   * @return the root node index\n"
+            + "   */\n");
     out.append("  public static int root(byte[] b, int off) {\n    return ")
         .append(nodes)
         .append(".rd32(b, off + 28) - 1;\n  }\n}\n");
@@ -535,7 +659,17 @@ public final class JavaFormats {
         + cls
         + " extends RuntimeException {\n"
         + "  private static final long serialVersionUID = 1L;\n"
-        + "  public final int kind;\n  public final int offset;\n  public final int node;\n\n"
+        + "  /** The numeric validation error kind. */\n"
+        + "  public final int kind;\n"
+        + "  /** The failing byte offset relative to the file, or -1 when unavailable. */\n"
+        + "  public final int offset;\n"
+        + "  /** The failing node index, or -1 when unavailable. */\n"
+        + "  public final int node;\n\n"
+        + "  /** Records a validation failure.\n"
+        + "   * @param kind the numeric validation error kind\n"
+        + "   * @param offset the relative byte offset, or -1\n"
+        + "   * @param node the node index, or -1\n"
+        + "   */\n"
         + "  public "
         + cls
         + "(int kind, int offset, int node) {\n"
@@ -545,7 +679,7 @@ public final class JavaFormats {
         + "    this.kind = kind;\n    this.offset = offset;\n    this.node = node;\n  }\n\n"
         + "  /** {@code UNSUPPORTED}, {@code LIMIT} or {@code MALFORMED} of {@link "
         + nodes
-        + "}. */\n"
+        + "}.\n   * @return the category of this error\n   */\n"
         + "  public int errorClass() {\n    return "
         + nodes
         + ".errorClass(kind);\n  }\n}\n";
@@ -661,12 +795,19 @@ public final class JavaFormats {
                 + " once.\n"
                 + " */\n");
     out.append("public final class ").append(cls).append(" {\n");
+    out.append("  /** Creates an empty {@code ")
+        .append(family)
+        .append("} writer. */\n  public ")
+        .append(cls)
+        .append("() {}\n\n");
     // element and union value types
     for (Element e : l.elements) {
       if (e.tag() != null) continue;
       out.append("  /** An inline {@code ")
           .append(e.name())
-          .append("} element. */\n  public record ")
+          .append("} element.")
+          .append(memberTags(e.members()))
+          .append("\n   */\n  public record ")
           .append(e.name())
           .append("(")
           .append(recordComponents(e))
@@ -682,7 +823,15 @@ public final class JavaFormats {
           .append(String.join(", ", elements.stream().map(e -> u.name() + "." + e.name()).toList()))
           .append(" {\n");
       for (Element e : elements)
-        out.append("    record ")
+        out.append("    /** Writes the inline {@code ")
+            .append(e.name())
+            .append("} element with tag ")
+            .append(e.tag())
+            .append(" in a list of {@code ")
+            .append(u.name())
+            .append("}.")
+            .append(memberTags(e.members()))
+            .append("\n     */\n    record ")
             .append(e.name())
             .append("(")
             .append(recordComponents(e))
@@ -707,7 +856,13 @@ public final class JavaFormats {
       String header = f.headerWord();
       out.append("\n  /** Writes {@code ")
           .append(f.name())
-          .append("} bytes rooted at {@code root}. */\n");
+          .append(
+              "} bytes rooted at {@code root}.\n   * @param root the provisional root node id\n")
+          .append(
+              header != null
+                  ? "   * @param " + javaName(header) + " the format-specific header word\n"
+                  : "")
+          .append("   * @return the canonical encoded file\n   */\n");
       out.append("  public byte[] finish")
           .append(f.name())
           .append("(int root")
@@ -733,6 +888,30 @@ public final class JavaFormats {
     return String.join(", ", parts);
   }
 
+  /** Javadoc tags for the wire values a writer accepts. */
+  private static String memberTags(List<Member> members) {
+    var tags = new StringBuilder();
+    for (Member m : members) {
+      String field = "{@code " + m.name() + "}";
+      String meaning =
+          switch (m.kind()) {
+            case FIELD ->
+                "the " + m.requireScalar().name().toLowerCase(Locale.ROOT) + " value for " + field;
+            case STRING -> "the interned string id for " + field;
+            case REF ->
+                "the provisional node id for "
+                    + field
+                    + (m.optional() ? ", or -1 when absent" : "");
+            case REFS -> "the ordered node ids for " + field;
+            case BYTES -> "the bytes of " + field;
+            case SCALAR_LIST -> "the ordered scalar values for " + field;
+            case ELEMENT_LIST, UNION_LIST -> "the ordered inline elements for " + field;
+          };
+      tags.append("\n   * @param ").append(javaName(m.name())).append(' ').append(meaning);
+    }
+    return tags.toString();
+  }
+
   private static void writerNode(StringBuilder out, PersistedLayout l, Node n) {
     var params = new ArrayList<String>();
     for (Member m : n.members()) params.add(paramType(m) + " " + javaName(m.name()));
@@ -741,7 +920,8 @@ public final class JavaFormats {
         .append(n.name())
         .append("} node")
         .append(n.sharing() == Sharing.INTERNED ? ", or returns the equal one already added." : ".")
-        .append(" */\n  public int ")
+        .append(memberTags(n.members()))
+        .append("\n   * @return the provisional node id\n   */\n  public int ")
         .append(method)
         .append("(")
         .append(String.join(", ", params))
@@ -863,49 +1043,90 @@ public final class JavaFormats {
       """
 
         // Error kinds: codes below 16 are UNSUPPORTED, below 32 LIMIT, the rest MALFORMED.
+        /** The magic word identifies a different format. */
         public static final int BAD_MAGIC = 1;
+        /** The encoded format version is unsupported. */
         public static final int BAD_VERSION = 2;
+        /** The encoded layout fingerprint differs from the expected layout. */
         public static final int BAD_FINGERPRINT = 3;
+        /** The caller did not accept the header word. */
         public static final int HEADER_REJECTED = 4;
+        /** The file exceeds its byte limit. */
         public static final int TOO_LARGE = 16;
+        /** The string table exceeds its entry limit. */
         public static final int TOO_MANY_STRINGS = 17;
+        /** The node count exceeds its limit. */
         public static final int TOO_MANY_NODES = 18;
+        /** A variable-length field exceeds its schema limit. */
         public static final int FIELD_TOO_LONG = 19;
+        /** Nesting exceeds the depth limit. */
         public static final int TOO_DEEP = 20;
+        /** Validation exhausted its work budget. */
         public static final int TOO_MUCH_WORK = 21;
+        /** The codec could not allocate working storage. */
         public static final int OUT_OF_MEMORY = 22;
+        /** The input ends before a required field. */
         public static final int TRUNCATED = 32;
+        /** The file header contains an invalid value. */
         public static final int BAD_HEADER = 33;
+        /** An encoded length is inconsistent with the input. */
         public static final int BAD_LENGTH = 34;
+        /** The string table has invalid offsets or padding. */
         public static final int BAD_STRING_TABLE = 35;
+        /** A string contains invalid UTF-8. */
         public static final int BAD_UTF8 = 36;
+        /** The node index contains an invalid offset. */
         public static final int BAD_INDEX = 37;
+        /** The node tag is unknown or disallowed. */
         public static final int BAD_TAG = 38;
+        /** A node has an invalid encoding. */
         public static final int BAD_NODE = 39;
+        /** A scalar field is outside its permitted range. */
         public static final int BAD_VALUE = 40;
+        /** An inline element has an invalid encoding. */
         public static final int BAD_ELEMENT = 41;
+        /** A string reference does not identify a valid entry. */
         public static final int BAD_STRING = 42;
+        /** Strings appear outside canonical order. */
         public static final int STRING_ORDER = 43;
+        /** A node reference is invalid. */
         public static final int BAD_REF = 44;
+        /** The referenced node has the wrong kind. */
         public static final int BAD_REF_KIND = 45;
+        /** A unique node has multiple references. */
         public static final int SHARED_UNIQUE = 46;
+        /** A node is unreachable from the root. */
         public static final int UNREFERENCED = 47;
+        /** A string-table entry is unused. */
         public static final int UNUSED_STRING = 48;
+        /** The last node is not a permitted root. */
         public static final int BAD_ROOT = 49;
+        /** The nodes appear outside canonical order. */
         public static final int NODE_ORDER = 50;
+        /** An interned node occurs more than once. */
         public static final int DUPLICATE_NODE = 51;
+        /** A string appears more than once. */
         public static final int DUPLICATE_STRING = 52;
 
+        /** Error class for incompatible format or header values. */
         public static final int UNSUPPORTED = 0;
+        /** Error class for resource limits. */
         public static final int LIMIT = 1;
+        /** Error class for invalid file contents. */
         public static final int MALFORMED = 2;
 
-        /** {@link #UNSUPPORTED}, {@link #LIMIT} or {@link #MALFORMED}. */
+        /** {@link #UNSUPPORTED}, {@link #LIMIT} or {@link #MALFORMED}.
+         * @param kind the numeric validation error kind
+         * @return the broad category for this error kind
+         */
         public static int errorClass(int kind) {
           return kind < 16 ? UNSUPPORTED : kind < 32 ? LIMIT : MALFORMED;
         }
 
-        /** The kind's name, as the Rust {@code ErrorKind} variant. */
+        /** The kind's name, as the Rust {@code ErrorKind} variant.
+         * @param kind the numeric validation error kind
+         * @return the validation error name
+         */
         public static String errorName(int kind) {
           return switch (kind) {
             case BAD_MAGIC -> "BadMagic";
@@ -1053,27 +1274,52 @@ public final class JavaFormats {
           return base + body + rd32(b, base + index + 4 * node);
         }
 
-        /** The number of nodes of the validated file at {@code base}; the root is the last. */
+        /** The number of nodes of the validated file at {@code base}; the root is the last.
+         * @param b the array containing the file
+         * @param base the file offset within the byte array
+         * @return the number of encoded nodes
+         */
         public static int nodeCount(byte[] b, int base) {
           return rd32(b, base + 28);
         }
 
-        /** The tag of node {@code node}. */
+        /** The tag of node {@code node}.
+         * @param b the array containing the file
+         * @param base the file offset within the byte array
+         * @param node the zero-based node index
+         * @return the wire tag for the node
+         */
         public static int tag(byte[] b, int base, int node) {
           return rd16(b, nodeAt(b, base, node));
         }
 
-        /** The array offset of string {@code id}'s UTF-8 bytes. */
+        /** The array offset of string {@code id}'s UTF-8 bytes.
+         * @param b the array containing the file
+         * @param base the file offset within the byte array
+         * @param id the string-table index
+         * @return the absolute byte offset of the string
+         */
         public static int stringOffset(byte[] b, int base, int id) {
           int sc = rd32(b, base + 20);
           return base + 40 + 4 * sc + (id == 0 ? 0 : rd32(b, base + 40 + 4 * (id - 1)));
         }
 
-        /** The length in bytes of string {@code id}. */
+        /** The length in bytes of string {@code id}.
+         * @param b the array containing the file
+         * @param base the file offset within the byte array
+         * @param id the string-table index
+         * @return the UTF-8 byte length of the string
+         */
         public static int stringLength(byte[] b, int base, int id) {
           return rd32(b, base + 40 + 4 * id) - (id == 0 ? 0 : rd32(b, base + 40 + 4 * (id - 1)));
         }
 
+        /** Decodes a validated UTF-8 string-table entry.
+         * @param b the array containing the file
+         * @param base the file offset within the byte array
+         * @param id the string-table index
+         * @return the decoded string
+         */
         public static String string(byte[] b, int base, int id) {
           return new String(b, stringOffset(b, base, id), stringLength(b, base, id), StandardCharsets.UTF_8);
         }
@@ -1583,7 +1829,10 @@ public final class JavaFormats {
           return new $EXCEPTION(kind, -1, -1);
         }
 
-        /** Interns {@code text}; equal strings get the same id. Unpaired surrogates are rejected. */
+        /** Interns {@code text}; equal strings get the same id. Unpaired surrogates are rejected.
+         * @param text the text to intern
+         * @return the provisional string id
+         */
         public int string(String text) {
           byte[] utf8;
           try {

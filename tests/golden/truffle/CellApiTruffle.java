@@ -16,12 +16,17 @@ import dev.elide.myna.truffle.NativeResource;
 import dev.elide.myna.truffle.PointerCoercion;
 import org.graalvm.word.WordFactory;
 
+/** Truffle cells for seam {@code truffle_demo}. */
 public final class CellApiTruffle {
     private CellApiTruffle() {}
+    /** Canonical ABI fingerprint of the seam descriptor. */
     public static final String ABI_FINGERPRINT = "a4a098a6652714ddc1025833d8bb0a7a8d425e03aacb572783ec7311caeb4e00";
     /** Logical names of every generated cell, in symbol order. */
     public static final java.util.List<String> CELLS = java.util.List.of("add", "checksum", "counterCreate", "counterDestroy", "counterNext", "fill", "lowByte", "peek", "poke", "rawLength", "scale", "sleepyAdd", "strlen", "widen");
-    /** A fresh executable per call: a cell holds call-site profiles and is adopted once. */
+    /** A fresh executable per call: a cell holds call-site profiles and is adopted once.
+     * @param name the logical cell name
+     * @return a fresh executable function
+     */
     public static NativeFunction function(String name) {
         return switch (name) {
             case "add" -> add();
@@ -41,50 +46,95 @@ public final class CellApiTruffle {
             default -> throw new IllegalArgumentException("no Truffle cell: " + name);
         };
     }
+    /** Creates a fresh guest executable for {@code add}.
+     * @return a fresh executable function
+     */
     public static NativeFunction add() {
         return new add_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code checksum}.
+     * @return a fresh executable function
+     */
     public static NativeFunction checksum() {
         return new checksum_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code counterCreate}.
+     * @return a fresh executable function
+     */
     public static NativeFunction counterCreate() {
         return new counterCreate_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code counterDestroy}.
+     * @return a fresh executable function
+     */
     public static NativeFunction counterDestroy() {
         return new counterDestroy_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code counterNext}.
+     * @return a fresh executable function
+     */
     public static NativeFunction counterNext() {
         return new counterNext_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code fill}.
+     * @return a fresh executable function
+     */
     public static NativeFunction fill() {
         return new fill_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code lowByte}.
+     * @return a fresh executable function
+     */
     public static NativeFunction lowByte() {
         return new lowByte_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code peek}.
+     * @return a fresh executable function
+     */
     public static NativeFunction peek() {
         return new peek_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code poke}.
+     * @return a fresh executable function
+     */
     public static NativeFunction poke() {
         return new poke_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code rawLength}.
+     * @return a fresh executable function
+     */
     public static NativeFunction rawLength() {
         return new rawLength_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code scale}.
+     * @return a fresh executable function
+     */
     public static NativeFunction scale() {
         return new scale_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code sleepyAdd}.
+     * @return a fresh executable function
+     */
     public static NativeFunction sleepyAdd() {
         return new sleepyAdd_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code strlen}.
+     * @return a fresh executable function
+     */
     public static NativeFunction strlen() {
         return new strlen_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code widen}.
+     * @return a fresh executable function
+     */
     public static NativeFunction widen() {
         return new widen_Cell().function();
     }
     /** Leaf import cells_add through the Native Image binding. */
     public static final class add_Cell extends NativeCell {
+        /** Creates a fresh {@code add_Cell} node.
+         * @return the new cell node
+         */
         public static add_Cell create() { return new add_Cell(); }
         @Node.Child private IntegerCoercion coerce_left;
         @Node.Child private IntegerCoercion coerce_right;
@@ -92,19 +142,31 @@ public final class CellApiTruffle {
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param left the raw call argument
+         * @param right the raw call argument
+         * @return the converted result
          */
         public static int invoke(int left, int right) {
             return CellApi.add(left, right);
         }
+        /** Initializes coercion child nodes for {@code add}. */
         public add_Cell() {
             super("add", 2);
             this.coerce_left = new IntegerCoercion("add", "left", 32, false, CoercionPolicy.STRICT);
             this.coerce_right = new IntegerCoercion("add", "right", 32, false, CoercionPolicy.STRICT);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             return executeInt(arguments);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public int executeInt(Object[] arguments) {
             checkArity(arguments);
@@ -115,17 +177,28 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_checksum through the Native Image binding. */
     public static final class checksum_Cell extends NativeCell {
+        /** Creates a fresh {@code checksum_Cell} node.
+         * @return the new cell node
+         */
         public static checksum_Cell create() { return new checksum_Cell(); }
         @Node.Child private BytesCoercion coerce_bytes;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param bytes the raw call argument
+         * @param count the raw call argument
+         * @return the converted result
          */
         public static long invoke(long bytes, long count) {
             return CellApi.checksum(WordFactory.pointer(bytes), count);
         }
-        /** Checked read-only ranges, valid only for this call. */
+        /** Checked read-only ranges, valid only for this call.
+         * @param bytes the call or range argument
+         * @param bytes$offset the call or range argument
+         * @param bytes$length the call or range argument
+         * @return the converted result
+         */
         public static long invoke(byte[] bytes, int bytes$offset, int bytes$length) {
             Borrow bytes$borrow = Borrow.ofRange(bytes, bytes$offset, bytes$length);
             try {
@@ -134,14 +207,23 @@ public final class CellApiTruffle {
                 bytes$borrow.release();
             }
         }
+        /** Initializes coercion child nodes for {@code checksum}. */
         public checksum_Cell() {
             super("checksum", 1);
             this.coerce_bytes = new BytesCoercion("checksum", "bytes", false, false, true);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             return executeLong(arguments);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public long executeLong(Object[] arguments) {
             checkArity(arguments);
@@ -155,6 +237,9 @@ public final class CellApiTruffle {
     }
     /** Transitioning import cells_counter_create through the Native Image binding. */
     public static final class counterCreate_Cell extends NativeCell {
+        /** Creates a fresh {@code counterCreate_Cell} node.
+         * @return the new cell node
+         */
         public static counterCreate_Cell create() { return new counterCreate_Cell(); }
         @Node.Child private IntegerCoercion coerce_start;
         private static final NativeResource.Destructor DESTRUCTOR = address -> CellApi.counterDestroy(WordFactory.pointer(address));
@@ -162,14 +247,21 @@ public final class CellApiTruffle {
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param start the raw call argument
+         * @return the converted result
          */
         public static long invoke(long start) {
             return CellApi.counterCreate(start).rawValue();
         }
+        /** Initializes coercion child nodes for {@code counterCreate}. */
         public counterCreate_Cell() {
             super("counterCreate", 1);
             this.coerce_start = new IntegerCoercion("counterCreate", "start", 64, false, CoercionPolicy.STRICT);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             checkArity(arguments);
@@ -181,10 +273,18 @@ public final class CellApiTruffle {
     }
     /** Transitioning import cells_counter_destroy through the Native Image binding. */
     public static final class counterDestroy_Cell extends NativeCell {
+        /** Creates a fresh {@code counterDestroy_Cell} node.
+         * @return the new cell node
+         */
         public static counterDestroy_Cell create() { return new counterDestroy_Cell(); }
+        /** Initializes coercion child nodes for {@code counterDestroy}. */
         public counterDestroy_Cell() {
             super("counterDestroy", 1);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             checkArity(arguments);
@@ -196,24 +296,38 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_counter_next through the Native Image binding. */
     public static final class counterNext_Cell extends NativeCell {
+        /** Creates a fresh {@code counterNext_Cell} node.
+         * @return the new cell node
+         */
         public static counterNext_Cell create() { return new counterNext_Cell(); }
         @Node.Child private PointerCoercion coerce_counter;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param counter the raw call argument
+         * @return the converted result
          */
         public static long invoke(long counter) {
             return CellApi.counterNext(WordFactory.pointer(counter));
         }
+        /** Initializes coercion child nodes for {@code counterNext}. */
         public counterNext_Cell() {
             super("counterNext", 1);
             this.coerce_counter = new PointerCoercion("counterNext", "counter", false, false, "Counter");
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             return executeLong(arguments);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public long executeLong(Object[] arguments) {
             checkArity(arguments);
@@ -223,6 +337,9 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_fill through the Native Image binding. */
     public static final class fill_Cell extends NativeCell {
+        /** Creates a fresh {@code fill_Cell} node.
+         * @return the new cell node
+         */
         public static fill_Cell create() { return new fill_Cell(); }
         @Node.Child private BytesCoercion coerce_bytes;
         @Node.Child private IntegerCoercion coerce_value;
@@ -230,15 +347,23 @@ public final class CellApiTruffle {
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param bytes the raw call argument
+         * @param count the raw call argument
+         * @param value the raw call argument
          */
         public static void invoke(long bytes, int count, byte value) {
             CellApi.fill(WordFactory.pointer(bytes), count, value);
         }
+        /** Initializes coercion child nodes for {@code fill}. */
         public fill_Cell() {
             super("fill", 2);
             this.coerce_bytes = new BytesCoercion("fill", "bytes", false, true, true);
             this.coerce_value = new IntegerCoercion("fill", "value", 8, true, CoercionPolicy.STRICT);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             checkArity(arguments);
@@ -255,24 +380,38 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_low_byte through the Native Image binding. */
     public static final class lowByte_Cell extends NativeCell {
+        /** Creates a fresh {@code lowByte_Cell} node.
+         * @return the new cell node
+         */
         public static lowByte_Cell create() { return new lowByte_Cell(); }
         @Node.Child private IntegerCoercion coerce_value;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param value the raw call argument
+         * @return the converted result
          */
         public static int invoke(long value) {
             return Carriers.u8(CellApi.lowByte(value));
         }
+        /** Initializes coercion child nodes for {@code lowByte}. */
         public lowByte_Cell() {
             super("lowByte", 1);
             this.coerce_value = new IntegerCoercion("lowByte", "value", 64, false, CoercionPolicy.STRICT);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             return executeInt(arguments);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public int executeInt(Object[] arguments) {
             checkArity(arguments);
@@ -282,24 +421,38 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_peek through the Native Image binding. */
     public static final class peek_Cell extends NativeCell {
+        /** Creates a fresh {@code peek_Cell} node.
+         * @return the new cell node
+         */
         public static peek_Cell create() { return new peek_Cell(); }
         @Node.Child private PointerCoercion coerce_cell;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param cell the raw call argument
+         * @return the converted result
          */
         public static long invoke(long cell) {
             return CellApi.peek(WordFactory.pointer(cell));
         }
+        /** Initializes coercion child nodes for {@code peek}. */
         public peek_Cell() {
             super("peek", 1);
             this.coerce_cell = new PointerCoercion("peek", "cell", false, false);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             return executeLong(arguments);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public long executeLong(Object[] arguments) {
             checkArity(arguments);
@@ -309,6 +462,9 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_poke through the Native Image binding. */
     public static final class poke_Cell extends NativeCell {
+        /** Creates a fresh {@code poke_Cell} node.
+         * @return the new cell node
+         */
         public static poke_Cell create() { return new poke_Cell(); }
         @Node.Child private PointerCoercion coerce_cell;
         @Node.Child private IntegerCoercion coerce_value;
@@ -316,15 +472,22 @@ public final class CellApiTruffle {
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param cell the raw call argument
+         * @param value the raw call argument
          */
         public static void invoke(long cell, long value) {
             CellApi.poke(WordFactory.pointer(cell), value);
         }
+        /** Initializes coercion child nodes for {@code poke}. */
         public poke_Cell() {
             super("poke", 2);
             this.coerce_cell = new PointerCoercion("poke", "cell", false, false);
             this.coerce_value = new IntegerCoercion("poke", "value", 64, false, CoercionPolicy.STRICT);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             checkArity(arguments);
@@ -336,24 +499,38 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_raw_length through the Native Image binding. */
     public static final class rawLength_Cell extends NativeCell {
+        /** Creates a fresh {@code rawLength_Cell} node.
+         * @return the new cell node
+         */
         public static rawLength_Cell create() { return new rawLength_Cell(); }
         @Node.Child private PointerCoercion coerce_text;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param text the raw call argument
+         * @return the converted result
          */
         public static long invoke(long text) {
             return CellApi.rawLength(WordFactory.pointer(text));
         }
+        /** Initializes coercion child nodes for {@code rawLength}. */
         public rawLength_Cell() {
             super("rawLength", 1);
             this.coerce_text = new PointerCoercion("rawLength", "text", true, true);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             return executeLong(arguments);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public long executeLong(Object[] arguments) {
             checkArity(arguments);
@@ -363,6 +540,9 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_scale through the Native Image binding. */
     public static final class scale_Cell extends NativeCell {
+        /** Creates a fresh {@code scale_Cell} node.
+         * @return the new cell node
+         */
         public static scale_Cell create() { return new scale_Cell(); }
         @Node.Child private FloatingCoercion coerce_value;
         @Node.Child private FloatingCoercion coerce_factor;
@@ -370,19 +550,31 @@ public final class CellApiTruffle {
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param value the raw call argument
+         * @param factor the raw call argument
+         * @return the converted result
          */
         public static double invoke(float value, double factor) {
             return CellApi.scale(value, factor);
         }
+        /** Initializes coercion child nodes for {@code scale}. */
         public scale_Cell() {
             super("scale", 2);
             this.coerce_value = new FloatingCoercion("scale", "value");
             this.coerce_factor = new FloatingCoercion("scale", "factor");
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             return executeDouble(arguments);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public double executeDouble(Object[] arguments) {
             checkArity(arguments);
@@ -393,6 +585,9 @@ public final class CellApiTruffle {
     }
     /** Transitioning import cells_sleepy_add through the Native Image binding. */
     public static final class sleepyAdd_Cell extends NativeCell {
+        /** Creates a fresh {@code sleepyAdd_Cell} node.
+         * @return the new cell node
+         */
         public static sleepyAdd_Cell create() { return new sleepyAdd_Cell(); }
         @Node.Child private IntegerCoercion coerce_left;
         @Node.Child private IntegerCoercion coerce_right;
@@ -400,19 +595,31 @@ public final class CellApiTruffle {
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param left the raw call argument
+         * @param right the raw call argument
+         * @return the converted result
          */
         public static long invoke(long left, long right) {
             return CellApi.sleepyAdd(left, right);
         }
+        /** Initializes coercion child nodes for {@code sleepyAdd}. */
         public sleepyAdd_Cell() {
             super("sleepyAdd", 2);
             this.coerce_left = new IntegerCoercion("sleepyAdd", "left", 64, false, CoercionPolicy.STRICT);
             this.coerce_right = new IntegerCoercion("sleepyAdd", "right", 64, false, CoercionPolicy.STRICT);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             return executeLong(arguments);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public long executeLong(Object[] arguments) {
             checkArity(arguments);
@@ -423,24 +630,38 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_strlen through the Native Image binding. */
     public static final class strlen_Cell extends NativeCell {
+        /** Creates a fresh {@code strlen_Cell} node.
+         * @return the new cell node
+         */
         public static strlen_Cell create() { return new strlen_Cell(); }
         @Node.Child private BytesCoercion coerce_text;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param text the raw call argument
+         * @return the converted result
          */
         public static long invoke(long text) {
             return CellApi.strlen(WordFactory.pointer(text));
         }
+        /** Initializes coercion child nodes for {@code strlen}. */
         public strlen_Cell() {
             super("strlen", 1);
             this.coerce_text = new BytesCoercion("strlen", "text", false, false, false);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             return executeLong(arguments);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public long executeLong(Object[] arguments) {
             checkArity(arguments);
@@ -454,6 +675,9 @@ public final class CellApiTruffle {
     }
     /** Leaf import cells_widen through the Native Image binding. */
     public static final class widen_Cell extends NativeCell {
+        /** Creates a fresh {@code widen_Cell} node.
+         * @return the new cell node
+         */
         public static widen_Cell create() { return new widen_Cell(); }
         @Node.Child private IntegerCoercion coerce_small;
         @Node.Child private IntegerCoercion coerce_medium;
@@ -463,10 +687,16 @@ public final class CellApiTruffle {
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param small the raw call argument
+         * @param medium the raw call argument
+         * @param wide the raw call argument
+         * @param flag the raw call argument
+         * @return the converted result
          */
         public static long invoke(byte small, short medium, int wide, boolean flag) {
             return CellApi.widen(small, medium, wide, flag);
         }
+        /** Initializes coercion child nodes for {@code widen}. */
         public widen_Cell() {
             super("widen", 4);
             this.coerce_small = new IntegerCoercion("widen", "small", 8, true, CoercionPolicy.STRICT);
@@ -474,10 +704,18 @@ public final class CellApiTruffle {
             this.coerce_wide = new IntegerCoercion("widen", "wide", 32, true, CoercionPolicy.STRICT);
             this.coerce_flag = new BooleanCoercion("widen", "flag");
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             return executeLong(arguments);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public long executeLong(Object[] arguments) {
             checkArity(arguments);

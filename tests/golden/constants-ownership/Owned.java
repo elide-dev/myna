@@ -15,10 +15,13 @@ import org.graalvm.nativeimage.c.function.CFunctionPointer;
 import org.graalvm.nativeimage.c.type.CCharPointer;
 import org.graalvm.word.PointerBase;
 
+/** Native Image C-interface bindings for seam {@code constants_owned}. */
 @CContext(OwnedDirectives.class)
 public final class Owned {
     private Owned() {}
+    /** Canonical ABI fingerprint of the seam descriptor. */
     public static final String ABI_FINGERPRINT = "7a11cd173a0bd41f37bb3221a9c9203e83049836d5a89aa8b158ecfef924137b";
+    /** Binding ABI version of the generated Native Image wrappers. */
     public static final int BINDING_ABI_VERSION = 2;
     /**
      * The seam.h check. Only this generation's header defines the macro, and the image build's
@@ -34,17 +37,28 @@ public final class Owned {
     /** enum Status: i32. The raw carrier keeps unlisted values; {@code of} maps them to null. */
     @CEnum("constants_owned_status_t")
     public enum Status {
+        /** Enum constant {@code bad}. */
         @CEnumConstant("CONSTANTS_OWNED_STATUS_BAD") BAD(-1),
+        /** Enum constant {@code ok}. */
         @CEnumConstant("CONSTANTS_OWNED_STATUS_OK") OK(0);
         /** The literal value: a constant enum folds to an immediate, a variable one is one field load. */
         public final int value;
         Status(int value) {
             this.value = value;
         }
-        /** SVM's conversion, for consumer-written C-interface signatures. */
+        /** SVM's conversion, for consumer-written C-interface signatures.
+         * @return the raw C enum value
+         */
         @CEnumValue public native int cValue();
+        /** Looks up a constant through SVM's C-enum table.
+         * @param value the raw C enum value
+         * @return the matching constant, or {@code null}
+         */
         @CEnumLookup public static native Status lookup(int value);
-        /** A switch: no image-heap table, no virtual call. Null for an unlisted value. */
+        /** A switch: no image-heap table, no virtual call. Null for an unlisted value.
+         * @param value the raw carrier value
+         * @return the matching constant, or {@code null}
+         */
         @Myna$Annotations.Nullable public static Status of(int value) {
             switch (value) {
                 case -1: return BAD;
@@ -64,38 +78,76 @@ public final class Owned {
     static org.graalvm.nativeimage.c.type.CCharPointer empty$() {
         return org.graalvm.word.WordFactory.pointer((MynaSymbols.empty$.get().rawValue() + 0L) & -1L);
     }
-    /** The linked address of owned_check, for a symbol handed to native code rather than called. */
+    /** The linked address of owned_check, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer check_address() {
         return MynaSymbols.check.get();
     }
-    /** The linked address of owned_permissions, for a symbol handed to native code rather than called. */
+    /** The linked address of owned_permissions, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer permissions_address() {
         return MynaSymbols.permissions.get();
     }
-    /** The linked address of owned_ticket_create, for a symbol handed to native code rather than called. */
+    /** The linked address of owned_ticket_create, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer ticketCreate_address() {
         return MynaSymbols.ticketCreate.get();
     }
-    /** The linked address of owned_ticket_destroy, for a symbol handed to native code rather than called. */
+    /** The linked address of owned_ticket_destroy, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer ticketDestroy_address() {
         return MynaSymbols.ticketDestroy.get();
     }
+    /** Opaque pointer handle for {@code Ticket}. */
     public interface Ticket extends PointerBase {}
-    /** {@code check} as enum Status: null for an unlisted value, which {@code check} returns as is. */
+    /** {@code check} as enum Status: null for an unlisted value, which {@code check} returns as is.
+     * @param bytes the call argument
+     * @param count the call argument
+     * @param mode the call argument
+     * @return the enum constant, or {@code null}
+     */
     @AlwaysInline("Myna typed enum wrapper")
     public static Status checkEnum(CCharPointer bytes, long count, int mode) {
         return Status.of(check(bytes, count, mode));
     }
+    /** Invokes {@code check} with typed enum arguments.
+     * @param bytes the call argument
+     * @param count the call argument
+     * @param mode the call argument
+     * @return the native return value
+     */
     @AlwaysInline("Myna typed enum overload")
     public static int check(CCharPointer bytes, long count, Status mode) {
         return check(bytes, count, mode.value);
     }
+    /** Invokes native import {@code owned_check}.
+     * @param bytes the call argument
+     * @param count the call argument
+     * @param mode the call argument
+     * @return the native return value
+     */
     @CFunction(value = "owned_check")
     public static native int check(CCharPointer bytes, long count, int mode);
+    /** Invokes native import {@code owned_permissions}.
+     * @param bytes the call argument
+     * @param count the call argument
+     * @param wanted the call argument
+     * @return the native return value
+     */
     @CFunction(value = "owned_permissions")
     public static native int permissions(CCharPointer bytes, long count, int wanted);
+    /** Invokes native import {@code owned_ticket_create}.
+     * @return the native return value
+     */
     @CFunction(value = "owned_ticket_create")
     public static native Ticket ticketCreate();
+    /** Invokes native import {@code owned_ticket_destroy}.
+     * @param ticket the call argument
+     */
     @CFunction(value = "owned_ticket_destroy")
     public static native void ticketDestroy(Ticket ticket);
 }

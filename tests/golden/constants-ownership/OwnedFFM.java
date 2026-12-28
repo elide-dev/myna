@@ -4,15 +4,22 @@ package fixture.constants.owned;
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
 
+/** Java 25 FFM bindings for seam {@code constants_owned}. */
 public final class OwnedFFM {
     private OwnedFFM() {}
+    /** Canonical ABI fingerprint of the seam descriptor. */
     public static final String ABI_FINGERPRINT = "7a11cd173a0bd41f37bb3221a9c9203e83049836d5a89aa8b158ecfef924137b";
     static {
         if (ValueLayout.ADDRESS.byteSize() != 8) throw new ExceptionInInitializerError("64-bit seam target required");
     }
     // returns enum Status: values in OwnedConstants.Status
     // mode: enum Status: values in OwnedConstants.Status
+    /** FFM function descriptor of {@code check}. */
     public static final FunctionDescriptor check_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT);
+    /** Links a downcall handle for {@code check}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle check(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("owned_check").orElseThrow(() -> new UnsatisfiedLinkError("owned_check"));
         if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
@@ -21,14 +28,23 @@ public final class OwnedFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, check_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle check(SymbolLookup lookup, boolean critical) {
         if (!critical) return check(lookup);
         throw new IllegalArgumentException("critical downcall requires a native leaf contract");
     }
     // returns flags Perms: values in OwnedConstants.Perms
     // wanted: flags Perms: values in OwnedConstants.Perms
+    /** FFM function descriptor of {@code permissions}. */
     public static final FunctionDescriptor permissions_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT);
+    /** Links a downcall handle for {@code permissions}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle permissions(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("owned_permissions").orElseThrow(() -> new UnsatisfiedLinkError("owned_permissions"));
         if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
@@ -37,12 +53,21 @@ public final class OwnedFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, permissions_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle permissions(SymbolLookup lookup, boolean critical) {
         if (!critical) return permissions(lookup);
         throw new IllegalArgumentException("critical downcall requires a native leaf contract");
     }
+    /** FFM function descriptor of {@code ticketCreate}. */
     public static final FunctionDescriptor ticketCreate_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.ADDRESS);
+    /** Links a downcall handle for {@code ticketCreate}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle ticketCreate(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("owned_ticket_create").orElseThrow(() -> new UnsatisfiedLinkError("owned_ticket_create"));
         if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
@@ -51,12 +76,21 @@ public final class OwnedFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, ticketCreate_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle ticketCreate(SymbolLookup lookup, boolean critical) {
         if (!critical) return ticketCreate(lookup);
         throw new IllegalArgumentException("critical downcall requires a native leaf contract");
     }
+    /** FFM function descriptor of {@code ticketDestroy}. */
     public static final FunctionDescriptor ticketDestroy_DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.ADDRESS);
+    /** Links a downcall handle for {@code ticketDestroy}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle ticketDestroy(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("owned_ticket_destroy").orElseThrow(() -> new UnsatisfiedLinkError("owned_ticket_destroy"));
         if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
@@ -65,7 +99,11 @@ public final class OwnedFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, ticketDestroy_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle ticketDestroy(SymbolLookup lookup, boolean critical) {
         if (!critical) return ticketDestroy(lookup);
         throw new IllegalArgumentException("critical downcall requires a native leaf contract");
@@ -73,9 +111,21 @@ public final class OwnedFFM {
     /** Constant handles to typed loader entries. Symbols resolve on first call. */
     public static final class LoaderHandles {
         private LoaderHandles() {}
+        /** Returns the typed loader entry for {@code check}.
+         * @return the constant method handle
+         */
         public static MethodHandle check() { return check_Downcall.ENTRY; }
+        /** Returns the typed loader entry for {@code permissions}.
+         * @return the constant method handle
+         */
         public static MethodHandle permissions() { return permissions_Downcall.ENTRY; }
+        /** Returns the typed loader entry for {@code ticketCreate}.
+         * @return the constant method handle
+         */
         public static MethodHandle ticketCreate() { return ticketCreate_Downcall.ENTRY; }
+        /** Returns the typed loader entry for {@code ticketDestroy}.
+         * @return the constant method handle
+         */
         public static MethodHandle ticketDestroy() { return ticketDestroy_Downcall.ENTRY; }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
@@ -91,6 +141,13 @@ public final class OwnedFFM {
     private static final class check_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("owned_check").orElseThrow(() -> new UnsatisfiedLinkError("owned_check")).address();
     }
+    /** Invokes {@code check} through the loader symbol lookup.
+     * @param bytes the call argument
+     * @param count the call argument
+     * @param mode the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static int check(MemorySegment bytes, long count, int mode) throws Throwable {
         return (int) OwnedFFM.check_Downcall.HANDLE.invokeExact(MemorySegment.ofAddress(OwnedFFM.check_Binding.ADDRESS), bytes, count, mode);
     }
@@ -107,6 +164,13 @@ public final class OwnedFFM {
     private static final class permissions_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("owned_permissions").orElseThrow(() -> new UnsatisfiedLinkError("owned_permissions")).address();
     }
+    /** Invokes {@code permissions} through the loader symbol lookup.
+     * @param bytes the call argument
+     * @param count the call argument
+     * @param wanted the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static int permissions(MemorySegment bytes, long count, int wanted) throws Throwable {
         return (int) OwnedFFM.permissions_Downcall.HANDLE.invokeExact(MemorySegment.ofAddress(OwnedFFM.permissions_Binding.ADDRESS), bytes, count, wanted);
     }
@@ -123,6 +187,10 @@ public final class OwnedFFM {
     private static final class ticketCreate_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("owned_ticket_create").orElseThrow(() -> new UnsatisfiedLinkError("owned_ticket_create")).address();
     }
+    /** Invokes {@code ticketCreate} through the loader symbol lookup.
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static MemorySegment ticketCreate() throws Throwable {
         return (MemorySegment) OwnedFFM.ticketCreate_Downcall.HANDLE.invokeExact(MemorySegment.ofAddress(OwnedFFM.ticketCreate_Binding.ADDRESS));
     }
@@ -139,6 +207,10 @@ public final class OwnedFFM {
     private static final class ticketDestroy_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("owned_ticket_destroy").orElseThrow(() -> new UnsatisfiedLinkError("owned_ticket_destroy")).address();
     }
+    /** Invokes {@code ticketDestroy} through the loader symbol lookup.
+     * @param ticket the call argument
+     * @throws Throwable if the native downcall fails
+     */
     public static void ticketDestroy(MemorySegment ticket) throws Throwable {
         OwnedFFM.ticketDestroy_Downcall.HANDLE.invokeExact(MemorySegment.ofAddress(OwnedFFM.ticketDestroy_Binding.ADDRESS), ticket);
     }
@@ -158,9 +230,16 @@ public final class OwnedFFM {
         @Myna$Annotations.Nullable private final MemorySegment permissions_address;
         @Myna$Annotations.Nullable private final MemorySegment ticketCreate_address;
         @Myna$Annotations.Nullable private final MemorySegment ticketDestroy_address;
+        /** Opens the native library at {@code path} inside {@code arena}.
+         * @param path the native library path
+         * @param arena the arena governing the loaded library
+         */
         public LibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
+        /** Binds symbols from {@code lookup}.
+         * @param lookup the symbol lookup resolving library functions
+         */
         public LibraryBinding(SymbolLookup lookup) {
             java.util.Objects.requireNonNull(lookup);
             this.check_address = lookup.find("owned_check").orElse(null);
@@ -168,43 +247,78 @@ public final class OwnedFFM {
             this.ticketCreate_address = lookup.find("owned_ticket_create").orElse(null);
             this.ticketDestroy_address = lookup.find("owned_ticket_destroy").orElse(null);
         }
-        /** The resolved address of owned_check, valid while the library arena is open. */
+        /** The resolved address of owned_check, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment check_address() {
             if (this.check_address == null) throw new UnsatisfiedLinkError("owned_check");
             return this.check_address;
         }
-        /** The resolved address of owned_permissions, valid while the library arena is open. */
+        /** The resolved address of owned_permissions, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment permissions_address() {
             if (this.permissions_address == null) throw new UnsatisfiedLinkError("owned_permissions");
             return this.permissions_address;
         }
-        /** The resolved address of owned_ticket_create, valid while the library arena is open. */
+        /** The resolved address of owned_ticket_create, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment ticketCreate_address() {
             if (this.ticketCreate_address == null) throw new UnsatisfiedLinkError("owned_ticket_create");
             return this.ticketCreate_address;
         }
-        /** The resolved address of owned_ticket_destroy, valid while the library arena is open. */
+        /** The resolved address of owned_ticket_destroy, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment ticketDestroy_address() {
             if (this.ticketDestroy_address == null) throw new UnsatisfiedLinkError("owned_ticket_destroy");
             return this.ticketDestroy_address;
         }
+        /** Invokes {@code check} against this library binding.
+         * @param bytes the call argument
+         * @param count the call argument
+         * @param mode the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public int check(MemorySegment bytes, long count, int mode) throws Throwable {
             if (this.check_address == null) throw new UnsatisfiedLinkError("owned_check");
             return (int) OwnedFFM.check_Downcall.HANDLE.invokeExact(this.check_address, bytes, count, mode);
         }
+        /** Invokes {@code permissions} against this library binding.
+         * @param bytes the call argument
+         * @param count the call argument
+         * @param wanted the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public int permissions(MemorySegment bytes, long count, int wanted) throws Throwable {
             if (this.permissions_address == null) throw new UnsatisfiedLinkError("owned_permissions");
             return (int) OwnedFFM.permissions_Downcall.HANDLE.invokeExact(this.permissions_address, bytes, count, wanted);
         }
+        /** Invokes {@code ticketCreate} against this library binding.
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public MemorySegment ticketCreate() throws Throwable {
             if (this.ticketCreate_address == null) throw new UnsatisfiedLinkError("owned_ticket_create");
             return (MemorySegment) OwnedFFM.ticketCreate_Downcall.HANDLE.invokeExact(this.ticketCreate_address);
         }
+        /** Invokes {@code ticketDestroy} against this library binding.
+         * @param ticket the call argument
+         * @throws Throwable if the native downcall fails
+         */
         public void ticketDestroy(MemorySegment ticket) throws Throwable {
             if (this.ticketDestroy_address == null) throw new UnsatisfiedLinkError("owned_ticket_destroy");
             OwnedFFM.ticketDestroy_Downcall.HANDLE.invokeExact(this.ticketDestroy_address, ticket);
         }
-        /** Borrows the entire native segment for this call; length is in bytes. */
+        /** Borrows the entire native segment for this call; length is in bytes.
+         * @param arg0 the call or buffer argument
+         * @param arg2 the call or buffer argument
+         * @return the native return value
+         * @throws Throwable if the call fails
+         */
         public int check(MemorySegment arg0, int arg2) throws Throwable {
             if (!arg0.isNative()) throw new IllegalArgumentException("native segment required");
             if (!arg0.scope().isAlive()) throw new IllegalStateException("closed buffer");
@@ -220,7 +334,12 @@ public final class OwnedFFM {
                 return this.check(pointer, length, arg2);
             }
         }
-        /** Borrows the entire native segment for this call; length is in bytes. */
+        /** Borrows the entire native segment for this call; length is in bytes.
+         * @param arg0 the call or buffer argument
+         * @param arg2 the call or buffer argument
+         * @return the native return value
+         * @throws Throwable if the call fails
+         */
         public int permissions(MemorySegment arg0, int arg2) throws Throwable {
             if (!arg0.isNative()) throw new IllegalArgumentException("native segment required");
             if (!arg0.scope().isAlive()) throw new IllegalStateException("closed buffer");
@@ -237,17 +356,24 @@ public final class OwnedFFM {
             }
         }
     }
+        // Only bounded, nonblocking, non-reentrant native leaves are exposed.
         /**
          * Explicit library binding. The caller owns the lookup/library arena and must keep it
          * alive for every call and any native values or callbacks that outlive a call.
          * Closing that arena invalidates its symbol segments; FFM rejects subsequent calls.
          * Missing symbols fail only when invoked, allowing import-only libraries.
          */
-        // Only bounded, nonblocking, non-reentrant native leaves are exposed.
         public static final class CriticalLibraryBinding {
+        /** Opens the native library at {@code path} inside {@code arena}.
+         * @param path the native library path
+         * @param arena the arena governing the loaded library
+         */
         public CriticalLibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
+        /** Binds symbols from {@code lookup}.
+         * @param lookup the symbol lookup resolving library functions
+         */
         public CriticalLibraryBinding(SymbolLookup lookup) {
             java.util.Objects.requireNonNull(lookup);
         }
@@ -257,20 +383,44 @@ public final class OwnedFFM {
     private static void suppress$cleanup(Throwable failure, Throwable cleanup) {
         if (cleanup != failure) failure.addSuppressed(cleanup);
     }
+        /** Releases a native resource allocation at {@code address}. */
         @FunctionalInterface
-        public interface NativeDestructor { void destroy(MemorySegment address) throws Throwable; }
+        public interface NativeDestructor {
+            /** Destroys the native resource at {@code address}.
+             * @param address the resource handle segment
+             * @throws Throwable if native destruction fails
+             */
+            void destroy(MemorySegment address) throws Throwable;
+        }
         /**
          * On successful return, takes sole ownership and returns a non-null consumer owner.
          * On failure, undo registrations without freeing; the generated factory destroys the value.
          * The consumer must keep the library arena alive until destruction, guard all borrows,
          * and enforce requiredThread for access and destruction (null permits shared ownership).
+         *
+         * @param <T> the consumer owner type
          */
         @FunctionalInterface
         public interface ResourceFactory<T> {
+            /** Adopts ownership of {@code address}.
+             * @param address the created resource handle segment
+             * @param destructor the destructor releasing {@code address}
+             * @param requiredThread the required access and destruction thread, or {@code null} when shared
+             * @return the non-null consumer owner
+             * @throws Throwable if adoption fails
+             */
             T adopt(MemorySegment address, NativeDestructor destructor, Thread requiredThread) throws Throwable;
         }
+    /** Lifecycle factories for owned resource {@code Ticket}. */
     public static final class Ticket {
         private Ticket() {}
+        /** Creates and adopts a {@code Ticket} resource.
+         * @param <T> the consumer owner type
+         * @param binding the explicit library binding
+         * @param factory the consumer resource factory
+         * @return the adopted owner, or fallback result
+         * @throws Throwable if creation or adoption fails
+         */
         public static <T> T create(LibraryBinding binding, ResourceFactory<T> factory) throws Throwable {
             java.util.Objects.requireNonNull(factory);
             MemorySegment address = binding.ticketCreate();

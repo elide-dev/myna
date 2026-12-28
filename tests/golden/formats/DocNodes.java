@@ -11,62 +11,111 @@ import java.util.Arrays;
 public final class DocNodes {
   private DocNodes() {}
 
+  /** The wire-rule version used by the generated codec. */
   public static final int WIRE_RULES = 1;
   /** An absent optional reference. */
   public static final int NO_REF = -1;
 
+  /** Wire tag for a {@code Style} node. */
   public static final int TAG_STYLE = 1;
+  /** Wire tag for a {@code Paragraph} node. */
   public static final int TAG_PARAGRAPH = 2;
+  /** Wire tag for a {@code RawText} node. */
   public static final int TAG_RAW_TEXT = 3;
+  /** Wire tag for a {@code Section} node. */
   public static final int TAG_SECTION = 4;
+  /** Wire tag for a {@code Document} node. */
   public static final int TAG_DOCUMENT = 5;
+  /** Wire tag for a {@code Meta} node. */
   public static final int TAG_META = 6;
+  /** Wire tag for a {@code Marker} node. */
   public static final int TAG_MARKER = 7;
 
   // Error kinds: codes below 16 are UNSUPPORTED, below 32 LIMIT, the rest MALFORMED.
+  /** The magic word identifies a different format. */
   public static final int BAD_MAGIC = 1;
+  /** The encoded format version is unsupported. */
   public static final int BAD_VERSION = 2;
+  /** The encoded layout fingerprint differs from the expected layout. */
   public static final int BAD_FINGERPRINT = 3;
+  /** The caller did not accept the header word. */
   public static final int HEADER_REJECTED = 4;
+  /** The file exceeds its byte limit. */
   public static final int TOO_LARGE = 16;
+  /** The string table exceeds its entry limit. */
   public static final int TOO_MANY_STRINGS = 17;
+  /** The node count exceeds its limit. */
   public static final int TOO_MANY_NODES = 18;
+  /** A variable-length field exceeds its schema limit. */
   public static final int FIELD_TOO_LONG = 19;
+  /** Nesting exceeds the depth limit. */
   public static final int TOO_DEEP = 20;
+  /** Validation exhausted its work budget. */
   public static final int TOO_MUCH_WORK = 21;
+  /** The codec could not allocate working storage. */
   public static final int OUT_OF_MEMORY = 22;
+  /** The input ends before a required field. */
   public static final int TRUNCATED = 32;
+  /** The file header contains an invalid value. */
   public static final int BAD_HEADER = 33;
+  /** An encoded length is inconsistent with the input. */
   public static final int BAD_LENGTH = 34;
+  /** The string table has invalid offsets or padding. */
   public static final int BAD_STRING_TABLE = 35;
+  /** A string contains invalid UTF-8. */
   public static final int BAD_UTF8 = 36;
+  /** The node index contains an invalid offset. */
   public static final int BAD_INDEX = 37;
+  /** The node tag is unknown or disallowed. */
   public static final int BAD_TAG = 38;
+  /** A node has an invalid encoding. */
   public static final int BAD_NODE = 39;
+  /** A scalar field is outside its permitted range. */
   public static final int BAD_VALUE = 40;
+  /** An inline element has an invalid encoding. */
   public static final int BAD_ELEMENT = 41;
+  /** A string reference does not identify a valid entry. */
   public static final int BAD_STRING = 42;
+  /** Strings appear outside canonical order. */
   public static final int STRING_ORDER = 43;
+  /** A node reference is invalid. */
   public static final int BAD_REF = 44;
+  /** The referenced node has the wrong kind. */
   public static final int BAD_REF_KIND = 45;
+  /** A unique node has multiple references. */
   public static final int SHARED_UNIQUE = 46;
+  /** A node is unreachable from the root. */
   public static final int UNREFERENCED = 47;
+  /** A string-table entry is unused. */
   public static final int UNUSED_STRING = 48;
+  /** The last node is not a permitted root. */
   public static final int BAD_ROOT = 49;
+  /** The nodes appear outside canonical order. */
   public static final int NODE_ORDER = 50;
+  /** An interned node occurs more than once. */
   public static final int DUPLICATE_NODE = 51;
+  /** A string appears more than once. */
   public static final int DUPLICATE_STRING = 52;
 
+  /** Error class for incompatible format or header values. */
   public static final int UNSUPPORTED = 0;
+  /** Error class for resource limits. */
   public static final int LIMIT = 1;
+  /** Error class for invalid file contents. */
   public static final int MALFORMED = 2;
 
-  /** {@link #UNSUPPORTED}, {@link #LIMIT} or {@link #MALFORMED}. */
+  /** {@link #UNSUPPORTED}, {@link #LIMIT} or {@link #MALFORMED}.
+   * @param kind the numeric validation error kind
+   * @return the broad category for this error kind
+   */
   public static int errorClass(int kind) {
     return kind < 16 ? UNSUPPORTED : kind < 32 ? LIMIT : MALFORMED;
   }
 
-  /** The kind's name, as the Rust {@code ErrorKind} variant. */
+  /** The kind's name, as the Rust {@code ErrorKind} variant.
+   * @param kind the numeric validation error kind
+   * @return the validation error name
+   */
   public static String errorName(int kind) {
     return switch (kind) {
       case BAD_MAGIC -> "BadMagic";
@@ -209,27 +258,52 @@ public final class DocNodes {
     return base + body + rd32(b, base + index + 4 * node);
   }
 
-  /** The number of nodes of the validated file at {@code base}; the root is the last. */
+  /** The number of nodes of the validated file at {@code base}; the root is the last.
+   * @param b the array containing the file
+   * @param base the file offset within the byte array
+   * @return the number of encoded nodes
+   */
   public static int nodeCount(byte[] b, int base) {
     return rd32(b, base + 28);
   }
 
-  /** The tag of node {@code node}. */
+  /** The tag of node {@code node}.
+   * @param b the array containing the file
+   * @param base the file offset within the byte array
+   * @param node the zero-based node index
+   * @return the wire tag for the node
+   */
   public static int tag(byte[] b, int base, int node) {
     return rd16(b, nodeAt(b, base, node));
   }
 
-  /** The array offset of string {@code id}'s UTF-8 bytes. */
+  /** The array offset of string {@code id}'s UTF-8 bytes.
+   * @param b the array containing the file
+   * @param base the file offset within the byte array
+   * @param id the string-table index
+   * @return the absolute byte offset of the string
+   */
   public static int stringOffset(byte[] b, int base, int id) {
     int sc = rd32(b, base + 20);
     return base + 40 + 4 * sc + (id == 0 ? 0 : rd32(b, base + 40 + 4 * (id - 1)));
   }
 
-  /** The length in bytes of string {@code id}. */
+  /** The length in bytes of string {@code id}.
+   * @param b the array containing the file
+   * @param base the file offset within the byte array
+   * @param id the string-table index
+   * @return the UTF-8 byte length of the string
+   */
   public static int stringLength(byte[] b, int base, int id) {
     return rd32(b, base + 40 + 4 * id) - (id == 0 ? 0 : rd32(b, base + 40 + 4 * (id - 1)));
   }
 
+  /** Decodes a validated UTF-8 string-table entry.
+   * @param b the array containing the file
+   * @param base the file offset within the byte array
+   * @param id the string-table index
+   * @return the decoded string
+   */
   public static String string(byte[] b, int base, int id) {
     return new String(b, stringOffset(b, base, id), stringLength(b, base, id), StandardCharsets.UTF_8);
   }
@@ -652,256 +726,535 @@ public final class DocNodes {
     {3, 1, 2},
   };
 
+  /** Reads the string-table id of {@code Style.face}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the string-table id of {@code Style.face}
+   */
   public static int Style_face_id(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 4);
   }
 
+  /** Reads the decoded string for {@code Style.face}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the decoded string for {@code Style.face}
+   */
   public static String Style_face(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return string(b, base, rd32(b, at + 4));
   }
 
+  /** Reads the value of {@code Style.flags}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the value of {@code Style.flags}
+   */
   public static int Style_flags(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 8);
   }
 
+  /** Reads the value of {@code Style.align}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the value of {@code Style.align}
+   */
   public static byte Style_align(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return b[at + 12];
   }
 
+  /** Reads the value of {@code Style.size_bits}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the value of {@code Style.size_bits}
+   */
   public static long Style_size_bits(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd64(b, at + 13);
   }
 
-  /** The index of a {@code Style}, or {@link #NO_REF}. */
+  /** Reads the index of a {@code Style} for {@code Style.parent}, or {@link #NO_REF}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the index of a {@code Style} for {@code Style.parent}, or {@link #NO_REF}
+   */
   public static int Style_parent(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 21);
   }
 
-  /** The index of a {@code Style}. */
+  /** Reads the index of a {@code Style} for {@code Paragraph.style}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the index of a {@code Style} for {@code Paragraph.style}
+   */
   public static int Paragraph_style(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 4);
   }
 
+  /** Reads the number of items in {@code Paragraph.spans}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the number of items in {@code Paragraph.spans}
+   */
   public static int Paragraph_spans_count(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 8);
   }
 
-  /** A cursor at the first element; step with {@code Span_next}. */
+  /** Reads the absolute offset of the first element of {@code Paragraph.spans}, advanced with {@code Span_next}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the absolute offset of the first element of {@code Paragraph.spans}, advanced with {@code Span_next}
+   */
   public static int Paragraph_spans_first(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return payload(b, at, 1, 0);
   }
 
+  /** Reads the number of items in {@code Paragraph.attrs}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the number of items in {@code Paragraph.attrs}
+   */
   public static int Paragraph_attrs_count(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 12);
   }
 
-  /** A cursor at the first element; step with {@code Attr_next}. */
+  /** Reads the absolute offset of the first element of {@code Paragraph.attrs}, advanced with {@code Attr_next}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the absolute offset of the first element of {@code Paragraph.attrs}, advanced with {@code Attr_next}
+   */
   public static int Paragraph_attrs_first(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return payload(b, at, 1, 1);
   }
 
+  /** Reads the number of items in {@code RawText.units}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the number of items in {@code RawText.units}
+   */
   public static int RawText_units_count(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 4);
   }
 
-  /** The array offset of the first item. */
+  /** Reads the absolute offset of the first item of {@code RawText.units}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the absolute offset of the first item of {@code RawText.units}
+   */
   public static int RawText_units_offset(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return payload(b, at, 2, 0);
   }
 
+  /** Reads the selected item of {@code RawText.units}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @param i the zero-based item index
+   * @return the selected item of {@code RawText.units}
+   */
   public static short RawText_units_at(byte[] b, int base, int node, int i) {
     int at = nodeAt(b, base, node);
     java.util.Objects.checkIndex(i, rd32(b, at + 4));
     return (short) rd16(b, payload(b, at, 2, 0) + 2 * i);
   }
 
+  /** Reads the string-table id of {@code Section.title}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the string-table id of {@code Section.title}
+   */
   public static int Section_title_id(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 4);
   }
 
+  /** Reads the decoded string for {@code Section.title}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the decoded string for {@code Section.title}
+   */
   public static String Section_title(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return string(b, base, rd32(b, at + 4));
   }
 
+  /** Reads the number of items in {@code Section.blocks}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the number of items in {@code Section.blocks}
+   */
   public static int Section_blocks_count(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 8);
   }
 
-  /** The index of a {@code Block}. */
+  /** Reads the index of a {@code Block} at the selected position in {@code Section.blocks}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @param i the zero-based item index
+   * @return the index of a {@code Block} at the selected position in {@code Section.blocks}
+   */
   public static int Section_blocks_at(byte[] b, int base, int node, int i) {
     int at = nodeAt(b, base, node);
     java.util.Objects.checkIndex(i, rd32(b, at + 8));
     return rd32(b, payload(b, at, 3, 0) + 4 * i);
   }
 
-  /** The index of a {@code Meta}, or {@link #NO_REF}. */
+  /** Reads the index of a {@code Meta} for {@code Document.meta}, or {@link #NO_REF}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the index of a {@code Meta} for {@code Document.meta}, or {@link #NO_REF}
+   */
   public static int Document_meta(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 12);
   }
 
+  /** Reads the number of items in {@code Document.sections}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the number of items in {@code Document.sections}
+   */
   public static int Document_sections_count(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 4);
   }
 
-  /** The index of a {@code Section}. */
+  /** Reads the index of a {@code Section} at the selected position in {@code Document.sections}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @param i the zero-based item index
+   * @return the index of a {@code Section} at the selected position in {@code Document.sections}
+   */
   public static int Document_sections_at(byte[] b, int base, int node, int i) {
     int at = nodeAt(b, base, node);
     java.util.Objects.checkIndex(i, rd32(b, at + 4));
     return rd32(b, payload(b, at, 4, 0) + 4 * i);
   }
 
+  /** Reads a copy of the bytes in {@code Document.source}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return a copy of the bytes in {@code Document.source}
+   */
   public static byte[] Document_source(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     int p = payload(b, at, 4, 1);
     return Arrays.copyOfRange(b, p, p + rd32(b, at + 8));
   }
 
+  /** Reads the value of {@code Meta.a}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the value of {@code Meta.a}
+   */
   public static byte Meta_a(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return b[at + 4];
   }
 
+  /** Reads the value of {@code Meta.b}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the value of {@code Meta.b}
+   */
   public static short Meta_b(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return (short) rd16(b, at + 5);
   }
 
+  /** Reads the value of {@code Meta.c}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the value of {@code Meta.c}
+   */
   public static short Meta_c(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return (short) rd16(b, at + 7);
   }
 
+  /** Reads the value of {@code Meta.d}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the value of {@code Meta.d}
+   */
   public static int Meta_d(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 9);
   }
 
+  /** Reads the value of {@code Meta.e}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the value of {@code Meta.e}
+   */
   public static long Meta_e(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd64(b, at + 13);
   }
 
+  /** Reads the value of {@code Meta.f}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the value of {@code Meta.f}
+   */
   public static double Meta_f(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return Double.longBitsToDouble(rd64(b, at + 21));
   }
 
+  /** Reads the value of {@code Meta.g}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the value of {@code Meta.g}
+   */
   public static boolean Meta_g(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return b[at + 29] != 0;
   }
 
-  /** The index of any node, or {@link #NO_REF}. */
+  /** Reads the index of any node for {@code Meta.marker}, or {@link #NO_REF}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the index of any node for {@code Meta.marker}, or {@link #NO_REF}
+   */
   public static int Meta_marker(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 38);
   }
 
+  /** Reads the number of items in {@code Meta.samples}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the number of items in {@code Meta.samples}
+   */
   public static int Meta_samples_count(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 30);
   }
 
-  /** The array offset of the first item. */
+  /** Reads the absolute offset of the first item of {@code Meta.samples}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the absolute offset of the first item of {@code Meta.samples}
+   */
   public static int Meta_samples_offset(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return payload(b, at, 5, 0);
   }
 
+  /** Reads the selected item of {@code Meta.samples}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @param i the zero-based item index
+   * @return the selected item of {@code Meta.samples}
+   */
   public static long Meta_samples_at(byte[] b, int base, int node, int i) {
     int at = nodeAt(b, base, node);
     java.util.Objects.checkIndex(i, rd32(b, at + 30));
     return rd64(b, payload(b, at, 5, 0) + 8 * i);
   }
 
+  /** Reads the number of items in {@code Meta.blob}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the number of items in {@code Meta.blob}
+   */
   public static int Meta_blob_count(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return rd32(b, at + 34);
   }
 
-  /** The array offset of the first item. */
+  /** Reads the absolute offset of the first item of {@code Meta.blob}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @return the absolute offset of the first item of {@code Meta.blob}
+   */
   public static int Meta_blob_offset(byte[] b, int base, int node) {
     int at = nodeAt(b, base, node);
     return payload(b, at, 5, 1);
   }
 
+  /** Reads the selected item of {@code Meta.blob}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param node the index of the containing node
+   * @param i the zero-based item index
+   * @return the selected item of {@code Meta.blob}
+   */
   public static byte Meta_blob_at(byte[] b, int base, int node, int i) {
     int at = nodeAt(b, base, node);
     java.util.Objects.checkIndex(i, rd32(b, at + 34));
     return b[payload(b, at, 5, 1) + 1 * i];
   }
 
+  /** Reads the string-table id of {@code Attr.key}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param at the absolute offset of the inline element
+   * @return the string-table id of {@code Attr.key}
+   */
   public static int Attr_key_id(byte[] b, int base, int at) {
     return rd32(b, at + 0);
   }
 
+  /** Reads the decoded string for {@code Attr.key}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param at the absolute offset of the inline element
+   * @return the decoded string for {@code Attr.key}
+   */
   public static String Attr_key(byte[] b, int base, int at) {
     return string(b, base, rd32(b, at + 0));
   }
 
-  /** The index of a {@code Style}, or {@link #NO_REF}. */
+  /** Reads the index of a {@code Style} for {@code Attr.value}, or {@link #NO_REF}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param at the absolute offset of the inline element
+   * @return the index of a {@code Style} for {@code Attr.value}, or {@link #NO_REF}
+   */
   public static int Attr_value(byte[] b, int base, int at) {
     return rd32(b, at + 4);
   }
 
+  /** Reads the value of {@code Attr.important}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param at the absolute offset of the inline element
+   * @return the value of {@code Attr.important}
+   */
   public static boolean Attr_important(byte[] b, int base, int at) {
     return b[at + 8] != 0;
   }
 
-  /** The {@code Attr} element after the one at {@code at}. */
+  /** The {@code Attr} element after the one at {@code at}.
+   * @param at the absolute offset of the current element
+   * @return the absolute offset of the following element
+   */
   public static int Attr_next(int at) {
     return at + 12;
   }
 
-  /** The index of a {@code Style}. */
+  /** Reads the index of a {@code Style} for {@code SpanStyled.style}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param at the absolute offset of the inline element
+   * @return the index of a {@code Style} for {@code SpanStyled.style}
+   */
   public static int SpanStyled_style(byte[] b, int base, int at) {
     return rd32(b, at + 4);
   }
 
+  /** Reads the string-table id of {@code SpanStyled.text}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param at the absolute offset of the inline element
+   * @return the string-table id of {@code SpanStyled.text}
+   */
   public static int SpanStyled_text_id(byte[] b, int base, int at) {
     return rd32(b, at + 8);
   }
 
+  /** Reads the decoded string for {@code SpanStyled.text}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param at the absolute offset of the inline element
+   * @return the decoded string for {@code SpanStyled.text}
+   */
   public static String SpanStyled_text(byte[] b, int base, int at) {
     return string(b, base, rd32(b, at + 8));
   }
 
+  /** Reads the value of {@code SpanStyled.scale}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param at the absolute offset of the inline element
+   * @return the value of {@code SpanStyled.scale}
+   */
   public static float SpanStyled_scale(byte[] b, int base, int at) {
     return Float.intBitsToFloat(rd32(b, at + 12));
   }
 
+  /** Reads the string-table id of {@code SpanText.text}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param at the absolute offset of the inline element
+   * @return the string-table id of {@code SpanText.text}
+   */
   public static int SpanText_text_id(byte[] b, int base, int at) {
     return rd32(b, at + 4);
   }
 
+  /** Reads the decoded string for {@code SpanText.text}.
+   * @param b the array containing the validated file
+   * @param base the offset of the file in the array
+   * @param at the absolute offset of the inline element
+   * @return the decoded string for {@code SpanText.text}
+   */
   public static String SpanText_text(byte[] b, int base, int at) {
     return string(b, base, rd32(b, at + 4));
   }
 
-  /** The tag of the {@code Span} element at {@code at}. */
+  /** The tag of the {@code Span} element at {@code at}.
+   * @param b the array containing the file
+   * @param at the absolute offset of the current element
+   * @return the union variant tag
+   */
   public static int Span_tag(byte[] b, int at) {
     return rd16(b, at);
   }
 
-  /** The {@code Span} element after the one at {@code at}. */
+  /** The {@code Span} element after the one at {@code at}.
+   * @param b the array containing the file
+   * @param at the absolute offset of the current element
+   * @return the absolute offset of the following element
+   */
   public static int Span_next(byte[] b, int at) {
     return at + unionSize(0, b, at, 1);
   }

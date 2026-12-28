@@ -5,7 +5,13 @@ import org.graalvm.nativeimage.hosted.Feature;
 import org.graalvm.nativeimage.hosted.RuntimeClassInitialization;
 import org.graalvm.nativeimage.hosted.RuntimeForeignAccess;
 
+/** Registers FFM descriptors and upcall targets of {@link MynaFFM} with Native Image. */
 public final class MynaForeignFeature implements Feature {
+    /** Creates the Native Image feature. */
+    public MynaForeignFeature() {}
+    /** Registers FFM downcalls, upcalls and initialization rules.
+     * @param access the hosted setup access
+     */
     @Override public void duringSetup(DuringSetupAccess access) {
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM");
         RuntimeForeignAccess.registerForDowncall(MynaFFM.classify_DESCRIPTOR);
@@ -78,6 +84,9 @@ public final class MynaForeignFeature implements Feature {
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$VisitorUpcalls");
         RuntimeForeignAccess.registerForUpcall(MynaFFM.Visitor_CALLBACK_DESCRIPTOR);
     }
+    /** Registers reachability handlers for receiver-bound direct upcalls.
+     * @param access the hosted analysis access
+     */
     @Override public void beforeAnalysis(BeforeAnalysisAccess access) {
         try {
             access.registerReachabilityHandler(during -> RuntimeForeignAccess.registerForDirectUpcall(MynaFFM.ReducerUpcalls.DIRECT_HANDLE, MynaFFM.Reducer_CALLBACK_DESCRIPTOR),

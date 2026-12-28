@@ -4,13 +4,13 @@ package fixture.constants;
 /** Named constants of seam constants: literal primitives, no imports, no static initializer. */
 public final class ConstsConstants {
     private ConstsConstants() {}
-    /** module abi=3: i32 */
+    /** module abi=3: i32. */
     public static final int ABI_VERSION = 3;
-    /** const FLOOR: i64 */
+    /** const FLOOR: i64. */
     public static final long FLOOR = -9223372036854775808L;
-    /** const LIMIT: u64 */
+    /** const LIMIT: u64. */
     public static final long LIMIT = 0xffffffffffffffffL;
-    /** const MAGIC: u32 */
+    /** const MAGIC: u32. */
     public static final int MAGIC = 0x3141514b;
     private static final class Myna$Annotations {
         /** A missing symbol or unlisted enum value is represented by Java null. */
@@ -18,14 +18,23 @@ public final class ConstsConstants {
         @interface Nullable {}
     }
 
-    /** enum BinaryOp: u64 */
+    /** enum BinaryOp: u64. */
     public static final class BinaryOp {
         private BinaryOp() {}
+        /** Value add of enum BinaryOp. */
         public static final long ADD = 0L;
+        /** Value sub of enum BinaryOp. */
         public static final long SUB = 1L;
+        /** Switch key for add of enum BinaryOp. */
         public static final int ADD_KEY = 0;
+        /** Switch key for sub of enum BinaryOp. */
         public static final int SUB_KEY = 1;
-        /** The declared name of {@code value}, or null for an unlisted value. */
+        /**
+         * The declared name of {@code value}, or null for an unlisted value.
+         *
+         * @param value the raw enum carrier value
+         * @return the declared member name, or {@code null}
+         */
         @Myna$Annotations.Nullable public static String name(long value) {
             if (value == ADD) return "add";
             if (value == SUB) return "sub";
@@ -35,17 +44,28 @@ public final class ConstsConstants {
          * {@code value} as an {@code int} switch key: the value itself when an {@code int} holds
          * it, else {@code Integer.MIN_VALUE}, which no {@code _KEY} label equals. Java cannot
          * switch on a {@code long}: {@code switch (key(raw)) { case ADD_KEY -> ... }}.
+         *
+         * @param value the raw carrier value
+         * @return the {@code int} switch key, or {@link Integer#MIN_VALUE}
          */
         public static int key(long value) { return (value >>> 31) == 0 ? (int) value : Integer.MIN_VALUE; }
     }
 
-    /** enum Kind: u8 */
+    /** enum Kind: u8. */
     public static final class Kind {
         private Kind() {}
+        /** Value plain of enum Kind. */
         public static final byte PLAIN = (byte) 0;
+        /** Value boxed of enum Kind. */
         public static final byte BOXED = (byte) 5;
+        /** Value last of enum Kind. */
         public static final byte LAST = (byte) 255;
-        /** The declared name of {@code value}, or null for an unlisted value. */
+        /**
+         * The declared name of {@code value}, or null for an unlisted value.
+         *
+         * @param value the raw enum carrier value
+         * @return the declared member name, or {@code null}
+         */
         @Myna$Annotations.Nullable public static String name(byte value) {
             return switch (value) {
                 case PLAIN -> "plain";
@@ -56,14 +76,23 @@ public final class ConstsConstants {
         }
     }
 
-    /** enum Level: u8 */
+    /** enum Level: u8. */
     public static final class Level {
         private Level() {}
+        /** Value low of enum Level. */
         public static final byte LOW = (byte) 0;
+        /** Value high of enum Level. */
         public static final byte HIGH = (byte) 255;
+        /** Switch key for low of enum Level. */
         public static final int LOW_KEY = 0;
+        /** Switch key for high of enum Level. */
         public static final int HIGH_KEY = 255;
-        /** The declared name of {@code value}, or null for an unlisted value. */
+        /**
+         * The declared name of {@code value}, or null for an unlisted value.
+         *
+         * @param value the raw enum carrier value
+         * @return the declared member name, or {@code null}
+         */
         @Myna$Annotations.Nullable public static String name(byte value) {
             return switch (value) {
                 case LOW -> "low";
@@ -75,18 +104,30 @@ public final class ConstsConstants {
          * A wider field's raw value as an {@code int} switch key: the value itself when the
          * carrier u8 holds it, else {@code Integer.MIN_VALUE}, which no {@code _KEY} label
          * equals, so upper bits never alias a code: {@code switch (key(raw)) { case LOW_KEY -> ... }}.
+         *
+         * @param value the raw carrier value
+         * @return the {@code int} switch key, or {@link Integer#MIN_VALUE}
          */
         public static int key(long value) { return (value >>> 8) == 0 ? (int) value : Integer.MIN_VALUE; }
     }
 
-    /** enum NodeTag: u32 */
+    /** enum NodeTag: u32. */
     public static final class NodeTag {
         private NodeTag() {}
+        /** Value read of enum NodeTag. */
         public static final int READ = 0;
+        /** Value binary of enum NodeTag. */
         public static final int BINARY = 1;
+        /** Value unary of enum NodeTag. */
         public static final int UNARY = 2;
+        /** Value write of enum NodeTag. */
         public static final int WRITE = 3;
-        /** The declared name of {@code value}, or null for an unlisted value. */
+        /**
+         * The declared name of {@code value}, or null for an unlisted value.
+         *
+         * @param value the raw enum carrier value
+         * @return the declared member name, or {@code null}
+         */
         @Myna$Annotations.Nullable public static String name(int value) {
             return switch (value) {
                 case READ -> "read";
@@ -98,14 +139,23 @@ public final class ConstsConstants {
         }
     }
 
-    /** enum Status: i32 */
+    /** enum Status: i32. */
     public static final class Status {
         private Status() {}
+        /** Value null_result of enum Status. */
         public static final int NULL_RESULT = -1;
+        /** Value ok of enum Status. */
         public static final int OK = 0;
+        /** Value internal_error of enum Status. */
         public static final int INTERNAL_ERROR = 3;
+        /** Value syntax_error of enum Status. */
         public static final int SYNTAX_ERROR = 16;
-        /** The declared name of {@code value}, or null for an unlisted value. */
+        /**
+         * The declared name of {@code value}, or null for an unlisted value.
+         *
+         * @param value the raw enum carrier value
+         * @return the declared member name, or {@code null}
+         */
         @Myna$Annotations.Nullable public static String name(int value) {
             return switch (value) {
                 case NULL_RESULT -> "null_result";
@@ -117,14 +167,23 @@ public final class ConstsConstants {
         }
     }
 
-    /** enum UnaryOp: u32 */
+    /** enum UnaryOp: u32. */
     public static final class UnaryOp {
         private UnaryOp() {}
+        /** Value negate of enum UnaryOp. */
         public static final int NEGATE = 0;
+        /** Value invert of enum UnaryOp. */
         public static final int INVERT = 1;
+        /** Switch key for negate of enum UnaryOp. */
         public static final int NEGATE_KEY = 0;
+        /** Switch key for invert of enum UnaryOp. */
         public static final int INVERT_KEY = 1;
-        /** The declared name of {@code value}, or null for an unlisted value. */
+        /**
+         * The declared name of {@code value}, or null for an unlisted value.
+         *
+         * @param value the raw enum carrier value
+         * @return the declared member name, or {@code null}
+         */
         @Myna$Annotations.Nullable public static String name(int value) {
             return switch (value) {
                 case NEGATE -> "negate";
@@ -136,86 +195,224 @@ public final class ConstsConstants {
          * A wider field's raw value as an {@code int} switch key: the value itself when the
          * carrier u32 holds it, else {@code Integer.MIN_VALUE}, which no {@code _KEY} label
          * equals, so upper bits never alias a code: {@code switch (key(raw)) { case NEGATE_KEY -> ... }}.
+         *
+         * @param value the raw carrier value
+         * @return the {@code int} switch key, or {@link Integer#MIN_VALUE}
          */
         public static int key(long value) { return (value >>> 31) == 0 ? (int) value : Integer.MIN_VALUE; }
     }
 
-    /** flags Octet: u8 */
+    /** flags Octet: u8. */
     public static final class Octet {
         private Octet() {}
+        /** Bit width of range code. */
         public static final byte CODE_WIDTH = (byte) 8;
+        /** Low bit shift of range code. */
         public static final byte CODE_SHIFT = (byte) 0;
+        /** In-place bit mask of range code. */
         public static final byte CODE_MASK = (byte) 0xff;
+        /** Mask of all declared bits and ranges of Octet. */
         public static final byte ALL = (byte) 0xff;
-        /** Range code (bits 0..7) of {@code flags}. */
+        /**
+         * Range code (bits 0..7) of {@code flags}.
+         *
+         * @param flags the raw flags carrier
+         * @return the extracted range value
+         */
         public static byte code(byte flags) { return (byte) ((flags >>> CODE_SHIFT) & 0xff); }
-        /** {@code flags} with range code set to the low 8 bits of {@code value}. */
+        /**
+         * {@code flags} with range code set to the low 8 bits of {@code value}.
+         *
+         * @param flags the raw flags carrier
+         * @param value the range value to store
+         * @return {@code flags} with the updated range
+         */
         public static byte withCode(byte flags, byte value) { return (byte) ((flags & ~CODE_MASK) | ((value << CODE_SHIFT) & CODE_MASK)); }
-        /** True when {@code flags} has a bit no declared flag names. */
+        /**
+         * True when {@code flags} has a bit no declared flag names.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean hasUnknown(byte flags) { return (flags & ~ALL) != 0; }
     }
 
-    /** flags Packed: u32 */
+    /** flags Packed: u32. */
     public static final class Packed {
         private Packed() {}
+        /** Bit mask for flag open (bit 0). */
         public static final int OPEN = 0x1;
+        /** Bit mask for flag external (bit 2). */
         public static final int EXTERNAL = 0x4;
+        /** Bit width of range kind. */
         public static final int KIND_WIDTH = 8;
+        /** Low bit shift of range kind. */
         public static final int KIND_SHIFT = 8;
+        /** In-place bit mask of range kind. */
         public static final int KIND_MASK = 0xff00;
+        /** Bit width of range depth. */
         public static final int DEPTH_WIDTH = 4;
+        /** Low bit shift of range depth. */
         public static final int DEPTH_SHIFT = 16;
+        /** In-place bit mask of range depth. */
         public static final int DEPTH_MASK = 0xf0000;
+        /** Mask of all declared bits and ranges of Packed. */
         public static final int ALL = 0xfff05;
+        /**
+         * True when flag open is set in {@code flags}.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean open(int flags) { return (flags & OPEN) != 0; }
+        /**
+         * True when flag external is set in {@code flags}.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean external(int flags) { return (flags & EXTERNAL) != 0; }
-        /** Range kind (bits 8..15, enum Kind) of {@code flags}. */
+        /**
+         * Range kind (bits 8..15, enum Kind) of {@code flags}.
+         *
+         * @param flags the raw flags carrier
+         * @return the extracted range value
+         */
         public static byte kind(int flags) { return (byte) ((flags >>> KIND_SHIFT) & 0xff); }
-        /** {@code flags} with range kind set to the low 8 bits of {@code value}. */
+        /**
+         * {@code flags} with range kind set to the low 8 bits of {@code value}.
+         *
+         * @param flags the raw flags carrier
+         * @param value the range value to store
+         * @return {@code flags} with the updated range
+         */
         public static int withKind(int flags, byte value) { return (flags & ~KIND_MASK) | ((value << KIND_SHIFT) & KIND_MASK); }
-        /** Range depth (bits 16..19) of {@code flags}. */
+        /**
+         * Range depth (bits 16..19) of {@code flags}.
+         *
+         * @param flags the raw flags carrier
+         * @return the extracted range value
+         */
         public static int depth(int flags) { return (flags >>> DEPTH_SHIFT) & 0xf; }
-        /** {@code flags} with range depth set to the low 4 bits of {@code value}. */
+        /**
+         * {@code flags} with range depth set to the low 4 bits of {@code value}.
+         *
+         * @param flags the raw flags carrier
+         * @param value the range value to store
+         * @return {@code flags} with the updated range
+         */
         public static int withDepth(int flags, int value) { return (flags & ~DEPTH_MASK) | ((value << DEPTH_SHIFT) & DEPTH_MASK); }
-        /** True when {@code flags} has a bit no declared flag names. */
+        /**
+         * True when {@code flags} has a bit no declared flag names.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean hasUnknown(int flags) { return (flags & ~ALL) != 0; }
     }
 
-    /** flags Perms: u32 */
+    /** flags Perms: u32. */
     public static final class Perms {
         private Perms() {}
+        /** Bit mask for flag read (bit 0). */
         public static final int READ = 0x1;
+        /** Bit mask for flag write (bit 1). */
         public static final int WRITE = 0x2;
+        /** Bit mask for flag sticky (bit 31). */
         public static final int STICKY = 0x80000000;
+        /** Mask of all declared bits and ranges of Perms. */
         public static final int ALL = 0x80000003;
+        /**
+         * True when flag read is set in {@code flags}.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean read(int flags) { return (flags & READ) != 0; }
+        /**
+         * True when flag write is set in {@code flags}.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean write(int flags) { return (flags & WRITE) != 0; }
+        /**
+         * True when flag sticky is set in {@code flags}.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean sticky(int flags) { return (flags & STICKY) != 0; }
-        /** True when {@code flags} has a bit no declared flag names. */
+        /**
+         * True when {@code flags} has a bit no declared flag names.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean hasUnknown(int flags) { return (flags & ~ALL) != 0; }
     }
 
-    /** flags Wide: u64 */
+    /** flags Wide: u64. */
     public static final class Wide {
         private Wide() {}
+        /** Bit mask for flag first (bit 0). */
         public static final long FIRST = 0x1L;
+        /** Bit mask for flag last (bit 63). */
         public static final long LAST = 0x8000000000000000L;
+        /** Mask of all declared bits and ranges of Wide. */
         public static final long ALL = 0x8000000000000001L;
+        /**
+         * True when flag first is set in {@code flags}.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean first(long flags) { return (flags & FIRST) != 0; }
+        /**
+         * True when flag last is set in {@code flags}.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean last(long flags) { return (flags & LAST) != 0; }
-        /** True when {@code flags} has a bit no declared flag names. */
+        /**
+         * True when {@code flags} has a bit no declared flag names.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean hasUnknown(long flags) { return (flags & ~ALL) != 0; }
     }
 
-    /** flags WriteFlags: u64 */
+    /** flags WriteFlags: u64. */
     public static final class WriteFlags {
         private WriteFlags() {}
+        /** Bit mask for flag volatile_store (bit 0). */
         public static final long VOLATILE_STORE = 0x1L;
+        /** Bit mask for flag release (bit 1). */
         public static final long RELEASE = 0x2L;
+        /** Mask of all declared bits and ranges of WriteFlags. */
         public static final long ALL = 0x3L;
+        /**
+         * True when flag volatile_store is set in {@code flags}.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean volatileStore(long flags) { return (flags & VOLATILE_STORE) != 0; }
+        /**
+         * True when flag release is set in {@code flags}.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean release(long flags) { return (flags & RELEASE) != 0; }
-        /** True when {@code flags} has a bit no declared flag names. */
+        /**
+         * True when {@code flags} has a bit no declared flag names.
+         *
+         * @param flags the raw flags carrier
+         * @return {@code true} when matched
+         */
         public static boolean hasUnknown(long flags) { return (flags & ~ALL) != 0; }
     }
 }

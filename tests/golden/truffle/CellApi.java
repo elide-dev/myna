@@ -18,10 +18,13 @@ import org.graalvm.nativeimage.c.type.CLongPointer;
 import org.graalvm.nativeimage.c.type.VoidPointer;
 import org.graalvm.word.PointerBase;
 
+/** Native Image C-interface bindings for seam {@code truffle_demo}. */
 @CContext(CellApiDirectives.class)
 public final class CellApi {
     private CellApi() {}
+    /** Canonical ABI fingerprint of the seam descriptor. */
     public static final String ABI_FINGERPRINT = "a4a098a6652714ddc1025833d8bb0a7a8d425e03aacb572783ec7311caeb4e00";
+    /** Binding ABI version of the generated Native Image wrappers. */
     public static final int BINDING_ABI_VERSION = 2;
     /**
      * The seam.h check. Only this generation's header defines the macro, and the image build's
@@ -29,73 +32,140 @@ public final class CellApi {
      * Never called; it costs the image nothing.
      */
     @CConstant("TRUFFLE_DEMO_SEAM_ABI_a4a098a6652714ddc1025833d8bb0a7a8d425e03aacb572783ec7311caeb4e00") static native int seamHeaderCheck();
+    /** Direct function-pointer type for native leaf {@code cells_add}. */
     public interface add_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code cells_add} without a thread-state transition.
+         * @param left the leaf argument
+         * @param right the leaf argument
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         int invoke(int left, int right);
     }
+    /** Direct function-pointer type for native leaf {@code cells_checksum}. */
     public interface checksum_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code cells_checksum} without a thread-state transition.
+         * @param bytes the leaf argument
+         * @param count the leaf argument
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         long invoke(CCharPointer bytes, long count);
     }
+    /** Direct function-pointer type for native leaf {@code cells_counter_next}. */
     public interface counterNext_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code cells_counter_next} without a thread-state transition.
+         * @param counter the leaf argument
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         long invoke(Counter counter);
     }
+    /** Direct function-pointer type for native leaf {@code cells_fill}. */
     public interface fill_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code cells_fill} without a thread-state transition.
+         * @param bytes the leaf argument
+         * @param count the leaf argument
+         * @param value the leaf argument
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         void invoke(CCharPointer bytes, int count, int value);
     }
+    /** Direct function-pointer type for native leaf {@code cells_low_byte}. */
     public interface lowByte_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code cells_low_byte} without a thread-state transition.
+         * @param value the leaf argument
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         byte invoke(long value);
     }
+    /** Direct function-pointer type for native leaf {@code cells_peek}. */
     public interface peek_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code cells_peek} without a thread-state transition.
+         * @param cell the leaf argument
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         long invoke(CLongPointer cell);
     }
+    /** Direct function-pointer type for native leaf {@code cells_poke}. */
     public interface poke_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code cells_poke} without a thread-state transition.
+         * @param cell the leaf argument
+         * @param value the leaf argument
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         void invoke(CLongPointer cell, long value);
     }
+    /** Direct function-pointer type for native leaf {@code cells_raw_length}. */
     public interface rawLength_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code cells_raw_length} without a thread-state transition.
+         * @param text the leaf argument
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         long invoke(VoidPointer text);
     }
+    /** Direct function-pointer type for native leaf {@code cells_scale}. */
     public interface scale_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code cells_scale} without a thread-state transition.
+         * @param value the leaf argument
+         * @param factor the leaf argument
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         double invoke(float value, double factor);
     }
+    /** Direct function-pointer type for native leaf {@code cells_strlen}. */
     public interface strlen_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code cells_strlen} without a thread-state transition.
+         * @param text the leaf argument
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         long invoke(CCharPointer text);
     }
+    /** Direct function-pointer type for native leaf {@code cells_swap_myna_ref}. */
     public interface swap_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code cells_swap_myna_ref} without a thread-state transition.
+         * @param value the leaf argument
+         * @param result the leaf argument
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         void invoke(Pair value, Pair result);
     }
+    /** Direct function-pointer type for native leaf {@code cells_widen}. */
     public interface widen_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code cells_widen} without a thread-state transition.
+         * @param small the leaf argument
+         * @param medium the leaf argument
+         * @param wide the leaf argument
+         * @param flag the leaf argument
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
@@ -124,63 +194,93 @@ public final class CellApi {
     static org.graalvm.nativeimage.c.type.CCharPointer empty$() {
         return org.graalvm.word.WordFactory.pointer((MynaSymbols.empty$.get().rawValue() + 0L) & -1L);
     }
-    /** The linked address of cells_add, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_add, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer add_address() {
         return MynaSymbols.add.get();
     }
-    /** The linked address of cells_checksum, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_checksum, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer checksum_address() {
         return MynaSymbols.checksum.get();
     }
-    /** The linked address of cells_counter_create, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_counter_create, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer counterCreate_address() {
         return MynaSymbols.counterCreate.get();
     }
-    /** The linked address of cells_counter_destroy, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_counter_destroy, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer counterDestroy_address() {
         return MynaSymbols.counterDestroy.get();
     }
-    /** The linked address of cells_counter_next, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_counter_next, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer counterNext_address() {
         return MynaSymbols.counterNext.get();
     }
-    /** The linked address of cells_fill, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_fill, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer fill_address() {
         return MynaSymbols.fill.get();
     }
-    /** The linked address of cells_low_byte, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_low_byte, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer lowByte_address() {
         return MynaSymbols.lowByte.get();
     }
-    /** The linked address of cells_peek, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_peek, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer peek_address() {
         return MynaSymbols.peek.get();
     }
-    /** The linked address of cells_poke, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_poke, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer poke_address() {
         return MynaSymbols.poke.get();
     }
-    /** The linked address of cells_raw_length, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_raw_length, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer rawLength_address() {
         return MynaSymbols.rawLength.get();
     }
-    /** The linked address of cells_scale, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_scale, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer scale_address() {
         return MynaSymbols.scale.get();
     }
-    /** The linked address of cells_sleepy_add, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_sleepy_add, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer sleepyAdd_address() {
         return MynaSymbols.sleepyAdd.get();
     }
-    /** The linked address of cells_strlen, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_strlen, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer strlen_address() {
         return MynaSymbols.strlen.get();
     }
-    /** The linked address of cells_swap, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_swap, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer swap_address() {
         return MynaSymbols.swap$declared.get();
     }
-    /** The linked address of cells_widen, for a symbol handed to native code rather than called. */
+    /** The linked address of cells_widen, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer widen_address() {
         return MynaSymbols.widen.get();
     }
@@ -232,128 +332,241 @@ public final class CellApi {
     private static final class widen_Binding {
         static final widen_Leaf ADDRESS = MynaSymbols.widen.get();
     }
+    /** Opaque pointer handle for {@code Counter}. */
     public interface Counter extends PointerBase {}
+    /** Native C struct interface for {@code Pair}. */
     @CStruct(value = "Pair", addStructKeyword = true)
     public interface Pair extends PointerBase {
+        /** Byte size of {@code Pair}. */
         int SIZE = 16;
+        /** Byte alignment of {@code Pair}. */
         int ALIGNMENT = 8;
+        /** Reads field {@code left}.
+         * @return the field value
+         */
         @CField("left") long left();
+        /** Writes field {@code left}.
+         * @param value the value to store
+         */
         @CField("left") void left(long value);
+        /** Address of field {@code left}.
+         * @return the field pointer
+         */
         @CFieldAddress("left") CLongPointer addressOfLeft();
+        /** Reads field {@code right}.
+         * @return the field value
+         */
         @CField("right") long right();
+        /** Writes field {@code right}.
+         * @param value the value to store
+         */
         @CField("right") void right(long value);
+        /** Address of field {@code right}.
+         * @return the field pointer
+         */
         @CFieldAddress("right") CLongPointer addressOfRight();
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static add_Leaf addLeafPointer() {
         return add_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code cells_add}.
+     * @param left the leaf argument
+     * @param right the leaf argument
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static int add(int left, int right) {
         return MynaSymbols.add.get().invoke(left, right);
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static checksum_Leaf checksumLeafPointer() {
         return checksum_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code cells_checksum}.
+     * @param bytes the leaf argument
+     * @param count the leaf argument
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static long checksum(CCharPointer bytes, long count) {
         return MynaSymbols.checksum.get().invoke(bytes, count);
     }
+    /** Invokes native import {@code cells_counter_create}.
+     * @param start the call argument
+     * @return the native return value
+     */
     @CFunction(value = "cells_counter_create")
     public static native Counter counterCreate(long start);
+    /** Invokes native import {@code cells_counter_destroy}.
+     * @param counter the call argument
+     */
     @CFunction(value = "cells_counter_destroy")
     public static native void counterDestroy(Counter counter);
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static counterNext_Leaf counterNextLeafPointer() {
         return counterNext_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code cells_counter_next}.
+     * @param counter the leaf argument
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static long counterNext(Counter counter) {
         return MynaSymbols.counterNext.get().invoke(counter);
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static fill_Leaf fillLeafPointer() {
         return fill_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code cells_fill}.
+     * @param bytes the leaf argument
+     * @param count the leaf argument
+     * @param value the leaf argument
+     */
     @AlwaysInline("Myna native leaf call")
     public static void fill(CCharPointer bytes, int count, byte value) {
         MynaSymbols.fill.get().invoke(bytes, count, value & 0xff);
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static lowByte_Leaf lowByteLeafPointer() {
         return lowByte_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code cells_low_byte}.
+     * @param value the leaf argument
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static byte lowByte(long value) {
         return MynaSymbols.lowByte.get().invoke(value);
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static peek_Leaf peekLeafPointer() {
         return peek_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code cells_peek}.
+     * @param cell the leaf argument
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static long peek(CLongPointer cell) {
         return MynaSymbols.peek.get().invoke(cell);
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static poke_Leaf pokeLeafPointer() {
         return poke_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code cells_poke}.
+     * @param cell the leaf argument
+     * @param value the leaf argument
+     */
     @AlwaysInline("Myna native leaf call")
     public static void poke(CLongPointer cell, long value) {
         MynaSymbols.poke.get().invoke(cell, value);
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static rawLength_Leaf rawLengthLeafPointer() {
         return rawLength_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code cells_raw_length}.
+     * @param text the leaf argument
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static long rawLength(VoidPointer text) {
         return MynaSymbols.rawLength.get().invoke(text);
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static scale_Leaf scaleLeafPointer() {
         return scale_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code cells_scale}.
+     * @param value the leaf argument
+     * @param factor the leaf argument
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static double scale(float value, double factor) {
         return MynaSymbols.scale.get().invoke(value, factor);
     }
+    /** Invokes native import {@code cells_sleepy_add}.
+     * @param left the call argument
+     * @param right the call argument
+     * @return the native return value
+     */
     @CFunction(value = "cells_sleepy_add")
     public static native long sleepyAdd(long left, long right);
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static strlen_Leaf strlenLeafPointer() {
         return strlen_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code cells_strlen}.
+     * @param text the leaf argument
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static long strlen(CCharPointer text) {
         return MynaSymbols.strlen.get().invoke(text);
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static swap_Leaf swapLeafPointer() {
         return swap_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code cells_swap_myna_ref}.
+     * @param value the leaf argument
+     * @param result the leaf argument
+     */
     @AlwaysInline("Myna native leaf call")
     public static void swap(Pair value, Pair result) {
         MynaSymbols.swap.get().invoke(value, result);
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static widen_Leaf widenLeafPointer() {
         return widen_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code cells_widen}.
+     * @param small the leaf argument
+     * @param medium the leaf argument
+     * @param wide the leaf argument
+     * @param flag the leaf argument
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static long widen(byte small, short medium, int wide, boolean flag) {
         return MynaSymbols.widen.get().invoke(small & 0xff, medium & 0xffff, wide, flag);

@@ -12,12 +12,17 @@ import dev.elide.myna.truffle.NativeFunction;
 import dev.elide.myna.truffle.PointerCoercion;
 import org.graalvm.word.WordFactory;
 
+/** Truffle cells for seam {@code constants}. */
 public final class ConstsTruffle {
     private ConstsTruffle() {}
+    /** Canonical ABI fingerprint of the seam descriptor. */
     public static final String ABI_FINGERPRINT = "129987b038ab996e7d77d11561d33b8da6ae87cfa6832a73aa150af94d4288bb";
     /** Logical names of every generated cell, in symbol order. */
     public static final java.util.List<String> CELLS = java.util.List.of("blockingStatus", "setLevel", "status");
-    /** A fresh executable per call: a cell holds call-site profiles and is adopted once. */
+    /** A fresh executable per call: a cell holds call-site profiles and is adopted once.
+     * @param name the logical cell name
+     * @return a fresh executable function
+     */
     public static NativeFunction function(String name) {
         return switch (name) {
             case "blockingStatus" -> blockingStatus();
@@ -26,12 +31,21 @@ public final class ConstsTruffle {
             default -> throw new IllegalArgumentException("no Truffle cell: " + name);
         };
     }
+    /** Creates a fresh guest executable for {@code blockingStatus}.
+     * @return a fresh executable function
+     */
     public static NativeFunction blockingStatus() {
         return new blockingStatus_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code setLevel}.
+     * @return a fresh executable function
+     */
     public static NativeFunction setLevel() {
         return new setLevel_Cell().function();
     }
+    /** Creates a fresh guest executable for {@code status}.
+     * @return a fresh executable function
+     */
     public static NativeFunction status() {
         return new status_Cell().function();
     }
@@ -127,6 +141,8 @@ public final class ConstsTruffle {
      * class initializes: {@code constants.Status.ok} reads a number that a compiled guest
      * folds. Flag members are the masks of their bits. Each value is what a cell returning
      * its carrier gives a guest: unsigned values below 64 bits are their number.
+     *
+     * @return the guest-visible constants object
      */
     public static NativeConstants constants() {
         return CONSTANTS;
@@ -146,6 +162,9 @@ public final class ConstsTruffle {
         /**
          * The declared name of a value, or null when the enum does not list it. Folds to a
          * constant for a constant value; no boundary.
+         *
+         * @param value the raw carrier value
+         * @return the declared member name, or {@code null}
          */
         @Myna$Annotations.Nullable public static TruffleString name(long value) {
             if (value == 0L) return ADD;
@@ -165,6 +184,9 @@ public final class ConstsTruffle {
         /**
          * The declared name of a value, or null when the enum does not list it. Folds to a
          * constant for a constant value; no boundary.
+         *
+         * @param value the raw carrier value
+         * @return the declared member name, or {@code null}
          */
         @Myna$Annotations.Nullable public static TruffleString name(byte value) {
             switch (value) {
@@ -174,7 +196,12 @@ public final class ConstsTruffle {
                 default: return null;
             }
         }
-        /** The same, for the value as a cell returns it: no narrowing needed. */
+        /**
+         * The same, for the value as a cell returns it: no narrowing needed.
+         *
+         * @param value the guest cell carrier value
+         * @return the declared member name, or {@code null}
+         */
         @Myna$Annotations.Nullable public static TruffleString name(int value) {
             switch (value) {
                 case 0: return PLAIN;
@@ -194,6 +221,9 @@ public final class ConstsTruffle {
         /**
          * The declared name of a value, or null when the enum does not list it. Folds to a
          * constant for a constant value; no boundary.
+         *
+         * @param value the raw carrier value
+         * @return the declared member name, or {@code null}
          */
         @Myna$Annotations.Nullable public static TruffleString name(byte value) {
             switch (value) {
@@ -202,7 +232,12 @@ public final class ConstsTruffle {
                 default: return null;
             }
         }
-        /** The same, for the value as a cell returns it: no narrowing needed. */
+        /**
+         * The same, for the value as a cell returns it: no narrowing needed.
+         *
+         * @param value the guest cell carrier value
+         * @return the declared member name, or {@code null}
+         */
         @Myna$Annotations.Nullable public static TruffleString name(int value) {
             switch (value) {
                 case 0: return LOW;
@@ -225,6 +260,9 @@ public final class ConstsTruffle {
         /**
          * The declared name of a value, or null when the enum does not list it. Folds to a
          * constant for a constant value; no boundary.
+         *
+         * @param value the raw carrier value
+         * @return the declared member name, or {@code null}
          */
         @Myna$Annotations.Nullable public static TruffleString name(int value) {
             switch (value) {
@@ -235,7 +273,12 @@ public final class ConstsTruffle {
                 default: return null;
             }
         }
-        /** The same, for the value as a cell returns it: no narrowing needed. */
+        /**
+         * The same, for the value as a cell returns it: no narrowing needed.
+         *
+         * @param value the guest cell carrier value
+         * @return the declared member name, or {@code null}
+         */
         @Myna$Annotations.Nullable public static TruffleString name(long value) {
             if (value == 0L) return READ;
             if (value == 1L) return BINARY;
@@ -258,6 +301,9 @@ public final class ConstsTruffle {
         /**
          * The declared name of a value, or null when the enum does not list it. Folds to a
          * constant for a constant value; no boundary.
+         *
+         * @param value the raw carrier value
+         * @return the declared member name, or {@code null}
          */
         @Myna$Annotations.Nullable public static TruffleString name(int value) {
             switch (value) {
@@ -279,6 +325,9 @@ public final class ConstsTruffle {
         /**
          * The declared name of a value, or null when the enum does not list it. Folds to a
          * constant for a constant value; no boundary.
+         *
+         * @param value the raw carrier value
+         * @return the declared member name, or {@code null}
          */
         @Myna$Annotations.Nullable public static TruffleString name(int value) {
             switch (value) {
@@ -287,7 +336,12 @@ public final class ConstsTruffle {
                 default: return null;
             }
         }
-        /** The same, for the value as a cell returns it: no narrowing needed. */
+        /**
+         * The same, for the value as a cell returns it: no narrowing needed.
+         *
+         * @param value the guest cell carrier value
+         * @return the declared member name, or {@code null}
+         */
         @Myna$Annotations.Nullable public static TruffleString name(long value) {
             if (value == 0L) return NEGATE;
             if (value == 1L) return INVERT;
@@ -296,24 +350,38 @@ public final class ConstsTruffle {
     }
     /** Transitioning import consts_blocking_status through the Native Image binding. */
     public static final class blockingStatus_Cell extends NativeCell {
+        /** Creates a fresh {@code blockingStatus_Cell} node.
+         * @return the new cell node
+         */
         public static blockingStatus_Cell create() { return new blockingStatus_Cell(); }
         @Node.Child private PointerCoercion coerce_session;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param session the raw call argument
+         * @return the converted result
          */
         public static int invoke(long session) {
             return Consts.blockingStatus(WordFactory.pointer(session));
         }
+        /** Initializes coercion child nodes for {@code blockingStatus}. */
         public blockingStatus_Cell() {
             super("blockingStatus", 1);
             this.coerce_session = new PointerCoercion("blockingStatus", "session", false, false);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             return executeInt(arguments);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public int executeInt(Object[] arguments) {
             checkArity(arguments);
@@ -323,6 +391,9 @@ public final class ConstsTruffle {
     }
     /** Leaf import consts_set_level through the Native Image binding. */
     public static final class setLevel_Cell extends NativeCell {
+        /** Creates a fresh {@code setLevel_Cell} node.
+         * @return the new cell node
+         */
         public static setLevel_Cell create() { return new setLevel_Cell(); }
         @Node.Child private IntegerCoercion coerce_level;
         @Node.Child private PointerCoercion coerce_session;
@@ -330,15 +401,22 @@ public final class ConstsTruffle {
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param level the raw call argument
+         * @param session the raw call argument
          */
         public static void invoke(byte level, long session) {
             Consts.setLevel(level, WordFactory.pointer(session));
         }
+        /** Initializes coercion child nodes for {@code setLevel}. */
         public setLevel_Cell() {
             super("setLevel", 2);
             this.coerce_level = new IntegerCoercion("setLevel", "level", 8, true, CoercionPolicy.STRICT);
             this.coerce_session = new PointerCoercion("setLevel", "session", false, false);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             checkArity(arguments);
@@ -350,24 +428,38 @@ public final class ConstsTruffle {
     }
     /** Leaf import consts_status through the Native Image binding. */
     public static final class status_Cell extends NativeCell {
+        /** Creates a fresh {@code status_Cell} node.
+         * @return the new cell node
+         */
         public static status_Cell create() { return new status_Cell(); }
         @Node.Child private PointerCoercion coerce_view;
         /**
          * The call with native carriers and raw addresses: no coercion, no borrow and no
          * allocation. The caller keeps every address valid for the call and passes any length
          * itself.
+         * @param view the raw call argument
+         * @return the converted result
          */
         public static int invoke(long view) {
             return Consts.status(WordFactory.pointer(view));
         }
+        /** Initializes coercion child nodes for {@code status}. */
         public status_Cell() {
             super("status", 1);
             this.coerce_view = new PointerCoercion("status", "view", false, false);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public Object execute(Object[] arguments) {
             return executeInt(arguments);
         }
+        /** Executes the cell with guest {@code arguments}.
+         * @param arguments the guest call arguments
+         * @return the guest call result
+         */
         @Override
         public int executeInt(Object[] arguments) {
             checkArity(arguments);

@@ -220,10 +220,18 @@ public final class NativeImage implements Backend {
             .toList();
     if (leaves.isEmpty() && others.isEmpty()) return;
     for (Function f : leaves) {
-      out.append("    public interface ")
+      out.append("    /** Direct function-pointer type for native leaf {@code ")
+          .append(f.symbol())
+          .append("}. */\n    public interface ")
           .append(leafType(f))
           .append(" extends CFunctionPointer {\n")
-          .append("        @AlwaysInline(\"Myna binding ABI 2 native leaf\")\n")
+          .append("        /** Invokes native leaf {@code ")
+          .append(f.symbol())
+          .append("} without a thread-state transition.");
+      for (Parameter p : f.abiParameters())
+        out.append("\n         * @param ").append(p.name()).append(" the leaf argument");
+      if (f.returns() != Scalar.VOID) out.append("\n         * @return the leaf return value");
+      out.append("\n         */\n        @AlwaysInline(\"Myna binding ABI 2 native leaf\")\n")
           .append(
               "        @Uninterruptible(reason = \"Bounded primitive/word native leaf; no Java"
                   + " reentry\", mayBeInlined = true)\n")
@@ -293,7 +301,10 @@ public final class NativeImage implements Backend {
       if (f.direction() != Direction.IMPORT) continue;
       out.append("    /** The linked address of ")
           .append(f.symbol())
-          .append(", for a symbol handed to native code rather than called. */\n")
+          .append(
+              ", for a symbol handed to native code rather than called.\n"
+                  + "     * @return the linked symbol pointer\n"
+                  + "     */\n")
           .append("    public static CFunctionPointer ")
           .append(f.name())
           .append("_address() {\n        return MynaSymbols.")
@@ -315,8 +326,10 @@ public final class NativeImage implements Backend {
 
   private static void leafWrapper(Module m, Function f, StringBuilder out) {
     out.append(
-            "    /** Resolve before entering an uninterruptible caller; retain the linked library."
-                + " */\n")
+            "    /** Resolve before entering an uninterruptible caller; retain the linked"
+                + " library.\n"
+                + "     * @return the resolved leaf function pointer\n"
+                + "     */\n")
         .append("    @AlwaysInline(\"Myna native leaf address\")\n    public static ")
         .append(leafType(f))
         .append(' ')
@@ -325,7 +338,13 @@ public final class NativeImage implements Backend {
         .append("        return ")
         .append(f.name())
         .append("_Binding.ADDRESS;\n    }\n")
-        .append("    @AlwaysInline(\"Myna native leaf call\")\n    public static ")
+        .append("    /** Invokes native leaf {@code ")
+        .append(f.symbol())
+        .append("}.");
+    for (Parameter p : f.abiParameters())
+      out.append("\n     * @param ").append(p.name()).append(" the leaf argument");
+    if (f.returns() != Scalar.VOID) out.append("\n     * @return the leaf return value");
+    out.append("\n     */\n    @AlwaysInline(\"Myna native leaf call\")\n    public static ")
         .append(javaType(m, f.returns()))
         .append(' ')
         .append(f.name())
@@ -360,7 +379,11 @@ public final class NativeImage implements Backend {
     for (String i : imports(m)) out.append("import ").append(i).append(";\n");
     out.append('\n');
     // The generated context supplies seam.h and delegates to the consumer's c_context, if any.
-    out.append("@CContext(").append(m.directivesClass()).append(".class)\n");
+    out.append("/** Native Image C-interface bindings for seam {@code ")
+        .append(m.name())
+        .append("}. */\n@CContext(")
+        .append(m.directivesClass())
+        .append(".class)\n");
     if (m.nativeConfig() != null) {
       NativeConfig config = m.nativeConfig();
       if (config.cLibrary() != null)
@@ -375,10 +398,14 @@ public final class NativeImage implements Backend {
         .append(" {\n    private ")
         .append(m.nativeClass())
         .append("() {}\n");
-    out.append("    public static final String ABI_FINGERPRINT = ")
+    out.append(
+            "    /** Canonical ABI fingerprint of the seam descriptor. */\n"
+                + "    public static final String ABI_FINGERPRINT = ")
         .append(SeamJson.quote(fingerprint))
         .append(";\n");
-    out.append("    public static final int BINDING_ABI_VERSION = ")
+    out.append(
+            "    /** Binding ABI version of the generated Native Image wrappers. */\n"
+                + "    public static final int BINDING_ABI_VERSION = ")
         .append(Seam.BINDING_ABI_VERSION)
         .append(";\n");
     if (m.functions().stream().anyMatch(Function::attaches)) {
@@ -389,6 +416,9 @@ public final class NativeImage implements Backend {
                     /**
                      * Bind the live isolate before publishing any callback address.
                      * Returns 1 on success or 0 if the isolate is null or already bound.
+                     *
+                     * @param isolate the target Native Image isolate
+                     * @return {@code 1} on success, or {@code 0} otherwise
                      */
                 """
                 : """
@@ -397,6 +427,9 @@ public final class NativeImage implements Backend {
                      * Unbinding does not wait for callers that have already loaded the isolate.
                      * Require a return value of 1 before tearing down the isolate.
                      * Never rebind while a previous caller can still use a published pointer.
+                     *
+                     * @param isolate the target Native Image isolate
+                     * @return {@code 1} on success, or {@code 0} otherwise
                      */
                 """);
         out.append("    @org.graalvm.nativeimage.c.function.CFunction(\"")
@@ -413,16 +446,28 @@ public final class NativeImage implements Backend {
     for (EnumGroup e : m.enums()) cEnum(m, e, out);
     leafBindings(m, out);
     for (String opaque : m.opaqueTypes())
-      out.append("    public interface ").append(opaque).append(" extends PointerBase {}\n");
+      out.append("    /** Opaque pointer handle for {@code ")
+          .append(opaque)
+          .append("}. */\n    public interface ")
+          .append(opaque)
+          .append(" extends PointerBase {}\n");
     for (Struct st : m.structs()) {
       struct(m, st, out);
       caseAccessors(m, st, out);
     }
     for (Signature c : m.callbacks()) {
       if (c.javaType() != null) continue;
-      out.append("    public interface ")
+      out.append("    /** Function-pointer type for callback {@code ")
           .append(c.name())
-          .append(" extends CFunctionPointer {\n        @InvokeCFunctionPointer\n        ")
+          .append("}. */\n    public interface ")
+          .append(c.name())
+          .append(" extends CFunctionPointer {\n        /** Invokes callback {@code ")
+          .append(c.name())
+          .append("}.");
+      for (Parameter p : c.parameters())
+        out.append("\n         * @param ").append(p.name()).append(" the callback argument");
+      if (c.returns() != Scalar.VOID) out.append("\n         * @return the callback return value");
+      out.append("\n         */\n        @InvokeCFunctionPointer\n        ")
           .append(javaType(m, c.returns()))
           .append(" invoke(")
           .append(params(m, c.parameters()))
@@ -435,7 +480,9 @@ public final class NativeImage implements Backend {
               + "    public static final class Literals {\n        private Literals() {}\n");
       for (Function f : m.functions())
         if (f.callback() != null)
-          out.append("        public static final CEntryPointLiteral<")
+          out.append("        /** Entry-point literal for callback export {@code ")
+              .append(f.name())
+              .append("}. */\n        public static final CEntryPointLiteral<")
               .append(javaType(m, new FunctionPointer(f.callback())))
               .append("> ")
               .append(f.name())
@@ -467,8 +514,18 @@ public final class NativeImage implements Backend {
     boolean lowered =
         f.direction() == Direction.IMPORT
             && f.parameters().stream().anyMatch(p -> unsignedSmall(p.type()));
+    boolean widenReturn = f.direction() == Direction.EXPORT && small(f.returns());
     if (lowered) {
-      out.append("    public static ")
+      out.append("    /** ")
+          .append(
+              direct
+                  ? "Direct native leaf: reads nothing from the image heap, so it may run before"
+                      + " the heap is mapped."
+                  : "Invokes native import {@code " + f.symbol() + "}.");
+      for (Parameter p : f.parameters())
+        out.append("\n     * @param ").append(p.name()).append(" the call argument");
+      if (f.returns() != Scalar.VOID) out.append("\n     * @return the native return value");
+      out.append("\n     */\n    public static ")
           .append(javaType(m, f.returns()))
           .append(' ')
           .append(f.name())
@@ -487,11 +544,22 @@ public final class NativeImage implements Backend {
                       .map(p -> unsignedSmall(p.type()) ? widened(p.type(), p.name()) : p.name())
                       .toList()))
           .append(");\n    }\n");
+    } else {
+      out.append("    /** ")
+          .append(
+              direct
+                  ? "Direct native leaf: reads nothing from the image heap, so it may run before"
+                      + " the heap is mapped."
+                  : f.direction() == Direction.IMPORT
+                      ? "Invokes native import {@code " + f.symbol() + "}."
+                      : "Exported C entry point {@code " + f.symbol() + "}.");
+      if (f.attaches()) out.append("\n     * @param isolate_thread the current isolate thread");
+      for (Parameter p : f.abiParameters())
+        out.append("\n     * @param ").append(p.name()).append(" the call argument");
+      if (widenReturn || f.returns() != Scalar.VOID)
+        out.append("\n     * @return the native return value");
+      out.append("\n     */\n");
     }
-    if (direct)
-      out.append(
-          "    /** Direct native leaf: reads nothing from the image heap, so it may run before"
-              + " the heap is mapped. */\n");
     if (f.direction() == Direction.IMPORT)
       out.append("    @CFunction(value = ")
           .append(SeamJson.quote(f.symbol()))
@@ -502,7 +570,6 @@ public final class NativeImage implements Backend {
           .append(SeamJson.quote(f.attaches() ? f.symbol() + "_myna_entry" : f.symbol()))
           .append(f.include() == null ? "" : ", include = " + f.include() + ".class")
           .append(")\n    public static ");
-    boolean widenReturn = f.direction() == Direction.EXPORT && small(f.returns());
     out.append(widenReturn ? "int" : javaType(m, f.returns()))
         .append(' ')
         .append(f.name())
@@ -578,7 +645,10 @@ public final class NativeImage implements Backend {
           .append(c.name())
           .append(": ")
           .append(c.type().text())
-          .append(", from seam.h. */\n    @CConstant(")
+          .append(
+              ", from seam.h.\n"
+                  + "     * @return the constant value\n"
+                  + "     */\n    @CConstant(")
           .append(SeamJson.quote(Names.cMacro(m, null, c.name())))
           .append(narrow(c.type()) ? ") @AllowNarrowingCast" : ")")
           .append(" public static native ")
@@ -607,13 +677,20 @@ public final class NativeImage implements Backend {
    * readByte} did), and a {@code boolean} reads its byte as zero or one and writes 0 or 1.
    */
   private static void struct(Module m, Struct st, StringBuilder out) {
-    out.append("    @CStruct(value = ")
+    out.append("    /** Native C struct interface for {@code ")
+        .append(st.name())
+        .append("}. */\n    @CStruct(value = ")
         .append(SeamJson.quote(st.name()))
         .append(", addStructKeyword = true)\n    public interface ")
         .append(st.name())
-        .append(" extends PointerBase {\n        int SIZE = ")
+        .append(" extends PointerBase {\n")
+        .append("        /** Byte size of {@code ")
+        .append(st.name())
+        .append("}. */\n        int SIZE = ")
         .append(st.size())
-        .append(";\n        int ALIGNMENT = ")
+        .append(";\n        /** Byte alignment of {@code ")
+        .append(st.name())
+        .append("}. */\n        int ALIGNMENT = ")
         .append(st.alignment())
         .append(";\n");
     for (Field f : st.fields()) {
@@ -637,9 +714,8 @@ public final class NativeImage implements Backend {
                     set.bits().isEmpty() ? set.ranges().get(0).name() : set.bits().get(0).name()))
             .append('(')
             .append(f.name())
-            .append("()) */\n");
-      }
-      if (!f.cases().isEmpty())
+            .append("()).\n         * @return the field value\n         */\n");
+      } else if (!f.cases().isEmpty()) {
         out.append("        /** ")
             .append(
                 String.join(
@@ -653,19 +729,28 @@ public final class NativeImage implements Backend {
                                 + (c.group().kind() == GroupKind.ENUM ? " enum=" : " flags=")
                                 + c.group().name())
                         .toList()))
-            .append(" */\n");
+            .append(".\n         * @return the field value\n         */\n");
+      } else {
+        out.append("        /** Reads field {@code ")
+            .append(f.name())
+            .append("}.\n         * @return the field value\n         */\n");
+      }
       out.append("        @CField")
           .append(field)
           .append(carrier)
           .append(' ')
           .append(f.name())
-          .append("();\n        @CField")
+          .append("();\n        /** Writes field {@code ")
+          .append(f.name())
+          .append("}.\n         * @param value the value to store\n         */\n        @CField")
           .append(field)
           .append("void ")
           .append(f.name())
           .append('(')
           .append(carrier)
-          .append(" value);\n        @CFieldAddress")
+          .append(" value);\n        /** Address of field {@code ")
+          .append(f.name())
+          .append("}.\n         * @return the field pointer\n         */\n        @CFieldAddress")
           .append(field)
           .append(Types.nativeImage(fieldAddressType(f)))
           .append(" addressOf")
@@ -676,7 +761,11 @@ public final class NativeImage implements Backend {
       if (bits != null) bitfieldAccessors(m, f, bits, carrier, out);
     }
     if (Views.elementStructs(m).contains(st.name()))
-      out.append("        /** Element {@code index} of the C array this record starts. */\n")
+      out.append(
+              "        /** Element {@code index} of the C array this record starts.\n"
+                  + "         * @param index the element index\n"
+                  + "         * @return the element pointer\n"
+                  + "         */\n")
           .append("        ")
           .append(st.name())
           .append(" addressOf(long index);\n");
@@ -718,11 +807,16 @@ public final class NativeImage implements Backend {
     }
     out.append("    /** Element i of ")
         .append(v.label())
-        .append("; asserts 0 <= i < ")
+        .append("; asserts {@code 0 <= i < ")
         .append(v.count().name())
-        .append(". Not for {@code @Uninterruptible} code; use {@code ")
+        .append("}. Not for {@code @Uninterruptible} code; use {@code ")
         .append(access)
-        .append("} there. */\n")
+        .append(
+            "} there.\n"
+                + "     * @param record the struct pointer\n"
+                + "     * @param i the zero-based element index\n"
+                + "     * @return the element at {@code i}\n"
+                + "     */\n")
         .append("    @AlwaysInline(\"Myna counted view element\")\n    public static ")
         .append(element)
         .append(' ')
@@ -766,7 +860,11 @@ public final class NativeImage implements Backend {
                         .filter(o -> o.group().equals(c.group()))
                         .map(o -> o.tagField() + " is " + o.value())
                         .toList()))
-            .append(": null for an unlisted value. */\n")
+            .append(
+                ": null for an unlisted value.\n"
+                    + "     * @param record the struct pointer\n"
+                    + "     * @return the enum constant, or {@code null}\n"
+                    + "     */\n")
             .append("    @AlwaysInline(\"Myna tagged field accessor\")\n    public static ")
             .append(c.group().name())
             .append(' ')
@@ -844,11 +942,20 @@ public final class NativeImage implements Backend {
     String camel = Names.lowerCamel(member);
     String accessor = f.name() + Character.toUpperCase(camel.charAt(0)) + camel.substring(1);
     String annotation = "        @CBitfield(" + SeamJson.quote(f.name() + "Bits." + member) + ") ";
-    out.append(annotation)
+    out.append("        /** Reads bitfield {@code ")
+        .append(f.name())
+        .append('.')
+        .append(member)
+        .append("}.\n         * @return the bitfield value\n         */\n")
+        .append(annotation)
         .append(type)
         .append(' ')
         .append(accessor)
-        .append("();\n")
+        .append("();\n        /** Writes bitfield {@code ")
+        .append(f.name())
+        .append('.')
+        .append(member)
+        .append("}.\n         * @param value the bitfield value\n         */\n")
         .append(annotation)
         .append("void ")
         .append(accessor)
@@ -884,7 +991,9 @@ public final class NativeImage implements Backend {
     var values = e.values();
     for (int i = 0; i < values.size(); i++) {
       EnumValue v = values.get(i);
-      out.append("        @CEnumConstant(")
+      out.append("        /** Enum constant {@code ")
+          .append(v.name())
+          .append("}. */\n        @CEnumConstant(")
           .append(SeamJson.quote(Names.cMacro(m, e.name(), v.name())))
           .append(") ")
           .append(v.name().toUpperCase(Locale.ROOT))
@@ -902,10 +1011,18 @@ public final class NativeImage implements Backend {
         .append('(')
         .append(carrier)
         .append(" value) {\n            this.value = value;\n        }\n")
-        .append("        /** SVM's conversion, for consumer-written C-interface signatures. */\n")
+        .append(
+            "        /** SVM's conversion, for consumer-written C-interface signatures.\n"
+                + "         * @return the raw C enum value\n"
+                + "         */\n")
         .append("        @CEnumValue public native ")
         .append(carrier)
         .append(" cValue();\n")
+        .append(
+            "        /** Looks up a constant through SVM's C-enum table.\n"
+                + "         * @param value the raw C enum value\n"
+                + "         * @return the matching constant, or {@code null}\n"
+                + "         */\n")
         .append("        @CEnumLookup public static native ")
         .append(e.name())
         .append(" lookup(")
@@ -913,7 +1030,10 @@ public final class NativeImage implements Backend {
         .append(" value);\n")
         .append(
             "        /** A switch: no image-heap table, no virtual call. Null for an unlisted"
-                + " value. */\n")
+                + " value.\n"
+                + "         * @param value the raw carrier value\n"
+                + "         * @return the matching constant, or {@code null}\n"
+                + "         */\n")
         .append("        @Myna$Annotations.Nullable public static ")
         .append(e.name())
         .append(" of(")
@@ -980,7 +1100,10 @@ public final class NativeImage implements Backend {
           .append(e.name())
           .append(": null for an unlisted value, which {@code ")
           .append(f.name())
-          .append("} returns as is. */\n")
+          .append("} returns as is.");
+      for (Parameter p : ps)
+        out.append("\n     * @param ").append(p.name()).append(" the call argument");
+      out.append("\n     * @return the enum constant, or {@code null}\n     */\n")
           .append("    @AlwaysInline(\"Myna typed enum wrapper\")\n    public static ")
           .append(e.name())
           .append(' ')
@@ -996,7 +1119,11 @@ public final class NativeImage implements Backend {
           .append("));\n    }\n");
     }
     if (forms.contains("parameters")) {
-      out.append("    @AlwaysInline(\"Myna typed enum overload\")\n    public static ")
+      out.append("    /** Invokes {@code ").append(f.name()).append("} with typed enum arguments.");
+      for (Parameter p : ps)
+        out.append("\n     * @param ").append(p.name()).append(" the call argument");
+      if (f.returns() != Scalar.VOID) out.append("\n     * @return the native return value");
+      out.append("\n     */\n    @AlwaysInline(\"Myna typed enum overload\")\n    public static ")
           .append(javaType(m, f.returns()))
           .append(' ')
           .append(f.name())

@@ -39,9 +39,19 @@ public final class NativeImageForeign implements Backend {
                     + "import org.graalvm.nativeimage.hosted.Feature;\n"
                     + "import org.graalvm.nativeimage.hosted.RuntimeClassInitialization;\n"
                     + "import org.graalvm.nativeimage.hosted.RuntimeForeignAccess;\n\n"
+                    + "/** Registers FFM descriptors and upcall targets of {@link "
+                    + ffm
+                    + "} with Native Image. */\n"
                     + "public final class "
                     + module.foreignFeatureClass()
                     + " implements Feature {\n"
+                    + "    /** Creates the Native Image feature. */\n"
+                    + "    public "
+                    + module.foreignFeatureClass()
+                    + "() {}\n"
+                    + "    /** Registers FFM downcalls, upcalls and initialization rules.\n"
+                    + "     * @param access the hosted setup access\n"
+                    + "     */\n"
                     + "    @Override public void duringSetup(DuringSetupAccess access) {\n")
             // The outer class holds only descriptors, layouts and the fingerprint. Initializing it
             // at build time removes a class-initialization check from every static entry call.
@@ -77,7 +87,11 @@ public final class NativeImageForeign implements Backend {
     }
     out.append("    }\n");
     if (!module.callbacks().isEmpty()) {
-      out.append("    @Override public void beforeAnalysis(BeforeAnalysisAccess access) {\n")
+      out.append(
+              "    /** Registers reachability handlers for receiver-bound direct upcalls.\n"
+                  + "     * @param access the hosted analysis access\n"
+                  + "     */\n"
+                  + "    @Override public void beforeAnalysis(BeforeAnalysisAccess access) {\n")
           .append("        try {\n");
       for (var callback : module.callbacks()) {
         String prefix = ffm + '.' + callback.name();

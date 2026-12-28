@@ -253,6 +253,10 @@ class TruffleCellsTest {
                 "        public Object execute(Object[] arguments) {\n"
                     + "            return executeInt(arguments);\n"
                     + "        }\n"
+                    + "        /** Executes the cell with guest {@code arguments}.\n"
+                    + "         * @param arguments the guest call arguments\n"
+                    + "         * @return the guest call result\n"
+                    + "         */\n"
                     + "        @Override\n"
                     + "        public int executeInt(Object[] arguments) {\n"
                     + "            checkArity(arguments);\n"));
@@ -1612,11 +1616,16 @@ class TruffleCellsTest {
                     public static long invoke(long limits, long name) {
                         return Api.sessionCreate(WordFactory.pointer(limits), WordFactory.pointer(name)).rawValue();
                     }
+                    /** Initializes coercion child nodes for {@code sessionCreate}. */
                     public sessionCreate_Cell() {
                         super("sessionCreate", 2);
                         this.coerce_limits = new PointerCoercion("sessionCreate", "limits", false, false);
                         this.coerce_name = new BytesCoercion("sessionCreate", "name", false, false, false);
                     }
+                    /** Executes the cell with guest {@code arguments}.
+                     * @param arguments the guest call arguments
+                     * @return the guest call result
+                     */
                     @Override
                     public Object execute(Object[] arguments) {
                         checkArity(arguments);
@@ -1648,6 +1657,7 @@ class TruffleCellsTest {
                     public static long invoke(long session, long max_bytes, short batch) {
                         return Api.streamCreate(WordFactory.pointer(session), max_bytes, batch).rawValue();
                     }
+                    /** Initializes coercion child nodes for {@code streamCreate}. */
                     public streamCreate_Cell() {
                         super("streamCreate", 3);
                         this.coerce_session = new PointerCoercion("streamCreate", "session", false, false, "Session");

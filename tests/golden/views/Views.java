@@ -20,10 +20,13 @@ import org.graalvm.nativeimage.c.type.WordPointer;
 import org.graalvm.word.PointerBase;
 import org.graalvm.word.WordFactory;
 
+/** Native Image C-interface bindings for seam {@code views}. */
 @CContext(ViewsDirectives.class)
 public final class Views {
     private Views() {}
+    /** Canonical ABI fingerprint of the seam descriptor. */
     public static final String ABI_FINGERPRINT = "086ac25c002164f4f49e684cb24ffbfb1a078fd9a4a942a6e996ba59f5cefd4e";
+    /** Binding ABI version of the generated Native Image wrappers. */
     public static final int BINDING_ABI_VERSION = 2;
     /**
      * The seam.h check. Only this generation's header defines the macro, and the image build's
@@ -31,13 +34,21 @@ public final class Views {
      * Never called; it costs the image nothing.
      */
     @CConstant("VIEWS_SEAM_ABI_086ac25c002164f4f49e684cb24ffbfb1a078fd9a4a942a6e996ba59f5cefd4e") static native int seamHeaderCheck();
+    /** Direct function-pointer type for native leaf {@code views_empty}. */
     public interface empty_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code views_empty} without a thread-state transition.
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         Program invoke();
     }
+    /** Direct function-pointer type for native leaf {@code views_program}. */
     public interface program_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code views_program} without a thread-state transition.
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
@@ -48,11 +59,15 @@ public final class Views {
         static final CGlobalData<empty_Leaf> empty = CGlobalDataFactory.forSymbol("views_empty");
         static final CGlobalData<program_Leaf> program = CGlobalDataFactory.forSymbol("views_program");
     }
-    /** The linked address of views_empty, for a symbol handed to native code rather than called. */
+    /** The linked address of views_empty, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer empty_address() {
         return MynaSymbols.empty.get();
     }
-    /** The linked address of views_program, for a symbol handed to native code rather than called. */
+    /** The linked address of views_program, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer program_address() {
         return MynaSymbols.program.get();
     }
@@ -64,80 +79,201 @@ public final class Views {
     private static final class program_Binding {
         static final program_Leaf ADDRESS = MynaSymbols.program.get();
     }
+    /** Native C struct interface for {@code Function}. */
     @CStruct(value = "Function", addStructKeyword = true)
     public interface Function extends PointerBase {
+        /** Byte size of {@code Function}. */
         int SIZE = 16;
+        /** Byte alignment of {@code Function}. */
         int ALIGNMENT = 8;
+        /** Reads field {@code id}.
+         * @return the field value
+         */
         @CField("id") int id();
+        /** Writes field {@code id}.
+         * @param value the value to store
+         */
         @CField("id") void id(int value);
+        /** Address of field {@code id}.
+         * @return the field pointer
+         */
         @CFieldAddress("id") CIntPointer addressOfId();
+        /** Reads field {@code arity}.
+         * @return the field value
+         */
         @CField("arity") short arity();
+        /** Writes field {@code arity}.
+         * @param value the value to store
+         */
         @CField("arity") void arity(short value);
+        /** Address of field {@code arity}.
+         * @return the field pointer
+         */
         @CFieldAddress("arity") CShortPointer addressOfArity();
+        /** Reads field {@code entry}.
+         * @return the field value
+         */
         @CField("entry") long entry();
+        /** Writes field {@code entry}.
+         * @param value the value to store
+         */
         @CField("entry") void entry(long value);
+        /** Address of field {@code entry}.
+         * @return the field pointer
+         */
         @CFieldAddress("entry") CLongPointer addressOfEntry();
-        /** Element {@code index} of the C array this record starts. */
+        /** Element {@code index} of the C array this record starts.
+         * @param index the element index
+         * @return the element pointer
+         */
         Function addressOf(long index);
     }
+    /** Native C struct interface for {@code Program}. */
     @CStruct(value = "Program", addStructKeyword = true)
     public interface Program extends PointerBase {
+        /** Byte size of {@code Program}. */
         int SIZE = 48;
+        /** Byte alignment of {@code Program}. */
         int ALIGNMENT = 8;
+        /** Reads field {@code functions}.
+         * @return the field value
+         */
         @CField("functions") Function functions();
+        /** Writes field {@code functions}.
+         * @param value the value to store
+         */
         @CField("functions") void functions(Function value);
+        /** Address of field {@code functions}.
+         * @return the field pointer
+         */
         @CFieldAddress("functions") WordPointer addressOfFunctions();
+        /** Reads field {@code functionCount}.
+         * @return the field value
+         */
         @CField("functionCount") long functionCount();
+        /** Writes field {@code functionCount}.
+         * @param value the value to store
+         */
         @CField("functionCount") void functionCount(long value);
+        /** Address of field {@code functionCount}.
+         * @return the field pointer
+         */
         @CFieldAddress("functionCount") CLongPointer addressOfFunctionCount();
+        /** Reads field {@code text}.
+         * @return the field value
+         */
         @CField("text") CShortPointer text();
+        /** Writes field {@code text}.
+         * @param value the value to store
+         */
         @CField("text") void text(CShortPointer value);
+        /** Address of field {@code text}.
+         * @return the field pointer
+         */
         @CFieldAddress("text") WordPointer addressOfText();
+        /** Reads field {@code textLength}.
+         * @return the field value
+         */
         @CField("textLength") int textLength();
+        /** Writes field {@code textLength}.
+         * @param value the value to store
+         */
         @CField("textLength") void textLength(int value);
+        /** Address of field {@code textLength}.
+         * @return the field pointer
+         */
         @CFieldAddress("textLength") CIntPointer addressOfTextLength();
+        /** Reads field {@code version}.
+         * @return the field value
+         */
         @CField("version") int version();
+        /** Writes field {@code version}.
+         * @param value the value to store
+         */
         @CField("version") void version(int value);
+        /** Address of field {@code version}.
+         * @return the field pointer
+         */
         @CFieldAddress("version") CIntPointer addressOfVersion();
+        /** Reads field {@code roots}.
+         * @return the field value
+         */
         @CField("roots") PointerBase roots();
+        /** Writes field {@code roots}.
+         * @param value the value to store
+         */
         @CField("roots") void roots(PointerBase value);
+        /** Address of field {@code roots}.
+         * @return the field pointer
+         */
         @CFieldAddress("roots") WordPointer addressOfRoots();
+        /** Reads field {@code rootCount}.
+         * @return the field value
+         */
         @CField("rootCount") long rootCount();
+        /** Writes field {@code rootCount}.
+         * @param value the value to store
+         */
         @CField("rootCount") void rootCount(long value);
+        /** Address of field {@code rootCount}.
+         * @return the field pointer
+         */
         @CFieldAddress("rootCount") WordPointer addressOfRootCount();
     }
-    /** Element i of Program.functions; asserts 0 <= i < functionCount. Not for {@code @Uninterruptible} code; use {@code record.functions().addressOf(i)} there. */
+    /** Element i of Program.functions; asserts {@code 0 <= i < functionCount}. Not for {@code @Uninterruptible} code; use {@code record.functions().addressOf(i)} there.
+     * @param record the struct pointer
+     * @param i the zero-based element index
+     * @return the element at {@code i}
+     */
     @AlwaysInline("Myna counted view element")
     public static Function Program_functionsAt(Program record, long i) {
         assert i >= 0L && Long.compareUnsigned(i, record.functionCount()) < 0 : "Program.functions: index out of bounds";
         return record.functions().addressOf(i);
     }
-    /** Element i of Program.text; asserts 0 <= i < textLength. Not for {@code @Uninterruptible} code; use {@code record.text().read(WordFactory.signed(i))} there. */
+    /** Element i of Program.text; asserts {@code 0 <= i < textLength}. Not for {@code @Uninterruptible} code; use {@code record.text().read(WordFactory.signed(i))} there.
+     * @param record the struct pointer
+     * @param i the zero-based element index
+     * @return the element at {@code i}
+     */
     @AlwaysInline("Myna counted view element")
     public static short Program_textAt(Program record, long i) {
         assert i >= 0L && i < Integer.toUnsignedLong(record.textLength()) : "Program.text: index out of bounds";
         return record.text().read(WordFactory.signed(i));
     }
-    /** Element i of Program.roots; asserts 0 <= i < rootCount. Not for {@code @Uninterruptible} code; use {@code ((WordPointer) record.roots()).read(WordFactory.signed(i))} there. */
+    /** Element i of Program.roots; asserts {@code 0 <= i < rootCount}. Not for {@code @Uninterruptible} code; use {@code ((WordPointer) record.roots()).read(WordFactory.signed(i))} there.
+     * @param record the struct pointer
+     * @param i the zero-based element index
+     * @return the element at {@code i}
+     */
     @AlwaysInline("Myna counted view element")
     public static Function Program_rootsAt(Program record, long i) {
         assert i >= 0L && Long.compareUnsigned(i, record.rootCount()) < 0 : "Program.roots: index out of bounds";
         return ((WordPointer) record.roots()).read(WordFactory.signed(i));
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static empty_Leaf emptyLeafPointer() {
         return empty_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code views_empty}.
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static Program empty() {
         return MynaSymbols.empty.get().invoke();
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static program_Leaf programLeafPointer() {
         return program_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code views_program}.
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static Program program() {
         return MynaSymbols.program.get().invoke();

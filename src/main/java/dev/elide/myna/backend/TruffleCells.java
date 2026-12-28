@@ -138,12 +138,16 @@ public final class TruffleCells implements Backend {
                 + m.javaPackageName()
                 + ";\n\n");
     for (String i : imports) out.append("import ").append(i).append(";\n");
-    out.append("\npublic final class ")
+    out.append("\n/** Truffle cells for seam {@code ")
+        .append(m.name())
+        .append("}. */\npublic final class ")
         .append(m.truffleClass())
         .append(" {\n    private ")
         .append(m.truffleClass())
         .append("() {}\n")
-        .append("    public static final String ABI_FINGERPRINT = ")
+        .append(
+            "    /** Canonical ABI fingerprint of the seam descriptor. */\n"
+                + "    public static final String ABI_FINGERPRINT = ")
         .append(SeamJson.quote(fingerprint))
         .append(";\n")
         .append("    /** Logical names of every generated cell, in symbol order. */\n")
@@ -154,7 +158,10 @@ public final class TruffleCells implements Backend {
         .append(");\n")
         .append(
             "    /** A fresh executable per call: a cell holds call-site profiles and is adopted"
-                + " once. */\n")
+                + " once.\n"
+                + "     * @param name the logical cell name\n"
+                + "     * @return a fresh executable function\n"
+                + "     */\n")
         .append("    public static NativeFunction function(String name) {\n");
     if (cells.isEmpty())
       // A switch expression needs a result: a module of only constants has no cell to return.
@@ -174,7 +181,13 @@ public final class TruffleCells implements Backend {
           .append("        };\n    }\n");
     }
     for (Cell cell : cells)
-      out.append("    public static NativeFunction ")
+      out.append("    /** Creates a fresh guest executable for {@code ")
+          .append(cell.function().name())
+          .append(
+              "}.\n"
+                  + "     * @return a fresh executable function\n"
+                  + "     */\n"
+                  + "    public static NativeFunction ")
           .append(cell.function().name())
           .append("() {\n        return new ")
           .append(cell.function().name())
@@ -242,6 +255,8 @@ public final class TruffleCells implements Backend {
                 + " cell returning\n"
                 + "     * its carrier gives a guest: unsigned values below 64 bits are their"
                 + " number.\n"
+                + "     *\n"
+                + "     * @return the guest-visible constants object\n"
                 + "     */\n")
         .append("    public static NativeConstants constants() {\n")
         .append("        return CONSTANTS;\n    }\n");
@@ -268,6 +283,9 @@ public final class TruffleCells implements Backend {
                   + "         * The declared name of a value, or null when the enum does not list"
                   + " it. Folds to a\n"
                   + "         * constant for a constant value; no boundary.\n"
+                  + "         *\n"
+                  + "         * @param value the raw carrier value\n"
+                  + "         * @return the declared member name, or {@code null}\n"
                   + "         */\n")
           .append("        @Myna$Annotations.Nullable public static TruffleString name(")
           .append(carrier)
@@ -277,8 +295,13 @@ public final class TruffleCells implements Backend {
       if (!guest.equals(carrier)) {
         out.append("        }\n")
             .append(
-                "        /** The same, for the value as a cell returns it: no narrowing needed."
-                    + " */\n")
+                "        /**\n"
+                    + "         * The same, for the value as a cell returns it: no narrowing"
+                    + " needed.\n"
+                    + "         *\n"
+                    + "         * @param value the guest cell carrier value\n"
+                    + "         * @return the declared member name, or {@code null}\n"
+                    + "         */\n")
             .append("        @Myna$Annotations.Nullable public static TruffleString name(")
             .append(guest)
             .append(" value) {\n");
@@ -825,8 +848,11 @@ public final class TruffleCells implements Backend {
                   : boundary
                       ? " The transitioning call sits behind a Truffle boundary: compiled on\n"
                           + "         * every fork, never inlined.\n"
-                      : "\n")
-          .append("         */\n");
+                      : "\n");
+      for (String name : names)
+        invokeMethod.append("         * @param ").append(name).append(" the raw call argument\n");
+      if (!returns.equals("void")) invokeMethod.append("         * @return the converted result\n");
+      invokeMethod.append("         */\n");
       if (boundary) {
         imports.add("com.oracle.truffle.api.CompilerDirectives");
         invokeMethod.append("        @CompilerDirectives.TruffleBoundary\n");
@@ -1228,6 +1254,9 @@ public final class TruffleCells implements Backend {
         .append("    public static final class ")
         .append(f.name())
         .append("_Cell extends NativeCell {\n")
+        .append("        /** Creates a fresh {@code ")
+        .append(f.name())
+        .append("_Cell} node.\n         * @return the new cell node\n         */\n")
         .append("        public static ")
         .append(f.name())
         .append("_Cell create() { return new ")
@@ -1261,7 +1290,9 @@ public final class TruffleCells implements Backend {
       }
     }
     out.append(invokeMethod)
-        .append("        public ")
+        .append("        /** Initializes coercion child nodes for {@code ")
+        .append(f.name())
+        .append("}. */\n        public ")
         .append(f.name())
         .append("_Cell() {\n            super(")
         .append(quotedName)
@@ -1277,18 +1308,27 @@ public final class TruffleCells implements Backend {
                 && s != Scalar.VOID
             ? typed(s)
             : null;
+    String execDoc =
+        "        /** Executes the cell with guest {@code arguments}.\n"
+            + "         * @param arguments the guest call arguments\n"
+            + "         * @return the guest call result\n"
+            + "         */\n";
     if (typed != null)
       // Scalar results get a primitive entry point; execute boxes it for the generic path.
-      out.append("        @Override\n        public Object execute(Object[] arguments) {\n")
+      out.append(execDoc)
+          .append("        @Override\n        public Object execute(Object[] arguments) {\n")
           .append("            return ")
           .append(typed[1])
           .append("(arguments);\n        }\n")
+          .append(execDoc)
           .append("        @Override\n        public ")
           .append(typed[0])
           .append(' ')
           .append(typed[1])
           .append("(Object[] arguments) {\n");
-    else out.append("        @Override\n        public Object execute(Object[] arguments) {\n");
+    else
+      out.append(execDoc)
+          .append("        @Override\n        public Object execute(Object[] arguments) {\n");
     out.append("            checkArity(arguments);\n")
         .append(locals)
         .append(callBlock)

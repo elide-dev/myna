@@ -4,24 +4,31 @@ package fixture.constants;
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
 
+/** Java 25 FFM bindings for seam {@code constants}. */
 public final class ConstsFFM {
     private ConstsFFM() {}
+    /** Canonical ABI fingerprint of the seam descriptor. */
     public static final String ABI_FINGERPRINT = "129987b038ab996e7d77d11561d33b8da6ae87cfa6832a73aa150af94d4288bb";
     static {
         if (ValueLayout.ADDRESS.byteSize() != 8) throw new ExceptionInInitializerError("64-bit seam target required");
     }
+    /** Memory layout of struct {@code Node}. */
     public static final StructLayout Node_LAYOUT = MemoryLayout.structLayout(
         ValueLayout.JAVA_INT.withName("tag"),
         ValueLayout.JAVA_INT.withName("packed"),
         ValueLayout.JAVA_LONG.withName("operand"));
     // enum NodeTag: values in ConstsConstants.NodeTag
+    /** Byte offset of {@code Node.tag}. */
     public static final long Node_tag_OFFSET = 0L;
     // flags Packed: values in ConstsConstants.Packed
+    /** Byte offset of {@code Node.packed}. */
     public static final long Node_packed_OFFSET = 4L;
     // when tag=binary: enum BinaryOp: values in ConstsConstants.BinaryOp
     // when tag=unary: enum UnaryOp: values in ConstsConstants.UnaryOp
     // when tag=write: flags WriteFlags: values in ConstsConstants.WriteFlags
+    /** Byte offset of {@code Node.operand}. */
     public static final long Node_operand_OFFSET = 8L;
+    /** Memory layout of struct {@code Record}. */
     public static final StructLayout Record_LAYOUT = MemoryLayout.structLayout(
         ValueLayout.JAVA_INT.withName("status"),
         ValueLayout.JAVA_INT.withName("perms"),
@@ -30,19 +37,30 @@ public final class ConstsFFM {
     /** A pointer to one Record: a read or return through it is a 24-byte segment in the global scope, and so is a null one, at address 0: test address() == 0 before reading, since a read through it is unchecked native access. */
     public static final AddressLayout Record_POINTER = ValueLayout.ADDRESS.withTargetLayout(Record_LAYOUT);
     // enum Status: values in ConstsConstants.Status
+    /** Byte offset of {@code Record.status}. */
     public static final long Record_status_OFFSET = 0L;
     // flags Perms: values in ConstsConstants.Perms
+    /** Byte offset of {@code Record.perms}. */
     public static final long Record_perms_OFFSET = 4L;
     // flags Wide: values in ConstsConstants.Wide
+    /** Byte offset of {@code Record.wide}. */
     public static final long Record_wide_OFFSET = 8L;
     // enum Level: values in ConstsConstants.Level
+    /** Byte offset of {@code Record.raw}. */
     public static final long Record_raw_OFFSET = 16L;
+    /** Memory layout of struct {@code Unary}. */
     public static final StructLayout Unary_LAYOUT = MemoryLayout.structLayout(
         ValueLayout.JAVA_INT.withName("op"));
     // enum UnaryOp: values in ConstsConstants.UnaryOp
+    /** Byte offset of {@code Unary.op}. */
     public static final long Unary_op_OFFSET = 0L;
     // returns enum Status: values in ConstsConstants.Status
+    /** FFM function descriptor of {@code blockingStatus}. */
     public static final FunctionDescriptor blockingStatus_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS);
+    /** Links a downcall handle for {@code blockingStatus}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle blockingStatus(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("consts_blocking_status").orElseThrow(() -> new UnsatisfiedLinkError("consts_blocking_status"));
         if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
@@ -51,30 +69,52 @@ public final class ConstsFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, blockingStatus_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle blockingStatus(SymbolLookup lookup, boolean critical) {
         if (!critical) return blockingStatus(lookup);
         throw new IllegalArgumentException("critical downcall requires a native leaf contract");
     }
     // level: enum Level: values in ConstsConstants.Level
+    /** FFM function descriptor of {@code setLevel}. */
     public static final FunctionDescriptor setLevel_DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS);
+    /** Links a downcall handle for {@code setLevel}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle setLevel(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("consts_set_level").orElseThrow(() -> new UnsatisfiedLinkError("consts_set_level"));
         return Linker.nativeLinker().downcallHandle(symbol, setLevel_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle setLevel(SymbolLookup lookup, boolean critical) {
         if (!critical) return setLevel(lookup);
         MemorySegment symbol = lookup.find("consts_set_level").orElseThrow(() -> new UnsatisfiedLinkError("consts_set_level"));
         return Linker.nativeLinker().downcallHandle(symbol, setLevel_DESCRIPTOR, Linker.Option.critical(false));
     }
     // returns enum Status: values in ConstsConstants.Status
+    /** FFM function descriptor of {@code status}. */
     public static final FunctionDescriptor status_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_INT, Record_POINTER);
+    /** Links a downcall handle for {@code status}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle status(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("consts_status").orElseThrow(() -> new UnsatisfiedLinkError("consts_status"));
         return Linker.nativeLinker().downcallHandle(symbol, status_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle status(SymbolLookup lookup, boolean critical) {
         if (!critical) return status(lookup);
         MemorySegment symbol = lookup.find("consts_status").orElseThrow(() -> new UnsatisfiedLinkError("consts_status"));
@@ -87,7 +127,13 @@ public final class ConstsFFM {
     /** Constant handles to typed loader entries. Symbols resolve on first call. */
     public static final class LoaderHandles {
         private LoaderHandles() {}
+        /** Returns the typed loader entry for {@code blockingStatus}.
+         * @return the constant method handle
+         */
         public static MethodHandle blockingStatus() { return blockingStatus_Downcall.ENTRY; }
+        /** Returns the typed loader entry for {@code status}.
+         * @return the constant method handle
+         */
         public static MethodHandle status() { return status_CriticalDowncall.ENTRY; }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
@@ -103,6 +149,11 @@ public final class ConstsFFM {
     private static final class blockingStatus_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("consts_blocking_status").orElseThrow(() -> new UnsatisfiedLinkError("consts_blocking_status")).address();
     }
+    /** Invokes {@code blockingStatus} through the loader symbol lookup.
+     * @param session the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static int blockingStatus(MemorySegment session) throws Throwable {
         return (int) ConstsFFM.blockingStatus_Downcall.HANDLE.invokeExact(MemorySegment.ofAddress(ConstsFFM.blockingStatus_Binding.ADDRESS), session);
     }
@@ -116,6 +167,11 @@ public final class ConstsFFM {
     private static final class setLevel_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("consts_set_level").orElseThrow(() -> new UnsatisfiedLinkError("consts_set_level")).address();
     }
+    /** Invokes {@code setLevel} through the loader symbol lookup.
+     * @param level the call argument
+     * @param session the call argument
+     * @throws Throwable if the native downcall fails
+     */
     public static void setLevel(byte level, MemorySegment session) throws Throwable {
         ConstsFFM.setLevel_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(ConstsFFM.setLevel_Binding.ADDRESS), level & 0xff, session);
     }
@@ -135,6 +191,11 @@ public final class ConstsFFM {
     private static final class status_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("consts_status").orElseThrow(() -> new UnsatisfiedLinkError("consts_status")).address();
     }
+    /** Invokes {@code status} through the loader symbol lookup.
+     * @param view the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static int status(MemorySegment view) throws Throwable {
         return (int) ConstsFFM.status_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(ConstsFFM.status_Binding.ADDRESS), view);
     }
@@ -153,50 +214,78 @@ public final class ConstsFFM {
         @Myna$Annotations.Nullable private final MemorySegment blockingStatus_address;
         @Myna$Annotations.Nullable private final MemorySegment setLevel_address;
         @Myna$Annotations.Nullable private final MemorySegment status_address;
+        /** Opens the native library at {@code path} inside {@code arena}.
+         * @param path the native library path
+         * @param arena the arena governing the loaded library
+         */
         public LibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
+        /** Binds symbols from {@code lookup}.
+         * @param lookup the symbol lookup resolving library functions
+         */
         public LibraryBinding(SymbolLookup lookup) {
             java.util.Objects.requireNonNull(lookup);
             this.blockingStatus_address = lookup.find("consts_blocking_status").orElse(null);
             this.setLevel_address = lookup.find("consts_set_level").orElse(null);
             this.status_address = lookup.find("consts_status").orElse(null);
         }
-        /** The resolved address of consts_blocking_status, valid while the library arena is open. */
+        /** The resolved address of consts_blocking_status, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment blockingStatus_address() {
             if (this.blockingStatus_address == null) throw new UnsatisfiedLinkError("consts_blocking_status");
             return this.blockingStatus_address;
         }
-        /** The resolved address of consts_set_level, valid while the library arena is open. */
+        /** The resolved address of consts_set_level, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment setLevel_address() {
             if (this.setLevel_address == null) throw new UnsatisfiedLinkError("consts_set_level");
             return this.setLevel_address;
         }
-        /** The resolved address of consts_status, valid while the library arena is open. */
+        /** The resolved address of consts_status, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment status_address() {
             if (this.status_address == null) throw new UnsatisfiedLinkError("consts_status");
             return this.status_address;
         }
+        /** Invokes {@code blockingStatus} against this library binding.
+         * @param session the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public int blockingStatus(MemorySegment session) throws Throwable {
             if (this.blockingStatus_address == null) throw new UnsatisfiedLinkError("consts_blocking_status");
             return (int) ConstsFFM.blockingStatus_Downcall.HANDLE.invokeExact(this.blockingStatus_address, session);
         }
+        /** Invokes {@code setLevel} against this library binding.
+         * @param level the call argument
+         * @param session the call argument
+         * @throws Throwable if the native downcall fails
+         */
         public void setLevel(byte level, MemorySegment session) throws Throwable {
             if (this.setLevel_address == null) throw new UnsatisfiedLinkError("consts_set_level");
             ConstsFFM.setLevel_Downcall.HANDLE.invokeExact(this.setLevel_address, level & 0xff, session);
         }
+        /** Invokes {@code status} against this library binding.
+         * @param view the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public int status(MemorySegment view) throws Throwable {
             if (this.status_address == null) throw new UnsatisfiedLinkError("consts_status");
             return (int) ConstsFFM.status_Downcall.HANDLE.invokeExact(this.status_address, view);
         }
     }
+        // Only bounded, nonblocking, non-reentrant native leaves are exposed.
         /**
          * Explicit library binding. The caller owns the lookup/library arena and must keep it
          * alive for every call and any native values or callbacks that outlive a call.
          * Closing that arena invalidates its symbol segments; FFM rejects subsequent calls.
          * Missing symbols fail only when invoked, allowing import-only libraries.
          */
-        // Only bounded, nonblocking, non-reentrant native leaves are exposed.
         public static final class CriticalLibraryBinding {
         private static boolean matchesLoader(MemorySegment symbol, String name) {
             if (symbol == null || !symbol.isNative() || !symbol.scope().equals(Arena.global().scope())) return false;
@@ -207,9 +296,16 @@ public final class ConstsFFM {
         private final boolean setLevel$loader;
         @Myna$Annotations.Nullable private final MemorySegment status_address;
         private final boolean status$loader;
+        /** Opens the native library at {@code path} inside {@code arena}.
+         * @param path the native library path
+         * @param arena the arena governing the loaded library
+         */
         public CriticalLibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
+        /** Binds symbols from {@code lookup}.
+         * @param lookup the symbol lookup resolving library functions
+         */
         public CriticalLibraryBinding(SymbolLookup lookup) {
             java.util.Objects.requireNonNull(lookup);
             this.setLevel_address = lookup.find("consts_set_level").orElse(null);
@@ -217,16 +313,25 @@ public final class ConstsFFM {
             this.status_address = lookup.find("consts_status").orElse(null);
             this.status$loader = matchesLoader(this.status_address, "consts_status") && ConstsFFM.status_Binding.ADDRESS == this.status_address.address();
         }
-        /** The resolved address of consts_set_level, valid while the library arena is open. */
+        /** The resolved address of consts_set_level, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment setLevel_address() {
             if (this.setLevel_address == null) throw new UnsatisfiedLinkError("consts_set_level");
             return this.setLevel_address;
         }
-        /** The resolved address of consts_status, valid while the library arena is open. */
+        /** The resolved address of consts_status, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment status_address() {
             if (this.status_address == null) throw new UnsatisfiedLinkError("consts_status");
             return this.status_address;
         }
+        /** Invokes {@code setLevel} against this library binding.
+         * @param level the call argument
+         * @param session the call argument
+         * @throws Throwable if the native downcall fails
+         */
         public void setLevel(byte level, MemorySegment session) throws Throwable {
             if (this.setLevel$loader) {
                 ConstsFFM.setLevel_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(ConstsFFM.setLevel_Binding.ADDRESS), level & 0xff, session);
@@ -235,6 +340,11 @@ public final class ConstsFFM {
             if (this.setLevel_address == null) throw new UnsatisfiedLinkError("consts_set_level");
             ConstsFFM.setLevel_CriticalDowncall.HANDLE.invokeExact(this.setLevel_address, level & 0xff, session);
         }
+        /** Invokes {@code status} against this library binding.
+         * @param view the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public int status(MemorySegment view) throws Throwable {
             if (this.status$loader) {
                 return (int) ConstsFFM.status_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(ConstsFFM.status_Binding.ADDRESS), view);
@@ -243,10 +353,18 @@ public final class ConstsFFM {
             return (int) ConstsFFM.status_CriticalDowncall.HANDLE.invokeExact(this.status_address, view);
         }
     }
+    /** FFM function descriptor of callback {@code Listener}. */
     public static final FunctionDescriptor Listener_CALLBACK_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS);
+    /** Functional target for callback {@code Listener}. */
     @FunctionalInterface public interface ListenerCallback {
+        /** Invokes callback {@code Listener}.
+         * @param arg0 the callback argument
+         * @return the callback return value
+         * @throws Throwable if the callback fails
+         */
         int invoke(MemorySegment arg0) throws Throwable;
     }
+    /** Upcall stub factories for callback {@code Listener}. */
     public static final class ListenerUpcalls {
         private final ListenerCallback target;
         private final int sentinel;
@@ -271,16 +389,31 @@ public final class ConstsFFM {
         }
         /** Caller owns arena; keep it alive until native code has stopped using the stub.
          * Use a shared arena for native threads. Exceptions return the supplied sentinel.
-         * A void callback discards exceptions; catch inside the callback to report them. */
+         * A void callback discards exceptions; catch inside the callback to report them.
+         * @param target the Java callback target
+         * @param sentinel the value returned when {@code target} throws
+         * @param arena the arena owning the upcall stub
+         * @return the upcall stub segment
+         */
         public static MemorySegment create(ListenerCallback target, int sentinel, Arena arena) {
             return createDirect(target, sentinel, arena);
         }
-        /** Shared ABI stub for registration-heavy workloads. Same lifetime and exception policy as create. */
+        /** Shared ABI stub for registration-heavy workloads. Same lifetime and exception policy as create.
+         * @param target the Java callback target
+         * @param sentinel the value returned when {@code target} throws
+         * @param arena the arena owning the upcall stub
+         * @return the upcall stub segment
+         */
         public static MemorySegment createGeneric(ListenerCallback target, int sentinel, Arena arena) {
             java.util.Objects.requireNonNull(target);
             return Linker.nativeLinker().upcallStub(java.lang.invoke.MethodHandles.insertArguments(HANDLE, 0, target, sentinel), Listener_CALLBACK_DESCRIPTOR, arena);
         }
-        /** Specializes repeated Native Image calls to this receiver. Uses the same arena and exception policy as create. */
+        /** Specializes repeated Native Image calls to this receiver. Uses the same arena and exception policy as create.
+         * @param target the Java callback target
+         * @param sentinel the value returned when {@code target} throws
+         * @param arena the arena owning the upcall stub
+         * @return the upcall stub segment
+         */
         public static MemorySegment createDirect(ListenerCallback target, int sentinel, Arena arena) {
             java.util.Objects.requireNonNull(target);
             return Linker.nativeLinker().upcallStub(DIRECT_HANDLE.bindTo(new ListenerUpcalls(target, sentinel)), Listener_CALLBACK_DESCRIPTOR, arena);

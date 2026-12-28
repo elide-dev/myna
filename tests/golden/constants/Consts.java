@@ -23,10 +23,13 @@ import org.graalvm.nativeimage.c.type.CIntPointer;
 import org.graalvm.nativeimage.c.type.CLongPointer;
 import org.graalvm.word.PointerBase;
 
+/** Native Image C-interface bindings for seam {@code constants}. */
 @CContext(ConstsDirectives.class)
 public final class Consts {
     private Consts() {}
+    /** Canonical ABI fingerprint of the seam descriptor. */
     public static final String ABI_FINGERPRINT = "129987b038ab996e7d77d11561d33b8da6ae87cfa6832a73aa150af94d4288bb";
+    /** Binding ABI version of the generated Native Image wrappers. */
     public static final int BINDING_ABI_VERSION = 2;
     /**
      * The seam.h check. Only this generation's header defines the macro, and the image build's
@@ -34,11 +37,17 @@ public final class Consts {
      * Never called; it costs the image nothing.
      */
     @CConstant("CONSTANTS_SEAM_ABI_129987b038ab996e7d77d11561d33b8da6ae87cfa6832a73aa150af94d4288bb") static native int seamHeaderCheck();
-    /** const FLOOR: i64, from seam.h. */
+    /** const FLOOR: i64, from seam.h.
+     * @return the constant value
+     */
     @CConstant("CONSTANTS_FLOOR") public static native long floor();
-    /** const LIMIT: u64, from seam.h. */
+    /** const LIMIT: u64, from seam.h.
+     * @return the constant value
+     */
     @CConstant("CONSTANTS_LIMIT") public static native long limit();
-    /** const MAGIC: u32, from seam.h. */
+    /** const MAGIC: u32, from seam.h.
+     * @return the constant value
+     */
     @CConstant("CONSTANTS_MAGIC") public static native int magic();
     private static final class Myna$Annotations {
         /** A missing symbol or unlisted enum value is represented by Java null. */
@@ -48,17 +57,28 @@ public final class Consts {
     /** enum BinaryOp: u64. The raw carrier keeps unlisted values; {@code of} maps them to null. */
     @CEnum("constants_binary_op_t")
     public enum BinaryOp {
+        /** Enum constant {@code add}. */
         @CEnumConstant("CONSTANTS_BINARY_OP_ADD") ADD(0L),
+        /** Enum constant {@code sub}. */
         @CEnumConstant("CONSTANTS_BINARY_OP_SUB") SUB(1L);
         /** The literal value: a constant enum folds to an immediate, a variable one is one field load. */
         public final long value;
         BinaryOp(long value) {
             this.value = value;
         }
-        /** SVM's conversion, for consumer-written C-interface signatures. */
+        /** SVM's conversion, for consumer-written C-interface signatures.
+         * @return the raw C enum value
+         */
         @CEnumValue public native long cValue();
+        /** Looks up a constant through SVM's C-enum table.
+         * @param value the raw C enum value
+         * @return the matching constant, or {@code null}
+         */
         @CEnumLookup public static native BinaryOp lookup(long value);
-        /** A switch: no image-heap table, no virtual call. Null for an unlisted value. */
+        /** A switch: no image-heap table, no virtual call. Null for an unlisted value.
+         * @param value the raw carrier value
+         * @return the matching constant, or {@code null}
+         */
         @Myna$Annotations.Nullable public static BinaryOp of(long value) {
             if (value == 0L) return ADD;
             if (value == 1L) return SUB;
@@ -68,18 +88,30 @@ public final class Consts {
     /** enum Kind: u8. The raw carrier keeps unlisted values; {@code of} maps them to null. */
     @CEnum("constants_kind_t")
     public enum Kind {
+        /** Enum constant {@code plain}. */
         @CEnumConstant("CONSTANTS_KIND_PLAIN") PLAIN((byte) 0),
+        /** Enum constant {@code boxed}. */
         @CEnumConstant("CONSTANTS_KIND_BOXED") BOXED((byte) 5),
+        /** Enum constant {@code last}. */
         @CEnumConstant("CONSTANTS_KIND_LAST") LAST((byte) 255);
         /** The literal value: a constant enum folds to an immediate, a variable one is one field load. */
         public final byte value;
         Kind(byte value) {
             this.value = value;
         }
-        /** SVM's conversion, for consumer-written C-interface signatures. */
+        /** SVM's conversion, for consumer-written C-interface signatures.
+         * @return the raw C enum value
+         */
         @CEnumValue public native byte cValue();
+        /** Looks up a constant through SVM's C-enum table.
+         * @param value the raw C enum value
+         * @return the matching constant, or {@code null}
+         */
         @CEnumLookup public static native Kind lookup(byte value);
-        /** A switch: no image-heap table, no virtual call. Null for an unlisted value. */
+        /** A switch: no image-heap table, no virtual call. Null for an unlisted value.
+         * @param value the raw carrier value
+         * @return the matching constant, or {@code null}
+         */
         @Myna$Annotations.Nullable public static Kind of(byte value) {
             switch (value) {
                 case (byte) 0: return PLAIN;
@@ -92,17 +124,28 @@ public final class Consts {
     /** enum Level: u8. The raw carrier keeps unlisted values; {@code of} maps them to null. */
     @CEnum("constants_level_t")
     public enum Level {
+        /** Enum constant {@code low}. */
         @CEnumConstant("CONSTANTS_LEVEL_LOW") LOW((byte) 0),
+        /** Enum constant {@code high}. */
         @CEnumConstant("CONSTANTS_LEVEL_HIGH") HIGH((byte) 255);
         /** The literal value: a constant enum folds to an immediate, a variable one is one field load. */
         public final byte value;
         Level(byte value) {
             this.value = value;
         }
-        /** SVM's conversion, for consumer-written C-interface signatures. */
+        /** SVM's conversion, for consumer-written C-interface signatures.
+         * @return the raw C enum value
+         */
         @CEnumValue public native byte cValue();
+        /** Looks up a constant through SVM's C-enum table.
+         * @param value the raw C enum value
+         * @return the matching constant, or {@code null}
+         */
         @CEnumLookup public static native Level lookup(byte value);
-        /** A switch: no image-heap table, no virtual call. Null for an unlisted value. */
+        /** A switch: no image-heap table, no virtual call. Null for an unlisted value.
+         * @param value the raw carrier value
+         * @return the matching constant, or {@code null}
+         */
         @Myna$Annotations.Nullable public static Level of(byte value) {
             switch (value) {
                 case (byte) 0: return LOW;
@@ -114,19 +157,32 @@ public final class Consts {
     /** enum NodeTag: u32. The raw carrier keeps unlisted values; {@code of} maps them to null. */
     @CEnum("constants_node_tag_t")
     public enum NodeTag {
+        /** Enum constant {@code read}. */
         @CEnumConstant("CONSTANTS_NODE_TAG_READ") READ(0),
+        /** Enum constant {@code binary}. */
         @CEnumConstant("CONSTANTS_NODE_TAG_BINARY") BINARY(1),
+        /** Enum constant {@code unary}. */
         @CEnumConstant("CONSTANTS_NODE_TAG_UNARY") UNARY(2),
+        /** Enum constant {@code write}. */
         @CEnumConstant("CONSTANTS_NODE_TAG_WRITE") WRITE(3);
         /** The literal value: a constant enum folds to an immediate, a variable one is one field load. */
         public final int value;
         NodeTag(int value) {
             this.value = value;
         }
-        /** SVM's conversion, for consumer-written C-interface signatures. */
+        /** SVM's conversion, for consumer-written C-interface signatures.
+         * @return the raw C enum value
+         */
         @CEnumValue public native int cValue();
+        /** Looks up a constant through SVM's C-enum table.
+         * @param value the raw C enum value
+         * @return the matching constant, or {@code null}
+         */
         @CEnumLookup public static native NodeTag lookup(int value);
-        /** A switch: no image-heap table, no virtual call. Null for an unlisted value. */
+        /** A switch: no image-heap table, no virtual call. Null for an unlisted value.
+         * @param value the raw carrier value
+         * @return the matching constant, or {@code null}
+         */
         @Myna$Annotations.Nullable public static NodeTag of(int value) {
             switch (value) {
                 case 0: return READ;
@@ -140,19 +196,32 @@ public final class Consts {
     /** enum Status: i32. The raw carrier keeps unlisted values; {@code of} maps them to null. */
     @CEnum("constants_status_t")
     public enum Status {
+        /** Enum constant {@code null_result}. */
         @CEnumConstant("CONSTANTS_STATUS_NULL_RESULT") NULL_RESULT(-1),
+        /** Enum constant {@code ok}. */
         @CEnumConstant("CONSTANTS_STATUS_OK") OK(0),
+        /** Enum constant {@code internal_error}. */
         @CEnumConstant("CONSTANTS_STATUS_INTERNAL_ERROR") INTERNAL_ERROR(3),
+        /** Enum constant {@code syntax_error}. */
         @CEnumConstant("CONSTANTS_STATUS_SYNTAX_ERROR") SYNTAX_ERROR(16);
         /** The literal value: a constant enum folds to an immediate, a variable one is one field load. */
         public final int value;
         Status(int value) {
             this.value = value;
         }
-        /** SVM's conversion, for consumer-written C-interface signatures. */
+        /** SVM's conversion, for consumer-written C-interface signatures.
+         * @return the raw C enum value
+         */
         @CEnumValue public native int cValue();
+        /** Looks up a constant through SVM's C-enum table.
+         * @param value the raw C enum value
+         * @return the matching constant, or {@code null}
+         */
         @CEnumLookup public static native Status lookup(int value);
-        /** A switch: no image-heap table, no virtual call. Null for an unlisted value. */
+        /** A switch: no image-heap table, no virtual call. Null for an unlisted value.
+         * @param value the raw carrier value
+         * @return the matching constant, or {@code null}
+         */
         @Myna$Annotations.Nullable public static Status of(int value) {
             switch (value) {
                 case -1: return NULL_RESULT;
@@ -166,17 +235,28 @@ public final class Consts {
     /** enum UnaryOp: u32. The raw carrier keeps unlisted values; {@code of} maps them to null. */
     @CEnum("constants_unary_op_t")
     public enum UnaryOp {
+        /** Enum constant {@code negate}. */
         @CEnumConstant("CONSTANTS_UNARY_OP_NEGATE") NEGATE(0),
+        /** Enum constant {@code invert}. */
         @CEnumConstant("CONSTANTS_UNARY_OP_INVERT") INVERT(1);
         /** The literal value: a constant enum folds to an immediate, a variable one is one field load. */
         public final int value;
         UnaryOp(int value) {
             this.value = value;
         }
-        /** SVM's conversion, for consumer-written C-interface signatures. */
+        /** SVM's conversion, for consumer-written C-interface signatures.
+         * @return the raw C enum value
+         */
         @CEnumValue public native int cValue();
+        /** Looks up a constant through SVM's C-enum table.
+         * @param value the raw C enum value
+         * @return the matching constant, or {@code null}
+         */
         @CEnumLookup public static native UnaryOp lookup(int value);
-        /** A switch: no image-heap table, no virtual call. Null for an unlisted value. */
+        /** A switch: no image-heap table, no virtual call. Null for an unlisted value.
+         * @param value the raw carrier value
+         * @return the matching constant, or {@code null}
+         */
         @Myna$Annotations.Nullable public static UnaryOp of(int value) {
             switch (value) {
                 case 0: return NEGATE;
@@ -185,13 +265,23 @@ public final class Consts {
             }
         }
     }
+    /** Direct function-pointer type for native leaf {@code consts_set_level}. */
     public interface setLevel_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code consts_set_level} without a thread-state transition.
+         * @param level the leaf argument
+         * @param session the leaf argument
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         void invoke(int level, Session session);
     }
+    /** Direct function-pointer type for native leaf {@code consts_status}. */
     public interface status_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code consts_status} without a thread-state transition.
+         * @param view the leaf argument
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
@@ -203,15 +293,21 @@ public final class Consts {
         static final CGlobalData<status_Leaf> status = CGlobalDataFactory.forSymbol("consts_status");
         static final CGlobalData<CFunctionPointer> blockingStatus = CGlobalDataFactory.forSymbol("consts_blocking_status");
     }
-    /** The linked address of consts_blocking_status, for a symbol handed to native code rather than called. */
+    /** The linked address of consts_blocking_status, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer blockingStatus_address() {
         return MynaSymbols.blockingStatus.get();
     }
-    /** The linked address of consts_set_level, for a symbol handed to native code rather than called. */
+    /** The linked address of consts_set_level, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer setLevel_address() {
         return MynaSymbols.setLevel.get();
     }
-    /** The linked address of consts_status, for a symbol handed to native code rather than called. */
+    /** The linked address of consts_status, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer status_address() {
         return MynaSymbols.status.get();
     }
@@ -223,107 +319,258 @@ public final class Consts {
     private static final class status_Binding {
         static final status_Leaf ADDRESS = MynaSymbols.status.get();
     }
+    /** Opaque pointer handle for {@code Session}. */
     public interface Session extends PointerBase {}
+    /** Native C struct interface for {@code Node}. */
     @CStruct(value = "Node", addStructKeyword = true)
     public interface Node extends PointerBase {
+        /** Byte size of {@code Node}. */
         int SIZE = 16;
+        /** Byte alignment of {@code Node}. */
         int ALIGNMENT = 8;
+        /** Reads field {@code tag}.
+         * @return the field value
+         */
         @CField("tag") int tag();
+        /** Writes field {@code tag}.
+         * @param value the value to store
+         */
         @CField("tag") void tag(int value);
+        /** Address of field {@code tag}.
+         * @return the field pointer
+         */
         @CFieldAddress("tag") CIntPointer addressOfTag();
-        /** flags Packed: test with ConstsConstants.Packed.open(packed()) */
+        /** flags Packed: test with ConstsConstants.Packed.open(packed()).
+         * @return the field value
+         */
         @CField("packed") int packed();
+        /** Writes field {@code packed}.
+         * @param value the value to store
+         */
         @CField("packed") void packed(int value);
+        /** Address of field {@code packed}.
+         * @return the field pointer
+         */
         @CFieldAddress("packed") CIntPointer addressOfPacked();
+        /** Reads bitfield {@code packed.open}.
+         * @return the bitfield value
+         */
         @CBitfield("packedBits.open") boolean packedOpen();
+        /** Writes bitfield {@code packed.open}.
+         * @param value the bitfield value
+         */
         @CBitfield("packedBits.open") void packedOpen(boolean value);
+        /** Reads bitfield {@code packed.external}.
+         * @return the bitfield value
+         */
         @CBitfield("packedBits.external") boolean packedExternal();
+        /** Writes bitfield {@code packed.external}.
+         * @param value the bitfield value
+         */
         @CBitfield("packedBits.external") void packedExternal(boolean value);
+        /** Reads bitfield {@code packed.kind}.
+         * @return the bitfield value
+         */
         @CBitfield("packedBits.kind") byte packedKind();
+        /** Writes bitfield {@code packed.kind}.
+         * @param value the bitfield value
+         */
         @CBitfield("packedBits.kind") void packedKind(byte value);
+        /** Reads bitfield {@code packed.depth}.
+         * @return the bitfield value
+         */
         @CBitfield("packedBits.depth") int packedDepth();
+        /** Writes bitfield {@code packed.depth}.
+         * @param value the bitfield value
+         */
         @CBitfield("packedBits.depth") void packedDepth(int value);
-        /** when tag=binary enum=BinaryOp; when tag=unary enum=UnaryOp; when tag=write flags=WriteFlags */
+        /** when tag=binary enum=BinaryOp; when tag=unary enum=UnaryOp; when tag=write flags=WriteFlags.
+         * @return the field value
+         */
         @CField("operand") long operand();
+        /** Writes field {@code operand}.
+         * @param value the value to store
+         */
         @CField("operand") void operand(long value);
+        /** Address of field {@code operand}.
+         * @return the field pointer
+         */
         @CFieldAddress("operand") CLongPointer addressOfOperand();
     }
-    /** {@code Node.operand} as enum BinaryOp, its meaning when tag is binary: null for an unlisted value. */
+    /** {@code Node.operand} as enum BinaryOp, its meaning when tag is binary: null for an unlisted value.
+     * @param record the struct pointer
+     * @return the enum constant, or {@code null}
+     */
     @AlwaysInline("Myna tagged field accessor")
     public static BinaryOp operandAsBinaryOp(Node record) {
         return BinaryOp.of(record.operand());
     }
-    /** {@code Node.operand} as enum UnaryOp, its meaning when tag is unary: null for an unlisted value. */
+    /** {@code Node.operand} as enum UnaryOp, its meaning when tag is unary: null for an unlisted value.
+     * @param record the struct pointer
+     * @return the enum constant, or {@code null}
+     */
     @AlwaysInline("Myna tagged field accessor")
     public static UnaryOp operandAsUnaryOp(Node record) {
         long raw = record.operand();
         return (raw >>> 32) == 0 ? UnaryOp.of((int) raw) : null;
     }
+    /** Native C struct interface for {@code Record}. */
     @CStruct(value = "Record", addStructKeyword = true)
     public interface Record extends PointerBase {
+        /** Byte size of {@code Record}. */
         int SIZE = 24;
+        /** Byte alignment of {@code Record}. */
         int ALIGNMENT = 8;
+        /** Reads field {@code status}.
+         * @return the field value
+         */
         @CField("status") int status();
+        /** Writes field {@code status}.
+         * @param value the value to store
+         */
         @CField("status") void status(int value);
+        /** Address of field {@code status}.
+         * @return the field pointer
+         */
         @CFieldAddress("status") CIntPointer addressOfStatus();
-        /** flags Perms: test with ConstsConstants.Perms.read(perms()) */
+        /** flags Perms: test with ConstsConstants.Perms.read(perms()).
+         * @return the field value
+         */
         @CField("perms") int perms();
+        /** Writes field {@code perms}.
+         * @param value the value to store
+         */
         @CField("perms") void perms(int value);
+        /** Address of field {@code perms}.
+         * @return the field pointer
+         */
         @CFieldAddress("perms") CIntPointer addressOfPerms();
-        /** flags Wide: test with ConstsConstants.Wide.first(wide()) */
+        /** flags Wide: test with ConstsConstants.Wide.first(wide()).
+         * @return the field value
+         */
         @CField("wide") long wide();
+        /** Writes field {@code wide}.
+         * @param value the value to store
+         */
         @CField("wide") void wide(long value);
+        /** Address of field {@code wide}.
+         * @return the field pointer
+         */
         @CFieldAddress("wide") CLongPointer addressOfWide();
+        /** Reads bitfield {@code wide.first}.
+         * @return the bitfield value
+         */
         @CBitfield("wideBits.first") boolean wideFirst();
+        /** Writes bitfield {@code wide.first}.
+         * @param value the bitfield value
+         */
         @CBitfield("wideBits.first") void wideFirst(boolean value);
+        /** Reads bitfield {@code wide.last}.
+         * @return the bitfield value
+         */
         @CBitfield("wideBits.last") boolean wideLast();
+        /** Writes bitfield {@code wide.last}.
+         * @param value the bitfield value
+         */
         @CBitfield("wideBits.last") void wideLast(boolean value);
+        /** Reads field {@code raw}.
+         * @return the field value
+         */
         @CField("raw") long raw();
+        /** Writes field {@code raw}.
+         * @param value the value to store
+         */
         @CField("raw") void raw(long value);
+        /** Address of field {@code raw}.
+         * @return the field pointer
+         */
         @CFieldAddress("raw") CLongPointer addressOfRaw();
     }
+    /** Native C struct interface for {@code Unary}. */
     @CStruct(value = "Unary", addStructKeyword = true)
     public interface Unary extends PointerBase {
+        /** Byte size of {@code Unary}. */
         int SIZE = 4;
+        /** Byte alignment of {@code Unary}. */
         int ALIGNMENT = 4;
+        /** Reads field {@code op}.
+         * @return the field value
+         */
         @CField("op") int op();
+        /** Writes field {@code op}.
+         * @param value the value to store
+         */
         @CField("op") void op(int value);
+        /** Address of field {@code op}.
+         * @return the field pointer
+         */
         @CFieldAddress("op") CIntPointer addressOfOp();
     }
+    /** Function-pointer type for callback {@code Listener}. */
     public interface Listener extends CFunctionPointer {
+        /** Invokes callback {@code Listener}.
+         * @param isolate the callback argument
+         * @return the callback return value
+         */
         @InvokeCFunctionPointer
         int invoke(IsolateThread isolate);
     }
-    /** {@code blockingStatus} as enum Status: null for an unlisted value, which {@code blockingStatus} returns as is. */
+    /** {@code blockingStatus} as enum Status: null for an unlisted value, which {@code blockingStatus} returns as is.
+     * @param session the call argument
+     * @return the enum constant, or {@code null}
+     */
     @AlwaysInline("Myna typed enum wrapper")
     public static Status blockingStatusEnum(Session session) {
         return Status.of(blockingStatus(session));
     }
+    /** Invokes native import {@code consts_blocking_status}.
+     * @param session the call argument
+     * @return the native return value
+     */
     @CFunction(value = "consts_blocking_status")
     public static native int blockingStatus(Session session);
+    /** Invokes {@code setLevel} with typed enum arguments.
+     * @param level the call argument
+     * @param session the call argument
+     */
     @AlwaysInline("Myna typed enum overload")
     public static void setLevel(Level level, Session session) {
         setLevel(level.value, session);
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static setLevel_Leaf setLevelLeafPointer() {
         return setLevel_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code consts_set_level}.
+     * @param level the leaf argument
+     * @param session the leaf argument
+     */
     @AlwaysInline("Myna native leaf call")
     public static void setLevel(byte level, Session session) {
         MynaSymbols.setLevel.get().invoke(level & 0xff, session);
     }
-    /** {@code status} as enum Status: null for an unlisted value, which {@code status} returns as is. */
+    /** {@code status} as enum Status: null for an unlisted value, which {@code status} returns as is.
+     * @param view the call argument
+     * @return the enum constant, or {@code null}
+     */
     @AlwaysInline("Myna typed enum wrapper")
     public static Status statusEnum(Record view) {
         return Status.of(status(view));
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static status_Leaf statusLeafPointer() {
         return status_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code consts_status}.
+     * @param view the leaf argument
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static int status(Record view) {
         return MynaSymbols.status.get().invoke(view);

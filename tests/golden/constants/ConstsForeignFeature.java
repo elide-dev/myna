@@ -5,7 +5,13 @@ import org.graalvm.nativeimage.hosted.Feature;
 import org.graalvm.nativeimage.hosted.RuntimeClassInitialization;
 import org.graalvm.nativeimage.hosted.RuntimeForeignAccess;
 
+/** Registers FFM descriptors and upcall targets of {@link ConstsFFM} with Native Image. */
 public final class ConstsForeignFeature implements Feature {
+    /** Creates the Native Image feature. */
+    public ConstsForeignFeature() {}
+    /** Registers FFM downcalls, upcalls and initialization rules.
+     * @param access the hosted setup access
+     */
     @Override public void duringSetup(DuringSetupAccess access) {
         RuntimeClassInitialization.initializeAtBuildTime("fixture.constants.ConstsFFM");
         RuntimeForeignAccess.registerForDowncall(ConstsFFM.blockingStatus_DESCRIPTOR);
@@ -24,6 +30,9 @@ public final class ConstsForeignFeature implements Feature {
         RuntimeClassInitialization.initializeAtBuildTime("fixture.constants.ConstsFFM$ListenerUpcalls");
         RuntimeForeignAccess.registerForUpcall(ConstsFFM.Listener_CALLBACK_DESCRIPTOR);
     }
+    /** Registers reachability handlers for receiver-bound direct upcalls.
+     * @param access the hosted analysis access
+     */
     @Override public void beforeAnalysis(BeforeAnalysisAccess access) {
         try {
             access.registerReachabilityHandler(during -> RuntimeForeignAccess.registerForDirectUpcall(ConstsFFM.ListenerUpcalls.DIRECT_HANDLE, ConstsFFM.Listener_CALLBACK_DESCRIPTOR),

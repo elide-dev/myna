@@ -157,8 +157,17 @@ public final class DynamicCalls {
     out.put("seam.json", json());
     out.put("seam.abi", fingerprint() + "\n");
     var source = new StringBuilder("package " + pkg + ";\n").append(IMPORTS);
-    source.append("public final class ").append(api).append(" {\n");
     source
+        .append("/** Pre-generated dynamic call sites and plans for {@code ")
+        .append(name)
+        .append("}. */\n")
+        .append("public final class ")
+        .append(api)
+        .append(" {\n  private ")
+        .append(api)
+        .append("() {}\n");
+    source
+        .append("  /** Fingerprint of this dynamic-call configuration. */\n")
         .append("  public static final String ABI_FINGERPRINT = \"")
         .append(fingerprint())
         .append("\";\n");
@@ -292,8 +301,16 @@ public final class DynamicCalls {
       int key = wordKey(n, false);
       var args = new StringJoiner(", ");
       out.append(
-              "    /** Fixed word arguments and word result. The caller keeps all addresses live."
-                  + " */\n")
+              "    /** Fixed word arguments and word result. The caller keeps all addresses"
+                  + " live.\n")
+          .append("     * @param address the target function address\n");
+      for (int i = 0; i < n; i++)
+        out.append("     * @param p")
+            .append(i)
+            .append(" the argument word at index ")
+            .append(i)
+            .append("\n");
+      out.append("     * @return the result word\n     */\n")
           .append("    public long callWords(long address");
       for (int i = 0; i < n; i++) {
         out.append(", long p").append(i);
@@ -434,6 +451,11 @@ public final class DynamicCalls {
       """
         /** The argument words and return value use the same encoding as Plan.call. */
         public interface RawCallback {
+          /** Invokes the callback with encoded argument words.
+           * @param arguments the raw argument words
+           * @return the encoded return word
+           * @throws Throwable when the callback fails
+           */
           long invoke(long[] arguments) throws Throwable;
         }
 
@@ -449,12 +471,18 @@ public final class DynamicCalls {
           private final java.util.Set<Callback> live = new java.util.HashSet<>();
           private boolean closed;
 
+          /** Creates a callback context bounded to {@code limit} active registrations.
+           * @param limit the maximum number of live callbacks
+           */
           public CallbackContext(int limit) {
             if (limit <= 0) throw new IllegalArgumentException("positive callback limit required");
             this.limit = limit;
           }
 
-          /** Factory must create one typed upcall in the supplied shared arena (e.g. createDirect). */
+          /** Factory must create one typed upcall in the supplied shared arena (e.g. createDirect).
+           * @param factory the stub factory receiving the callback arena
+           * @return the registered callback handle
+           */
           @BOUNDARY@
           public synchronized Callback register(java.util.function.Function<Arena, MemorySegment> factory) {
             if (closed) throw new IllegalStateException("callback context closed");
@@ -479,6 +507,7 @@ public final class DynamicCalls {
             }
           }
 
+          /** Closes all live callbacks owned by this context. */
           @BOUNDARY@
           @Override public synchronized void close() {
             closed = true;
@@ -493,6 +522,9 @@ public final class DynamicCalls {
           private MemorySegment stub;
           private Callback(CallbackContext owner) { this.owner = owner; }
 
+          /** Returns the native code address of this upcall stub.
+           * @return the native stub address
+           */
           @BOUNDARY@
           public long address() {
             synchronized (owner) {
@@ -516,13 +548,23 @@ public final class DynamicCalls {
 
   private static final String NODE =
       """
+        /** Truffle node executing a pre-validated scalar dynamic-call {@link Plan}. */
         public static final class DynCallNode extends com.oracle.truffle.api.nodes.Node {
           private final Plan plan;
+          /** Creates a dynamic-call node for {@code plan}.
+           * @param plan the validated call plan
+           */
           public DynCallNode(Plan plan) {
             this.plan = java.util.Objects.requireNonNull(plan);
             @SETUP@
           }
           @GUEST@
+          /** Executes {@code plan} against {@code address} using raw argument and scratch words.
+           * @param address the target function address
+           * @param raw the raw argument words
+           * @param scratch the caller-owned scratch words
+           * @return the encoded result word
+           */
           public long execute(long address, long[] raw, long[] scratch) {
             com.oracle.truffle.api.CompilerAsserts.partialEvaluationConstant(plan);
             return plan.call(address, raw, scratch);
@@ -548,7 +590,13 @@ public final class DynamicCalls {
             return nodes;
           }
 
-          /** Coerce into caller-owned, per-invocation words. Pointers must remain live through the call. */
+          /** Coerce into caller-owned, per-invocation words. Pointers must remain live through the call.
+           * @param address the target function address
+           * @param arguments the guest arguments to coerce
+           * @param raw the per-call coerced argument word buffer
+           * @param scratch the per-call scratch word buffer
+           * @return the encoded result word
+           */
           @com.oracle.truffle.api.nodes.ExplodeLoop
           public long executeGuest(long address,Object[] arguments,long[] raw,long[] scratch) {
             com.oracle.truffle.api.CompilerAsserts.partialEvaluationConstant(plan);
@@ -584,11 +632,17 @@ public final class DynamicCalls {
           private final MethodHandle jvm;
           private final boolean callbackEligible, variadicFP;
 
-          /** Use a normal native transition, including for calls which can block or call Java. */
+          /** Use a normal native transition, including for calls which can block or call Java.
+           * @param descriptor the encoded MDC1 plan bytes
+           * @return the validated plan
+           */
           @BOUNDARY@
           public static Plan decode(byte[] descriptor) { return new Plan(descriptor.clone(), false); }
 
-          /** Caller guarantees bounded, short, nonblocking execution without re-entry or safepoints. */
+          /** Caller guarantees bounded, short, nonblocking execution without re-entry or safepoints.
+           * @param descriptor the encoded MDC1 plan bytes
+           * @return the validated leaf plan
+           */
           @BOUNDARY@
           public static Plan boundedLeaf(byte[] descriptor) { return new Plan(descriptor.clone(), true); }
 
@@ -676,11 +730,22 @@ public final class DynamicCalls {
               default -> bits;
             };
           }
+          /** Number of scratch words required per invocation.
+           * @return the required scratch word count
+           */
           public int scratchWords() {return words;}
+          /** Number of declared arguments in this plan.
+           * @return the argument arity
+           */
           public int arity() {return arity;}
 
       @WORD_OVERLOADS@
-          /** Address, raw arguments and per-invocation scratch belong to the caller. */
+          /** Address, raw arguments and per-invocation scratch belong to the caller.
+           * @param address the target function address
+           * @param raw the raw argument words
+           * @param scratch the caller-owned scratch words
+           * @return the encoded result word
+           */
           public long call(long address,long[] raw,long[] scratch) {
             if(address==0 || raw.length!=arity || scratch.length<words || raw==scratch)
               throw new IllegalArgumentException("bad dynamic call frame");
@@ -741,7 +806,12 @@ public final class DynamicCalls {
             return fixed==255 ? linker.downcallHandle(descriptor)
                 : linker.downcallHandle(descriptor,Linker.Option.firstVariadicArg(fixed));
           }
-          /** Cold path for a registered scalar signature. Prefer a typed createDirect for hot sites. */
+          /** Cold path for a registered scalar signature. Prefer a typed createDirect for hot sites.
+           * @param owner the callback context owning the stub
+           * @param target the Java callback target
+           * @param sentinel the value returned when the callback throws
+           * @return the registered callback handle
+           */
           @BOUNDARY@
           @SuppressWarnings("restricted")
           public Callback callback(CallbackContext owner, RawCallback target, long sentinel) {
