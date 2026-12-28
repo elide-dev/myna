@@ -4,20 +4,27 @@ package fixture.views;
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
 
+/** Java 25 FFM bindings for seam {@code views}. */
 public final class ViewsFFM {
     private ViewsFFM() {}
+    /** Canonical ABI fingerprint of the seam descriptor. */
     public static final String ABI_FINGERPRINT = "086ac25c002164f4f49e684cb24ffbfb1a078fd9a4a942a6e996ba59f5cefd4e";
     static {
         if (ValueLayout.ADDRESS.byteSize() != 8) throw new ExceptionInInitializerError("64-bit seam target required");
     }
+    /** Memory layout of struct {@code Function}. */
     public static final StructLayout Function_LAYOUT = MemoryLayout.structLayout(
         ValueLayout.JAVA_INT.withName("id"),
         ValueLayout.JAVA_SHORT.withName("arity"),
         MemoryLayout.paddingLayout(2),
         ValueLayout.JAVA_LONG.withName("entry"));
+    /** Byte offset of {@code Function.id}. */
     public static final long Function_id_OFFSET = 0L;
+    /** Byte offset of {@code Function.arity}. */
     public static final long Function_arity_OFFSET = 4L;
+    /** Byte offset of {@code Function.entry}. */
     public static final long Function_entry_OFFSET = 8L;
+    /** Memory layout of struct {@code Program}. */
     public static final StructLayout Program_LAYOUT = MemoryLayout.structLayout(
         ValueLayout.ADDRESS.withName("functions"),
         ValueLayout.JAVA_LONG.withName("functionCount"),
@@ -28,95 +35,171 @@ public final class ViewsFFM {
         ValueLayout.JAVA_LONG.withName("rootCount"));
     /** A pointer to one Program: a read or return through it is a 48-byte segment in the global scope, and so is a null one, at address 0: test address() == 0 before reading, since a read through it is unchecked native access. */
     public static final AddressLayout Program_POINTER = ValueLayout.ADDRESS.withTargetLayout(Program_LAYOUT);
+    /** Byte offset of {@code Program.functions}. */
     public static final long Program_functions_OFFSET = 0L;
+    /** Byte offset of {@code Program.functionCount}. */
     public static final long Program_functionCount_OFFSET = 8L;
+    /** Byte offset of {@code Program.text}. */
     public static final long Program_text_OFFSET = 16L;
+    /** Byte offset of {@code Program.textLength}. */
     public static final long Program_textLength_OFFSET = 24L;
+    /** Byte offset of {@code Program.version}. */
     public static final long Program_version_OFFSET = 28L;
+    /** Byte offset of {@code Program.roots}. */
     public static final long Program_roots_OFFSET = 32L;
+    /** Byte offset of {@code Program.rootCount}. */
     public static final long Program_rootCount_OFFSET = 40L;
-    /** The count of Program.functions: functionCount, widened unsigned (above Long.MAX_VALUE it reads negative, which every view rejects: take the view before looping on this count). A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first. */
+    /** The count of Program.functions: functionCount, widened unsigned (above Long.MAX_VALUE it reads negative, which every view rejects: take the view before looping on this count). A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first.
+     * @param record the struct segment
+     * @return the unsigned element count
+     */
     public static long Program_functions_count(MemorySegment record) {
         return record.get(ValueLayout.JAVA_LONG, 8L);
     }
-    /** The functionCount elements at functions, read-only; valid for as long as the record is, which the caller ensures. IndexOutOfBoundsException for a count the pointer cannot hold or a misaligned pointer. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first. */
+    /** The functionCount elements at functions, read-only; valid for as long as the record is, which the caller ensures. IndexOutOfBoundsException for a count the pointer cannot hold or a misaligned pointer. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first.
+     * @param record the struct segment
+     * @return the read-only view segment
+     */
     public static MemorySegment Program_functions(MemorySegment record) {
         MemorySegment base = record.get(ValueLayout.ADDRESS, 0L);
         long bytes = seam$viewBytes(base, Program_functions_count(record), 16L, 8L, "Program.functions", "functionCount");
         return base.reinterpret(bytes).asReadOnly();
     }
-    /** The functionCount elements at functions, read-only and alive while owner is (the record's own lifetime is the caller's contract; a confined owner confines the view to its thread). IndexOutOfBoundsException for a count the pointer cannot hold or a misaligned pointer. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first. */
+    /** The functionCount elements at functions, read-only and alive while owner is (the record's own lifetime is the caller's contract; a confined owner confines the view to its thread). IndexOutOfBoundsException for a count the pointer cannot hold or a misaligned pointer. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first.
+     * @param record the struct segment
+     * @param owner the arena scoping the returned view
+     * @return the read-only view segment
+     */
     public static MemorySegment Program_functions(MemorySegment record, Arena owner) {
         MemorySegment base = record.get(ValueLayout.ADDRESS, 0L);
         long bytes = seam$viewBytes(base, Program_functions_count(record), 16L, 8L, "Program.functions", "functionCount");
         return base.reinterpret(bytes, owner, null).asReadOnly();
     }
-    /** Element i of a view of Program.functions taken once; IndexOutOfBoundsException unless 0 <= i < view.byteSize() / 16L, which is functionCount for a view from Program_functions. */
+    /** Element i of a view of Program.functions taken once; IndexOutOfBoundsException unless {@code 0 <= i < view.byteSize() / 16L}, which is functionCount for a view from Program_functions.
+     * @param view the counted view segment
+     * @param i the zero-based element index
+     * @return the element at {@code i}
+     */
     public static MemorySegment Program_functions_at(MemorySegment view, long i) {
         return view.asSlice(java.util.Objects.checkIndex(i, view.byteSize() / 16L) * 16L, 16L);
     }
-    /** Element i of Program.functions through one view; IndexOutOfBoundsException unless 0 <= i < functionCount. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first. */
+    /** Element i of Program.functions through one view; IndexOutOfBoundsException unless {@code 0 <= i < functionCount}. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first.
+     * @param record the struct segment
+     * @param i the zero-based element index
+     * @return the element at {@code i}
+     */
     public static MemorySegment Program_functions(MemorySegment record, long i) {
         return Program_functions_at(Program_functions(record), i);
     }
-    /** Element i of Program.functions, read-only and alive while owner is (a confined owner confines it to its thread); IndexOutOfBoundsException unless 0 <= i < functionCount. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first. */
+    /** Element i of Program.functions, read-only and alive while owner is (a confined owner confines it to its thread); IndexOutOfBoundsException unless {@code 0 <= i < functionCount}. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first.
+     * @param record the struct segment
+     * @param i the zero-based element index
+     * @param owner the arena scoping the element
+     * @return the scoped element segment at {@code i}
+     */
     public static MemorySegment Program_functions(MemorySegment record, long i, Arena owner) {
         return Program_functions_at(Program_functions(record, owner), i);
     }
-    /** The count of Program.text: textLength, widened unsigned. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first. */
+    /** The count of Program.text: textLength, widened unsigned. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first.
+     * @param record the struct segment
+     * @return the unsigned element count
+     */
     public static long Program_text_count(MemorySegment record) {
         return Integer.toUnsignedLong(record.get(ValueLayout.JAVA_INT, 24L));
     }
-    /** The textLength elements at text, read-only; valid for as long as the record is, which the caller ensures. IndexOutOfBoundsException for a count the pointer cannot hold or a misaligned pointer. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first. */
+    /** The textLength elements at text, read-only; valid for as long as the record is, which the caller ensures. IndexOutOfBoundsException for a count the pointer cannot hold or a misaligned pointer. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first.
+     * @param record the struct segment
+     * @return the read-only view segment
+     */
     public static MemorySegment Program_text(MemorySegment record) {
         MemorySegment base = record.get(ValueLayout.ADDRESS, 16L);
         long bytes = seam$viewBytes(base, Program_text_count(record), 2L, 2L, "Program.text", "textLength");
         return base.reinterpret(bytes).asReadOnly();
     }
-    /** The textLength elements at text, read-only and alive while owner is (the record's own lifetime is the caller's contract; a confined owner confines the view to its thread). IndexOutOfBoundsException for a count the pointer cannot hold or a misaligned pointer. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first. */
+    /** The textLength elements at text, read-only and alive while owner is (the record's own lifetime is the caller's contract; a confined owner confines the view to its thread). IndexOutOfBoundsException for a count the pointer cannot hold or a misaligned pointer. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first.
+     * @param record the struct segment
+     * @param owner the arena scoping the returned view
+     * @return the read-only view segment
+     */
     public static MemorySegment Program_text(MemorySegment record, Arena owner) {
         MemorySegment base = record.get(ValueLayout.ADDRESS, 16L);
         long bytes = seam$viewBytes(base, Program_text_count(record), 2L, 2L, "Program.text", "textLength");
         return base.reinterpret(bytes, owner, null).asReadOnly();
     }
-    /** Element i of a view of Program.text taken once; IndexOutOfBoundsException unless 0 <= i < view.byteSize() / 2L, which is textLength for a view from Program_text. */
+    /** Element i of a view of Program.text taken once; IndexOutOfBoundsException unless {@code 0 <= i < view.byteSize() / 2L}, which is textLength for a view from Program_text.
+     * @param view the counted view segment
+     * @param i the zero-based element index
+     * @return the element at {@code i}
+     */
     public static short Program_text_at(MemorySegment view, long i) {
         return view.getAtIndex(ValueLayout.JAVA_SHORT, java.util.Objects.checkIndex(i, view.byteSize() / 2L));
     }
-    /** Element i of Program.text through one view; IndexOutOfBoundsException unless 0 <= i < textLength. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first. */
+    /** Element i of Program.text through one view; IndexOutOfBoundsException unless {@code 0 <= i < textLength}. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first.
+     * @param record the struct segment
+     * @param i the zero-based element index
+     * @return the element at {@code i}
+     */
     public static short Program_text(MemorySegment record, long i) {
         return Program_text_at(Program_text(record), i);
     }
-    /** The count of Program.roots: rootCount, widened unsigned (above Long.MAX_VALUE it reads negative, which every view rejects: take the view before looping on this count). A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first. */
+    /** The count of Program.roots: rootCount, widened unsigned (above Long.MAX_VALUE it reads negative, which every view rejects: take the view before looping on this count). A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first.
+     * @param record the struct segment
+     * @return the unsigned element count
+     */
     public static long Program_roots_count(MemorySegment record) {
         return record.get(ValueLayout.JAVA_LONG, 40L);
     }
-    /** The rootCount elements at roots, read-only; valid for as long as the record is, which the caller ensures. IndexOutOfBoundsException for a count the pointer cannot hold or a misaligned pointer. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first. */
+    /** The rootCount elements at roots, read-only; valid for as long as the record is, which the caller ensures. IndexOutOfBoundsException for a count the pointer cannot hold or a misaligned pointer. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first.
+     * @param record the struct segment
+     * @return the read-only view segment
+     */
     public static MemorySegment Program_roots(MemorySegment record) {
         MemorySegment base = record.get(ValueLayout.ADDRESS, 32L);
         long bytes = seam$viewBytes(base, Program_roots_count(record), 8L, 8L, "Program.roots", "rootCount");
         return base.reinterpret(bytes).asReadOnly();
     }
-    /** The rootCount elements at roots, read-only and alive while owner is (the record's own lifetime is the caller's contract; a confined owner confines the view to its thread). IndexOutOfBoundsException for a count the pointer cannot hold or a misaligned pointer. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first. */
+    /** The rootCount elements at roots, read-only and alive while owner is (the record's own lifetime is the caller's contract; a confined owner confines the view to its thread). IndexOutOfBoundsException for a count the pointer cannot hold or a misaligned pointer. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first.
+     * @param record the struct segment
+     * @param owner the arena scoping the returned view
+     * @return the read-only view segment
+     */
     public static MemorySegment Program_roots(MemorySegment record, Arena owner) {
         MemorySegment base = record.get(ValueLayout.ADDRESS, 32L);
         long bytes = seam$viewBytes(base, Program_roots_count(record), 8L, 8L, "Program.roots", "rootCount");
         return base.reinterpret(bytes, owner, null).asReadOnly();
     }
-    /** Element i of a view of Program.roots taken once; IndexOutOfBoundsException unless 0 <= i < view.byteSize() / 8L, which is rootCount for a view from Program_roots. The element pointer is a read-only, zero-length segment in the global scope; the owner overload scopes it. */
+    /** Element i of a view of Program.roots taken once; IndexOutOfBoundsException unless {@code 0 <= i < view.byteSize() / 8L}, which is rootCount for a view from Program_roots. The element pointer is a read-only, zero-length segment in the global scope; the owner overload scopes it.
+     * @param view the counted view segment
+     * @param i the zero-based element index
+     * @return the element at {@code i}
+     */
     public static MemorySegment Program_roots_at(MemorySegment view, long i) {
         return view.getAtIndex(ValueLayout.ADDRESS, java.util.Objects.checkIndex(i, view.byteSize() / 8L)).asReadOnly();
     }
-    /** Element i of a view of Program.roots taken once; IndexOutOfBoundsException unless 0 <= i < view.byteSize() / 8L, which is rootCount for a view from Program_roots. The pointee as a read-only segment of 16 bytes bound to owner, which asserts the pointee lives as long as owner does (a confined owner confines it to its thread); a null element stays null. One restricted call per element, the price of scoping. */
+    /** Element i of a view of Program.roots taken once; IndexOutOfBoundsException unless {@code 0 <= i < view.byteSize() / 8L}, which is rootCount for a view from Program_roots. The pointee as a read-only segment of 16 bytes bound to owner, which asserts the pointee lives as long as owner does (a confined owner confines it to its thread); a null element stays null. One restricted call per element, the price of scoping.
+     * @param view the counted view segment
+     * @param i the zero-based element index
+     * @param owner the arena scoping the pointee
+     * @return the scoped pointee segment at {@code i}
+     */
     public static MemorySegment Program_roots_at(MemorySegment view, long i, Arena owner) {
         MemorySegment element = view.getAtIndex(ValueLayout.ADDRESS, java.util.Objects.checkIndex(i, view.byteSize() / 8L));
         return (element.address() == 0L ? element : element.reinterpret(16L, owner, null)).asReadOnly();
     }
-    /** Element i of Program.roots through one view; IndexOutOfBoundsException unless 0 <= i < rootCount; a read-only, zero-length, global-scope element pointer. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first. */
+    /** Element i of Program.roots through one view; IndexOutOfBoundsException unless {@code 0 <= i < rootCount}; a read-only, zero-length, global-scope element pointer. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first.
+     * @param record the struct segment
+     * @param i the zero-based element index
+     * @return the element at {@code i}
+     */
     public static MemorySegment Program_roots(MemorySegment record, long i) {
         return Program_roots_at(Program_roots(record), i);
     }
-    /** Element i of Program.roots, the pointee read-only and bound to owner (see the owner form of _at); IndexOutOfBoundsException unless 0 <= i < rootCount. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first. */
+    /** Element i of Program.roots, the pointee read-only and bound to owner (see the owner form of _at); IndexOutOfBoundsException unless {@code 0 <= i < rootCount}. A record an import returns, or one read through Program_POINTER, is sized already, even when null: test address() == 0 before reading it. Reinterpret any other zero-length pointer to Program_LAYOUT first.
+     * @param record the struct segment
+     * @param i the zero-based element index
+     * @param owner the arena scoping the element
+     * @return the scoped element segment at {@code i}
+     */
     public static MemorySegment Program_roots(MemorySegment record, long i, Arena owner) {
         return Program_roots_at(Program_roots(record, owner), i, owner);
     }
@@ -130,12 +213,21 @@ public final class ViewsFFM {
             throw new IndexOutOfBoundsException(view + " is misaligned: 0x" + Long.toHexString(base.address()) + " is not a multiple of " + alignment);
         return count * size;
     }
+    /** FFM function descriptor of {@code empty}. */
     public static final FunctionDescriptor empty_DESCRIPTOR = FunctionDescriptor.of(Program_POINTER);
+    /** Links a downcall handle for {@code empty}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle empty(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("views_empty").orElseThrow(() -> new UnsatisfiedLinkError("views_empty"));
         return Linker.nativeLinker().downcallHandle(symbol, empty_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle empty(SymbolLookup lookup, boolean critical) {
         if (!critical) return empty(lookup);
         MemorySegment symbol = lookup.find("views_empty").orElseThrow(() -> new UnsatisfiedLinkError("views_empty"));
@@ -145,12 +237,21 @@ public final class ViewsFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, empty_DESCRIPTOR, Linker.Option.critical(false));
     }
+    /** FFM function descriptor of {@code program}. */
     public static final FunctionDescriptor program_DESCRIPTOR = FunctionDescriptor.of(Program_POINTER);
+    /** Links a downcall handle for {@code program}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle program(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("views_program").orElseThrow(() -> new UnsatisfiedLinkError("views_program"));
         return Linker.nativeLinker().downcallHandle(symbol, program_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle program(SymbolLookup lookup, boolean critical) {
         if (!critical) return program(lookup);
         MemorySegment symbol = lookup.find("views_program").orElseThrow(() -> new UnsatisfiedLinkError("views_program"));
@@ -163,7 +264,13 @@ public final class ViewsFFM {
     /** Constant handles to typed loader entries. Symbols resolve on first call. */
     public static final class LoaderHandles {
         private LoaderHandles() {}
+        /** Returns the typed loader entry for {@code empty}.
+         * @return the constant method handle
+         */
         public static MethodHandle empty() { return empty_CriticalDowncall.ENTRY; }
+        /** Returns the typed loader entry for {@code program}.
+         * @return the constant method handle
+         */
         public static MethodHandle program() { return program_CriticalDowncall.ENTRY; }
     }
     private static final class empty_CriticalDowncall {
@@ -182,6 +289,10 @@ public final class ViewsFFM {
     private static final class empty_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("views_empty").orElseThrow(() -> new UnsatisfiedLinkError("views_empty")).address();
     }
+    /** Invokes {@code empty} through the loader symbol lookup.
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static MemorySegment empty() throws Throwable {
         return (MemorySegment) ViewsFFM.empty_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(ViewsFFM.empty_Binding.ADDRESS));
     }
@@ -201,6 +312,10 @@ public final class ViewsFFM {
     private static final class program_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("views_program").orElseThrow(() -> new UnsatisfiedLinkError("views_program")).address();
     }
+    /** Invokes {@code program} through the loader symbol lookup.
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static MemorySegment program() throws Throwable {
         return (MemorySegment) ViewsFFM.program_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(ViewsFFM.program_Binding.ADDRESS));
     }
@@ -218,40 +333,59 @@ public final class ViewsFFM {
         public static final class LibraryBinding {
         @Myna$Annotations.Nullable private final MemorySegment empty_address;
         @Myna$Annotations.Nullable private final MemorySegment program_address;
+        /** Opens the native library at {@code path} inside {@code arena}.
+         * @param path the native library path
+         * @param arena the arena governing the loaded library
+         */
         public LibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
+        /** Binds symbols from {@code lookup}.
+         * @param lookup the symbol lookup resolving library functions
+         */
         public LibraryBinding(SymbolLookup lookup) {
             java.util.Objects.requireNonNull(lookup);
             this.empty_address = lookup.find("views_empty").orElse(null);
             this.program_address = lookup.find("views_program").orElse(null);
         }
-        /** The resolved address of views_empty, valid while the library arena is open. */
+        /** The resolved address of views_empty, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment empty_address() {
             if (this.empty_address == null) throw new UnsatisfiedLinkError("views_empty");
             return this.empty_address;
         }
-        /** The resolved address of views_program, valid while the library arena is open. */
+        /** The resolved address of views_program, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment program_address() {
             if (this.program_address == null) throw new UnsatisfiedLinkError("views_program");
             return this.program_address;
         }
+        /** Invokes {@code empty} against this library binding.
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public MemorySegment empty() throws Throwable {
             if (this.empty_address == null) throw new UnsatisfiedLinkError("views_empty");
             return (MemorySegment) ViewsFFM.empty_Downcall.HANDLE.invokeExact(this.empty_address);
         }
+        /** Invokes {@code program} against this library binding.
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public MemorySegment program() throws Throwable {
             if (this.program_address == null) throw new UnsatisfiedLinkError("views_program");
             return (MemorySegment) ViewsFFM.program_Downcall.HANDLE.invokeExact(this.program_address);
         }
     }
+        // Only bounded, nonblocking, non-reentrant native leaves are exposed.
         /**
          * Explicit library binding. The caller owns the lookup/library arena and must keep it
          * alive for every call and any native values or callbacks that outlive a call.
          * Closing that arena invalidates its symbol segments; FFM rejects subsequent calls.
          * Missing symbols fail only when invoked, allowing import-only libraries.
          */
-        // Only bounded, nonblocking, non-reentrant native leaves are exposed.
         public static final class CriticalLibraryBinding {
         private static boolean matchesLoader(MemorySegment symbol, String name) {
             if (symbol == null || !symbol.isNative() || !symbol.scope().equals(Arena.global().scope())) return false;
@@ -262,9 +396,16 @@ public final class ViewsFFM {
         private final boolean empty$loader;
         @Myna$Annotations.Nullable private final MemorySegment program_address;
         private final boolean program$loader;
+        /** Opens the native library at {@code path} inside {@code arena}.
+         * @param path the native library path
+         * @param arena the arena governing the loaded library
+         */
         public CriticalLibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
+        /** Binds symbols from {@code lookup}.
+         * @param lookup the symbol lookup resolving library functions
+         */
         public CriticalLibraryBinding(SymbolLookup lookup) {
             java.util.Objects.requireNonNull(lookup);
             this.empty_address = lookup.find("views_empty").orElse(null);
@@ -272,16 +413,24 @@ public final class ViewsFFM {
             this.program_address = lookup.find("views_program").orElse(null);
             this.program$loader = matchesLoader(this.program_address, "views_program") && ViewsFFM.program_Binding.ADDRESS == this.program_address.address();
         }
-        /** The resolved address of views_empty, valid while the library arena is open. */
+        /** The resolved address of views_empty, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment empty_address() {
             if (this.empty_address == null) throw new UnsatisfiedLinkError("views_empty");
             return this.empty_address;
         }
-        /** The resolved address of views_program, valid while the library arena is open. */
+        /** The resolved address of views_program, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment program_address() {
             if (this.program_address == null) throw new UnsatisfiedLinkError("views_program");
             return this.program_address;
         }
+        /** Invokes {@code empty} against this library binding.
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public MemorySegment empty() throws Throwable {
             if (this.empty$loader) {
                 return (MemorySegment) ViewsFFM.empty_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(ViewsFFM.empty_Binding.ADDRESS));
@@ -289,6 +438,10 @@ public final class ViewsFFM {
             if (this.empty_address == null) throw new UnsatisfiedLinkError("views_empty");
             return (MemorySegment) ViewsFFM.empty_CriticalDowncall.HANDLE.invokeExact(this.empty_address);
         }
+        /** Invokes {@code program} against this library binding.
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public MemorySegment program() throws Throwable {
             if (this.program$loader) {
                 return (MemorySegment) ViewsFFM.program_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(ViewsFFM.program_Binding.ADDRESS));

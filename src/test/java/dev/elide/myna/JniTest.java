@@ -117,7 +117,14 @@ class JniTest {
                 private static native int transferBuffer(long arg0, java.nio.ByteBuffer arg1, java.nio.ByteBuffer arg4, long arg5, byte arg6);
                 /** Borrows remaining bytes of each direct buffer; preserves their positions.
                  * Caller must keep any backing arena open throughout the call, including callbacks.
-                 * Liveness/thread checks do not pin the arena against concurrent or reentrant closure. */
+                 * Liveness/thread checks do not pin the arena against concurrent or reentrant closure.
+                 * @param arg0 the argument or direct buffer
+                 * @param arg1 the argument or direct buffer
+                 * @param arg4 the argument or direct buffer
+                 * @param arg5 the argument or direct buffer
+                 * @param arg6 the argument or direct buffer
+                 * @return the JNI return value
+                 */
                 public static int transfer(long arg0, java.nio.ByteBuffer arg1, java.nio.ByteBuffer arg4, long arg5, byte arg6) {
                     if (!arg1.isDirect()) throw new IllegalArgumentException("direct buffer required");
                     java.lang.foreign.MemorySegment segment1 = java.lang.foreign.MemorySegment.ofBuffer(arg1);

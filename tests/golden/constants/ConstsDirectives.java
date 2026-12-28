@@ -247,6 +247,7 @@ public final class ConstsDirectives implements org.graalvm.nativeimage.c.CContex
             + "#undef SEAM_ALIGNOF\n"
             + "#endif\n";
 
+    /** Creates the C directives for {@link Consts}. */
     public ConstsDirectives() {}
 
     /** seam.h, written once per builder JVM to a directory removed when that JVM exits. */
@@ -274,6 +275,9 @@ public final class ConstsDirectives implements org.graalvm.nativeimage.c.CContex
         }
     }
 
+    /** Returns the temporary {@code seam.h} header path.
+     * @return the header file list
+     */
     @Override
     public java.util.List<String> getHeaderFiles() {
         return java.util.List.of(Header.INCLUDE);

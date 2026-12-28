@@ -4,23 +4,37 @@ package fixture.cells;
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
 
+/** Java 25 FFM bindings for seam {@code truffle_demo}. */
 public final class CellApiFFM {
     private CellApiFFM() {}
+    /** Canonical ABI fingerprint of the seam descriptor. */
     public static final String ABI_FINGERPRINT = "a4a098a6652714ddc1025833d8bb0a7a8d425e03aacb572783ec7311caeb4e00";
     static {
         if (ValueLayout.ADDRESS.byteSize() != 8) throw new ExceptionInInitializerError("64-bit seam target required");
     }
+    /** Memory layout of struct {@code Pair}. */
     public static final StructLayout Pair_LAYOUT = MemoryLayout.structLayout(
         ValueLayout.JAVA_LONG.withName("left"),
         ValueLayout.JAVA_LONG.withName("right"));
+    /** Byte offset of {@code Pair.left}. */
     public static final long Pair_left_OFFSET = 0L;
+    /** Byte offset of {@code Pair.right}. */
     public static final long Pair_right_OFFSET = 8L;
+    /** FFM function descriptor of {@code add}. */
     public static final FunctionDescriptor add_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT);
+    /** Links a downcall handle for {@code add}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle add(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_add").orElseThrow(() -> new UnsatisfiedLinkError("cells_add"));
         return Linker.nativeLinker().downcallHandle(symbol, add_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle add(SymbolLookup lookup, boolean critical) {
         if (!critical) return add(lookup);
         MemorySegment symbol = lookup.find("cells_add").orElseThrow(() -> new UnsatisfiedLinkError("cells_add"));
@@ -30,12 +44,21 @@ public final class CellApiFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, add_DESCRIPTOR, Linker.Option.critical(false));
     }
+    /** FFM function descriptor of {@code checksum}. */
     public static final FunctionDescriptor checksum_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG);
+    /** Links a downcall handle for {@code checksum}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle checksum(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_checksum").orElseThrow(() -> new UnsatisfiedLinkError("cells_checksum"));
         return Linker.nativeLinker().downcallHandle(symbol, checksum_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle checksum(SymbolLookup lookup, boolean critical) {
         if (!critical) return checksum(lookup);
         MemorySegment symbol = lookup.find("cells_checksum").orElseThrow(() -> new UnsatisfiedLinkError("cells_checksum"));
@@ -45,7 +68,12 @@ public final class CellApiFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, checksum_DESCRIPTOR, Linker.Option.critical(false));
     }
+    /** FFM function descriptor of {@code counterCreate}. */
     public static final FunctionDescriptor counterCreate_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_LONG);
+    /** Links a downcall handle for {@code counterCreate}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle counterCreate(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_counter_create").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_create"));
         if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
@@ -54,12 +82,21 @@ public final class CellApiFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, counterCreate_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle counterCreate(SymbolLookup lookup, boolean critical) {
         if (!critical) return counterCreate(lookup);
         throw new IllegalArgumentException("critical downcall requires a native leaf contract");
     }
+    /** FFM function descriptor of {@code counterDestroy}. */
     public static final FunctionDescriptor counterDestroy_DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.ADDRESS);
+    /** Links a downcall handle for {@code counterDestroy}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle counterDestroy(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_counter_destroy").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_destroy"));
         if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
@@ -68,17 +105,30 @@ public final class CellApiFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, counterDestroy_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle counterDestroy(SymbolLookup lookup, boolean critical) {
         if (!critical) return counterDestroy(lookup);
         throw new IllegalArgumentException("critical downcall requires a native leaf contract");
     }
+    /** FFM function descriptor of {@code counterNext}. */
     public static final FunctionDescriptor counterNext_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS);
+    /** Links a downcall handle for {@code counterNext}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle counterNext(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_counter_next").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_next"));
         return Linker.nativeLinker().downcallHandle(symbol, counterNext_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle counterNext(SymbolLookup lookup, boolean critical) {
         if (!critical) return counterNext(lookup);
         MemorySegment symbol = lookup.find("cells_counter_next").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_next"));
@@ -88,23 +138,41 @@ public final class CellApiFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, counterNext_DESCRIPTOR, Linker.Option.critical(false));
     }
+    /** FFM function descriptor of {@code fill}. */
     public static final FunctionDescriptor fill_DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT);
+    /** Links a downcall handle for {@code fill}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle fill(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_fill").orElseThrow(() -> new UnsatisfiedLinkError("cells_fill"));
         return Linker.nativeLinker().downcallHandle(symbol, fill_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle fill(SymbolLookup lookup, boolean critical) {
         if (!critical) return fill(lookup);
         MemorySegment symbol = lookup.find("cells_fill").orElseThrow(() -> new UnsatisfiedLinkError("cells_fill"));
         return Linker.nativeLinker().downcallHandle(symbol, fill_DESCRIPTOR, Linker.Option.critical(false));
     }
+    /** FFM function descriptor of {@code lowByte}. */
     public static final FunctionDescriptor lowByte_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_LONG);
+    /** Links a downcall handle for {@code lowByte}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle lowByte(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_low_byte").orElseThrow(() -> new UnsatisfiedLinkError("cells_low_byte"));
         return Linker.nativeLinker().downcallHandle(symbol, lowByte_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle lowByte(SymbolLookup lookup, boolean critical) {
         if (!critical) return lowByte(lookup);
         MemorySegment symbol = lookup.find("cells_low_byte").orElseThrow(() -> new UnsatisfiedLinkError("cells_low_byte"));
@@ -114,12 +182,21 @@ public final class CellApiFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, lowByte_DESCRIPTOR, Linker.Option.critical(false));
     }
+    /** FFM function descriptor of {@code peek}. */
     public static final FunctionDescriptor peek_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS);
+    /** Links a downcall handle for {@code peek}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle peek(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_peek").orElseThrow(() -> new UnsatisfiedLinkError("cells_peek"));
         return Linker.nativeLinker().downcallHandle(symbol, peek_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle peek(SymbolLookup lookup, boolean critical) {
         if (!critical) return peek(lookup);
         MemorySegment symbol = lookup.find("cells_peek").orElseThrow(() -> new UnsatisfiedLinkError("cells_peek"));
@@ -129,12 +206,21 @@ public final class CellApiFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, peek_DESCRIPTOR, Linker.Option.critical(false));
     }
+    /** FFM function descriptor of {@code poke}. */
     public static final FunctionDescriptor poke_DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.JAVA_LONG);
+    /** Links a downcall handle for {@code poke}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle poke(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_poke").orElseThrow(() -> new UnsatisfiedLinkError("cells_poke"));
         return Linker.nativeLinker().downcallHandle(symbol, poke_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle poke(SymbolLookup lookup, boolean critical) {
         if (!critical) return poke(lookup);
         MemorySegment symbol = lookup.find("cells_poke").orElseThrow(() -> new UnsatisfiedLinkError("cells_poke"));
@@ -144,12 +230,21 @@ public final class CellApiFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, poke_DESCRIPTOR, Linker.Option.critical(false));
     }
+    /** FFM function descriptor of {@code rawLength}. */
     public static final FunctionDescriptor rawLength_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS);
+    /** Links a downcall handle for {@code rawLength}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle rawLength(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_raw_length").orElseThrow(() -> new UnsatisfiedLinkError("cells_raw_length"));
         return Linker.nativeLinker().downcallHandle(symbol, rawLength_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle rawLength(SymbolLookup lookup, boolean critical) {
         if (!critical) return rawLength(lookup);
         MemorySegment symbol = lookup.find("cells_raw_length").orElseThrow(() -> new UnsatisfiedLinkError("cells_raw_length"));
@@ -159,12 +254,21 @@ public final class CellApiFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, rawLength_DESCRIPTOR, Linker.Option.critical(false));
     }
+    /** FFM function descriptor of {@code scale}. */
     public static final FunctionDescriptor scale_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_DOUBLE);
+    /** Links a downcall handle for {@code scale}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle scale(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_scale").orElseThrow(() -> new UnsatisfiedLinkError("cells_scale"));
         return Linker.nativeLinker().downcallHandle(symbol, scale_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle scale(SymbolLookup lookup, boolean critical) {
         if (!critical) return scale(lookup);
         MemorySegment symbol = lookup.find("cells_scale").orElseThrow(() -> new UnsatisfiedLinkError("cells_scale"));
@@ -174,7 +278,12 @@ public final class CellApiFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, scale_DESCRIPTOR, Linker.Option.critical(false));
     }
+    /** FFM function descriptor of {@code sleepyAdd}. */
     public static final FunctionDescriptor sleepyAdd_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG);
+    /** Links a downcall handle for {@code sleepyAdd}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle sleepyAdd(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_sleepy_add").orElseThrow(() -> new UnsatisfiedLinkError("cells_sleepy_add"));
         if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
@@ -183,17 +292,30 @@ public final class CellApiFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, sleepyAdd_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle sleepyAdd(SymbolLookup lookup, boolean critical) {
         if (!critical) return sleepyAdd(lookup);
         throw new IllegalArgumentException("critical downcall requires a native leaf contract");
     }
+    /** FFM function descriptor of {@code strlen}. */
     public static final FunctionDescriptor strlen_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS);
+    /** Links a downcall handle for {@code strlen}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle strlen(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_strlen").orElseThrow(() -> new UnsatisfiedLinkError("cells_strlen"));
         return Linker.nativeLinker().downcallHandle(symbol, strlen_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle strlen(SymbolLookup lookup, boolean critical) {
         if (!critical) return strlen(lookup);
         MemorySegment symbol = lookup.find("cells_strlen").orElseThrow(() -> new UnsatisfiedLinkError("cells_strlen"));
@@ -203,12 +325,21 @@ public final class CellApiFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, strlen_DESCRIPTOR, Linker.Option.critical(false));
     }
+    /** FFM function descriptor of {@code swap}. */
     public static final FunctionDescriptor swap_DESCRIPTOR = FunctionDescriptor.of(Pair_LAYOUT, Pair_LAYOUT);
+    /** Links a downcall handle for {@code swap}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle swap(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_swap").orElseThrow(() -> new UnsatisfiedLinkError("cells_swap"));
         return Linker.nativeLinker().downcallHandle(symbol, swap_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle swap(SymbolLookup lookup, boolean critical) {
         if (!critical) return swap(lookup);
         MemorySegment symbol = lookup.find("cells_swap").orElseThrow(() -> new UnsatisfiedLinkError("cells_swap"));
@@ -218,12 +349,21 @@ public final class CellApiFFM {
         }
         return Linker.nativeLinker().downcallHandle(symbol, swap_DESCRIPTOR, Linker.Option.critical(false));
     }
+    /** FFM function descriptor of {@code widen}. */
     public static final FunctionDescriptor widen_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_BOOLEAN);
+    /** Links a downcall handle for {@code widen}.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @return the linked downcall method handle
+     */
     public static MethodHandle widen(SymbolLookup lookup) {
         MemorySegment symbol = lookup.find("cells_widen").orElseThrow(() -> new UnsatisfiedLinkError("cells_widen"));
         return Linker.nativeLinker().downcallHandle(symbol, widen_DESCRIPTOR);
     }
-    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
+    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract.
+     * @param lookup the symbol lookup resolving the native symbol
+     * @param critical {@code true} to link a critical leaf downcall
+     * @return the linked downcall method handle
+     */
     public static MethodHandle widen(SymbolLookup lookup, boolean critical) {
         if (!critical) return widen(lookup);
         MemorySegment symbol = lookup.find("cells_widen").orElseThrow(() -> new UnsatisfiedLinkError("cells_widen"));
@@ -232,18 +372,57 @@ public final class CellApiFFM {
     /** Constant handles to typed loader entries. Symbols resolve on first call. */
     public static final class LoaderHandles {
         private LoaderHandles() {}
+        /** Returns the typed loader entry for {@code add}.
+         * @return the constant method handle
+         */
         public static MethodHandle add() { return add_CriticalDowncall.ENTRY; }
+        /** Returns the typed loader entry for {@code checksum}.
+         * @return the constant method handle
+         */
         public static MethodHandle checksum() { return checksum_CriticalDowncall.ENTRY; }
+        /** Returns the typed loader entry for {@code counterCreate}.
+         * @return the constant method handle
+         */
         public static MethodHandle counterCreate() { return counterCreate_Downcall.ENTRY; }
+        /** Returns the typed loader entry for {@code counterDestroy}.
+         * @return the constant method handle
+         */
         public static MethodHandle counterDestroy() { return counterDestroy_Downcall.ENTRY; }
+        /** Returns the typed loader entry for {@code counterNext}.
+         * @return the constant method handle
+         */
         public static MethodHandle counterNext() { return counterNext_CriticalDowncall.ENTRY; }
+        /** Returns the typed loader entry for {@code lowByte}.
+         * @return the constant method handle
+         */
         public static MethodHandle lowByte() { return lowByte_CriticalDowncall.ENTRY; }
+        /** Returns the typed loader entry for {@code peek}.
+         * @return the constant method handle
+         */
         public static MethodHandle peek() { return peek_CriticalDowncall.ENTRY; }
+        /** Returns the typed loader entry for {@code poke}.
+         * @return the constant method handle
+         */
         public static MethodHandle poke() { return poke_CriticalDowncall.ENTRY; }
+        /** Returns the typed loader entry for {@code rawLength}.
+         * @return the constant method handle
+         */
         public static MethodHandle rawLength() { return rawLength_CriticalDowncall.ENTRY; }
+        /** Returns the typed loader entry for {@code scale}.
+         * @return the constant method handle
+         */
         public static MethodHandle scale() { return scale_CriticalDowncall.ENTRY; }
+        /** Returns the typed loader entry for {@code sleepyAdd}.
+         * @return the constant method handle
+         */
         public static MethodHandle sleepyAdd() { return sleepyAdd_Downcall.ENTRY; }
+        /** Returns the typed loader entry for {@code strlen}.
+         * @return the constant method handle
+         */
         public static MethodHandle strlen() { return strlen_CriticalDowncall.ENTRY; }
+        /** Returns the typed loader entry for {@code swap}.
+         * @return the constant method handle
+         */
         public static MethodHandle swap() { return swap_CriticalDowncall.ENTRY; }
     }
     private static final class add_CriticalDowncall {
@@ -262,6 +441,12 @@ public final class CellApiFFM {
     private static final class add_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_add").orElseThrow(() -> new UnsatisfiedLinkError("cells_add")).address();
     }
+    /** Invokes {@code add} through the loader symbol lookup.
+     * @param left the call argument
+     * @param right the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static int add(int left, int right) throws Throwable {
         return (int) CellApiFFM.add_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.add_Binding.ADDRESS), left, right);
     }
@@ -281,6 +466,12 @@ public final class CellApiFFM {
     private static final class checksum_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_checksum").orElseThrow(() -> new UnsatisfiedLinkError("cells_checksum")).address();
     }
+    /** Invokes {@code checksum} through the loader symbol lookup.
+     * @param bytes the call argument
+     * @param count the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static long checksum(MemorySegment bytes, long count) throws Throwable {
         return (long) CellApiFFM.checksum_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.checksum_Binding.ADDRESS), bytes, count);
     }
@@ -297,6 +488,11 @@ public final class CellApiFFM {
     private static final class counterCreate_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_counter_create").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_create")).address();
     }
+    /** Invokes {@code counterCreate} through the loader symbol lookup.
+     * @param start the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static MemorySegment counterCreate(long start) throws Throwable {
         return (MemorySegment) CellApiFFM.counterCreate_Downcall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.counterCreate_Binding.ADDRESS), start);
     }
@@ -313,6 +509,10 @@ public final class CellApiFFM {
     private static final class counterDestroy_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_counter_destroy").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_destroy")).address();
     }
+    /** Invokes {@code counterDestroy} through the loader symbol lookup.
+     * @param counter the call argument
+     * @throws Throwable if the native downcall fails
+     */
     public static void counterDestroy(MemorySegment counter) throws Throwable {
         CellApiFFM.counterDestroy_Downcall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.counterDestroy_Binding.ADDRESS), counter);
     }
@@ -332,6 +532,11 @@ public final class CellApiFFM {
     private static final class counterNext_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_counter_next").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_next")).address();
     }
+    /** Invokes {@code counterNext} through the loader symbol lookup.
+     * @param counter the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static long counterNext(MemorySegment counter) throws Throwable {
         return (long) CellApiFFM.counterNext_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.counterNext_Binding.ADDRESS), counter);
     }
@@ -345,6 +550,12 @@ public final class CellApiFFM {
     private static final class fill_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_fill").orElseThrow(() -> new UnsatisfiedLinkError("cells_fill")).address();
     }
+    /** Invokes {@code fill} through the loader symbol lookup.
+     * @param bytes the call argument
+     * @param count the call argument
+     * @param value the call argument
+     * @throws Throwable if the native downcall fails
+     */
     public static void fill(MemorySegment bytes, int count, byte value) throws Throwable {
         CellApiFFM.fill_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.fill_Binding.ADDRESS), bytes, count, value & 0xff);
     }
@@ -364,6 +575,11 @@ public final class CellApiFFM {
     private static final class lowByte_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_low_byte").orElseThrow(() -> new UnsatisfiedLinkError("cells_low_byte")).address();
     }
+    /** Invokes {@code lowByte} through the loader symbol lookup.
+     * @param value the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static byte lowByte(long value) throws Throwable {
         return (byte) CellApiFFM.lowByte_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.lowByte_Binding.ADDRESS), value);
     }
@@ -383,6 +599,11 @@ public final class CellApiFFM {
     private static final class peek_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_peek").orElseThrow(() -> new UnsatisfiedLinkError("cells_peek")).address();
     }
+    /** Invokes {@code peek} through the loader symbol lookup.
+     * @param cell the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static long peek(MemorySegment cell) throws Throwable {
         return (long) CellApiFFM.peek_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.peek_Binding.ADDRESS), cell);
     }
@@ -402,6 +623,11 @@ public final class CellApiFFM {
     private static final class poke_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_poke").orElseThrow(() -> new UnsatisfiedLinkError("cells_poke")).address();
     }
+    /** Invokes {@code poke} through the loader symbol lookup.
+     * @param cell the call argument
+     * @param value the call argument
+     * @throws Throwable if the native downcall fails
+     */
     public static void poke(MemorySegment cell, long value) throws Throwable {
         CellApiFFM.poke_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.poke_Binding.ADDRESS), cell, value);
     }
@@ -421,6 +647,11 @@ public final class CellApiFFM {
     private static final class rawLength_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_raw_length").orElseThrow(() -> new UnsatisfiedLinkError("cells_raw_length")).address();
     }
+    /** Invokes {@code rawLength} through the loader symbol lookup.
+     * @param text the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static long rawLength(MemorySegment text) throws Throwable {
         return (long) CellApiFFM.rawLength_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.rawLength_Binding.ADDRESS), text);
     }
@@ -440,6 +671,12 @@ public final class CellApiFFM {
     private static final class scale_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_scale").orElseThrow(() -> new UnsatisfiedLinkError("cells_scale")).address();
     }
+    /** Invokes {@code scale} through the loader symbol lookup.
+     * @param value the call argument
+     * @param factor the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static double scale(float value, double factor) throws Throwable {
         return (double) CellApiFFM.scale_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.scale_Binding.ADDRESS), value, factor);
     }
@@ -456,6 +693,12 @@ public final class CellApiFFM {
     private static final class sleepyAdd_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_sleepy_add").orElseThrow(() -> new UnsatisfiedLinkError("cells_sleepy_add")).address();
     }
+    /** Invokes {@code sleepyAdd} through the loader symbol lookup.
+     * @param left the call argument
+     * @param right the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static long sleepyAdd(long left, long right) throws Throwable {
         return (long) CellApiFFM.sleepyAdd_Downcall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.sleepyAdd_Binding.ADDRESS), left, right);
     }
@@ -475,6 +718,11 @@ public final class CellApiFFM {
     private static final class strlen_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_strlen").orElseThrow(() -> new UnsatisfiedLinkError("cells_strlen")).address();
     }
+    /** Invokes {@code strlen} through the loader symbol lookup.
+     * @param text the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static long strlen(MemorySegment text) throws Throwable {
         return (long) CellApiFFM.strlen_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.strlen_Binding.ADDRESS), text);
     }
@@ -494,6 +742,12 @@ public final class CellApiFFM {
     private static final class swap_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_swap").orElseThrow(() -> new UnsatisfiedLinkError("cells_swap")).address();
     }
+    /** Invokes {@code swap} through the loader symbol lookup.
+     * @param allocator the call argument
+     * @param value the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static MemorySegment swap(SegmentAllocator allocator, MemorySegment value) throws Throwable {
         return (MemorySegment) CellApiFFM.swap_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.swap_Binding.ADDRESS), allocator, value);
     }
@@ -507,6 +761,14 @@ public final class CellApiFFM {
     private static final class widen_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_widen").orElseThrow(() -> new UnsatisfiedLinkError("cells_widen")).address();
     }
+    /** Invokes {@code widen} through the loader symbol lookup.
+     * @param small the call argument
+     * @param medium the call argument
+     * @param wide the call argument
+     * @param flag the call argument
+     * @return the native return value
+     * @throws Throwable if the native downcall fails
+     */
     public static long widen(byte small, short medium, int wide, boolean flag) throws Throwable {
         return (long) CellApiFFM.widen_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.widen_Binding.ADDRESS), small & 0xff, medium & 0xffff, wide, flag);
     }
@@ -537,9 +799,16 @@ public final class CellApiFFM {
         @Myna$Annotations.Nullable private final MemorySegment strlen_address;
         @Myna$Annotations.Nullable private final MemorySegment swap_address;
         @Myna$Annotations.Nullable private final MemorySegment widen_address;
+        /** Opens the native library at {@code path} inside {@code arena}.
+         * @param path the native library path
+         * @param arena the arena governing the loaded library
+         */
         public LibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
+        /** Binds symbols from {@code lookup}.
+         * @param lookup the symbol lookup resolving library functions
+         */
         public LibraryBinding(SymbolLookup lookup) {
             java.util.Objects.requireNonNull(lookup);
             this.add_address = lookup.find("cells_add").orElse(null);
@@ -558,142 +827,259 @@ public final class CellApiFFM {
             this.swap_address = lookup.find("cells_swap").orElse(null);
             this.widen_address = lookup.find("cells_widen").orElse(null);
         }
-        /** The resolved address of cells_add, valid while the library arena is open. */
+        /** The resolved address of cells_add, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment add_address() {
             if (this.add_address == null) throw new UnsatisfiedLinkError("cells_add");
             return this.add_address;
         }
-        /** The resolved address of cells_checksum, valid while the library arena is open. */
+        /** The resolved address of cells_checksum, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment checksum_address() {
             if (this.checksum_address == null) throw new UnsatisfiedLinkError("cells_checksum");
             return this.checksum_address;
         }
-        /** The resolved address of cells_counter_create, valid while the library arena is open. */
+        /** The resolved address of cells_counter_create, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment counterCreate_address() {
             if (this.counterCreate_address == null) throw new UnsatisfiedLinkError("cells_counter_create");
             return this.counterCreate_address;
         }
-        /** The resolved address of cells_counter_destroy, valid while the library arena is open. */
+        /** The resolved address of cells_counter_destroy, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment counterDestroy_address() {
             if (this.counterDestroy_address == null) throw new UnsatisfiedLinkError("cells_counter_destroy");
             return this.counterDestroy_address;
         }
-        /** The resolved address of cells_counter_next, valid while the library arena is open. */
+        /** The resolved address of cells_counter_next, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment counterNext_address() {
             if (this.counterNext_address == null) throw new UnsatisfiedLinkError("cells_counter_next");
             return this.counterNext_address;
         }
-        /** The resolved address of cells_fill, valid while the library arena is open. */
+        /** The resolved address of cells_fill, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment fill_address() {
             if (this.fill_address == null) throw new UnsatisfiedLinkError("cells_fill");
             return this.fill_address;
         }
-        /** The resolved address of cells_low_byte, valid while the library arena is open. */
+        /** The resolved address of cells_low_byte, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment lowByte_address() {
             if (this.lowByte_address == null) throw new UnsatisfiedLinkError("cells_low_byte");
             return this.lowByte_address;
         }
-        /** The resolved address of cells_peek, valid while the library arena is open. */
+        /** The resolved address of cells_peek, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment peek_address() {
             if (this.peek_address == null) throw new UnsatisfiedLinkError("cells_peek");
             return this.peek_address;
         }
-        /** The resolved address of cells_poke, valid while the library arena is open. */
+        /** The resolved address of cells_poke, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment poke_address() {
             if (this.poke_address == null) throw new UnsatisfiedLinkError("cells_poke");
             return this.poke_address;
         }
-        /** The resolved address of cells_raw_length, valid while the library arena is open. */
+        /** The resolved address of cells_raw_length, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment rawLength_address() {
             if (this.rawLength_address == null) throw new UnsatisfiedLinkError("cells_raw_length");
             return this.rawLength_address;
         }
-        /** The resolved address of cells_scale, valid while the library arena is open. */
+        /** The resolved address of cells_scale, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment scale_address() {
             if (this.scale_address == null) throw new UnsatisfiedLinkError("cells_scale");
             return this.scale_address;
         }
-        /** The resolved address of cells_sleepy_add, valid while the library arena is open. */
+        /** The resolved address of cells_sleepy_add, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment sleepyAdd_address() {
             if (this.sleepyAdd_address == null) throw new UnsatisfiedLinkError("cells_sleepy_add");
             return this.sleepyAdd_address;
         }
-        /** The resolved address of cells_strlen, valid while the library arena is open. */
+        /** The resolved address of cells_strlen, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment strlen_address() {
             if (this.strlen_address == null) throw new UnsatisfiedLinkError("cells_strlen");
             return this.strlen_address;
         }
-        /** The resolved address of cells_swap, valid while the library arena is open. */
+        /** The resolved address of cells_swap, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment swap_address() {
             if (this.swap_address == null) throw new UnsatisfiedLinkError("cells_swap");
             return this.swap_address;
         }
-        /** The resolved address of cells_widen, valid while the library arena is open. */
+        /** The resolved address of cells_widen, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment widen_address() {
             if (this.widen_address == null) throw new UnsatisfiedLinkError("cells_widen");
             return this.widen_address;
         }
+        /** Invokes {@code add} against this library binding.
+         * @param left the call argument
+         * @param right the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public int add(int left, int right) throws Throwable {
             if (this.add_address == null) throw new UnsatisfiedLinkError("cells_add");
             return (int) CellApiFFM.add_Downcall.HANDLE.invokeExact(this.add_address, left, right);
         }
+        /** Invokes {@code checksum} against this library binding.
+         * @param bytes the call argument
+         * @param count the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public long checksum(MemorySegment bytes, long count) throws Throwable {
             if (this.checksum_address == null) throw new UnsatisfiedLinkError("cells_checksum");
             return (long) CellApiFFM.checksum_Downcall.HANDLE.invokeExact(this.checksum_address, bytes, count);
         }
+        /** Invokes {@code counterCreate} against this library binding.
+         * @param start the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public MemorySegment counterCreate(long start) throws Throwable {
             if (this.counterCreate_address == null) throw new UnsatisfiedLinkError("cells_counter_create");
             return (MemorySegment) CellApiFFM.counterCreate_Downcall.HANDLE.invokeExact(this.counterCreate_address, start);
         }
+        /** Invokes {@code counterDestroy} against this library binding.
+         * @param counter the call argument
+         * @throws Throwable if the native downcall fails
+         */
         public void counterDestroy(MemorySegment counter) throws Throwable {
             if (this.counterDestroy_address == null) throw new UnsatisfiedLinkError("cells_counter_destroy");
             CellApiFFM.counterDestroy_Downcall.HANDLE.invokeExact(this.counterDestroy_address, counter);
         }
+        /** Invokes {@code counterNext} against this library binding.
+         * @param counter the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public long counterNext(MemorySegment counter) throws Throwable {
             if (this.counterNext_address == null) throw new UnsatisfiedLinkError("cells_counter_next");
             return (long) CellApiFFM.counterNext_Downcall.HANDLE.invokeExact(this.counterNext_address, counter);
         }
+        /** Invokes {@code fill} against this library binding.
+         * @param bytes the call argument
+         * @param count the call argument
+         * @param value the call argument
+         * @throws Throwable if the native downcall fails
+         */
         public void fill(MemorySegment bytes, int count, byte value) throws Throwable {
             if (this.fill_address == null) throw new UnsatisfiedLinkError("cells_fill");
             CellApiFFM.fill_Downcall.HANDLE.invokeExact(this.fill_address, bytes, count, value & 0xff);
         }
+        /** Invokes {@code lowByte} against this library binding.
+         * @param value the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public byte lowByte(long value) throws Throwable {
             if (this.lowByte_address == null) throw new UnsatisfiedLinkError("cells_low_byte");
             return (byte) CellApiFFM.lowByte_Downcall.HANDLE.invokeExact(this.lowByte_address, value);
         }
+        /** Invokes {@code peek} against this library binding.
+         * @param cell the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public long peek(MemorySegment cell) throws Throwable {
             if (this.peek_address == null) throw new UnsatisfiedLinkError("cells_peek");
             return (long) CellApiFFM.peek_Downcall.HANDLE.invokeExact(this.peek_address, cell);
         }
+        /** Invokes {@code poke} against this library binding.
+         * @param cell the call argument
+         * @param value the call argument
+         * @throws Throwable if the native downcall fails
+         */
         public void poke(MemorySegment cell, long value) throws Throwable {
             if (this.poke_address == null) throw new UnsatisfiedLinkError("cells_poke");
             CellApiFFM.poke_Downcall.HANDLE.invokeExact(this.poke_address, cell, value);
         }
+        /** Invokes {@code rawLength} against this library binding.
+         * @param text the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public long rawLength(MemorySegment text) throws Throwable {
             if (this.rawLength_address == null) throw new UnsatisfiedLinkError("cells_raw_length");
             return (long) CellApiFFM.rawLength_Downcall.HANDLE.invokeExact(this.rawLength_address, text);
         }
+        /** Invokes {@code scale} against this library binding.
+         * @param value the call argument
+         * @param factor the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public double scale(float value, double factor) throws Throwable {
             if (this.scale_address == null) throw new UnsatisfiedLinkError("cells_scale");
             return (double) CellApiFFM.scale_Downcall.HANDLE.invokeExact(this.scale_address, value, factor);
         }
+        /** Invokes {@code sleepyAdd} against this library binding.
+         * @param left the call argument
+         * @param right the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public long sleepyAdd(long left, long right) throws Throwable {
             if (this.sleepyAdd_address == null) throw new UnsatisfiedLinkError("cells_sleepy_add");
             return (long) CellApiFFM.sleepyAdd_Downcall.HANDLE.invokeExact(this.sleepyAdd_address, left, right);
         }
+        /** Invokes {@code strlen} against this library binding.
+         * @param text the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public long strlen(MemorySegment text) throws Throwable {
             if (this.strlen_address == null) throw new UnsatisfiedLinkError("cells_strlen");
             return (long) CellApiFFM.strlen_Downcall.HANDLE.invokeExact(this.strlen_address, text);
         }
+        /** Invokes {@code swap} against this library binding.
+         * @param allocator the call argument
+         * @param value the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public MemorySegment swap(SegmentAllocator allocator, MemorySegment value) throws Throwable {
             if (this.swap_address == null) throw new UnsatisfiedLinkError("cells_swap");
             return (MemorySegment) CellApiFFM.swap_Downcall.HANDLE.invokeExact(this.swap_address, allocator, value);
         }
+        /** Invokes {@code widen} against this library binding.
+         * @param small the call argument
+         * @param medium the call argument
+         * @param wide the call argument
+         * @param flag the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public long widen(byte small, short medium, int wide, boolean flag) throws Throwable {
             if (this.widen_address == null) throw new UnsatisfiedLinkError("cells_widen");
             return (long) CellApiFFM.widen_Downcall.HANDLE.invokeExact(this.widen_address, small & 0xff, medium & 0xffff, wide, flag);
         }
-        /** Borrows the entire native segment for this call; length is in bytes. */
+        /** Borrows the entire native segment for this call; length is in bytes.
+         * @param arg0 the call or buffer argument
+         * @return the native return value
+         * @throws Throwable if the call fails
+         */
         public long checksum(MemorySegment arg0) throws Throwable {
             if (!arg0.isNative()) throw new IllegalArgumentException("native segment required");
             if (!arg0.scope().isAlive()) throw new IllegalStateException("closed buffer");
@@ -709,7 +1095,11 @@ public final class CellApiFFM {
                 return this.checksum(pointer, length);
             }
         }
-        /** Borrows the entire native segment for this call; length is in bytes. */
+        /** Borrows the entire native segment for this call; length is in bytes.
+         * @param arg0 the call or buffer argument
+         * @param arg2 the call or buffer argument
+         * @throws Throwable if the call fails
+         */
         public void fill(MemorySegment arg0, byte arg2) throws Throwable {
             if (!arg0.isNative()) throw new IllegalArgumentException("native segment required");
             if (arg0.isReadOnly()) throw new IllegalArgumentException("writable segment required");
@@ -729,13 +1119,13 @@ public final class CellApiFFM {
             }
         }
     }
+        // Only bounded, nonblocking, non-reentrant native leaves are exposed.
         /**
          * Explicit library binding. The caller owns the lookup/library arena and must keep it
          * alive for every call and any native values or callbacks that outlive a call.
          * Closing that arena invalidates its symbol segments; FFM rejects subsequent calls.
          * Missing symbols fail only when invoked, allowing import-only libraries.
          */
-        // Only bounded, nonblocking, non-reentrant native leaves are exposed.
         public static final class CriticalLibraryBinding {
         private static boolean matchesLoader(MemorySegment symbol, String name) {
             if (symbol == null || !symbol.isNative() || !symbol.scope().equals(Arena.global().scope())) return false;
@@ -766,9 +1156,16 @@ public final class CellApiFFM {
         private final boolean swap$loader;
         @Myna$Annotations.Nullable private final MemorySegment widen_address;
         private final boolean widen$loader;
+        /** Opens the native library at {@code path} inside {@code arena}.
+         * @param path the native library path
+         * @param arena the arena governing the loaded library
+         */
         public CriticalLibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
+        /** Binds symbols from {@code lookup}.
+         * @param lookup the symbol lookup resolving library functions
+         */
         public CriticalLibraryBinding(SymbolLookup lookup) {
             java.util.Objects.requireNonNull(lookup);
             this.add_address = lookup.find("cells_add").orElse(null);
@@ -796,66 +1193,96 @@ public final class CellApiFFM {
             this.widen_address = lookup.find("cells_widen").orElse(null);
             this.widen$loader = matchesLoader(this.widen_address, "cells_widen") && CellApiFFM.widen_Binding.ADDRESS == this.widen_address.address();
         }
-        /** The resolved address of cells_add, valid while the library arena is open. */
+        /** The resolved address of cells_add, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment add_address() {
             if (this.add_address == null) throw new UnsatisfiedLinkError("cells_add");
             return this.add_address;
         }
-        /** The resolved address of cells_checksum, valid while the library arena is open. */
+        /** The resolved address of cells_checksum, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment checksum_address() {
             if (this.checksum_address == null) throw new UnsatisfiedLinkError("cells_checksum");
             return this.checksum_address;
         }
-        /** The resolved address of cells_counter_next, valid while the library arena is open. */
+        /** The resolved address of cells_counter_next, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment counterNext_address() {
             if (this.counterNext_address == null) throw new UnsatisfiedLinkError("cells_counter_next");
             return this.counterNext_address;
         }
-        /** The resolved address of cells_fill, valid while the library arena is open. */
+        /** The resolved address of cells_fill, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment fill_address() {
             if (this.fill_address == null) throw new UnsatisfiedLinkError("cells_fill");
             return this.fill_address;
         }
-        /** The resolved address of cells_low_byte, valid while the library arena is open. */
+        /** The resolved address of cells_low_byte, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment lowByte_address() {
             if (this.lowByte_address == null) throw new UnsatisfiedLinkError("cells_low_byte");
             return this.lowByte_address;
         }
-        /** The resolved address of cells_peek, valid while the library arena is open. */
+        /** The resolved address of cells_peek, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment peek_address() {
             if (this.peek_address == null) throw new UnsatisfiedLinkError("cells_peek");
             return this.peek_address;
         }
-        /** The resolved address of cells_poke, valid while the library arena is open. */
+        /** The resolved address of cells_poke, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment poke_address() {
             if (this.poke_address == null) throw new UnsatisfiedLinkError("cells_poke");
             return this.poke_address;
         }
-        /** The resolved address of cells_raw_length, valid while the library arena is open. */
+        /** The resolved address of cells_raw_length, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment rawLength_address() {
             if (this.rawLength_address == null) throw new UnsatisfiedLinkError("cells_raw_length");
             return this.rawLength_address;
         }
-        /** The resolved address of cells_scale, valid while the library arena is open. */
+        /** The resolved address of cells_scale, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment scale_address() {
             if (this.scale_address == null) throw new UnsatisfiedLinkError("cells_scale");
             return this.scale_address;
         }
-        /** The resolved address of cells_strlen, valid while the library arena is open. */
+        /** The resolved address of cells_strlen, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment strlen_address() {
             if (this.strlen_address == null) throw new UnsatisfiedLinkError("cells_strlen");
             return this.strlen_address;
         }
-        /** The resolved address of cells_swap, valid while the library arena is open. */
+        /** The resolved address of cells_swap, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment swap_address() {
             if (this.swap_address == null) throw new UnsatisfiedLinkError("cells_swap");
             return this.swap_address;
         }
-        /** The resolved address of cells_widen, valid while the library arena is open. */
+        /** The resolved address of cells_widen, valid while the library arena is open.
+         * @return the resolved symbol segment
+         */
         public MemorySegment widen_address() {
             if (this.widen_address == null) throw new UnsatisfiedLinkError("cells_widen");
             return this.widen_address;
         }
+        /** Invokes {@code add} against this library binding.
+         * @param left the call argument
+         * @param right the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public int add(int left, int right) throws Throwable {
             if (this.add$loader) {
                 return (int) CellApiFFM.add_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.add_Binding.ADDRESS), left, right);
@@ -863,6 +1290,12 @@ public final class CellApiFFM {
             if (this.add_address == null) throw new UnsatisfiedLinkError("cells_add");
             return (int) CellApiFFM.add_CriticalDowncall.HANDLE.invokeExact(this.add_address, left, right);
         }
+        /** Invokes {@code checksum} against this library binding.
+         * @param bytes the call argument
+         * @param count the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public long checksum(MemorySegment bytes, long count) throws Throwable {
             if (this.checksum$loader) {
                 return (long) CellApiFFM.checksum_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.checksum_Binding.ADDRESS), bytes, count);
@@ -870,6 +1303,11 @@ public final class CellApiFFM {
             if (this.checksum_address == null) throw new UnsatisfiedLinkError("cells_checksum");
             return (long) CellApiFFM.checksum_CriticalDowncall.HANDLE.invokeExact(this.checksum_address, bytes, count);
         }
+        /** Invokes {@code counterNext} against this library binding.
+         * @param counter the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public long counterNext(MemorySegment counter) throws Throwable {
             if (this.counterNext$loader) {
                 return (long) CellApiFFM.counterNext_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.counterNext_Binding.ADDRESS), counter);
@@ -877,6 +1315,12 @@ public final class CellApiFFM {
             if (this.counterNext_address == null) throw new UnsatisfiedLinkError("cells_counter_next");
             return (long) CellApiFFM.counterNext_CriticalDowncall.HANDLE.invokeExact(this.counterNext_address, counter);
         }
+        /** Invokes {@code fill} against this library binding.
+         * @param bytes the call argument
+         * @param count the call argument
+         * @param value the call argument
+         * @throws Throwable if the native downcall fails
+         */
         public void fill(MemorySegment bytes, int count, byte value) throws Throwable {
             if (this.fill$loader) {
                 CellApiFFM.fill_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.fill_Binding.ADDRESS), bytes, count, value & 0xff);
@@ -885,6 +1329,11 @@ public final class CellApiFFM {
             if (this.fill_address == null) throw new UnsatisfiedLinkError("cells_fill");
             CellApiFFM.fill_CriticalDowncall.HANDLE.invokeExact(this.fill_address, bytes, count, value & 0xff);
         }
+        /** Invokes {@code lowByte} against this library binding.
+         * @param value the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public byte lowByte(long value) throws Throwable {
             if (this.lowByte$loader) {
                 return (byte) CellApiFFM.lowByte_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.lowByte_Binding.ADDRESS), value);
@@ -892,6 +1341,11 @@ public final class CellApiFFM {
             if (this.lowByte_address == null) throw new UnsatisfiedLinkError("cells_low_byte");
             return (byte) CellApiFFM.lowByte_CriticalDowncall.HANDLE.invokeExact(this.lowByte_address, value);
         }
+        /** Invokes {@code peek} against this library binding.
+         * @param cell the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public long peek(MemorySegment cell) throws Throwable {
             if (this.peek$loader) {
                 return (long) CellApiFFM.peek_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.peek_Binding.ADDRESS), cell);
@@ -899,6 +1353,11 @@ public final class CellApiFFM {
             if (this.peek_address == null) throw new UnsatisfiedLinkError("cells_peek");
             return (long) CellApiFFM.peek_CriticalDowncall.HANDLE.invokeExact(this.peek_address, cell);
         }
+        /** Invokes {@code poke} against this library binding.
+         * @param cell the call argument
+         * @param value the call argument
+         * @throws Throwable if the native downcall fails
+         */
         public void poke(MemorySegment cell, long value) throws Throwable {
             if (this.poke$loader) {
                 CellApiFFM.poke_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.poke_Binding.ADDRESS), cell, value);
@@ -907,6 +1366,11 @@ public final class CellApiFFM {
             if (this.poke_address == null) throw new UnsatisfiedLinkError("cells_poke");
             CellApiFFM.poke_CriticalDowncall.HANDLE.invokeExact(this.poke_address, cell, value);
         }
+        /** Invokes {@code rawLength} against this library binding.
+         * @param text the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public long rawLength(MemorySegment text) throws Throwable {
             if (this.rawLength$loader) {
                 return (long) CellApiFFM.rawLength_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.rawLength_Binding.ADDRESS), text);
@@ -914,6 +1378,12 @@ public final class CellApiFFM {
             if (this.rawLength_address == null) throw new UnsatisfiedLinkError("cells_raw_length");
             return (long) CellApiFFM.rawLength_CriticalDowncall.HANDLE.invokeExact(this.rawLength_address, text);
         }
+        /** Invokes {@code scale} against this library binding.
+         * @param value the call argument
+         * @param factor the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public double scale(float value, double factor) throws Throwable {
             if (this.scale$loader) {
                 return (double) CellApiFFM.scale_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.scale_Binding.ADDRESS), value, factor);
@@ -921,6 +1391,11 @@ public final class CellApiFFM {
             if (this.scale_address == null) throw new UnsatisfiedLinkError("cells_scale");
             return (double) CellApiFFM.scale_CriticalDowncall.HANDLE.invokeExact(this.scale_address, value, factor);
         }
+        /** Invokes {@code strlen} against this library binding.
+         * @param text the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public long strlen(MemorySegment text) throws Throwable {
             if (this.strlen$loader) {
                 return (long) CellApiFFM.strlen_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.strlen_Binding.ADDRESS), text);
@@ -928,6 +1403,12 @@ public final class CellApiFFM {
             if (this.strlen_address == null) throw new UnsatisfiedLinkError("cells_strlen");
             return (long) CellApiFFM.strlen_CriticalDowncall.HANDLE.invokeExact(this.strlen_address, text);
         }
+        /** Invokes {@code swap} against this library binding.
+         * @param allocator the call argument
+         * @param value the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public MemorySegment swap(SegmentAllocator allocator, MemorySegment value) throws Throwable {
             if (this.swap$loader) {
                 return (MemorySegment) CellApiFFM.swap_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.swap_Binding.ADDRESS), allocator, value);
@@ -935,6 +1416,14 @@ public final class CellApiFFM {
             if (this.swap_address == null) throw new UnsatisfiedLinkError("cells_swap");
             return (MemorySegment) CellApiFFM.swap_CriticalDowncall.HANDLE.invokeExact(this.swap_address, allocator, value);
         }
+        /** Invokes {@code widen} against this library binding.
+         * @param small the call argument
+         * @param medium the call argument
+         * @param wide the call argument
+         * @param flag the call argument
+         * @return the native return value
+         * @throws Throwable if the native downcall fails
+         */
         public long widen(byte small, short medium, int wide, boolean flag) throws Throwable {
             if (this.widen$loader) {
                 return (long) CellApiFFM.widen_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.widen_Binding.ADDRESS), small & 0xff, medium & 0xffff, wide, flag);
@@ -942,7 +1431,11 @@ public final class CellApiFFM {
             if (this.widen_address == null) throw new UnsatisfiedLinkError("cells_widen");
             return (long) CellApiFFM.widen_CriticalDowncall.HANDLE.invokeExact(this.widen_address, small & 0xff, medium & 0xffff, wide, flag);
         }
-        /** Borrows the entire native segment for this call; length is in bytes. */
+        /** Borrows the entire native segment for this call; length is in bytes.
+         * @param arg0 the call or buffer argument
+         * @return the native return value
+         * @throws Throwable if the call fails
+         */
         public long checksum(MemorySegment arg0) throws Throwable {
             if (!arg0.isNative()) throw new IllegalArgumentException("native segment required");
             if (!arg0.scope().isAlive()) throw new IllegalStateException("closed buffer");
@@ -958,7 +1451,11 @@ public final class CellApiFFM {
                 return this.checksum(pointer, length);
             }
         }
-        /** Borrows the entire native segment for this call; length is in bytes. */
+        /** Borrows the entire native segment for this call; length is in bytes.
+         * @param arg0 the call or buffer argument
+         * @param arg2 the call or buffer argument
+         * @throws Throwable if the call fails
+         */
         public void fill(MemorySegment arg0, byte arg2) throws Throwable {
             if (!arg0.isNative()) throw new IllegalArgumentException("native segment required");
             if (arg0.isReadOnly()) throw new IllegalArgumentException("writable segment required");
@@ -983,20 +1480,45 @@ public final class CellApiFFM {
     private static void suppress$cleanup(Throwable failure, Throwable cleanup) {
         if (cleanup != failure) failure.addSuppressed(cleanup);
     }
+        /** Releases a native resource allocation at {@code address}. */
         @FunctionalInterface
-        public interface NativeDestructor { void destroy(MemorySegment address) throws Throwable; }
+        public interface NativeDestructor {
+            /** Destroys the native resource at {@code address}.
+             * @param address the resource handle segment
+             * @throws Throwable if native destruction fails
+             */
+            void destroy(MemorySegment address) throws Throwable;
+        }
         /**
          * On successful return, takes sole ownership and returns a non-null consumer owner.
          * On failure, undo registrations without freeing; the generated factory destroys the value.
          * The consumer must keep the library arena alive until destruction, guard all borrows,
          * and enforce requiredThread for access and destruction (null permits shared ownership).
+         *
+         * @param <T> the consumer owner type
          */
         @FunctionalInterface
         public interface ResourceFactory<T> {
+            /** Adopts ownership of {@code address}.
+             * @param address the created resource handle segment
+             * @param destructor the destructor releasing {@code address}
+             * @param requiredThread the required access and destruction thread, or {@code null} when shared
+             * @return the non-null consumer owner
+             * @throws Throwable if adoption fails
+             */
             T adopt(MemorySegment address, NativeDestructor destructor, Thread requiredThread) throws Throwable;
         }
+    /** Lifecycle factories for owned resource {@code Counter}. */
     public static final class Counter {
         private Counter() {}
+        /** Creates and adopts a {@code Counter} resource.
+         * @param <T> the consumer owner type
+         * @param binding the explicit library binding
+         * @param factory the consumer resource factory
+         * @param arg0 the constructor argument
+         * @return the adopted owner, or fallback result
+         * @throws Throwable if creation or adoption fails
+         */
         public static <T> T create(LibraryBinding binding, ResourceFactory<T> factory, long arg0) throws Throwable {
             java.util.Objects.requireNonNull(factory);
             MemorySegment address = binding.counterCreate(arg0);

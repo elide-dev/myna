@@ -15,13 +15,30 @@ import java.util.HashMap;
  * bytes. Ids are provisional {@code int}s; a {@code unique} node may be referenced once.
  */
 public final class DocWriter {
-  /** An inline {@code Attr} element. */
+  /** Creates an empty {@code Doc} writer. */
+  public DocWriter() {}
+
+  /** An inline {@code Attr} element.
+   * @param key the interned string id for {@code key}
+   * @param value the provisional node id for {@code value}, or -1 when absent
+   * @param important the bool value for {@code important}
+   */
   public record Attr(int key, int value, boolean important) {}
 
   /** An element of union {@code Span}. */
   public sealed interface Span permits Span.SpanText, Span.SpanBreak, Span.SpanStyled {
+    /** Writes the inline {@code SpanText} element with tag 0 in a list of {@code Span}.
+   * @param text the interned string id for {@code text}
+     */
     record SpanText(int text) implements Span {}
+    /** Writes the inline {@code SpanBreak} element with tag 1 in a list of {@code Span}.
+     */
     record SpanBreak() implements Span {}
+    /** Writes the inline {@code SpanStyled} element with tag 2 in a list of {@code Span}.
+   * @param style the provisional node id for {@code style}
+   * @param text the interned string id for {@code text}
+   * @param scale the f32 value for {@code scale}
+     */
     record SpanStyled(int style, int text, float scale) implements Span {}
   }
 
@@ -135,7 +152,10 @@ public final class DocWriter {
     return new DocException(kind, -1, -1);
   }
 
-  /** Interns {@code text}; equal strings get the same id. Unpaired surrogates are rejected. */
+  /** Interns {@code text}; equal strings get the same id. Unpaired surrogates are rejected.
+   * @param text the text to intern
+   * @return the provisional string id
+   */
   public int string(String text) {
     byte[] utf8;
     try {
@@ -298,7 +318,14 @@ public final class DocWriter {
     return out;
   }
 
-  /** Adds a {@code Style} node, or returns the equal one already added. */
+  /** Adds a {@code Style} node, or returns the equal one already added.
+   * @param face the interned string id for {@code face}
+   * @param flags the u32 value for {@code flags}
+   * @param align the u8 value for {@code align}
+   * @param sizeBits the u64 value for {@code size_bits}
+   * @param parent the provisional node id for {@code parent}, or -1 when absent
+   * @return the provisional node id
+   */
   public int style(int face, int flags, byte align, long sizeBits, int parent) {
     Enc $e = new Enc(1);
     $e.string(stringRef(face));
@@ -312,7 +339,12 @@ public final class DocWriter {
     return push($e, true, false);
   }
 
-  /** Adds a {@code Paragraph} node. */
+  /** Adds a {@code Paragraph} node.
+   * @param style the provisional node id for {@code style}
+   * @param spans the ordered inline elements for {@code spans}
+   * @param attrs the ordered inline elements for {@code attrs}
+   * @return the provisional node id
+   */
   public int paragraph(int style, java.util.List<? extends Span> spans, java.util.List<Attr> attrs) {
     Enc $e = new Enc(2);
     $e.node(nodeRef(style, TARGETS_Style, false));
@@ -349,7 +381,10 @@ public final class DocWriter {
     return push($e, false, true);
   }
 
-  /** Adds a {@code RawText} node. */
+  /** Adds a {@code RawText} node.
+   * @param units the ordered scalar values for {@code units}
+   * @return the provisional node id
+   */
   public int rawText(short[] units) {
     Enc $e = new Enc(3);
     $e.u32(count(units.length, 1048576L));
@@ -361,7 +396,11 @@ public final class DocWriter {
     return push($e, false, true);
   }
 
-  /** Adds a {@code Section} node. */
+  /** Adds a {@code Section} node.
+   * @param title the interned string id for {@code title}
+   * @param blocks the ordered node ids for {@code blocks}
+   * @return the provisional node id
+   */
   public int section(int title, int[] blocks) {
     Enc $e = new Enc(4);
     $e.string(stringRef(title));
@@ -371,7 +410,12 @@ public final class DocWriter {
     return push($e, false, true);
   }
 
-  /** Adds a {@code Document} node. */
+  /** Adds a {@code Document} node.
+   * @param sections the ordered node ids for {@code sections}
+   * @param source the bytes of {@code source}
+   * @param meta the provisional node id for {@code meta}, or -1 when absent
+   * @return the provisional node id
+   */
   public int document(int[] sections, byte[] source, int meta) {
     Enc $e = new Enc(5);
     $e.u32(count(sections.length, -1L));
@@ -384,7 +428,19 @@ public final class DocWriter {
     return push($e, false, true);
   }
 
-  /** Adds a {@code Meta} node, or returns the equal one already added. */
+  /** Adds a {@code Meta} node, or returns the equal one already added.
+   * @param a the i8 value for {@code a}
+   * @param b the u16 value for {@code b}
+   * @param c the i16 value for {@code c}
+   * @param d the i32 value for {@code d}
+   * @param e the i64 value for {@code e}
+   * @param f the f64 value for {@code f}
+   * @param g the bool value for {@code g}
+   * @param samples the ordered scalar values for {@code samples}
+   * @param blob the ordered scalar values for {@code blob}
+   * @param marker the provisional node id for {@code marker}, or -1 when absent
+   * @return the provisional node id
+   */
   public int meta(byte a, short b, short c, int d, long e, double f, boolean g, long[] samples, byte[] blob, int marker) {
     Enc $e = new Enc(6);
     $e.u8(a);
@@ -409,24 +465,37 @@ public final class DocWriter {
     return push($e, true, false);
   }
 
-  /** Adds a {@code Marker} node, or returns the equal one already added. */
+  /** Adds a {@code Marker} node, or returns the equal one already added.
+   * @return the provisional node id
+   */
   public int marker() {
     Enc $e = new Enc(7);
     $e.pad();
     return push($e, true, false);
   }
 
-  /** Writes {@code DocFile} bytes rooted at {@code root}. */
+  /** Writes {@code DocFile} bytes rooted at {@code root}.
+   * @param root the provisional root node id
+   * @param capability the format-specific header word
+   * @return the canonical encoded file
+   */
   public byte[] finishDocFile(int root, int capability) {
     return finish(root, DocFileReader.SPEC, capability);
   }
 
-  /** Writes {@code DocFragment} bytes rooted at {@code root}. */
+  /** Writes {@code DocFragment} bytes rooted at {@code root}.
+   * @param root the provisional root node id
+   * @return the canonical encoded file
+   */
   public byte[] finishDocFragment(int root) {
     return finish(root, DocFragmentReader.SPEC, 0);
   }
 
-  /** Writes {@code DocTiny} bytes rooted at {@code root}. */
+  /** Writes {@code DocTiny} bytes rooted at {@code root}.
+   * @param root the provisional root node id
+   * @param mode the format-specific header word
+   * @return the canonical encoded file
+   */
   public byte[] finishDocTiny(int root, int mode) {
     return finish(root, DocTinyReader.SPEC, mode);
   }

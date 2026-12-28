@@ -1992,7 +1992,9 @@ class ConstantsTest {
     assertTrue(java.contains("@CBitfield(\"wideBits.last\") void wideLast(boolean value);"));
     assertTrue(
         java.contains(
-            "        /** flags Perms: test with ConstsConstants.Perms.read(perms()) */\n"
+            "        /** flags Perms: test with ConstsConstants.Perms.read(perms()).\n"
+                + "         * @return the field value\n"
+                + "         */\n"
                 + "        @CField(\"perms\") int perms();\n"));
     // Not opted in: Perms keeps the plain field only.
     assertFalse(java.contains("permsRead"));

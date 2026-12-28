@@ -20,6 +20,7 @@ final class TruffleRanges {
     if (inputs.isEmpty() || inputs.size() > 2 || call.batched()) return;
     var bound = f.facts().get("truffle_heap_max");
     var params = new ArrayList<String>();
+    var paramNames = new ArrayList<String>();
     var ranges = new ArrayList<String>();
     var forwarded = new ArrayList<String>();
     var args = new ArrayList<String>();
@@ -31,6 +32,9 @@ final class TruffleRanges {
       var length = call.length(p);
       if (buffer != null && inputs.contains(buffer)) {
         params.add("byte[] " + n + ", int " + n + "$offset, int " + n + "$length");
+        paramNames.add(n);
+        paramNames.add(n + "$offset");
+        paramNames.add(n + "$length");
         ranges.add(n);
         forwarded.add(n + ", " + n + "$offset, " + n + "$length");
         args.add(
@@ -47,11 +51,16 @@ final class TruffleRanges {
         String parameter = raw.get(i);
         params.add(parameter.substring(0, parameter.lastIndexOf(' ') + 1) + n);
         forwarded.add(n);
+        paramNames.add(n);
         args.add(n);
       }
     }
     String signature = String.join(", ", params);
-    out.append("        /** Checked read-only ranges, valid only for this call. */\n")
+    out.append("        /** Checked read-only ranges, valid only for this call.");
+    for (String pn : paramNames)
+      out.append("\n         * @param ").append(pn).append(" the call or range argument");
+    if (!result.equals("void")) out.append("\n         * @return the converted result");
+    out.append("\n         */\n")
         .append(
             bound == null
                 ? ""

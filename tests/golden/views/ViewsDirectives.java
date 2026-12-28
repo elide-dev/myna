@@ -81,6 +81,7 @@ public final class ViewsDirectives implements org.graalvm.nativeimage.c.CContext
             + "#undef SEAM_ALIGNOF\n"
             + "#endif\n";
 
+    /** Creates the C directives for {@link Views}. */
     public ViewsDirectives() {}
 
     /** seam.h, written once per builder JVM to a directory removed when that JVM exits. */
@@ -108,6 +109,9 @@ public final class ViewsDirectives implements org.graalvm.nativeimage.c.CContext
         }
     }
 
+    /** Returns the temporary {@code seam.h} header path.
+     * @return the header file list
+     */
     @Override
     public java.util.List<String> getHeaderFiles() {
         return java.util.List.of(Header.INCLUDE);

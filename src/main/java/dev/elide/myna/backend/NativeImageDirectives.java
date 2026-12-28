@@ -83,7 +83,11 @@ public final class NativeImageDirectives implements Backend {
           .append("        new ")
           .append(delegate)
           .append("();\n");
-    out.append("\n    public ").append(self).append("() {}\n\n");
+    out.append("\n    /** Creates the C directives for {@link ")
+        .append(m.nativeClass())
+        .append("}. */\n    public ")
+        .append(self)
+        .append("() {}\n\n");
     out.append(
         "    /** seam.h, written once per builder JVM to a directory removed when that JVM exits."
             + " */\n"
@@ -120,17 +124,25 @@ public final class NativeImageDirectives implements Backend {
             + "    }\n\n");
     if (delegate == null)
       out.append(
-          "    @Override\n"
+          "    /** Returns the temporary {@code seam.h} header path.\n"
+              + "     * @return the header file list\n"
+              + "     */\n"
+              + "    @Override\n"
               + "    public java.util.List<String> getHeaderFiles() {\n"
               + "        return java.util.List.of(Header.INCLUDE);\n"
               + "    }\n\n");
     else {
       out.append(
-          "    @Override\n"
+          "    /** Returns whether the consumer C context is active.\n"
+              + "     * @return {@code true} when active\n"
+              + "     */\n"
+              + "    @Override\n"
               + "    public boolean isInConfiguration() {\n"
               + "        return context.isInConfiguration();\n"
               + "    }\n\n"
-              + "    /** The consumer context's headers first, then seam.h. */\n"
+              + "    /** The consumer context's headers first, then seam.h.\n"
+              + "     * @return the combined header file list\n"
+              + "     */\n"
               + "    @Override\n"
               + "    public java.util.List<String> getHeaderFiles() {\n"
               + "        var headers = new java.util.ArrayList<String>(context.getHeaderFiles());\n"
@@ -139,7 +151,10 @@ public final class NativeImageDirectives implements Backend {
               + "    }\n\n");
       for (String method :
           List.of("getMacroDefinitions", "getOptions", "getLibraries", "getLibraryPaths"))
-        out.append("    @Override\n    public java.util.List<String> ")
+        out.append("    /** Delegates {@code ")
+            .append(method)
+            .append("} to the consumer C context.\n     * @return the delegated list\n     */\n")
+            .append("    @Override\n    public java.util.List<String> ")
             .append(method)
             .append("() {\n        return context.")
             .append(method)

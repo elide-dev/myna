@@ -217,7 +217,15 @@ class FfmTest {
     // Every segment gets the single-buffer checks; a pointer beside them passes through.
     String wrapper =
         """
-                /** Borrows each entire native segment for this call; lengths are in bytes. */
+                /** Borrows each entire native segment for this call; lengths are in bytes.
+                 * @param arg0 the call or buffer argument
+                 * @param arg1 the call or buffer argument
+                 * @param arg4 the call or buffer argument
+                 * @param arg5 the call or buffer argument
+                 * @param arg6 the call or buffer argument
+                 * @return the native return value
+                 * @throws Throwable if the call fails
+                 */
                 public int transfer(MemorySegment arg0, MemorySegment arg1, MemorySegment arg4, MemorySegment arg5, byte arg6) throws Throwable {
                     if (!arg1.isNative()) throw new IllegalArgumentException("native segment required");
                     if (!arg1.scope().isAlive()) throw new IllegalStateException("closed buffer");
@@ -267,7 +275,12 @@ class FfmTest {
             .get("NativeApiFFM.java");
     assertTrue(
         single.contains(
-            "        /** Borrows the entire native segment for this call; length is in bytes. */\n"
+            "        /** Borrows the entire native segment for this call; length is in bytes.\n"
+                + "         * @param arg0 the call or buffer argument\n"
+                + "         * @param arg2 the call or buffer argument\n"
+                + "         * @return the native return value\n"
+                + "         * @throws Throwable if the call fails\n"
+                + "         */\n"
                 + "        public long checksum(MemorySegment arg0, MemorySegment arg2) throws"
                 + " Throwable {\n"),
         single);
@@ -285,7 +298,12 @@ class FfmTest {
     // MemorySegment.NULL; only a buffer that is present and empty needs temporary storage.
     String wrapper =
         """
-                /** Borrows each entire native segment for this call; lengths are in bytes. */
+                /** Borrows each entire native segment for this call; lengths are in bytes.
+                 * @param arg0 the call or buffer argument
+                 * @param arg2 the call or buffer argument
+                 * @return the native return value
+                 * @throws Throwable if the call fails
+                 */
                 public long decode(MemorySegment arg0, MemorySegment arg2) throws Throwable {
                     if (!arg0.isNative()) throw new IllegalArgumentException("native segment required");
                     if (!arg0.scope().isAlive()) throw new IllegalStateException("closed buffer");

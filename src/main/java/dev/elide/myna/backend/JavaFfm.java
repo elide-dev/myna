@@ -46,13 +46,18 @@ public final class JavaFfm implements Backend {
                     + ";\n\n"
                     + "import java.lang.foreign.*;\n"
                     + "import java.lang.invoke.MethodHandle;\n\n"
+                    + "/** Java 25 FFM bindings for seam {@code "
+                    + m.name()
+                    + "}. */\n"
                     + "public final class "
                     + ffm
                     + " {\n"
                     + "    private "
                     + ffm
                     + "() {}\n");
-    out.append("    public static final String ABI_FINGERPRINT = ")
+    out.append(
+            "    /** Canonical ABI fingerprint of the seam descriptor. */\n"
+                + "    public static final String ABI_FINGERPRINT = ")
         .append(SeamJson.quote(fingerprint))
         .append(";\n");
     out.append(
@@ -72,7 +77,9 @@ public final class JavaFfm implements Backend {
       }
       if (s.size() > offset)
         elements.add("MemoryLayout.paddingLayout(" + (s.size() - offset) + ")");
-      out.append("    public static final StructLayout ")
+      out.append("    /** Memory layout of struct {@code ")
+          .append(s.name())
+          .append("}. */\n    public static final StructLayout ")
           .append(s.name())
           .append("_LAYOUT = MemoryLayout.structLayout(\n        ")
           .append(String.join(",\n        ", elements))
@@ -100,7 +107,11 @@ public final class JavaFfm implements Backend {
               .append(": ")
               .append(groupComment(m, c.group()));
         out.append(f.group() == null ? "" : "    // " + groupComment(m, f.group()))
-            .append("    public static final long ")
+            .append("    /** Byte offset of {@code ")
+            .append(s.name())
+            .append('.')
+            .append(f.name())
+            .append("}. */\n    public static final long ")
             .append(s.name())
             .append('_')
             .append(f.name())
@@ -121,20 +132,32 @@ public final class JavaFfm implements Backend {
       for (Parameter p : f.parameters())
         if (p.group() != null)
           out.append("    // ").append(p.name()).append(": ").append(groupComment(m, p.group()));
-      out.append("    public static final FunctionDescriptor ")
+      out.append("    /** FFM function descriptor of {@code ")
+          .append(f.name())
+          .append("}. */\n    public static final FunctionDescriptor ")
           .append(f.name())
           .append("_DESCRIPTOR = FunctionDescriptor.")
           .append(f.returns() == Scalar.VOID ? "ofVoid(" : "of(")
           .append(String.join(", ", args))
           .append(");\n");
-      out.append("    public static MethodHandle ")
+      out.append("    /** Links a downcall handle for {@code ")
+          .append(f.name())
+          .append(
+              "}.\n"
+                  + "     * @param lookup the symbol lookup resolving the native symbol\n"
+                  + "     * @return the linked downcall method handle\n"
+                  + "     */\n    public static MethodHandle ")
           .append(f.name())
           .append("(SymbolLookup lookup) {\n");
       lookupFactory(prepared, false, out);
       out.append("    }\n");
       out.append(
               "    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf"
-                  + " contract. */\n")
+                  + " contract.\n"
+                  + "     * @param lookup the symbol lookup resolving the native symbol\n"
+                  + "     * @param critical {@code true} to link a critical leaf downcall\n"
+                  + "     * @return the linked downcall method handle\n"
+                  + "     */\n")
           .append("    public static MethodHandle ")
           .append(f.name())
           .append("(SymbolLookup lookup, boolean critical) {\n")
@@ -159,7 +182,10 @@ public final class JavaFfm implements Backend {
       for (FfmFunction prepared : functions) {
         if (!exactEntry(prepared)) continue;
         String name = prepared.function().name();
-        out.append("        public static MethodHandle ")
+        out.append("        /** Returns the typed loader entry for {@code ")
+            .append(name)
+            .append("}.\n         * @return the constant method handle\n         */\n")
+            .append("        public static MethodHandle ")
             .append(name)
             .append("() { return ")
             .append(name)
@@ -210,7 +236,17 @@ public final class JavaFfm implements Backend {
           .append(").orElseThrow(() -> new UnsatisfiedLinkError(")
           .append(prepared.symbol())
           .append(")).address();\n    }\n")
-          .append("    public static ")
+          .append("    /** Invokes {@code ")
+          .append(f.name())
+          .append("} through the loader symbol lookup.");
+      for (String pn : prepared.parameterNames())
+        out.append("\n     * @param ").append(pn).append(" the call argument");
+      if (f.returns() != Scalar.VOID) out.append("\n     * @return the native return value");
+      out.append(
+              "\n"
+                  + "     * @throws Throwable if the native downcall fails\n"
+                  + "     */\n"
+                  + "    public static ")
           .append(carrier)
           .append(' ')
           .append(f.name())
@@ -279,7 +315,10 @@ public final class JavaFfm implements Backend {
                     + " view before looping on this count)."
                 : ".")
         .append(imported)
-        .append(" */\n    public static long ")
+        .append(
+            "\n     * @param record the struct segment\n"
+                + "     * @return the unsigned element count\n"
+                + "     */\n    public static long ")
         .append(name)
         .append("_count(MemorySegment record) {\n        return ")
         .append(countRead(v))
@@ -299,7 +338,13 @@ public final class JavaFfm implements Backend {
               " IndexOutOfBoundsException for a count the pointer cannot hold or a misaligned"
                   + " pointer.")
           .append(imported)
-          .append(" */\n    public static MemorySegment ")
+          .append("\n     * @param record the struct segment")
+          .append(owned ? "\n     * @param owner the arena scoping the returned view" : "")
+          .append(
+              "\n"
+                  + "     * @return the read-only view segment\n"
+                  + "     */\n"
+                  + "    public static MemorySegment ")
           .append(name)
           .append(owned ? "(MemorySegment record, Arena owner) {\n" : "(MemorySegment record) {\n")
           .append("        MemorySegment base = record.get(ValueLayout.ADDRESS, ")
@@ -322,9 +367,9 @@ public final class JavaFfm implements Backend {
     String index = "java.util.Objects.checkIndex(i, view.byteSize() / " + size + ")";
     boolean pointers = v.pointerElements();
     String bound =
-        "; IndexOutOfBoundsException unless 0 <= i < view.byteSize() / "
+        "; IndexOutOfBoundsException unless {@code 0 <= i < view.byteSize() / "
             + size
-            + ", which is "
+            + "}, which is "
             + v.count().name()
             + " for a view from "
             + name
@@ -338,7 +383,11 @@ public final class JavaFfm implements Backend {
                 ? " The element pointer is a read-only, zero-length segment in the global scope;"
                     + " the owner overload scopes it."
                 : "")
-        .append(" */\n    public static ")
+        .append(
+            "\n     * @param view the counted view segment\n"
+                + "     * @param i the zero-based element index\n"
+                + "     * @return the element at {@code i}\n"
+                + "     */\n    public static ")
         .append(carrier)
         .append(' ')
         .append(name)
@@ -357,7 +406,12 @@ public final class JavaFfm implements Backend {
           .append(
               " bytes bound to owner, which asserts the pointee lives as long as owner does (a"
                   + " confined owner confines it to its thread); a null element stays null. One"
-                  + " restricted call per element, the price of scoping. */\n")
+                  + " restricted call per element, the price of scoping.\n"
+                  + "     * @param view the counted view segment\n"
+                  + "     * @param i the zero-based element index\n"
+                  + "     * @param owner the arena scoping the pointee\n"
+                  + "     * @return the scoped pointee segment at {@code i}\n"
+                  + "     */\n")
           .append("    public static MemorySegment ")
           .append(name)
           .append("_at(MemorySegment view, long i, Arena owner) {\n")
@@ -368,11 +422,15 @@ public final class JavaFfm implements Backend {
           .append("L, owner, null)).asReadOnly();\n    }\n");
     out.append("    /** Element i of ")
         .append(v.label())
-        .append(" through one view; IndexOutOfBoundsException unless 0 <= i < ")
+        .append(" through one view; IndexOutOfBoundsException unless {@code 0 <= i < ")
         .append(v.count().name())
-        .append(pointers ? "; a read-only, zero-length, global-scope element pointer." : ".")
+        .append(pointers ? "}; a read-only, zero-length, global-scope element pointer." : "}.")
         .append(imported)
-        .append(" */\n    public static ")
+        .append(
+            "\n     * @param record the struct segment\n"
+                + "     * @param i the zero-based element index\n"
+                + "     * @return the element at {@code i}\n"
+                + "     */\n    public static ")
         .append(carrier)
         .append(' ')
         .append(name)
@@ -389,11 +447,16 @@ public final class JavaFfm implements Backend {
                 ? ", the pointee read-only and bound to owner (see the owner form of _at)"
                 : ", read-only and alive while owner is (a confined owner confines it to its"
                     + " thread)")
-        .append("; IndexOutOfBoundsException unless 0 <= i < ")
+        .append("; IndexOutOfBoundsException unless {@code 0 <= i < ")
         .append(v.count().name())
-        .append('.')
+        .append("}.")
         .append(imported)
-        .append(" */\n    public static MemorySegment ")
+        .append(
+            "\n     * @param record the struct segment\n"
+                + "     * @param i the zero-based element index\n"
+                + "     * @param owner the arena scoping the element\n"
+                + "     * @return the scoped element segment at {@code i}\n"
+                + "     */\n    public static MemorySegment ")
         .append(name)
         .append("(MemorySegment record, long i, Arena owner) {\n        return ")
         .append(name)
@@ -441,22 +504,40 @@ public final class JavaFfm implements Backend {
     if (m.ownedResources().isEmpty()) return;
     out.append(
 """
+        /** Releases a native resource allocation at {@code address}. */
         @FunctionalInterface
-        public interface NativeDestructor { void destroy(MemorySegment address) throws Throwable; }
+        public interface NativeDestructor {
+            /** Destroys the native resource at {@code address}.
+             * @param address the resource handle segment
+             * @throws Throwable if native destruction fails
+             */
+            void destroy(MemorySegment address) throws Throwable;
+        }
         /**
          * On successful return, takes sole ownership and returns a non-null consumer owner.
          * On failure, undo registrations without freeing; the generated factory destroys the value.
          * The consumer must keep the library arena alive until destruction, guard all borrows,
          * and enforce requiredThread for access and destruction (null permits shared ownership).
+         *
+         * @param <T> the consumer owner type
          */
         @FunctionalInterface
         public interface ResourceFactory<T> {
+            /** Adopts ownership of {@code address}.
+             * @param address the created resource handle segment
+             * @param destructor the destructor releasing {@code address}
+             * @param requiredThread the required access and destruction thread, or {@code null} when shared
+             * @return the non-null consumer owner
+             * @throws Throwable if adoption fails
+             */
             T adopt(MemorySegment address, NativeDestructor destructor, Thread requiredThread) throws Throwable;
         }
 """);
     for (Resource r : m.ownedResources()) {
       boolean outPointer = m.outPointer(r);
-      out.append("    public static final class ")
+      out.append("    /** Lifecycle factories for owned resource {@code ")
+          .append(r.name())
+          .append("}. */\n    public static final class ")
           .append(r.name())
           .append(" {\n")
           .append("        private ")
@@ -476,11 +557,19 @@ public final class JavaFfm implements Backend {
                     + " list, when it created\n"
                     + "         * nothing: null, a value, or a throw. The out slot is ignored"
                     + " then.\n"
+                    + "         *\n"
+                    + "         * @param <T> the consumer result type\n"
                     + "         */\n"
                     + "        @FunctionalInterface\n"
-                    + "        public interface Failure<T> { T failed(")
+                    + "        public interface Failure<T> {\n"
+                    + "            /** Handles a non-success status code.\n"
+                    + "             * @param status the status returned by the native constructor\n"
+                    + "             * @return the fallback result\n"
+                    + "             * @throws Throwable if reported as an exception\n"
+                    + "             */\n"
+                    + "            T failed(")
             .append(status)
-            .append(" status) throws Throwable; }\n");
+            .append(" status) throws Throwable;\n        }\n");
       }
       for (String name : r.creates()) {
         Function create =
@@ -495,6 +584,7 @@ public final class JavaFfm implements Backend {
         boolean buffers = m.callBorrows().stream().anyMatch(b -> b.function().equals(name));
         CallBorrows call = CallBorrows.of(m, create);
         var params = new ArrayList<String>();
+        var paramNames = new ArrayList<String>();
         var args = new ArrayList<String>();
         int index = 0;
         for (Parameter p : create.parameters()) {
@@ -513,9 +603,22 @@ public final class JavaFfm implements Backend {
                       : CallBorrows.cstring(p) ? "String" : Types.ffmCarrier(p.type()))
                   + " "
                   + arg);
+          paramNames.add(arg);
           args.add(arg);
         }
-        out.append("        public static <T> T ")
+        out.append("        /** Creates and adopts a {@code ")
+            .append(r.name())
+            .append("} resource.\n         * @param <T> the consumer owner type\n")
+            .append("         * @param binding the explicit library binding\n")
+            .append("         * @param factory the consumer resource factory");
+        if (outPointer)
+          out.append("\n         * @param onFailure the handler invoked on non-success status");
+        for (String pn : paramNames)
+          out.append("\n         * @param ").append(pn).append(" the constructor argument");
+        out.append(
+                "\n         * @return the adopted owner, or fallback result\n"
+                    + "         * @throws Throwable if creation or adoption fails\n"
+                    + "         */\n        public static <T> T ")
             .append(r.wrapperName(name))
             .append("(LibraryBinding binding, ResourceFactory<T> factory")
             .append(outPointer ? ", Failure<? extends T> onFailure" : "")
@@ -604,6 +707,7 @@ public final class JavaFfm implements Backend {
     BufferBorrow held = call.borrows().getFirst();
     boolean outPointer = m.outPointer(r);
     var params = new ArrayList<String>();
+    var paramNames = new ArrayList<String>();
     var args = new ArrayList<String>();
     String source = null;
     int index = 0;
@@ -620,18 +724,31 @@ public final class JavaFfm implements Backend {
       if (call.buffer(p) != null) {
         source = arg;
         params.add("MemorySegment " + arg);
+        paramNames.add(arg);
         args.add("copy");
         continue;
       }
       params.add(Types.ffmCarrier(p.type()) + " " + arg);
+      paramNames.add(arg);
       args.add(arg);
     }
     boolean nullable = call.nullable(held);
     long align = Math.max(1, call.align(held));
     String arena = r.shared() ? "Arena.ofShared()" : "Arena.ofConfined()";
     out.append(
-            "        /** Copies the held buffer into memory the resource owns until it is"
-                + " destroyed. */\n")
+        "        /** Copies the held buffer into memory the resource owns until it is"
+            + " destroyed.\n"
+            + "         * @param <T> the consumer owner type\n"
+            + "         * @param binding the explicit library binding\n"
+            + "         * @param factory the consumer resource factory");
+    if (outPointer)
+      out.append("\n         * @param onFailure the handler invoked on non-success status");
+    for (String pn : paramNames)
+      out.append("\n         * @param ").append(pn).append(" the constructor argument");
+    out.append(
+            "\n         * @return the adopted owner, or fallback result\n"
+                + "         * @throws Throwable if creation or adoption fails\n"
+                + "         */\n")
         .append("        public static <T> T ")
         .append(r.wrapperName(create.name()))
         .append("(LibraryBinding binding, ResourceFactory<T> factory")
@@ -779,6 +896,10 @@ public final class JavaFfm implements Backend {
     String cls = critical ? "CriticalLibraryBinding" : "LibraryBinding";
     var functions = critical ? prepared.stream().filter(FfmFunction::leaf).toList() : prepared;
     out.append(
+            critical
+                ? "        // Only bounded, nonblocking, non-reentrant native leaves are exposed.\n"
+                : "")
+        .append(
 """
         /**
          * Explicit library binding. The caller owns the lookup/library arena and must keep it
@@ -787,10 +908,6 @@ public final class JavaFfm implements Backend {
          * Missing symbols fail only when invoked, allowing import-only libraries.
          */
 """)
-        .append(
-            critical
-                ? "        // Only bounded, nonblocking, non-reentrant native leaves are exposed.\n"
-                : "")
         .append("        public static final class ")
         .append(cls)
         .append(" {\n");
@@ -818,11 +935,18 @@ public final class JavaFfm implements Backend {
       if (critical)
         out.append("        private final boolean ").append(f.name()).append("$loader;\n");
     }
-    out.append("        public ")
+    out.append(
+            "        /** Opens the native library at {@code path} inside {@code arena}.\n"
+                + "         * @param path the native library path\n"
+                + "         * @param arena the arena governing the loaded library\n"
+                + "         */\n        public ")
         .append(cls)
         .append("(java.nio.file.Path path, Arena arena) {\n")
         .append("            this(SymbolLookup.libraryLookup(path, arena));\n        }\n")
-        .append("        public ")
+        .append(
+            "        /** Binds symbols from {@code lookup}.\n"
+                + "         * @param lookup the symbol lookup resolving library functions\n"
+                + "         */\n        public ")
         .append(cls)
         .append("(SymbolLookup lookup) {\n")
         .append("            java.util.Objects.requireNonNull(lookup);\n");
@@ -855,7 +979,10 @@ public final class JavaFfm implements Backend {
       Function f = function.function();
       out.append("        /** The resolved address of ")
           .append(function.symbol().replace("\"", ""))
-          .append(", valid while the library arena is open. */\n")
+          .append(
+              ", valid while the library arena is open.\n"
+                  + "         * @return the resolved symbol segment\n"
+                  + "         */\n")
           .append("        public MemorySegment ")
           .append(f.name())
           .append("_address() {\n            if (this.")
@@ -869,7 +996,15 @@ public final class JavaFfm implements Backend {
     for (FfmFunction function : functions) {
       Function f = function.function();
       String carrier = function.carrier();
-      out.append("        public ")
+      out.append("        /** Invokes {@code ")
+          .append(f.name())
+          .append("} against this library binding.");
+      for (String pn : function.parameterNames())
+        out.append("\n         * @param ").append(pn).append(" the call argument");
+      if (f.returns() != Scalar.VOID) out.append("\n         * @return the native return value");
+      out.append(
+              "\n         * @throws Throwable if the native downcall fails\n         */\n"
+                  + "        public ")
           .append(carrier)
           .append(' ')
           .append(f.name())
@@ -919,6 +1054,7 @@ public final class JavaFfm implements Backend {
     // A batch's arrays always live in the arena, so every buffer takes the conditional form there.
     boolean batched = call.batched();
     var params = new ArrayList<String>();
+    var paramNames = new ArrayList<String>();
     var args = new ArrayList<String>();
     var checks = new StringBuilder();
     var lent = new StringBuilder();
@@ -936,6 +1072,7 @@ public final class JavaFfm implements Backend {
       if (buffer != null && buffer.batch()) {
         String s = call.suffix(buffer);
         params.add("MemorySegment[] " + arg);
+        paramNames.add(arg);
         args.add("arrays" + s);
         Scalar element = call.lengthElement(buffer);
         boolean wide = element.bytes == 8;
@@ -994,6 +1131,7 @@ public final class JavaFfm implements Backend {
         else if (CallBorrows.cstring(p)) {
           // NUL-terminated UTF-8 in the call's arena; null is the null pointer where allowed.
           params.add("String " + arg);
+          paramNames.add(arg);
           args.add("text" + (index - 1));
           // An embedded NUL would silently end the string early on the C side: reject it.
           checks
@@ -1017,6 +1155,7 @@ public final class JavaFfm implements Backend {
               .append(");\n");
         } else {
           params.add(Types.ffmCarrier(p.type()) + " " + arg);
+          paramNames.add(arg);
           args.add(arg);
         }
         continue;
@@ -1026,6 +1165,7 @@ public final class JavaFfm implements Backend {
       // A nullable buffer's checks apply only when it is present; its length is zero otherwise.
       String pad = nullable ? "                " : "            ";
       params.add("MemorySegment " + arg);
+      paramNames.add(arg);
       args.add("pointer" + s);
       if (nullable)
         checks
@@ -1145,23 +1285,26 @@ public final class JavaFfm implements Backend {
               + "                }\n";
     }
     out.append(
-            batched
-                ? "        /**\n"
-                    + "         * Lends each buffer and each element of each batch for this call;"
-                    + " lengths are in bytes.\n"
-                    + "         * A batch element is lent in place only when nothing can close it"
-                    + " during the call\n"
-                    + "         * (the global scope, or confined to this thread when the import"
-                    + " is a native leaf);\n"
-                    + "         * any other is copied into memory that lives for the call.\n"
-                    + "         */\n"
-                : call.borrows().isEmpty()
-                    ? "        /** Lends each string NUL-terminated as UTF-8 for this call. */\n"
-                    : several
-                        ? "        /** Borrows each entire native segment for this call; lengths"
-                            + " are in bytes. */\n"
-                        : "        /** Borrows the entire native segment for this call; length is"
-                            + " in bytes. */\n")
+        batched
+            ? "        /**\n"
+                + "         * Lends each buffer and each element of each batch for this call;"
+                + " lengths are in bytes.\n"
+                + "         * A batch element is lent in place only when nothing can close it"
+                + " during the call\n"
+                + "         * (the global scope, or confined to this thread when the import"
+                + " is a native leaf);\n"
+                + "         * any other is copied into memory that lives for the call."
+            : call.borrows().isEmpty()
+                ? "        /** Lends each string NUL-terminated as UTF-8 for this call."
+                : several
+                    ? "        /** Borrows each entire native segment for this call; lengths"
+                        + " are in bytes."
+                    : "        /** Borrows the entire native segment for this call; length is"
+                        + " in bytes.");
+    for (String pn : paramNames)
+      out.append("\n         * @param ").append(pn).append(" the call or buffer argument");
+    if (f.returns() != Scalar.VOID) out.append("\n         * @return the native return value");
+    out.append("\n         * @throws Throwable if the call fails\n         */\n")
         .append("        public ")
         .append(Types.ffmCarrier(f.returns()))
         .append(' ')
@@ -1318,6 +1461,7 @@ public final class JavaFfm implements Backend {
   private record FfmFunction(
       Function function,
       List<Parameter> abiParameters,
+      List<String> parameterNames,
       String symbol,
       String carrier,
       String parameters,
@@ -1327,20 +1471,24 @@ public final class JavaFfm implements Backend {
   private static FfmFunction prepare(Module m, Function original) {
     Function f = ffmForm(m, original);
     List<Parameter> abiParameters = f.abiParameters();
+    var parameterNames = new ArrayList<String>();
     var parameters = new StringJoiner(", ");
     var arguments = new StringJoiner(", ");
     if (f.returns() instanceof Named) {
       String allocator = allocatorParameter(abiParameters);
+      parameterNames.add(allocator);
       parameters.add("SegmentAllocator " + allocator);
       arguments.add(allocator);
     }
     for (Parameter p : abiParameters) {
+      parameterNames.add(p.name());
       parameters.add(Types.ffmCarrier(p.type()) + " " + p.name());
       arguments.add(widened(p.type(), p.name()));
     }
     return new FfmFunction(
         f,
         abiParameters,
+        List.copyOf(parameterNames),
         SeamJson.quote(f.symbol()),
         Types.ffmCarrier(f.returns()),
         parameters.toString(),

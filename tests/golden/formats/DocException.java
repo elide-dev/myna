@@ -4,10 +4,18 @@ package fixture.formats;
 /** A rejected input or an unencodable value: the error kind, byte offset and node index. */
 public final class DocException extends RuntimeException {
   private static final long serialVersionUID = 1L;
+  /** The numeric validation error kind. */
   public final int kind;
+  /** The failing byte offset relative to the file, or -1 when unavailable. */
   public final int offset;
+  /** The failing node index, or -1 when unavailable. */
   public final int node;
 
+  /** Records a validation failure.
+   * @param kind the numeric validation error kind
+   * @param offset the relative byte offset, or -1
+   * @param node the node index, or -1
+   */
   public DocException(int kind, int offset, int node) {
     super(DocNodes.errorName(kind), null, false, false);
     this.kind = kind;
@@ -15,7 +23,9 @@ public final class DocException extends RuntimeException {
     this.node = node;
   }
 
-  /** {@code UNSUPPORTED}, {@code LIMIT} or {@code MALFORMED} of {@link DocNodes}. */
+  /** {@code UNSUPPORTED}, {@code LIMIT} or {@code MALFORMED} of {@link DocNodes}.
+   * @return the category of this error
+   */
   public int errorClass() {
     return DocNodes.errorClass(kind);
   }

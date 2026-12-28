@@ -23,10 +23,13 @@ import org.graalvm.nativeimage.c.type.CIntPointer;
 import org.graalvm.nativeimage.c.type.CLongPointer;
 import org.graalvm.word.PointerBase;
 
+/** Native Image C-interface bindings for seam {@code buffer}. */
 @CContext(MynaNativeDirectives.class)
 public final class MynaNative {
     private MynaNative() {}
+    /** Canonical ABI fingerprint of the seam descriptor. */
     public static final String ABI_FINGERPRINT = "92089ab792c0a7b82a40b90c8db359f9856b087de35b9291cd8a6f131f7a510a";
+    /** Binding ABI version of the generated Native Image wrappers. */
     public static final int BINDING_ABI_VERSION = 2;
     /**
      * The seam.h check. Only this generation's header defines the macro, and the image build's
@@ -34,43 +37,82 @@ public final class MynaNative {
      * Never called; it costs the image nothing.
      */
     @CConstant("BUFFER_SEAM_ABI_92089ab792c0a7b82a40b90c8db359f9856b087de35b9291cd8a6f131f7a510a") static native int seamHeaderCheck();
+    /** Direct function-pointer type for native leaf {@code seam_inspect}. */
     public interface inspect_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code seam_inspect} without a thread-state transition.
+         * @param value the leaf argument
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         long invoke(CLongPointer value);
     }
+    /** Direct function-pointer type for native leaf {@code seam_low_signed}. */
     public interface lowSigned_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code seam_low_signed} without a thread-state transition.
+         * @param value the leaf argument
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         byte invoke(int value);
     }
+    /** Direct function-pointer type for native leaf {@code seam_low_unsigned}. */
     public interface lowUnsigned_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code seam_low_unsigned} without a thread-state transition.
+         * @param value the leaf argument
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         byte invoke(int value);
     }
+    /** Direct function-pointer type for native leaf {@code seam_reducer}. */
     public interface reducer_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code seam_reducer} without a thread-state transition.
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         Reducer invoke();
     }
+    /** Direct function-pointer type for native leaf {@code seam_rotate_myna_ref}. */
     public interface rotate_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code seam_rotate_myna_ref} without a thread-state transition.
+         * @param value the leaf argument
+         * @param times the leaf argument
+         * @param result the leaf argument
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         void invoke(Triple value, int times, Triple result);
     }
+    /** Direct function-pointer type for native leaf {@code seam_swap_pair_myna_ref}. */
     public interface swapPair_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code seam_swap_pair_myna_ref} without a thread-state transition.
+         * @param value the leaf argument
+         * @param result the leaf argument
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
         void invoke(Pair value, Pair result);
     }
+    /** Direct function-pointer type for native leaf {@code seam_widen}. */
     public interface widen_Leaf extends CFunctionPointer {
+        /** Invokes native leaf {@code seam_widen} without a thread-state transition.
+         * @param signedByte the leaf argument
+         * @param unsignedByte the leaf argument
+         * @param signedShort the leaf argument
+         * @param unsignedShort the leaf argument
+         * @param flag the leaf argument
+         * @return the leaf return value
+         */
         @AlwaysInline("Myna binding ABI 2 native leaf")
         @Uninterruptible(reason = "Bounded primitive/word native leaf; no Java reentry", mayBeInlined = true)
         @InvokeCFunctionPointer(transition = CFunction.Transition.NO_TRANSITION)
@@ -89,35 +131,51 @@ public final class MynaNative {
         static final CGlobalData<CFunctionPointer> rotate$declared = CGlobalDataFactory.forSymbol("seam_rotate");
         static final CGlobalData<CFunctionPointer> swapPair$declared = CGlobalDataFactory.forSymbol("seam_swap_pair");
     }
-    /** The linked address of seam_for_each, for a symbol handed to native code rather than called. */
+    /** The linked address of seam_for_each, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer forEach_address() {
         return MynaSymbols.forEach.get();
     }
-    /** The linked address of seam_inspect, for a symbol handed to native code rather than called. */
+    /** The linked address of seam_inspect, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer inspect_address() {
         return MynaSymbols.inspect.get();
     }
-    /** The linked address of seam_low_signed, for a symbol handed to native code rather than called. */
+    /** The linked address of seam_low_signed, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer lowSigned_address() {
         return MynaSymbols.lowSigned.get();
     }
-    /** The linked address of seam_low_unsigned, for a symbol handed to native code rather than called. */
+    /** The linked address of seam_low_unsigned, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer lowUnsigned_address() {
         return MynaSymbols.lowUnsigned.get();
     }
-    /** The linked address of seam_reducer, for a symbol handed to native code rather than called. */
+    /** The linked address of seam_reducer, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer reducer_address() {
         return MynaSymbols.reducer.get();
     }
-    /** The linked address of seam_rotate, for a symbol handed to native code rather than called. */
+    /** The linked address of seam_rotate, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer rotate_address() {
         return MynaSymbols.rotate$declared.get();
     }
-    /** The linked address of seam_swap_pair, for a symbol handed to native code rather than called. */
+    /** The linked address of seam_swap_pair, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer swapPair_address() {
         return MynaSymbols.swapPair$declared.get();
     }
-    /** The linked address of seam_widen, for a symbol handed to native code rather than called. */
+    /** The linked address of seam_widen, for a symbol handed to native code rather than called.
+     * @return the linked symbol pointer
+     */
     public static CFunctionPointer widen_address() {
         return MynaSymbols.widen.get();
     }
@@ -149,135 +207,307 @@ public final class MynaNative {
     private static final class widen_Binding {
         static final widen_Leaf ADDRESS = MynaSymbols.widen.get();
     }
+    /** Opaque pointer handle for {@code Buffer}. */
     public interface Buffer extends PointerBase {}
+    /** Native C struct interface for {@code BufferView}. */
     @CStruct(value = "BufferView", addStructKeyword = true)
     public interface BufferView extends PointerBase {
+        /** Byte size of {@code BufferView}. */
         int SIZE = 24;
+        /** Byte alignment of {@code BufferView}. */
         int ALIGNMENT = 8;
+        /** Reads field {@code data}.
+         * @return the field value
+         */
         @CField("data") CCharPointer data();
+        /** Writes field {@code data}.
+         * @param value the value to store
+         */
         @CField("data") void data(CCharPointer value);
+        /** Address of field {@code data}.
+         * @return the field pointer
+         */
         @CFieldAddress("data") CCharPointerPointer addressOfData();
+        /** Reads field {@code length}.
+         * @return the field value
+         */
         @CField("length") long length();
+        /** Writes field {@code length}.
+         * @param value the value to store
+         */
         @CField("length") void length(long value);
+        /** Address of field {@code length}.
+         * @return the field pointer
+         */
         @CFieldAddress("length") CLongPointer addressOfLength();
+        /** Reads field {@code flags}.
+         * @return the field value
+         */
         @CField("flags") int flags();
+        /** Writes field {@code flags}.
+         * @param value the value to store
+         */
         @CField("flags") void flags(int value);
+        /** Address of field {@code flags}.
+         * @return the field pointer
+         */
         @CFieldAddress("flags") CIntPointer addressOfFlags();
     }
+    /** Native C struct interface for {@code Pair}. */
     @CStruct(value = "Pair", addStructKeyword = true)
     public interface Pair extends PointerBase {
+        /** Byte size of {@code Pair}. */
         int SIZE = 16;
+        /** Byte alignment of {@code Pair}. */
         int ALIGNMENT = 8;
+        /** Reads field {@code left}.
+         * @return the field value
+         */
         @CField("left") long left();
+        /** Writes field {@code left}.
+         * @param value the value to store
+         */
         @CField("left") void left(long value);
+        /** Address of field {@code left}.
+         * @return the field pointer
+         */
         @CFieldAddress("left") CLongPointer addressOfLeft();
+        /** Reads field {@code right}.
+         * @return the field value
+         */
         @CField("right") int right();
+        /** Writes field {@code right}.
+         * @param value the value to store
+         */
         @CField("right") void right(int value);
+        /** Address of field {@code right}.
+         * @return the field pointer
+         */
         @CFieldAddress("right") CIntPointer addressOfRight();
     }
+    /** Native C struct interface for {@code Triple}. */
     @CStruct(value = "Triple", addStructKeyword = true)
     public interface Triple extends PointerBase {
+        /** Byte size of {@code Triple}. */
         int SIZE = 24;
+        /** Byte alignment of {@code Triple}. */
         int ALIGNMENT = 8;
+        /** Reads field {@code a}.
+         * @return the field value
+         */
         @CField("a") long a();
+        /** Writes field {@code a}.
+         * @param value the value to store
+         */
         @CField("a") void a(long value);
+        /** Address of field {@code a}.
+         * @return the field pointer
+         */
         @CFieldAddress("a") CLongPointer addressOfA();
+        /** Reads field {@code b}.
+         * @return the field value
+         */
         @CField("b") long b();
+        /** Writes field {@code b}.
+         * @param value the value to store
+         */
         @CField("b") void b(long value);
+        /** Address of field {@code b}.
+         * @return the field pointer
+         */
         @CFieldAddress("b") CLongPointer addressOfB();
+        /** Reads field {@code c}.
+         * @return the field value
+         */
         @CField("c") long c();
+        /** Writes field {@code c}.
+         * @param value the value to store
+         */
         @CField("c") void c(long value);
+        /** Address of field {@code c}.
+         * @return the field pointer
+         */
         @CFieldAddress("c") CLongPointer addressOfC();
     }
+    /** Function-pointer type for callback {@code Reducer}. */
     public interface Reducer extends CFunctionPointer {
+        /** Invokes callback {@code Reducer}.
+         * @param left the callback argument
+         * @param right the callback argument
+         * @return the callback return value
+         */
         @InvokeCFunctionPointer
         long invoke(long left, long right);
     }
+    /** Function-pointer type for callback {@code Visitor}. */
     public interface Visitor extends CFunctionPointer {
+        /** Invokes callback {@code Visitor}.
+         * @param isolate the callback argument
+         * @param value the callback argument
+         * @return the callback return value
+         */
         @InvokeCFunctionPointer
         int invoke(IsolateThread isolate, long value);
     }
     /** Entry-point addresses; CEntryPointLiteral.create is hosted-only, so initialize this class at image build time. */
     public static final class Literals {
         private Literals() {}
+        /** Entry-point literal for callback export {@code visit}. */
         public static final CEntryPointLiteral<Visitor> visit =
             CEntryPointLiteral.create(MynaNative.class, "visit", IsolateThread.class, long.class);
     }
+    /** Exported C entry point {@code seam_classify}.
+     * @param isolate_thread the call argument
+     * @param value the call argument
+     * @param strict the call argument
+     * @return the native return value
+     */
     @CEntryPoint(name = "seam_classify")
     public static int classify(IsolateThread isolate_thread, short value, boolean strict) {
         return fixture.BufferOps.classify(value, strict);
     }
+    /** Exported C entry point {@code seam_echo}.
+     * @param isolate_thread the call argument
+     * @param value the call argument
+     * @return the native return value
+     */
     @CEntryPoint(name = "seam_echo")
     public static int echo(IsolateThread isolate_thread, byte value) {
         return fixture.BufferOps.echo(value) & 0xff;
     }
+    /** Exported C entry point {@code seam_exercise}.
+     * @param isolate_thread the call argument
+     * @return the native return value
+     */
     @CEntryPoint(name = "seam_exercise")
     public static long exercise(IsolateThread isolate_thread) {
         return fixture.BufferOps.exercise();
     }
+    /** Invokes native import {@code seam_for_each}.
+     * @param visitor the call argument
+     * @param isolate the call argument
+     * @param count the call argument
+     * @return the native return value
+     */
     @CFunction(value = "seam_for_each")
     public static native int forEach(Visitor visitor, IsolateThread isolate, long count);
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static inspect_Leaf inspectLeafPointer() {
         return inspect_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code seam_inspect}.
+     * @param value the leaf argument
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static long inspect(CLongPointer value) {
         return MynaSymbols.inspect.get().invoke(value);
     }
+    /** Exported C entry point {@code seam_is_high}.
+     * @param isolate_thread the call argument
+     * @param value the call argument
+     * @return the native return value
+     */
     @CEntryPoint(name = "seam_is_high")
     public static int isHigh(IsolateThread isolate_thread, byte value) {
         return fixture.BufferOps.isHigh(value) ? 1 : 0;
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static lowSigned_Leaf lowSignedLeafPointer() {
         return lowSigned_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code seam_low_signed}.
+     * @param value the leaf argument
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static byte lowSigned(int value) {
         return MynaSymbols.lowSigned.get().invoke(value);
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static lowUnsigned_Leaf lowUnsignedLeafPointer() {
         return lowUnsigned_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code seam_low_unsigned}.
+     * @param value the leaf argument
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static byte lowUnsigned(int value) {
         return MynaSymbols.lowUnsigned.get().invoke(value);
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static reducer_Leaf reducerLeafPointer() {
         return reducer_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code seam_reducer}.
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static Reducer reducer() {
         return MynaSymbols.reducer.get().invoke();
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static rotate_Leaf rotateLeafPointer() {
         return rotate_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code seam_rotate_myna_ref}.
+     * @param value the leaf argument
+     * @param times the leaf argument
+     * @param result the leaf argument
+     */
     @AlwaysInline("Myna native leaf call")
     public static void rotate(Triple value, int times, Triple result) {
         MynaSymbols.rotate.get().invoke(value, times, result);
     }
+    /** Exported C entry point {@code seam_scale_myna_ref}.
+     * @param isolate_thread the call argument
+     * @param value the call argument
+     * @param factor the call argument
+     * @param result the call argument
+     */
     @CEntryPoint(name = "seam_scale_myna_ref")
     public static void scale(IsolateThread isolate_thread, @CConst Pair value, int factor, Pair result) {
         fixture.BufferOps.scale(value, factor, result);
     }
+    /** Exported C entry point {@code seam_spread_myna_ref}.
+     * @param isolate_thread the call argument
+     * @param value the call argument
+     * @param result the call argument
+     */
     @CEntryPoint(name = "seam_spread_myna_ref")
     public static void spread(IsolateThread isolate_thread, @CConst Triple value, Triple result) {
         fixture.BufferOps.spread(value, result);
     }
+    /** Exported C entry point {@code seam_struct_probe}.
+     * @param isolate_thread the call argument
+     * @return the native return value
+     */
     @CEntryPoint(name = "seam_struct_probe")
     public static int structProbe(IsolateThread isolate_thread) {
         return fixture.BufferOps.structProbe();
     }
+    /** Exported C entry point {@code seam_sum}.
+     * @param isolate_thread the call argument
+     * @param data the call argument
+     * @param length the call argument
+     * @return the native return value
+     */
     @CEntryPoint(name = "seam_sum")
     public static long sum(IsolateThread isolate_thread, @CConst CCharPointer data, long length) {
         try {
@@ -286,24 +516,45 @@ public final class MynaNative {
             return -1L;
         }
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static swapPair_Leaf swapPairLeafPointer() {
         return swapPair_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code seam_swap_pair_myna_ref}.
+     * @param value the leaf argument
+     * @param result the leaf argument
+     */
     @AlwaysInline("Myna native leaf call")
     public static void swapPair(Pair value, Pair result) {
         MynaSymbols.swapPair.get().invoke(value, result);
     }
+    /** Exported C entry point {@code seam_visit}.
+     * @param isolate_thread the call argument
+     * @param value the call argument
+     * @return the native return value
+     */
     @CEntryPoint(name = "seam_visit")
     public static int visit(IsolateThread isolate_thread, long value) {
         return fixture.BufferOps.visit(value);
     }
-    /** Resolve before entering an uninterruptible caller; retain the linked library. */
+    /** Resolve before entering an uninterruptible caller; retain the linked library.
+     * @return the resolved leaf function pointer
+     */
     @AlwaysInline("Myna native leaf address")
     public static widen_Leaf widenLeafPointer() {
         return widen_Binding.ADDRESS;
     }
+    /** Invokes native leaf {@code seam_widen}.
+     * @param signedByte the leaf argument
+     * @param unsignedByte the leaf argument
+     * @param signedShort the leaf argument
+     * @param unsignedShort the leaf argument
+     * @param flag the leaf argument
+     * @return the leaf return value
+     */
     @AlwaysInline("Myna native leaf call")
     public static int widen(byte signedByte, byte unsignedByte, short signedShort, short unsignedShort, boolean flag) {
         return MynaSymbols.widen.get().invoke(signedByte, unsignedByte & 0xff, signedShort, unsignedShort & 0xffff, flag);

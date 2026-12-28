@@ -36,21 +36,33 @@ final class FfmCallbacks {
         layouts.add(unsignedReturn ? "ValueLayout.JAVA_INT" : structs.value(s.returns()));
       // A ptr<S> argument arrives sized to S, as an import's result does.
       s.parameters().forEach(p -> layouts.add(structs.value(p.type())));
-      out.append("    public static final FunctionDescriptor ")
+      out.append("    /** FFM function descriptor of callback {@code ")
+          .append(name)
+          .append("}. */\n    public static final FunctionDescriptor ")
           .append(name)
           .append("_CALLBACK_DESCRIPTOR = FunctionDescriptor.")
           .append(returns ? "of(" : "ofVoid(")
           .append(String.join(", ", layouts))
           .append(");\n")
-          .append("    @FunctionalInterface public interface ")
+          .append("    /** Functional target for callback {@code ")
+          .append(name)
+          .append("}. */\n    @FunctionalInterface public interface ")
           .append(name)
           .append("Callback {\n")
-          .append("        ")
+          .append("        /** Invokes callback {@code ")
+          .append(name)
+          .append("}.");
+      for (int i = 0; i < s.parameters().size(); i++)
+        out.append("\n         * @param arg").append(i).append(" the callback argument");
+      if (returns) out.append("\n         * @return the callback return value");
+      out.append("\n         * @throws Throwable if the callback fails\n         */\n        ")
           .append(carrier)
           .append(" invoke(")
           .append(String.join(", ", params))
           .append(") throws Throwable;\n    }\n")
-          .append("    public static final class ")
+          .append("    /** Upcall stub factories for callback {@code ")
+          .append(name)
+          .append("}. */\n    public static final class ")
           .append(name)
           .append("Upcalls {\n")
           .append("        private final ")
@@ -66,7 +78,9 @@ final class FfmCallbacks {
       out.append("        }\n        private static final MethodHandle HANDLE;\n")
           .append("        static final MethodHandle DIRECT_HANDLE;\n");
       if (s.ffmTarget() != null)
-        out.append("        public static final MethodHandle STATIC_HANDLE;\n");
+        out.append("        /** Direct method handle targeting {@code ")
+            .append(s.ffmTarget())
+            .append("}. */\n        public static final MethodHandle STATIC_HANDLE;\n");
       out.append("        static {\n            try {\n")
           .append("                HANDLE = java.lang.invoke.MethodHandles.lookup().findStatic(")
           .append(name)
@@ -138,8 +152,9 @@ final class FfmCallbacks {
                   + " sentinel.\n")
           .append(
               "         * A void callback discards exceptions; catch inside the callback to report"
-                  + " them. */\n");
+                  + " them.\n");
       boolean segmentSentinel = returns && carrier.equals("MemorySegment");
+      finishFactoryDoc(out, returns);
       out.append("        public static MemorySegment create(")
           .append(captureParams)
           .append(", Arena arena) {\n            return createDirect(")
@@ -147,23 +162,25 @@ final class FfmCallbacks {
           .append(", arena);\n        }\n")
           .append(
               "        /** Shared ABI stub for registration-heavy workloads. Same lifetime and"
-                  + " exception policy as create. */\n");
+                  + " exception policy as create.\n");
       appendFactory(
           out,
           name,
           "createGeneric",
           captureParams,
+          returns,
           segmentSentinel,
           "java.lang.invoke.MethodHandles.insertArguments(HANDLE, 0, " + captures + ")");
       // A single bound receiver lets Native Image specialize the trampoline for this adapter.
       out.append(
           "        /** Specializes repeated Native Image calls to this receiver. Uses the same"
-              + " arena and exception policy as create. */\n");
+              + " arena and exception policy as create.\n");
       appendFactory(
           out,
           name,
           "createDirect",
           captureParams,
+          returns,
           segmentSentinel,
           "DIRECT_HANDLE.bindTo(new " + name + "Upcalls(" + captures + "))");
       if (s.ffmTarget() != null) {
@@ -185,7 +202,13 @@ final class FfmCallbacks {
                         + (s.returns() == Scalar.I64 ? "L;" : ";")
                     : "/* void callback: discard failure */")
             .append(" }\n        }\n")
-            .append("        public static MemorySegment create(Arena arena) {\n")
+            .append(
+                "        /** Creates an upcall stub bound to {@link #STATIC_HANDLE} in {@code"
+                    + " arena}.\n"
+                    + "         * @param arena the arena owning the upcall stub\n"
+                    + "         * @return the upcall stub segment\n"
+                    + "         */\n"
+                    + "        public static MemorySegment create(Arena arena) {\n")
             .append("            return Linker.nativeLinker().upcallStub(STATIC_HANDLE, ")
             .append(name)
             .append("_CALLBACK_DESCRIPTOR, arena);\n        }\n");
@@ -194,13 +217,25 @@ final class FfmCallbacks {
     }
   }
 
+  private static void finishFactoryDoc(StringBuilder out, boolean returns) {
+    out.append("         * @param target the Java callback target\n");
+    if (returns)
+      out.append("         * @param sentinel the value returned when {@code target} throws\n");
+    out.append(
+        "         * @param arena the arena owning the upcall stub\n"
+            + "         * @return the upcall stub segment\n"
+            + "         */\n");
+  }
+
   private static void appendFactory(
       StringBuilder out,
       String name,
       String factory,
       String captures,
+      boolean returns,
       boolean segmentSentinel,
       String handle) {
+    finishFactoryDoc(out, returns);
     out.append("        public static MemorySegment ")
         .append(factory)
         .append('(')
