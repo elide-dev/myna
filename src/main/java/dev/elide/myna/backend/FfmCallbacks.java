@@ -140,10 +140,18 @@ final class FfmCallbacks {
               "         * A void callback discards exceptions; catch inside the callback to report"
                   + " them. */\n");
       boolean segmentSentinel = returns && carrier.equals("MemorySegment");
+      out.append("        public static MemorySegment create(")
+          .append(captureParams)
+          .append(", Arena arena) {\n            return createDirect(")
+          .append(captures)
+          .append(", arena);\n        }\n")
+          .append(
+              "        /** Shared ABI stub for registration-heavy workloads. Same lifetime and"
+                  + " exception policy as create. */\n");
       appendFactory(
           out,
           name,
-          "create",
+          "createGeneric",
           captureParams,
           segmentSentinel,
           "java.lang.invoke.MethodHandles.insertArguments(HANDLE, 0, " + captures + ")");

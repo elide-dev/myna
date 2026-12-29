@@ -10,6 +10,10 @@ pub unsafe extern "C" fn seam_inspect(value: *const i64) -> i64 {
     unsafe { *value }
 }
 #[unsafe(no_mangle)]
+pub unsafe extern "C" fn seam_other_inspect(value: *const i64) -> i64 {
+    unsafe { *value + 1 }
+}
+#[unsafe(no_mangle)]
 pub extern "C" fn seam_widen(signed_byte: i8, unsigned_byte: u8, signed_short: i16, unsigned_short: u16, flag: bool) -> i32 {
     signed_byte as i32 + unsigned_byte as i32 + signed_short as i32 + unsigned_short as i32 + if flag { 1000 } else { 0 }
 }

@@ -132,24 +132,48 @@ public final class ViewsFFM {
     }
     public static final FunctionDescriptor empty_DESCRIPTOR = FunctionDescriptor.of(Program_POINTER);
     public static MethodHandle empty(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("views_empty").orElseThrow(() -> new UnsatisfiedLinkError("views_empty")), empty_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("views_empty").orElseThrow(() -> new UnsatisfiedLinkError("views_empty"));
+        return Linker.nativeLinker().downcallHandle(symbol, empty_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle empty(SymbolLookup lookup, boolean critical) {
         if (!critical) return empty(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("views_empty").orElseThrow(() -> new UnsatisfiedLinkError("views_empty")), empty_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("views_empty").orElseThrow(() -> new UnsatisfiedLinkError("views_empty"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("views_empty").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && empty_Binding.ADDRESS == symbol.address()) return empty_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, empty_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor program_DESCRIPTOR = FunctionDescriptor.of(Program_POINTER);
     public static MethodHandle program(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("views_program").orElseThrow(() -> new UnsatisfiedLinkError("views_program")), program_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("views_program").orElseThrow(() -> new UnsatisfiedLinkError("views_program"));
+        return Linker.nativeLinker().downcallHandle(symbol, program_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle program(SymbolLookup lookup, boolean critical) {
         if (!critical) return program(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("views_program").orElseThrow(() -> new UnsatisfiedLinkError("views_program")), program_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("views_program").orElseThrow(() -> new UnsatisfiedLinkError("views_program"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("views_program").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && program_Binding.ADDRESS == symbol.address()) return program_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, program_DESCRIPTOR, Linker.Option.critical(false));
+    }
+    /** Constant handles to typed loader entries. Symbols resolve on first call. */
+    public static final class LoaderHandles {
+        private LoaderHandles() {}
+        public static MethodHandle empty() { return empty_CriticalDowncall.ENTRY; }
+        public static MethodHandle program() { return program_CriticalDowncall.ENTRY; }
     }
     private static final class empty_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ViewsFFM.empty_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(ViewsFFM.class, "empty", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class empty_Downcall {
@@ -163,6 +187,12 @@ public final class ViewsFFM {
     }
     private static final class program_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ViewsFFM.program_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(ViewsFFM.class, "program", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class program_Downcall {

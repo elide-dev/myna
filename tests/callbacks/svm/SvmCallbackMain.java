@@ -24,8 +24,8 @@ public final class SvmCallbackMain {
           if (left < 0) throw new IllegalArgumentException("negative input");
           return left + right;
         };
-        var generic = CallbackApiFFM.ReducerUpcalls.create(target, -11L, arena);
-        var direct = CallbackApiFFM.ReducerUpcalls.createDirect(target, -22L, arena);
+        var generic = CallbackApiFFM.ReducerUpcalls.createGeneric(target, -11L, arena);
+        var direct = CallbackApiFFM.ReducerUpcalls.create(target, -22L, arena);
         // SVM fires the listener only after patching a specific trampoline to its direct entry.
         var expected = CallbackApiFFM.ReducerUpcalls.DIRECT_HANDLE.describeConstable().orElseThrow();
         if (generic.address() == direct.address() ||

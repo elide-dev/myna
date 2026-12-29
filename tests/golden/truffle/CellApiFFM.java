@@ -17,25 +17,42 @@ public final class CellApiFFM {
     public static final long Pair_right_OFFSET = 8L;
     public static final FunctionDescriptor add_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT);
     public static MethodHandle add(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_add").orElseThrow(() -> new UnsatisfiedLinkError("cells_add")), add_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_add").orElseThrow(() -> new UnsatisfiedLinkError("cells_add"));
+        return Linker.nativeLinker().downcallHandle(symbol, add_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle add(SymbolLookup lookup, boolean critical) {
         if (!critical) return add(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_add").orElseThrow(() -> new UnsatisfiedLinkError("cells_add")), add_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("cells_add").orElseThrow(() -> new UnsatisfiedLinkError("cells_add"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("cells_add").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && add_Binding.ADDRESS == symbol.address()) return add_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, add_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor checksum_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG);
     public static MethodHandle checksum(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_checksum").orElseThrow(() -> new UnsatisfiedLinkError("cells_checksum")), checksum_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_checksum").orElseThrow(() -> new UnsatisfiedLinkError("cells_checksum"));
+        return Linker.nativeLinker().downcallHandle(symbol, checksum_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle checksum(SymbolLookup lookup, boolean critical) {
         if (!critical) return checksum(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_checksum").orElseThrow(() -> new UnsatisfiedLinkError("cells_checksum")), checksum_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("cells_checksum").orElseThrow(() -> new UnsatisfiedLinkError("cells_checksum"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("cells_checksum").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && checksum_Binding.ADDRESS == symbol.address()) return checksum_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, checksum_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor counterCreate_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_LONG);
     public static MethodHandle counterCreate(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_counter_create").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_create")), counterCreate_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_counter_create").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_create"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("cells_counter_create").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && counterCreate_Binding.ADDRESS == symbol.address()) return counterCreate_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, counterCreate_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle counterCreate(SymbolLookup lookup, boolean critical) {
@@ -44,7 +61,12 @@ public final class CellApiFFM {
     }
     public static final FunctionDescriptor counterDestroy_DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.ADDRESS);
     public static MethodHandle counterDestroy(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_counter_destroy").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_destroy")), counterDestroy_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_counter_destroy").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_destroy"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("cells_counter_destroy").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && counterDestroy_Binding.ADDRESS == symbol.address()) return counterDestroy_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, counterDestroy_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle counterDestroy(SymbolLookup lookup, boolean critical) {
@@ -53,70 +75,113 @@ public final class CellApiFFM {
     }
     public static final FunctionDescriptor counterNext_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS);
     public static MethodHandle counterNext(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_counter_next").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_next")), counterNext_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_counter_next").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_next"));
+        return Linker.nativeLinker().downcallHandle(symbol, counterNext_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle counterNext(SymbolLookup lookup, boolean critical) {
         if (!critical) return counterNext(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_counter_next").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_next")), counterNext_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("cells_counter_next").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_next"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("cells_counter_next").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && counterNext_Binding.ADDRESS == symbol.address()) return counterNext_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, counterNext_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor fill_DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT);
     public static MethodHandle fill(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_fill").orElseThrow(() -> new UnsatisfiedLinkError("cells_fill")), fill_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_fill").orElseThrow(() -> new UnsatisfiedLinkError("cells_fill"));
+        return Linker.nativeLinker().downcallHandle(symbol, fill_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle fill(SymbolLookup lookup, boolean critical) {
         if (!critical) return fill(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_fill").orElseThrow(() -> new UnsatisfiedLinkError("cells_fill")), fill_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("cells_fill").orElseThrow(() -> new UnsatisfiedLinkError("cells_fill"));
+        return Linker.nativeLinker().downcallHandle(symbol, fill_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor lowByte_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_LONG);
     public static MethodHandle lowByte(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_low_byte").orElseThrow(() -> new UnsatisfiedLinkError("cells_low_byte")), lowByte_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_low_byte").orElseThrow(() -> new UnsatisfiedLinkError("cells_low_byte"));
+        return Linker.nativeLinker().downcallHandle(symbol, lowByte_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle lowByte(SymbolLookup lookup, boolean critical) {
         if (!critical) return lowByte(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_low_byte").orElseThrow(() -> new UnsatisfiedLinkError("cells_low_byte")), lowByte_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("cells_low_byte").orElseThrow(() -> new UnsatisfiedLinkError("cells_low_byte"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("cells_low_byte").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && lowByte_Binding.ADDRESS == symbol.address()) return lowByte_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, lowByte_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor peek_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS);
     public static MethodHandle peek(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_peek").orElseThrow(() -> new UnsatisfiedLinkError("cells_peek")), peek_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_peek").orElseThrow(() -> new UnsatisfiedLinkError("cells_peek"));
+        return Linker.nativeLinker().downcallHandle(symbol, peek_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle peek(SymbolLookup lookup, boolean critical) {
         if (!critical) return peek(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_peek").orElseThrow(() -> new UnsatisfiedLinkError("cells_peek")), peek_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("cells_peek").orElseThrow(() -> new UnsatisfiedLinkError("cells_peek"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("cells_peek").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && peek_Binding.ADDRESS == symbol.address()) return peek_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, peek_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor poke_DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.JAVA_LONG);
     public static MethodHandle poke(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_poke").orElseThrow(() -> new UnsatisfiedLinkError("cells_poke")), poke_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_poke").orElseThrow(() -> new UnsatisfiedLinkError("cells_poke"));
+        return Linker.nativeLinker().downcallHandle(symbol, poke_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle poke(SymbolLookup lookup, boolean critical) {
         if (!critical) return poke(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_poke").orElseThrow(() -> new UnsatisfiedLinkError("cells_poke")), poke_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("cells_poke").orElseThrow(() -> new UnsatisfiedLinkError("cells_poke"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("cells_poke").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && poke_Binding.ADDRESS == symbol.address()) return poke_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, poke_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor rawLength_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS);
     public static MethodHandle rawLength(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_raw_length").orElseThrow(() -> new UnsatisfiedLinkError("cells_raw_length")), rawLength_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_raw_length").orElseThrow(() -> new UnsatisfiedLinkError("cells_raw_length"));
+        return Linker.nativeLinker().downcallHandle(symbol, rawLength_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle rawLength(SymbolLookup lookup, boolean critical) {
         if (!critical) return rawLength(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_raw_length").orElseThrow(() -> new UnsatisfiedLinkError("cells_raw_length")), rawLength_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("cells_raw_length").orElseThrow(() -> new UnsatisfiedLinkError("cells_raw_length"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("cells_raw_length").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && rawLength_Binding.ADDRESS == symbol.address()) return rawLength_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, rawLength_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor scale_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_DOUBLE);
     public static MethodHandle scale(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_scale").orElseThrow(() -> new UnsatisfiedLinkError("cells_scale")), scale_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_scale").orElseThrow(() -> new UnsatisfiedLinkError("cells_scale"));
+        return Linker.nativeLinker().downcallHandle(symbol, scale_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle scale(SymbolLookup lookup, boolean critical) {
         if (!critical) return scale(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_scale").orElseThrow(() -> new UnsatisfiedLinkError("cells_scale")), scale_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("cells_scale").orElseThrow(() -> new UnsatisfiedLinkError("cells_scale"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("cells_scale").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && scale_Binding.ADDRESS == symbol.address()) return scale_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, scale_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor sleepyAdd_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG);
     public static MethodHandle sleepyAdd(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_sleepy_add").orElseThrow(() -> new UnsatisfiedLinkError("cells_sleepy_add")), sleepyAdd_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_sleepy_add").orElseThrow(() -> new UnsatisfiedLinkError("cells_sleepy_add"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("cells_sleepy_add").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && sleepyAdd_Binding.ADDRESS == symbol.address()) return sleepyAdd_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, sleepyAdd_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle sleepyAdd(SymbolLookup lookup, boolean critical) {
@@ -125,33 +190,70 @@ public final class CellApiFFM {
     }
     public static final FunctionDescriptor strlen_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS);
     public static MethodHandle strlen(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_strlen").orElseThrow(() -> new UnsatisfiedLinkError("cells_strlen")), strlen_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_strlen").orElseThrow(() -> new UnsatisfiedLinkError("cells_strlen"));
+        return Linker.nativeLinker().downcallHandle(symbol, strlen_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle strlen(SymbolLookup lookup, boolean critical) {
         if (!critical) return strlen(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_strlen").orElseThrow(() -> new UnsatisfiedLinkError("cells_strlen")), strlen_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("cells_strlen").orElseThrow(() -> new UnsatisfiedLinkError("cells_strlen"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("cells_strlen").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && strlen_Binding.ADDRESS == symbol.address()) return strlen_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, strlen_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor swap_DESCRIPTOR = FunctionDescriptor.of(Pair_LAYOUT, Pair_LAYOUT);
     public static MethodHandle swap(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_swap").orElseThrow(() -> new UnsatisfiedLinkError("cells_swap")), swap_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_swap").orElseThrow(() -> new UnsatisfiedLinkError("cells_swap"));
+        return Linker.nativeLinker().downcallHandle(symbol, swap_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle swap(SymbolLookup lookup, boolean critical) {
         if (!critical) return swap(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_swap").orElseThrow(() -> new UnsatisfiedLinkError("cells_swap")), swap_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("cells_swap").orElseThrow(() -> new UnsatisfiedLinkError("cells_swap"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("cells_swap").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && swap_Binding.ADDRESS == symbol.address()) return swap_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, swap_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor widen_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_BOOLEAN);
     public static MethodHandle widen(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_widen").orElseThrow(() -> new UnsatisfiedLinkError("cells_widen")), widen_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("cells_widen").orElseThrow(() -> new UnsatisfiedLinkError("cells_widen"));
+        return Linker.nativeLinker().downcallHandle(symbol, widen_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle widen(SymbolLookup lookup, boolean critical) {
         if (!critical) return widen(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("cells_widen").orElseThrow(() -> new UnsatisfiedLinkError("cells_widen")), widen_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("cells_widen").orElseThrow(() -> new UnsatisfiedLinkError("cells_widen"));
+        return Linker.nativeLinker().downcallHandle(symbol, widen_DESCRIPTOR, Linker.Option.critical(false));
+    }
+    /** Constant handles to typed loader entries. Symbols resolve on first call. */
+    public static final class LoaderHandles {
+        private LoaderHandles() {}
+        public static MethodHandle add() { return add_CriticalDowncall.ENTRY; }
+        public static MethodHandle checksum() { return checksum_CriticalDowncall.ENTRY; }
+        public static MethodHandle counterCreate() { return counterCreate_Downcall.ENTRY; }
+        public static MethodHandle counterDestroy() { return counterDestroy_Downcall.ENTRY; }
+        public static MethodHandle counterNext() { return counterNext_CriticalDowncall.ENTRY; }
+        public static MethodHandle lowByte() { return lowByte_CriticalDowncall.ENTRY; }
+        public static MethodHandle peek() { return peek_CriticalDowncall.ENTRY; }
+        public static MethodHandle poke() { return poke_CriticalDowncall.ENTRY; }
+        public static MethodHandle rawLength() { return rawLength_CriticalDowncall.ENTRY; }
+        public static MethodHandle scale() { return scale_CriticalDowncall.ENTRY; }
+        public static MethodHandle sleepyAdd() { return sleepyAdd_Downcall.ENTRY; }
+        public static MethodHandle strlen() { return strlen_CriticalDowncall.ENTRY; }
+        public static MethodHandle swap() { return swap_CriticalDowncall.ENTRY; }
     }
     private static final class add_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(CellApiFFM.add_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(CellApiFFM.class, "add", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class add_Downcall {
@@ -165,6 +267,12 @@ public final class CellApiFFM {
     }
     private static final class checksum_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(CellApiFFM.checksum_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(CellApiFFM.class, "checksum", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class checksum_Downcall {
@@ -179,6 +287,12 @@ public final class CellApiFFM {
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class counterCreate_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(CellApiFFM.counterCreate_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(CellApiFFM.class, "counterCreate", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class counterCreate_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_counter_create").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_create")).address();
@@ -189,6 +303,12 @@ public final class CellApiFFM {
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class counterDestroy_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(CellApiFFM.counterDestroy_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(CellApiFFM.class, "counterDestroy", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class counterDestroy_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_counter_destroy").orElseThrow(() -> new UnsatisfiedLinkError("cells_counter_destroy")).address();
@@ -198,6 +318,12 @@ public final class CellApiFFM {
     }
     private static final class counterNext_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(CellApiFFM.counterNext_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(CellApiFFM.class, "counterNext", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class counterNext_Downcall {
@@ -224,6 +350,12 @@ public final class CellApiFFM {
     }
     private static final class lowByte_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(CellApiFFM.lowByte_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(CellApiFFM.class, "lowByte", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class lowByte_Downcall {
@@ -237,6 +369,12 @@ public final class CellApiFFM {
     }
     private static final class peek_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(CellApiFFM.peek_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(CellApiFFM.class, "peek", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class peek_Downcall {
@@ -250,6 +388,12 @@ public final class CellApiFFM {
     }
     private static final class poke_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(CellApiFFM.poke_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(CellApiFFM.class, "poke", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class poke_Downcall {
@@ -263,6 +407,12 @@ public final class CellApiFFM {
     }
     private static final class rawLength_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(CellApiFFM.rawLength_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(CellApiFFM.class, "rawLength", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class rawLength_Downcall {
@@ -276,6 +426,12 @@ public final class CellApiFFM {
     }
     private static final class scale_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(CellApiFFM.scale_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(CellApiFFM.class, "scale", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class scale_Downcall {
@@ -290,6 +446,12 @@ public final class CellApiFFM {
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class sleepyAdd_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(CellApiFFM.sleepyAdd_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(CellApiFFM.class, "sleepyAdd", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class sleepyAdd_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("cells_sleepy_add").orElseThrow(() -> new UnsatisfiedLinkError("cells_sleepy_add")).address();
@@ -299,6 +461,12 @@ public final class CellApiFFM {
     }
     private static final class strlen_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(CellApiFFM.strlen_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(CellApiFFM.class, "strlen", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class strlen_Downcall {
@@ -312,6 +480,12 @@ public final class CellApiFFM {
     }
     private static final class swap_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(CellApiFFM.swap_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(CellApiFFM.class, "swap", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class swap_Downcall {
