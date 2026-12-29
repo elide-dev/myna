@@ -4,6 +4,7 @@ import java.lang.classfile.ClassFile;
 import java.lang.classfile.Instruction;
 import java.lang.classfile.MethodModel;
 import java.lang.classfile.Opcode;
+import java.lang.classfile.instruction.BranchInstruction;
 import java.lang.classfile.instruction.ConstantInstruction;
 import java.lang.classfile.instruction.FieldInstruction;
 import java.lang.classfile.instruction.InvokeInstruction;
@@ -17,6 +18,53 @@ import java.util.jar.JarFile;
 final class DowncallProbe {
   private static void check(boolean expected, MethodModel method) {
     if (!expected) throw new IllegalArgumentException("Unexpected GraalPy downcall " + method);
+  }
+
+  private static void call(Instruction op, String owner, String name, MethodModel method) {
+    check(
+        op instanceof InvokeInstruction invoke
+            && invoke.owner().asInternalName().equals(owner)
+            && invoke.name().equalsString(name),
+        method);
+  }
+
+  // The .19 primitive extension bridge has a virtual-thread affinity branch before invokeExact.
+  private static int affinity(List<Instruction> ops, MethodModel method) {
+    String context = "com/oracle/graal/python/runtime/PythonContext";
+    call(ops.get(0), "java/lang/Thread", "currentThread", method);
+    call(ops.get(1), "java/lang/Thread", "isVirtual", method);
+    check(ops.get(2).opcode() == Opcode.IFEQ, method);
+    check(ops.get(3).opcode() == Opcode.ACONST_NULL, method);
+    call(ops.get(4), context, "get", method);
+    call(ops.get(5), context, "hasNativeThreadAffinity", method);
+    check(ops.get(6).opcode() == Opcode.IFEQ, method);
+    check(ops.get(7).opcode() == Opcode.ACONST_NULL, method);
+    call(ops.get(8), context, "get", method);
+    int i = 9;
+    int slot = 0;
+    for (var param : method.methodTypeSymbol().parameterList()) {
+      check(ops.get(i++) instanceof LoadInstruction load && load.slot() == slot, method);
+      slot += List.of("J", "D").contains(param.descriptorString()) ? 2 : 1;
+    }
+    check(ops.get(i++).opcode() == Opcode.INVOKEDYNAMIC, method);
+    call(ops.get(i++), context, "callOnNativeThread", method);
+    String result = method.methodTypeSymbol().returnType().descriptorString();
+    if (result.equals("V")) {
+      check(ops.get(i++).opcode() == Opcode.POP, method);
+      check(ops.get(i++).opcode() == Opcode.RETURN, method);
+    } else {
+      check(result.equals("J") || result.equals("I"), method);
+      check(ops.get(i++).opcode() == Opcode.CHECKCAST, method);
+      if (result.equals("J")) call(ops.get(i++), "java/lang/Long", "longValue", method);
+      else call(ops.get(i++), "java/lang/Integer", "intValue", method);
+      check(ops.get(i++).opcode() == (result.equals("J") ? Opcode.LRETURN : Opcode.IRETURN), method);
+    }
+    int direct = ops.subList(0, i).stream().mapToInt(Instruction::sizeInBytes).sum();
+    for (int branch : List.of(2, 6)) {
+      var target = ((BranchInstruction) ops.get(branch)).target();
+      check(((java.lang.classfile.attribute.CodeAttribute) method.code().orElseThrow()).labelToBci(target) == direct, method);
+    }
+    return i;
   }
 
   private static boolean inspect(String owner, MethodModel method, int index, boolean extension) {
@@ -43,6 +91,7 @@ final class DowncallProbe {
     int address = -1;
     if (extension) {
       check(descriptor.startsWith("(J") && name.startsWith("invoke"), method);
+      i = affinity(ops, method);
     } else {
       // Keep the context-specific cache and the generated symbol's exact slot.
       check(ops.get(i++).opcode() == Opcode.ALOAD_0, method);

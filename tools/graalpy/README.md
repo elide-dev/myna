@@ -2,8 +2,8 @@
 
 This opt-in experiment builds a GraalPy host with one linked C entry point
 per builtin. It uses the GraalVM version from
-[tools/graalvm.json](../graalvm.json). The 25.7.0-elide.16 reference build
-has 547 builtin IDs. Another 29 direct upcall targets in its metadata
+[tools/graalvm.json](../graalvm.json). The 25.7.0-elide.19 reference build
+has 548 builtin IDs. Another 29 direct upcall targets in its metadata
 are outside the registry and stay with GraalPy.
 
 At build time, [RegistryProbe](RegistryProbe.java) resolves each ID through
@@ -63,6 +63,21 @@ LZMA and a temporary file. Both .16 images need the native compression
 setting for bzip2. With the default Java backend the embedded host throws
 in `NativeBz2Support.createStream` before it reaches a native invoker.
 
+### Virtual threads and native affinity
+
+When the context supplies a native thread factory, the 84 extension invokers route
+virtual callers through GraalPy's `PythonContext.callOnNativeThread`. The twin re-enters
+the primitive bridge on its platform thread. This keeps Python thread state, native TLS,
+GIL transfer and cancellation under GraalPy's control. Platform callers and contexts
+without affinity keep the direct transition. The 228 library invokers keep their own
+lookup and dispatch contracts.
+
+The verification host compiles the checksum-pinned GraalPy test fixtures alongside the
+adapter. On Linux the Native Image runs the upstream `ElideNativeAffinity` platform,
+virtual, cancel and callback modes in separate processes with the linked table active.
+These check native thread identity during reentrant callbacks, worker lifetime and
+cancellation. The fixture uses Linux `gettid`. The test host stays outside Myna artifacts.
+
 Linux verification also runs `--isolated-contexts` on both runtimes with
 `python.IsolateNativeModules=true`. The host closes the first context and
 unbinds before it creates the second one. Both must have distinct C API
@@ -85,7 +100,7 @@ images in that run retain ELF symbols and relocations (`--bolt`).
 ## Run upstream tests
 
 Use a trusted checkout of the GraalPy source used for the distribution.
-The pinned release uses revision `c5ef66e2e4ebb6bd845c9f60ff4169bc324d6ec9`.
+The pinned release uses revision `493914c4c47b6f363ee61e043ef56a9396b06bc6`.
 Set `GRAALPY_SRC` to the root of that checkout. The host enables full
 access for native extension tests. Each extension test invocation owns one process and
 one bound isolate. Join every native worker and finish all calls before

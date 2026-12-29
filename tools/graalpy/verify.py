@@ -22,6 +22,24 @@ def run(*command):
     subprocess.run(command, cwd=WORK, check=True)
 
 
+def affinity_sources():
+    # Use the matching GraalPy host and tests without shipping them in the Myna runtime.
+    revision = "493914c4c47b6f363ee61e043ef56a9396b06bc6"
+    base = (f"https://raw.githubusercontent.com/elide-dev/graalpython/{revision}/"
+            "graalpython/com.oracle.graal.python.test/src/com/oracle/graal/python/test/interop")
+    for name, digest in {
+        "TestElidePosixSupport.java": "80d162b6d3c3df5718abee003c54095238555534a25d6fdf5a65d378cbeca22b",
+        "ElideNativeAffinity.java": "1c3b3e5bf75182c6c6761d661d329c616e9f7191cabe67cae41e6524a1e18344",
+    }.items():
+        path = WORK / name
+        if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            run("curl", "--fail", "--silent", "--show-error", "--location", "--retry", "3",
+                "--output", path, f"{base}/{name}")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise RuntimeError(f"Unexpected GraalPy affinity fixture: {name}")
+        yield path
+
+
 def main():
     import platform
     parser = argparse.ArgumentParser()
@@ -62,6 +80,7 @@ def main():
     if options.profile:
         binary += "-profile"
         objects.extend(["-H:-StripDebugInfo", "-H:-DeleteLocalSymbols"])
+    sources.extend(affinity_sources())
     classes = WORK / (binary + "-classes")
     if classes.exists():
         shutil.rmtree(classes)
@@ -76,7 +95,8 @@ def main():
         return
     flags = ["-O3" if options.profile else "-Ob", "-H:+AddAllCharsets", "-J-Xmx16g",
              "-J--enable-native-access=ALL-UNNAMED", "--enable-native-access=ALL-UNNAMED",
-             "-H:+UnlockExperimentalVMOptions", *objects, "-H:-UnlockExperimentalVMOptions"]
+             "-H:+UnlockExperimentalVMOptions", "-H:+VMContinuations",
+             "-H:+VMContinuationsWithRuntimeCompilation", *objects, "-H:-UnlockExperimentalVMOptions"]
     run(SDK / "native-image", *flags, "-cp", cp, entry, "-o", binary)
     run(WORK / binary)
     run(WORK / binary, "--measure")
@@ -84,6 +104,8 @@ def main():
         "-Dpolyglot.python.PosixModuleBackend=native", HERE / "native_libraries.py")
     if platform.system() == "Linux":
         run(WORK / binary, "--isolated-contexts")
+        for mode in ("platform", "virtual", "cancel", "callback"):
+            run(WORK / binary, "--affinity", mode)
     if options.profile:
         from measure import digest
         metadata = {"graalvm": VERSION, "flags": flags, "binary_sha256": digest(WORK / binary),

@@ -57,6 +57,19 @@ class DowncallTest(unittest.TestCase):
             self.assertIn("WordFactory.pointer(address)).invoke(a1, a2, a3)", source)
             self.assertNotIn("NO_TRANSITION", source)
 
+    def test_only_extension_calls_follow_the_native_twin(self):
+        with tempfile.TemporaryDirectory() as temp:
+            downcalls("builtins.objects.cext.capi.ExternalFunctionInvoker -1 invokeVOID (JJ)V\n"
+                      "builtins.objects.cext.capi.ExternalFunctionInvoker -1 invokeINT (J)I\n"
+                      "runtime.SampleGen 0 helper ()V", Path(temp))
+            source = (Path(temp) / "GraalPyCalls.java").read_text()
+            guard = "Thread.currentThread().isVirtual() && PythonContext.get(null).hasNativeThreadAffinity()"
+            self.assertEqual(2, source.count(guard))
+            self.assertEqual(2, source.count("context.callOnNativeThread("))
+            self.assertIn("ExternalFunctionInvoker.invokeVOID(a0, a1); return null;", source)
+            self.assertIn("return GraalPyCalls.twin_invokeINT(PythonContext.get(null), a0);", source)
+            self.assertNotIn("twin_helper", source)
+
     def test_invalid_or_stateful_bridges_are_not_substituted(self):
         for bad in ("", "runtime.SampleGen 1 ptr ()I", "runtime.SampleGen 0 ptr (JLjava/lang/Object;)V",
                     "builtins.objects.cext.capi.ExternalFunctionInvoker -1 invokeTEST (D)I"):
