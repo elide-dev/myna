@@ -77,6 +77,18 @@ public final class Floor {
     boolean manual=name.equals("manual-struct16");
     try(var arena=java.lang.foreign.Arena.ofConfined()) {
       long output=arena.allocate(16,16).address();
+      if (name.equals("words-struct16")) {
+        FloorMeasure.run(name,count,(n,x)-> {
+          org.graalvm.word.Pointer pointer=org.graalvm.word.WordFactory.pointer(output);
+          long check=0;
+          for(int i=0;i<n;i++) {
+            plan.callPair(address,x,check,output);
+            x=pointer.readLong(0); check=pointer.readLong(8);
+          }
+          return x^check;
+        });
+        return;
+      }
       FloorMeasure.run(name,count,(n,x)-> {
         org.graalvm.word.Pointer pointer=org.graalvm.word.WordFactory.pointer(output);
         long check=0;
@@ -125,7 +137,7 @@ public final class Floor {
     if(args[0].equals("stress")) { stress(); return; }
     String name=args[0]; int count=Integer.parseInt(args[1]);
     if (count <= 0 || count % 256 != 0) throw new IllegalArgumentException("count must be a positive multiple of 256");
-    if(name.equals("manual-struct16") || name.equals("dyncall-struct16")) { struct16(name,count); return; }
+    if(name.equals("words-struct16") || name.equals("manual-struct16") || name.equals("dyncall-struct16")) { struct16(name,count); return; }
     defaultPointer=Generated.leafLeafPointer();
     pointer=name.startsWith("identity-") ? identityAddress() : LeafBindings.resolve();
     Measure.Loop loop = switch(name) {

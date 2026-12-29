@@ -9,6 +9,7 @@ import dev.elide.myna.truffle.NativeCellException;
 import dev.elide.myna.truffle.NativePointer;
 import java.lang.foreign.Arena;
 import java.lang.foreign.SymbolLookup;
+import java.lang.foreign.ValueLayout;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -198,6 +199,32 @@ public final class Sites {
     }
   }
 
+  @CFunction("dc_pair_address")
+  static native long pairAddress();
+
+  static void pair(byte abi, SymbolLookup lookup) {
+    byte[] descriptor = {'M', 'D', 'A', 1, abi, 0, 3, 16, 0, 2, 0, 0, 0, 0, 0, 16, 1, 0, 8, 16};
+    var plan = DynCall.RecordPlan.decode(descriptor, lookup, "none");
+    long address =
+        ImageInfo.inImageCode() ? pairAddress() : lookup.find("dc_pair").orElseThrow().address();
+    try (var arena = Arena.ofConfined()) {
+      var output = arena.allocate(24, 16).fill((byte) 0);
+      long dst = output.address();
+      reject(() -> plan.callPair(0, 1, 2, dst));
+      reject(() -> plan.callPair(address, 1, 2, 0));
+      reject(() ->
+          DynCall.RecordPlan.decode(descriptor, lookup, "errno").callPair(address, 1, 2, dst));
+      descriptor[7] = 15;
+      reject(
+          () -> DynCall.RecordPlan.decode(descriptor, lookup, "none").callPair(address, 1, 2, dst));
+      plan.callPair(address, Long.MAX_VALUE, 0, dst);
+      if (output.get(ValueLayout.JAVA_LONG, 0) != Long.MIN_VALUE
+          || output.get(ValueLayout.JAVA_LONG, 8) != -1
+          || output.get(ValueLayout.JAVA_LONG, 16) != 0)
+        throw new AssertionError("pair words or result extent");
+    }
+  }
+
   @SuppressWarnings("restricted")
   public static void main(String[] args) throws Exception {
     boolean image = ImageInfo.inImageRuntimeCode();
@@ -272,6 +299,7 @@ public final class Sites {
       }
       Reentry.raw(name, descriptor, plan, raw, expected);
       if (i == 0) {
+        pair(descriptor[4], lookup);
         invalid(descriptor, target);
         if (descriptor[4] == 2) largeApplePlan(image);
         inc = descriptor;
