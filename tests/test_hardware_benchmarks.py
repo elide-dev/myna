@@ -15,7 +15,7 @@ class HardwareTest(unittest.TestCase):
     def setUp(self):
         self.results = {}
         self.rows = [dict(case="leaf", fork=i, process=dict(pid=i + 1, peak_rss_bytes=32768),
-                          samples=[dict(iterations=4096, instructions=8000, ns=2048 + 16 * j)
+                          samples=[dict(iterations=4096, instructions=8000, cycles=8200, ns=2048 + 16 * j)
                                    for j in range(10)]) for i in range(hardware.FORKS)]
 
     def export(self, suite="floor"):
@@ -46,6 +46,20 @@ class HardwareTest(unittest.TestCase):
         self.export("cells")
         a, b = self.results["benchmarks"]
         self.assertNotEqual(a["uri"], b["uri"])
+
+    def test_clock_collapse_retains_report_and_mutes_whole_case(self):
+        for sample in self.rows[0]["samples"]:
+            sample["ns"] *= 6
+        line, = self.export()
+        self.assertIn("muted (cycle rate)", line)
+        self.assertEqual(self.results, {})
+
+    def test_mutes_build_variation_only_on_affected_target(self):
+        stable = [10] * 5
+        self.assertIsNotNone(hardware.mute_reason("linux-amd64-host", "generated-leaf", stable, []))
+        self.assertIsNone(hardware.mute_reason("macos-arm64-host", "generated-leaf", stable, []))
+        for noisy in ([10, 10, 10, 10, 12], [97, 97, 100, 103, 103]):
+            self.assertIsNotNone(hardware.mute_reason("linux-amd64-host", "other", noisy, []))
 
     def test_duplicate_fork_rejected(self):
         self.rows[0]["fork"] = 1

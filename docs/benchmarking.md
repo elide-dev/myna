@@ -65,7 +65,17 @@ round. CodSpeed displays the best process median in its CLI. GitHub summaries sh
 process range and median absolute deviation relative to the median. The
 `native-image-<runner label>` artifact retains raw rounds, hashes and host metadata.
 Inspect the spread and repeat against the same base before acting on a small change.
-Never trim rounds to achieve a target spread.
+Never trim rounds to achieve a target spread. The adapter mutes an entire wall-time
+case when relative MAD exceeds 2%, the slowest process exceeds the fastest by over 10%,
+or the highest median cycles/ns exceeds the lowest by over 10%. Those limits apply to
+within-run noise. A consistent slowdown across all forks remains visible. Muted cases
+keep their full GitHub evidence and a reason. If every case is muted the job fails.
+
+Two builds on Linux AMD64 with identical loop instruction counts differed by 6–40% in
+wall time on `generated-leaf`, `generated-typed-critical-ffm` and `words-k0-leaf`.
+These three Linux timings stay in the report only. Recheck independent image builds
+before re-enabling them. The Studio waits 90 seconds after compilation because an early
+run showed a drop from 4.6 to 0.74 measured cycles/ns across multiple cases.
 
 Peak RSS covers each process including startup and warmup. Loop instruction and cycle deltas
 cover the process on macOS and the user thread on Linux. Upcalls have process totals only

@@ -39,6 +39,22 @@ CASES = {
 }
 
 
+# Rebuilt images on unclemax shifted 4.00→4.25, 5→7 and 7→6 cycles/op with
+# unchanged instruction counts. Keep the full evidence out of automatic wall-time comparisons.
+MUTED_LINUX = {"generated-leaf", "generated-typed-critical-ffm", "words-k0-leaf"}
+
+
+def mute_reason(cohort, name, times, rates):
+    if cohort.startswith("linux-amd64-") and name in MUTED_LINUX:
+        return "muted (build variation)"
+    if rates and max(rates) > min(rates) * 1.10:
+        return "muted (cycle rate)"
+    center = median(times)
+    if median(abs(t - center) for t in times) > center * 0.02 or max(times) > min(times) * 1.10:
+        return "muted (timing spread)"
+    return None
+
+
 def host():
     target = {("Darwin", "arm64"): "macos-arm64", ("Linux", "x86_64"): "linux-amd64"}[
         platform.system(), platform.machine()]
@@ -75,6 +91,7 @@ def export(suite, cohort, rows, results):
             raise ValueError(f"Expected {FORKS} processes for {suite}/{name}")
         times = []
         durations = []
+        rates = []
         for row in group:
             process = row["process"]
             if process["peak_rss_bytes"] <= 0 or process["pid"] <= 0:
@@ -87,9 +104,12 @@ def export(suite, cohort, rows, results):
             else:
                 rounds = row["samples"]
                 count = rounds[0]["iterations"]
-                if any(s["iterations"] != count or s.get("instructions", 0) <= 0 for s in rounds):
+                if any(s["iterations"] != count or min(s.get("instructions", 0), s.get("cycles", 0)) <= 0 for s in rounds):
                     raise ValueError(f"Invalid loop counters for {name}")
                 samples, warmup = [s["ns"] for s in rounds], 10 * count
+                if min(samples) <= 0:
+                    raise ValueError(f"Invalid elapsed time for {name}")
+                rates.append(median(s["cycles"] / s["ns"] for s in rounds))
             if count < BLOCK or count % BLOCK or min(samples) < count // BLOCK:
                 raise ValueError(f"Invalid timing block for {name}")
             times.append(median(samples) / count)
@@ -97,6 +117,13 @@ def export(suite, cohort, rows, results):
                 raise ValueError(f"Mixed workloads for {name}")
             workload = count, warmup
             durations.append(round(median(samples)))
+        center = median(times)
+        mad = median(abs(t - center) for t in times)
+        reason = mute_reason(cohort, name, times, rates)
+        yield (f"| {name} | {center:.4f} | {min(times):.4f}–{max(times):.4f} | "
+               f"{100 * mad / center:.2f}% | {reason or 'submitted'} |")
+        if reason:
+            continue
         # One series per URI. Each independent process contributes one median.
         key = f"{cohort}/{suite}/{name}/x{BLOCK}"
         payload = report(dict(case=key, pid=os.getpid(), iterations=count // BLOCK,
@@ -106,9 +133,7 @@ def export(suite, cohort, rows, results):
             results.update(payload)
         else:
             results["benchmarks"].extend(payload["benchmarks"])
-        center = median(times)
-        mad = median(abs(t - center) for t in times)
-        yield f"| {name} | {center:.4f} | {min(times):.4f}–{max(times):.4f} | {100 * mad / center:.2f}% |"
+
 
 
 def main():
@@ -131,10 +156,12 @@ def main():
             raise ValueError(f"Stale or incomplete build for {suite}")
         (directory / "hardware.json").write_text(json.dumps(dict(machine=machine, cohort=cohort), indent=2))
         lines = [*summarize(directory), "", f"## {cohort} fork variation", "",
-                 "| Case | ns/op | Process range | Relative MAD |", "|---|---:|---:|---:|",
+                 "| Case | ns/op | Process range | Relative MAD | CodSpeed |", "|---|---:|---:|---:|---|",
                  *export(suite, cohort, rows, results)]
         (directory / "hardware.md").write_text("\n".join(lines) + "\n")
         print("\n".join(lines), flush=True)
+    if not results:
+        raise ValueError("All wall times muted. Inspect hardware.md before retrying.")
     with (folder / f"{os.getpid()}.json").open("x") as out:
         json.dump(results, out)
 
