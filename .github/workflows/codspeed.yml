@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           mise install python@3.13.18
-          echo "$(mise where python@3.13.18)/bin" >> "$GITHUB_PATH"
+          echo "MYNA_PYTHON=$(mise where python@3.13.18)/bin/python3" >> "$GITHUB_ENV"
       - uses: $/.github/actions/setup-graalvm
       - name: Verify process counters and RSS before building
         if: runner.os == 'Linux'
@@ -50,7 +50,7 @@ jobs:
         run: |
           mise run build:jvm
           for suite in comparison floor cells upcalls; do
-            mise exec -- python3 "benchmarks/$suite/run.py" build
+            mise exec -- "${MYNA_PYTHON:-python3}" "benchmarks/$suite/run.py" build
           done
       - name: Measure Native Image calls
         uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5.8.3
@@ -58,7 +58,7 @@ jobs:
           CODSPEED_PROFILER_ENABLED: "false"
         with:
           mode: walltime
-          run: mise exec -- python3 benchmarks/hardware.py comparison floor cells upcalls
+          run: mise exec -- ${{ env.MYNA_PYTHON || 'python3' }} benchmarks/hardware.py comparison floor cells upcalls
       - name: Record timing, counters and memory
         if: always()
         shell: bash

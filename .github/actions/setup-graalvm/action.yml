@@ -9,7 +9,7 @@ runs:
         path: .dev/toolchains/graalvm*
         key: myna-graalvm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/graalvm.json') }}
     - shell: bash
-      run: mise exec -- python3 scripts/setup-graalvm.py
+      run: mise exec -- "${MYNA_PYTHON:-python3}" scripts/setup-graalvm.py
     - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       if: steps.sdk.outputs.cache-hit != 'true'
       with:
