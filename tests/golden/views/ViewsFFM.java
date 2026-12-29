@@ -248,15 +248,24 @@ public final class ViewsFFM {
          */
         // Only bounded, nonblocking, non-reentrant native leaves are exposed.
         public static final class CriticalLibraryBinding {
+        private static boolean matchesLoader(MemorySegment symbol, String name) {
+            if (symbol == null || !symbol.isNative() || !symbol.scope().equals(Arena.global().scope())) return false;
+            MemorySegment loaded = SymbolLookup.loaderLookup().find(name).orElse(null);
+            return loaded != null && loaded.address() == symbol.address();
+        }
         private final MemorySegment empty_address;
+        private final boolean empty$loader;
         private final MemorySegment program_address;
+        private final boolean program$loader;
         public CriticalLibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
         public CriticalLibraryBinding(SymbolLookup lookup) {
             java.util.Objects.requireNonNull(lookup);
             this.empty_address = lookup.find("views_empty").orElse(null);
+            this.empty$loader = matchesLoader(this.empty_address, "views_empty") && ViewsFFM.empty_Binding.ADDRESS == this.empty_address.address();
             this.program_address = lookup.find("views_program").orElse(null);
+            this.program$loader = matchesLoader(this.program_address, "views_program") && ViewsFFM.program_Binding.ADDRESS == this.program_address.address();
         }
         /** The resolved address of views_empty, valid while the library arena is open. */
         public MemorySegment empty_address() {
@@ -269,10 +278,16 @@ public final class ViewsFFM {
             return this.program_address;
         }
         public MemorySegment empty() throws Throwable {
+            if (this.empty$loader) {
+                return (MemorySegment) ViewsFFM.empty_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(ViewsFFM.empty_Binding.ADDRESS));
+            }
             if (this.empty_address == null) throw new UnsatisfiedLinkError("views_empty");
             return (MemorySegment) ViewsFFM.empty_CriticalDowncall.HANDLE.invokeExact(this.empty_address);
         }
         public MemorySegment program() throws Throwable {
+            if (this.program$loader) {
+                return (MemorySegment) ViewsFFM.program_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(ViewsFFM.program_Binding.ADDRESS));
+            }
             if (this.program_address == null) throw new UnsatisfiedLinkError("views_program");
             return (MemorySegment) ViewsFFM.program_CriticalDowncall.HANDLE.invokeExact(this.program_address);
         }
