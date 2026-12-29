@@ -27,6 +27,7 @@ public final class Measure {
   }
 
   public static void main(String[] args) throws Throwable {
+    if (System.getenv("MYNA_BENCH_PID") != null) System.err.println("myna-bench-pid=" + ProcessHandle.current().pid());
     String workload = args[1];
     int count = Integer.parseInt(args[2]);
     try (var arena = Arena.ofShared()) {

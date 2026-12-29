@@ -16,7 +16,7 @@ Native value ABI v3 is producer-neutral. Preserve allocator ownership, borrowed-
 
 Use `mise run test` and `mise run lint` for the full gates; use focused tasks while developing. Coverage denominators contain production code. Native-only Java readers need SVM integration tests. Sanitizer workloads must run their expected-failure canaries. Retain ThinLTO IR and disassembly evidence; Native Image machine code is not LLVM IR.
 
-CodSpeed tracks Myna's own simulation and wall-time workloads. Keep cross-library comparisons uninstrumented and rerunnable, with raw samples, source/binary hashes, compiler settings and hardware metadata. See `docs/benchmarking.md` for commands and limits.
+CodSpeed tracks Myna Native Image wall time on dedicated hardware. Keep real instruction counts and peak RSS in the accompanying reports. Keep cross-library comparisons uninstrumented and rerunnable, with raw samples, source/binary hashes, compiler settings and hardware metadata. See `docs/benchmarking.md` for commands and limits.
 
 Agents use the Elide docs MCP server (`.mcp.json`) for Elide and Pkl build questions, and the CodSpeed plugin's MCP server for benchmark regressions.
 

@@ -6,166 +6,71 @@ name: CodSpeed
     paths-ignore: ['**/*.md']
   pull_request:
     paths-ignore: ['**/*.md']
-  # `workflow_dispatch` allows CodSpeed to trigger backtest
-  # performance analysis in order to generate initial data.
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: "codspeed-${{ github.ref }}"
+  group: codspeed-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  sdk:
-    uses: ./.github/workflows/job.benchmark-sdk.yml
-
-  build-jmh:
-    needs: sdk
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          submodules: recursive
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: '2026.10.25'
-      - uses: $/.github/actions/setup-graalvm
-      - name: Build pinned CodSpeed fork for ARM64
-        run: mise exec -- third-party/codspeed-jvm/gradlew -p third-party/codspeed-jvm/jmh-fork -I "$PWD/benchmarks/codspeed.init.gradle" publishToMavenLocal --no-daemon -q
-      - run: mise exec -- benchmarks/mvnw -B -q -f benchmarks/pom.xml package
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: jmh-binaries
-          path: benchmarks/target/benchmarks.jar
-
-  native-wall-build:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          submodules: recursive
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: '2026.10.25'
-      - run: mise exec -- python3 benchmarks/native/build.py
-      - run: tar -czf build/native-wall.tar.gz build/bench-native/values
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: native-wall-binaries
-          path: build/native-wall.tar.gz
-
-  benchmarks:
-    needs: build-jmh
-    name: Run benchmarks (${{ matrix.shard }})
-    # Three fixed-heap forks with 15 s of warmup per case keep JIT convergence out of the
-    # measured rounds. Shards keep that within the old wall-clock budget;
-    # CodSpeed merges results from every job in this workflow run.
+  native:
+    # Never execute fork code on a persistent benchmark host.
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association))
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - shard: generator-emit
-            filter: 'GeneratorBenchmark\.(generate|endToEnd)$'
-          - shard: generator-serialize
-            filter: 'GeneratorBenchmark\.(canonicalJson|fingerprint)$'
-          - shard: backends
-            filter: 'BackendBenchmark\.'
-    runs-on: ${{ vars.MYNA_ARM_BENCH_RUNNER || 'ubuntu-24.04-arm' }}
-    timeout-minutes: 30
+        host: [linux-amd64-hwbench, macos-arm64-hwbench]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 100
     permissions:
-      contents: read # required for actions/checkout
-      id-token: write # required for OIDC authentication with CodSpeed
+      contents: read
+      id-token: write
     steps:
-      - name: "Setup: Checkout"
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: recursive
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: '2026.10.25'
       - uses: $/.github/actions/setup-graalvm
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: jmh-binaries
-          path: benchmarks/target
-      - name: Run the benchmarks
+      - name: Build the final images before timing
+        shell: bash
+        run: |
+          mise run build:jvm
+          for suite in comparison floor cells upcalls; do
+            mise exec -- python3 "benchmarks/$suite/run.py" build
+          done
+      - name: Measure Native Image calls
         uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5.8.3
+        env:
+          CODSPEED_PROFILER_ENABLED: "false"
         with:
           mode: walltime
-          run: mise exec -- java -jar benchmarks/target/benchmarks.jar '${{ matrix.filter }}'
-
-  native-values:
-    needs: native-wall-build
-    name: Native values (${{ matrix.mode }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - mode: simulation
-            runner: ubuntu-24.04
-          - mode: walltime
-            runner: ${{ vars.MYNA_ARM_BENCH_RUNNER || 'ubuntu-24.04-arm' }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          submodules: recursive
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: '2026.10.25'
-      - run: mise exec -- python3 benchmarks/native/build.py
-        if: matrix.mode == 'simulation'
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: matrix.mode == 'walltime'
-        with:
-          name: native-wall-binaries
-          path: build
-      - run: tar -xzf build/native-wall.tar.gz
-        if: matrix.mode == 'walltime'
-      - uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5.8.3
-        with:
-          mode: ${{ matrix.mode }}
-          run: ${{ matrix.mode == 'walltime' && 'python3 benchmarks/native/walltime.py' || 'benchmarks/native/run.sh' }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always() && matrix.mode == 'walltime'
-        with:
-          name: native-wall-samples
-          path: build/bench-native/results/
-
-  svm-upcalls:
-    runs-on: ${{ vars.MYNA_ARM_BENCH_RUNNER || 'ubuntu-24.04-arm' }}
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: '2026.10.25'
-      - uses: $/.github/actions/setup-graalvm
-      - run: mise run build:jvm
-      - run: mise exec -- python3 benchmarks/upcalls/run.py build
-      - uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5.8.3
-        with:
-          mode: walltime
-          run: mise exec -- python3 benchmarks/upcalls/run.py run
+          run: mise exec -- python3 benchmarks/hardware.py comparison floor cells upcalls
+      - name: Record timing, counters and memory
+        if: always()
+        shell: bash
+        run: |
+          for suite in comparison floor cells upcalls; do
+            if test -f "build/$suite/hardware.md"; then
+              echo "## $suite" >> "$GITHUB_STEP_SUMMARY"
+              cat "build/$suite/hardware.md" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: svm-upcall-samples
-          path: build/upcalls/results/
+          name: native-image-${{ matrix.host }}
+          if-no-files-found: error
+          path: |
+            build/*/build.json
+            build/*/hardware.*
+            build/*/results.json
+            build/*/results/*.json
+            build/*/results-logs/**
+            build/*/*.asm
+            build/*/*.bc
+            build/*/*.ll

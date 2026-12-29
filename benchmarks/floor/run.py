@@ -92,6 +92,10 @@ def measure(args):
     cases={'native':['control','direct','indirect','identity-direct','identity-indirect','identity-direct-unrolled4','identity-indirect-unrolled4',*batches],
            'svm':['control','generated-normal','manual-normal','dyncall-k0','dyncall-k0-leaf','manual-spill','dyncall-k8','words-k0','words-k0-leaf','words-k8','manual-struct16','dyncall-struct16','words-struct16','generated-leaf','manual-leaf','inline-pointer','inline-pointer-u4','inline-pointer-u16','identity-inline-pointer-u4','identity-inline-pointer-u16','identity-generated','identity-manual','identity-inline-pointer',*batches,*['java-'+b for b in batches]]}
     results=[];schedule=[(mode,name) for mode,names in cases.items() for name in names]
+    if args.svm_cases:
+        schedule = [('svm', name) for name in args.svm_cases.split(',')]
+        if any(name not in cases['svm'] for _, name in schedule):
+            raise ValueError('Unknown Native Image floor case')
     logs=args.output.parent/(args.output.stem+'-logs');logs.mkdir(parents=True,exist_ok=True)
     for fork in range(args.forks):
         for mode,name in fork_order('floor', schedule, args.seed, fork):
@@ -122,7 +126,7 @@ def measure(args):
     data={'build':metadata,'host':{'platform':platform.platform(),'machine':platform.machine(),'cpu':comparison.cpu_identity()},
           'counter_scope': ('darwin-process' if sys.platform=='darwin' else 'linux-user-thread') if args.counters else None,
           'forks':args.forks,'iterations':args.iterations,'seed':args.seed,
-          'smoke':args.forks<5 or args.iterations<1_000_000,'results':results}
+          'smoke':bool(args.svm_cases) or args.forks<5 or args.iterations<1_000_000,'results':results}
     args.output.write_text(json.dumps(data,indent=2)+'\n');report(args.output)
 
 def report(path):
@@ -148,6 +152,7 @@ if __name__=='__main__':
     parser.add_argument('--iterations',type=int,default=16777216)
     parser.add_argument('--seed',type=int,default=1729)
     parser.add_argument('--counters',action='store_true',help='Read instructions and cycles around SVM samples')
+    parser.add_argument('--svm-cases', help='Comma-separated subset of Native Image cases')
     args=parser.parse_args()
     if args.forks<1 or args.iterations<=0 or args.iterations>2147483647 or args.iterations%256: parser.error('Positive forks and iterations divisible by 256 required')
     if args.command=='build': build()

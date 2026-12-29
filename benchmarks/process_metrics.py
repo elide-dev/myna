@@ -68,6 +68,10 @@ def measure_process(command, timeout=300):
             if result.returncode:
                 raise RuntimeError(f"Command failed ({result.returncode}): {args}\n{out}\n{err}")
         metrics = parse_time(path.read_text(), darwin)
+        if os.getenv("MYNA_BENCH_PID"):
+            # Record the image PID separately from the time or perf wrapper.
+            pid, = [int(line.split("=")[1]) for line in err.splitlines() if line.startswith("myna-bench-pid=")]
+            metrics["pid"] = pid
         if counters:
             metrics.update(parse_perf(perf.read_text()))
         return result, metrics

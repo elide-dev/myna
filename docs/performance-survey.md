@@ -465,8 +465,8 @@ current-thread Java heap bytes. The allocation canary recorded 4,104 bytes.
 ## Repeat the survey
 
 Dispatch [Native Image performance survey](../.github/workflows/benchmark.survey.yml) for five
-processes per case on hosted Linux AMD64 and ARM64. Each suite builds and measures on the same
-runner and retains raw results and a separate summary. Hosted timings are advisory. Keep the
+processes per case on dedicated Linux AMD64 and macOS ARM64. Each suite builds and measures on the same
+runner and retains raw results and a separate summary. Survey timings are advisory. Keep the
 [paired gates](benchmarking.md#paired-performance-gates) on controlled hardware. The workflow
 uses standalone comparisons and leaves CodSpeed series separate.
 
@@ -476,7 +476,7 @@ After building and running a suite, use `python3 benchmarks/survey.py build/floo
 available instructions and cycles. On controlled Linux hosts with PMU access, repeat separately
 with `MYNA_BENCH_PERF=1` and perf installed. This counts the entire process tree including time.
 Unsupported or multiplexed events invalidate that run. Keep ordinary timings separate.
-CodSpeed upcalls launch directly for PID attribution and omit these resource totals.
+The hardware adapter includes upcall process totals in its GitHub summary.
 
 Use timed ns/op and per-loop retired instructions/op first. For cells, use the existing
 [loop counters](../benchmarks/cells/README.md) with matching scopes. The scalar comparison also supports loop

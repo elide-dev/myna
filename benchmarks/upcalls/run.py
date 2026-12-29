@@ -76,10 +76,15 @@ def build():
     (WORK / "build.json").write_text(json.dumps(metadata, indent=2))
 
 
-def measure(forks, include_nfi):
+def measure(forks, include_nfi, selected=None):
     if include_nfi and os.getenv("CODSPEED_PROFILE_FOLDER"):
         raise ValueError("Run cross-library comparisons outside CodSpeed")
     cases = CASES + NFI_CASES if include_nfi else CASES
+    if selected:
+        subset = selected.split(",")
+        if not set(subset) <= set(cases):
+            raise ValueError("Unknown upcall benchmark")
+        cases = subset
     output = WORK / "results"
     output.mkdir(exist_ok=True)
     metadata = current_build()
@@ -95,6 +100,9 @@ def measure(forks, include_nfi):
         order = cases if fork % 2 == 0 else reversed(cases)
         for case in order:
             count = 262144 if case.startswith(("guest-", "reducer-")) else 256 if case.endswith("setup") else 16384
+            # Keep the fast caller loops in the millisecond range on dedicated hardware.
+            if selected and case in ("static-caller", "bound-caller", "bound-hook-caller"):
+                count = 1048576
             command = [APP, LIB, case, str(count)]
             folder = os.getenv("CODSPEED_PROFILE_FOLDER")
             if folder:
@@ -129,10 +137,11 @@ if __name__ == "__main__":
     parser.add_argument("command", choices=("build", "run"))
     parser.add_argument("--forks", type=int, default=1)
     parser.add_argument("--include-nfi", action="store_true", help="include the uninstrumented NFI closure comparison")
+    parser.add_argument("--cases", help="Comma-separated subset of cases")
     args = parser.parse_args()
     if args.forks < 1:
         parser.error("--forks must be positive")
     if args.command == "build":
         build()
     else:
-        measure(args.forks, args.include_nfi)
+        measure(args.forks, args.include_nfi, args.cases)
