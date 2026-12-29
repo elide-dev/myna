@@ -68,6 +68,9 @@ supply the correct signature and use separate scratch storage per active
 call. Plans with contiguous 64-bit integer or pointer arguments pass the
 input words directly and report zero scratch words. Always allocate
 according to the decoded plan and treat scratch contents as unspecified.
+For fixed word-only inputs and a word or pointer result, K=0 and K=8 plans
+select a call site with exactly the declared argument count. This avoids filling
+unused registers and stack slots. Only K=0 supports bounded leaves.
 Descriptor validation cannot check the signature of an address.
 
 Normal transitions permit blocking and re-entry. Use `Plan.boundedLeaf(bytes)`

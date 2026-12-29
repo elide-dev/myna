@@ -169,6 +169,7 @@ public final class DynamicCalls {
     source.append(CALLBACKS.replace("@BOUNDARY@", boundary));
     source.append(
         PLAN.replace("@SIZES@", options)
+            .replace("@WORD_CALL@", wordCall())
             .replace(
                 "@REJECT_DUPLICATE@",
                 windowsAdapter
@@ -222,12 +223,29 @@ public final class DynamicCalls {
             + "\n");
     var dispatch = dispatcher("invoke");
     var words = dispatcher("invokeWords");
+    // Keep the register-only switch small enough for Native Image to inline. Combining
+    // it with spilled arguments left an extra dispatch call even for one argument.
+    var methods = new ArrayList<>(List.of(dispatch, words));
+    int gp = abi == 0 ? 6 : abi == 3 ? 4 : 8;
+    if (sizes.contains(0)) {
+      var registers = dispatcher("invokeRegisters");
+      methods.add(registers);
+      for (int count = 0; count <= gp; count++) {
+        wordSite(source, registers, count, false);
+        wordSite(source, registers, count, true);
+      }
+    }
+    if (sizes.contains(8)) {
+      var spill = dispatcher("invokeSpill");
+      methods.add(spill);
+      for (int count = gp + 1; count <= gp + 8; count++) wordSite(source, spill, count, false);
+    }
     for (int mask = 0; mask < (abi == 3 ? 16 : 1); mask++)
       for (int size : sizes)
         for (int fp = 0; fp < 2; fp++)
           for (int leaf = 0; leaf <= (size == 0 ? 1 : 0); leaf++)
             site(source, dispatch, words, mask, size, fp == 1, leaf == 1);
-    for (var method : List.of(dispatch, words)) {
+    for (var method : methods) {
       source
           .append(method)
           .append(
@@ -240,12 +258,36 @@ public final class DynamicCalls {
     return out;
   }
 
+  private String wordCall() {
+    if (!sizes.contains(0) && !sizes.contains(8)) return "";
+    String registers = "invokeRegisters(site,address,raw)";
+    String spill = "invokeSpill(site,address,raw)";
+    String call = sizes.contains(0) ? registers : spill;
+    if (sizes.contains(0) && sizes.contains(8))
+      call = "raw.length<=GP ? " + registers + " : " + spill;
+    return "if(site>=4096) return " + call + ";";
+  }
+
   private static StringBuilder dispatcher(String name) {
     return new StringBuilder(
         "  private static long "
             + name
             + "(int site, long address, long[] a) {\n"
             + "    return switch (site) {\n");
+  }
+
+  // Fixed word-only signatures need neither unused FP registers nor a bounds test
+  // and zero fill per absent GP argument. Keep their keys disjoint from the ABI masks.
+  private static void wordSite(StringBuilder code, StringBuilder words, int count, boolean leaf) {
+    int key = 4096 + 2 * count + (leaf ? 1 : 0);
+    var params = new StringJoiner(", ");
+    var args = new StringJoiner(", ");
+    for (int i = 0; i < count; i++) {
+      params.add("long p" + i);
+      args.add("a[" + i + "]");
+    }
+    emitInterface(code, key, params, false, leaf);
+    addCase(words, key, false, args);
   }
 
   private void site(
@@ -270,6 +312,13 @@ public final class DynamicCalls {
       }
       args.add(d ? "Double.longBitsToDouble(a[" + i + "])" : "a[" + i + "]");
     }
+    emitInterface(code, key, params, fp, leaf);
+    addCase(dispatch, key, fp, args);
+    if (mask == 0) addCase(words, key, fp, direct);
+  }
+
+  private static void emitInterface(
+      StringBuilder code, int key, StringJoiner params, boolean fp, boolean leaf) {
     code.append("  interface Site")
         .append(key)
         .append(" extends CFunctionPointer {\n    @InvokeCFunctionPointer")
@@ -279,8 +328,6 @@ public final class DynamicCalls {
         .append(" call(")
         .append(params)
         .append(");\n  }\n");
-    addCase(dispatch, key, fp, args);
-    if (mask == 0) addCase(words, key, fp, direct);
   }
 
   private static void addCase(StringBuilder dispatch, int key, boolean fp, StringJoiner args) {
@@ -454,7 +501,7 @@ public final class DynamicCalls {
           private static final int GP = ABI == 0 ? 6 : ABI == 3 ? 4 : 8;
           private static final int REGISTERS = ABI == 3 ? 4 : GP + 8;
           @FINAL@ private final int[] moves;
-          private final int result, words, site;
+          private final int result, words, site, arity;
           private final int gpUsed, fpUsed, stackUsed;
           private final MethodHandle jvm;
           private final boolean callbackEligible, variadicFP;
@@ -477,6 +524,7 @@ public final class DynamicCalls {
             switch (k) { case @SIZES@ -> {} default -> throw invalid(); }
             int gp=0, fp=0, stack=0, mask=0;
             boolean direct=true;
+            arity=count;
             moves=new int[count];
             for(int i=0;i<count;i++) {
               int j=12+i*4, t=bytes[j], size=width(t);
@@ -511,7 +559,9 @@ public final class DynamicCalls {
             variadicFP=bytes[7]!=0;
             @REJECT_DUPLICATE@
             host();
-            site=(mask*33+k)*4+(result>=10?2:0)+(leaf?1:0);
+            // The frame check in call guarantees exactly count raw arguments.
+            boolean exact=direct && k<=8 && fixed==255 && result>=7 && result<=9;
+            site=(exact ? 4096+2*count : (mask*33+k)*4+(result>=10?2:0))+(leaf?1:0);
             words=direct?0:REGISTERS+k;
             gpUsed=ABI==3?Math.min(count,4):gp;
             fpUsed=fp;
@@ -549,14 +599,19 @@ public final class DynamicCalls {
             };
           }
           public int scratchWords() {return words;}
-          public int arity() {return moves.length;}
+          public int arity() {return arity;}
 
           /** Address, raw arguments and per-invocation scratch belong to the caller. */
-          @UNROLL@
           public long call(long address,long[] raw,long[] scratch) {
-            if(address==0 || raw.length!=moves.length || scratch.length<words || raw==scratch)
+            if(address==0 || raw.length!=arity || scratch.length<words || raw==scratch)
               throw new IllegalArgumentException("bad dynamic call frame");
             if(!ImageInfo.inImageCode()) return jvmCall(address,raw);
+            @WORD_CALL@
+            return callFrame(address,raw,scratch);
+          }
+
+          @UNROLL@
+          private long callFrame(long address,long[] raw,long[] scratch) {
             if(words==0) return extend(result,invokeWords(site,address,raw));
             // Moves overwrite all used words. Padding must not leak stale scratch contents.
             for(int i=gpUsed;i<GP;i++) scratch[i]=0;
