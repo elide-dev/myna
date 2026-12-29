@@ -138,11 +138,13 @@ def build():
     cc = os.environ['CC']
     execute(cc, *flags, '-c', ROOT / 'benchmarks/comparison/kernel.c', '-o', WORK / 'kernel.o')
     execute(cc, *flags, '-c', SOURCE / 'native.c', '-o', WORK / 'cells.o')
-    execute(os.environ['AR'], 'rcs', WORK / 'libcellsheap.a', WORK / 'cells.o')
+    counters = ROOT / 'benchmarks/native/counters.c'
+    execute(cc, *flags, '-c', counters, '-o', WORK / 'counters.o')
+    execute(os.environ['AR'], 'rcs', WORK / 'libcellsheap.a', WORK / 'cells.o', WORK / 'counters.o')
     nfi_shim = ROOT / 'benchmarks/native/nfi_memfd.c'
     execute(cc, *flags, '-c', nfi_shim, '-o', WORK / 'nfi.o')
     library = WORK / ('libcellsbench.dylib' if sys.platform == 'darwin' else 'libcellsbench.so')
-    execute(cc, '-dynamiclib' if sys.platform == 'darwin' else '-shared', WORK / 'kernel.o', WORK / 'cells.o', '-o', library)
+    execute(cc, '-dynamiclib' if sys.platform == 'darwin' else '-shared', WORK / 'kernel.o', WORK / 'cells.o', WORK / 'counters.o', '-o', library)
     java_sources = [SOURCE / 'CellBench.java', SOURCE / 'Bodies.java', SOURCE / 'BenchLanguage.java',
                     *(generated / 'native' / n for n in ('Cells.java', 'CellsTruffle.java', 'CellsDirectives.java')),
                     *(generated / 'boundary' / n for n in ('BoundaryCells.java', 'BoundaryCellsTruffle.java', 'BoundaryCellsDirectives.java')),
@@ -170,7 +172,7 @@ def build():
     commands.append([str(home / 'bin/native-image'), '-J--enable-native-access=ALL-UNNAMED',
                      '-H:+UnlockExperimentalVMOptions', '-H:-CheckToolchain', f'-H:CCompilerPath={cc}',
                      '-H:-UnlockExperimentalVMOptions', *args])
-    files = [*sorted(SOURCE.glob('*')), nfi_shim, ROOT / 'benchmarks/comparison/kernel.c', ROOT / 'tests/support.py',
+    files = [*sorted(SOURCE.glob('*')), nfi_shim, counters, ROOT / 'benchmarks/comparison/kernel.c', ROOT / 'tests/support.py',
              ROOT / 'tests/truffle_integration.py', ROOT / 'tools/graalvm.json', ROOT / 'tools/truffle.json', ROOT / 'benchmarks/gate.py', ROOT / 'benchmarks/process_metrics.py', *generator_sources]
     versions = {name: execute(*command).stdout for name, command in {
         'clang': (cc, '--version'), 'graalvm': (home / 'bin/native-image', '--version')}.items()}
@@ -178,7 +180,7 @@ def build():
                 'dirty': execute('git', 'status', '--porcelain').stdout, 'target': TARGET, 'commands': commands, 'versions': versions,
                 'cases': CASES, 'sizes': list(SIZES), 'allocation_scope': 'current-thread-java-heap',
                 'sources': {str(p.relative_to(ROOT)): digest(p) for p in files if p.is_file()},
-                'binaries': {str((WORK / p).relative_to(ROOT)): digest(WORK / p) for p in ('svm', 'kernel.o', 'cells.o', 'libcellsheap.a', library.name)},
+                'binaries': {str((WORK / p).relative_to(ROOT)): digest(WORK / p) for p in ('svm', 'kernel.o', 'cells.o', 'counters.o', 'libcellsheap.a', library.name)},
                 'jars': {'myna-truffle': digest(TRUFFLE_JAR), **{name: digest(path) for name, path in jars.items()}},
                 'graalvm': json.loads((ROOT / 'tools/graalvm.json').read_text()),
                 'execution_profile': {'native_image_cpu': 'compatibility', 'c_cpu_flags': cpu_flags, 'lto': False,
