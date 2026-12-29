@@ -103,11 +103,16 @@ selectors = {
         "manual-bound-ffm": "_Jvm$ManualBoundFfm_run_",
         "generated-typed-critical-ffm": "_Jvm$GeneratedTypedCriticalFfm_run_",
         "generated-static-critical-ffm": "_Jvm$GeneratedStaticCriticalFfm_run_",
+        "generated-loader-critical-ffm": "_Jvm$GeneratedLoaderCriticalFfm_run_",
         "manual-instance-critical-ffm": "_Jvm$ManualInstanceCriticalFfm_run_",
         "manual-instance-library-ffm": "_Jvm$ManualInstanceLibraryFfm_run_",
         "manual-unbound-critical-ffm": "_Jvm$ManualUnboundCriticalFfm_run_",
     },
 }
+# Older scalar-recurrence-v3 builds predate the constant loader handle.
+has_loader_handle = "generated-loader-critical-ffm" in build["cases"]["ffm-aot"]
+if not has_loader_handle:
+    del selectors["ffm-aot"]["generated-loader-critical-ffm"]
 selection = {}
 normalized_code = {}
 assembly = []
@@ -143,8 +148,11 @@ for mode, cases in selectors.items():
 
 pairs = {}
 for title, left, right in (
+        ("loader-handle", "ffm-aot/generated-static-critical-ffm", "ffm-aot/generated-loader-critical-ffm"),
         ("normal-direct", "native/generated-normal", "native/manual-normal"),
         ("jni-c-wrappers", "native/generated-jni-c-wrapper", "native/manual-jni-c-wrapper")):
+    if title == "loader-handle" and not has_loader_handle:
+        continue
     equal = normalized_code[left] == normalized_code[right]
     pairs[title] = {"left": left, "right": right, "equal_after_target_normalization": equal}
     if not equal:

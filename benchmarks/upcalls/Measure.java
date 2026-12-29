@@ -20,8 +20,8 @@ public final class Measure {
   private static MemorySegment reducer(String kind, Arena arena) {
     return switch (kind) {
       case "static" -> UpcallsFFM.ReducerUpcalls.create(arena);
-      case "dynamic" -> UpcallsFFM.ReducerUpcalls.create(Measure::reduce, -1, arena);
-      case "bound" -> UpcallsFFM.ReducerUpcalls.createDirect(Measure::reduce, -1, arena);
+      case "dynamic" -> UpcallsFFM.ReducerUpcalls.createGeneric(Measure::reduce, -1, arena);
+      case "bound" -> UpcallsFFM.ReducerUpcalls.create(Measure::reduce, -1, arena);
       default -> throw new IllegalArgumentException(kind);
     };
   }
@@ -50,8 +50,8 @@ public final class Measure {
         default -> MemorySegment.NULL;
       };
       var hook = switch (workload) {
-        case "dynamic-hook-caller", "dynamic-hook-worker" -> UpcallsFFM.HookUpcalls.create(Measure::hook, arena);
-        case "bound-hook-caller", "bound-hook-worker" -> UpcallsFFM.HookUpcalls.createDirect(Measure::hook, arena);
+        case "dynamic-hook-caller", "dynamic-hook-worker" -> UpcallsFFM.HookUpcalls.createGeneric(Measure::hook, arena);
+        case "bound-hook-caller", "bound-hook-worker" -> UpcallsFFM.HookUpcalls.create(Measure::hook, arena);
         case "static-hook-caller", "static-hook-worker" -> UpcallsFFM.HookUpcalls.create(arena);
         default -> MemorySegment.NULL;
       };

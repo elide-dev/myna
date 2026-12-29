@@ -20,6 +20,8 @@ against the handwritten C API before accepting a performance change. When both
 paths compile to the same call sequence, parity is the expected result; beating
 the baseline requires a real optimization available under the same contract.
 
+See the [Native Image call survey](performance-survey.md) for the AMD64 and ARM64 workflow, process counters and investigation priorities.
+
 ## Toolchain and execution modes
 
 Pin Elide 1.6.4, the native toolchain 2026.12.5, and GraalVM
@@ -130,8 +132,9 @@ explicit FFM library bindings, generated/manual static JNI on SVM, JNI on JVM,
 and a control loop. Each matched pair calls the same native function. Normal and
 leaf declarations have separate symbols containing the same arithmetic. Static
 JNI wrappers both check pending exceptions and delegate to the normal function.
-Typed critical bindings use build-time unbound adapters; separately reported
-runtime-bound critical factories compare against equivalent manual bound handles.
+Typed critical bindings use build-time unbound adapters. The generated critical
+lookup factory can reuse a handle to the typed entry when the global target, ABI
+and transition match. The manual bound control always uses a linker-bound handle.
 Buffer/callback correctness and LTO optimization are checked by integration tests;
 buffer, record, callback and resource timings remain gaps. BoltFFI is not required
 for this primitive baseline and is not represented by invented estimates.
@@ -443,7 +446,7 @@ identify the two experimental generator revisions. To reproduce, run `mise run b
 at each revision and alternate runs of `taskset -c 7 build/upcalls/measure build/upcalls/libbench.so CASE COUNT`.
 Use 16,384 invocations or 256 registrations per round. Report the median of the five
 process medians per case. The `after` revision routed its dynamic factory through the
-receiver-bound adapter. The public API exposes that adapter separately as `createDirect`.
+receiver-bound adapter. The current `create` factory delegates to `createDirect`. The benchmark keeps the `dynamic` cases on `createGeneric` and exercises the default factory in the `bound` cases, preserving the historical adapter comparisons.
 
 ### Native callbacks into compiled Truffle code
 
