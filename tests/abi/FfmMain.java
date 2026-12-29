@@ -46,20 +46,25 @@ public final class FfmMain {
     if (failure.get() != null) throw failure.get();
 
     MethodHandle scoped;
+    MynaFFM.CriticalLibraryBinding scopedBinding;
     try (var library = Arena.ofConfined(); var shared = Arena.ofShared()) {
-      scoped = MynaFFM.inspect(SymbolLookup.libraryLookup(java.nio.file.Path.of(libraryPath), library), true);
+      var scopeLookup = SymbolLookup.libraryLookup(java.nio.file.Path.of(libraryPath), library);
+      scoped = MynaFFM.inspect(scopeLookup, true);
+      scopedBinding = new MynaFFM.CriticalLibraryBinding(scopeLookup);
       var accessible = shared.allocateFrom(ValueLayout.JAVA_LONG, 42L);
       if ((long) scoped.invokeExact(accessible) != 42) throw new AssertionError("scoped critical call");
       // The argument is accessible by both threads; only the symbol's arena is confined.
       var libraryThread = new Thread(() -> {
         try {
           rejects(WrongThreadException.class, () -> { long ignored = (long) scoped.invokeExact(accessible); });
+          rejects(WrongThreadException.class, () -> scopedBinding.inspect(accessible));
         } catch (Throwable error) { failure.set(error); }
       });
       libraryThread.start(); libraryThread.join();
       if (failure.get() != null) throw failure.get();
     }
     // FFM must reject the closed symbol scope before entering native code.
+    rejects(IllegalStateException.class, () -> scopedBinding.inspect(value));
     rejects(IllegalStateException.class, () -> { long ignored = (long) scoped.invokeExact(value); });
 
     long before = collections();
@@ -100,6 +105,11 @@ public final class FfmMain {
       if ((long) MynaFFM.LoaderHandles.inspect().invokeExact(value) != 42)
         throw new AssertionError("loader handle");
       var loader = SymbolLookup.loaderLookup();
+      var typed = new MynaFFM.CriticalLibraryBinding(loader);
+      if (typed.inspect(value) != 42) throw new AssertionError("typed loader binding");
+      var alternate = new MynaFFM.CriticalLibraryBinding(name -> name.equals("seam_inspect")
+          ? loader.find("seam_other_inspect") : java.util.Optional.empty());
+      if (alternate.inspect(value) != 43) throw new AssertionError("typed custom lookup ignored");
       // A global segment can name a different implementation of the same C signature.
       var other = MynaFFM.inspect(name -> loader.find("seam_other_inspect"), true);
       if ((long) other.invokeExact(value) != 43) throw new AssertionError("custom lookup ignored");

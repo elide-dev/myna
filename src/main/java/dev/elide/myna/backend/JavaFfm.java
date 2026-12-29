@@ -217,22 +217,8 @@ public final class JavaFfm implements Backend {
           .append('(')
           .append(prepared.parameters())
           .append(") throws Throwable {\n        ");
-      if (f.returns() != Scalar.VOID) out.append("return (").append(carrier).append(") ");
-      out.append(ffm)
-          .append('.')
-          .append(f.name())
-          // A binding ABI 2 leaf is bounded, nonblocking and never re-enters Java: exactly the
-          // contract of a critical downcall, which skips the thread-state transition. This is the
-          // FFM counterpart of the direct Native Image leaf.
-          .append(prepared.leaf() ? "_CriticalDowncall" : "_Downcall")
-          .append(".HANDLE.invokeExact(MemorySegment.ofAddress(")
-          .append(ffm)
-          .append('.')
-          .append(f.name())
-          .append("_Binding.ADDRESS)")
-          .append(prepared.arguments().isEmpty() ? "" : ", ")
-          .append(prepared.arguments())
-          .append(");\n    }\n");
+      loaderCall(prepared, ffm, out);
+      out.append("    }\n");
     }
     binding(m, ffm, functions, out, false);
     binding(m, ffm, functions, out, true);
@@ -755,6 +741,27 @@ public final class JavaFfm implements Backend {
         + ", 0) : MemorySegment.NULL;\n";
   }
 
+  private static void loaderCall(FfmFunction prepared, String ffm, StringBuilder out) {
+    Function f = prepared.function();
+    String carrier = prepared.carrier();
+    if (f.returns() != Scalar.VOID) out.append("return (").append(carrier).append(") ");
+    out.append(ffm)
+        .append('.')
+        .append(f.name())
+        // A binding ABI 2 leaf is bounded, nonblocking and never re-enters Java: exactly the
+        // contract of a critical downcall, which skips the thread-state transition. This is the
+        // FFM counterpart of the direct Native Image leaf.
+        .append(prepared.leaf() ? "_CriticalDowncall" : "_Downcall")
+        .append(".HANDLE.invokeExact(MemorySegment.ofAddress(")
+        .append(ffm)
+        .append('.')
+        .append(f.name())
+        .append("_Binding.ADDRESS)")
+        .append(prepared.arguments().isEmpty() ? "" : ", ")
+        .append(prepared.arguments())
+        .append(");\n");
+  }
+
   /** Instance addresses retain their lookup scope; only the address-free adapters are static. */
   private static void binding(
       Module m, String ffm, List<FfmFunction> prepared, StringBuilder out, boolean critical) {
@@ -776,11 +783,27 @@ public final class JavaFfm implements Backend {
         .append("        public static final class ")
         .append(cls)
         .append(" {\n");
+    // Keep the original segment for the accessor and scoped fallback. Resolve the fast
+    // path once, only for global native symbols identical to the cached loader entry.
+    if (critical && !functions.isEmpty())
+      out.append(
+              "        private static boolean matchesLoader(MemorySegment symbol, String name) {\n")
+          .append(
+              "            if (symbol == null || !symbol.isNative() ||"
+                  + " !symbol.scope().equals(Arena.global().scope())) return false;\n")
+          .append(
+              "            MemorySegment loaded ="
+                  + " SymbolLookup.loaderLookup().find(name).orElse(null);\n")
+          .append(
+              "            return loaded != null && loaded.address() == symbol.address();\n"
+                  + "        }\n");
     for (FfmFunction function : functions) {
       Function f = function.function();
       // A typed, nullable field keeps the per-call path to one load and a null check; an
       // Optional adds a dependent load and, in Native Image, a type check on every call.
       out.append("        private final MemorySegment ").append(f.name()).append("_address;\n");
+      if (critical)
+        out.append("        private final boolean ").append(f.name()).append("$loader;\n");
     }
     out.append("        public ")
         .append(cls)
@@ -797,6 +820,20 @@ public final class JavaFfm implements Backend {
           .append("_address = lookup.find(")
           .append(function.symbol())
           .append(").orElse(null);\n");
+      if (critical)
+        out.append("            this.")
+            .append(f.name())
+            .append("$loader = matchesLoader(this.")
+            .append(f.name())
+            .append("_address, ")
+            .append(function.symbol())
+            .append(") && ")
+            .append(ffm)
+            .append('.')
+            .append(f.name())
+            .append("_Binding.ADDRESS == this.")
+            .append(f.name())
+            .append("_address.address();\n");
     }
     out.append("        }\n");
     // The address this binding resolved, for a symbol handed to native code rather than called:
@@ -825,7 +862,14 @@ public final class JavaFfm implements Backend {
           .append(f.name())
           .append('(')
           .append(function.parameters())
-          .append(") throws Throwable {\n            if (this.")
+          .append(") throws Throwable {\n            ");
+      if (critical) {
+        out.append("if (this.").append(f.name()).append("$loader) {\n                ");
+        loaderCall(function, ffm, out);
+        if (f.returns() == Scalar.VOID) out.append("                return;\n");
+        out.append("            }\n            ");
+      }
+      out.append("if (this.")
           .append(f.name())
           .append("_address == null) throw new UnsatisfiedLinkError(")
           .append(function.symbol())

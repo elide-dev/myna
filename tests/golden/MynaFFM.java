@@ -766,25 +766,44 @@ public final class MynaFFM {
          */
         // Only bounded, nonblocking, non-reentrant native leaves are exposed.
         public static final class CriticalLibraryBinding {
+        private static boolean matchesLoader(MemorySegment symbol, String name) {
+            if (symbol == null || !symbol.isNative() || !symbol.scope().equals(Arena.global().scope())) return false;
+            MemorySegment loaded = SymbolLookup.loaderLookup().find(name).orElse(null);
+            return loaded != null && loaded.address() == symbol.address();
+        }
         private final MemorySegment inspect_address;
+        private final boolean inspect$loader;
         private final MemorySegment lowSigned_address;
+        private final boolean lowSigned$loader;
         private final MemorySegment lowUnsigned_address;
+        private final boolean lowUnsigned$loader;
         private final MemorySegment reducer_address;
+        private final boolean reducer$loader;
         private final MemorySegment rotate_address;
+        private final boolean rotate$loader;
         private final MemorySegment swapPair_address;
+        private final boolean swapPair$loader;
         private final MemorySegment widen_address;
+        private final boolean widen$loader;
         public CriticalLibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
         public CriticalLibraryBinding(SymbolLookup lookup) {
             java.util.Objects.requireNonNull(lookup);
             this.inspect_address = lookup.find("seam_inspect").orElse(null);
+            this.inspect$loader = matchesLoader(this.inspect_address, "seam_inspect") && MynaFFM.inspect_Binding.ADDRESS == this.inspect_address.address();
             this.lowSigned_address = lookup.find("seam_low_signed").orElse(null);
+            this.lowSigned$loader = matchesLoader(this.lowSigned_address, "seam_low_signed") && MynaFFM.lowSigned_Binding.ADDRESS == this.lowSigned_address.address();
             this.lowUnsigned_address = lookup.find("seam_low_unsigned").orElse(null);
+            this.lowUnsigned$loader = matchesLoader(this.lowUnsigned_address, "seam_low_unsigned") && MynaFFM.lowUnsigned_Binding.ADDRESS == this.lowUnsigned_address.address();
             this.reducer_address = lookup.find("seam_reducer").orElse(null);
+            this.reducer$loader = matchesLoader(this.reducer_address, "seam_reducer") && MynaFFM.reducer_Binding.ADDRESS == this.reducer_address.address();
             this.rotate_address = lookup.find("seam_rotate").orElse(null);
+            this.rotate$loader = matchesLoader(this.rotate_address, "seam_rotate") && MynaFFM.rotate_Binding.ADDRESS == this.rotate_address.address();
             this.swapPair_address = lookup.find("seam_swap_pair").orElse(null);
+            this.swapPair$loader = matchesLoader(this.swapPair_address, "seam_swap_pair") && MynaFFM.swapPair_Binding.ADDRESS == this.swapPair_address.address();
             this.widen_address = lookup.find("seam_widen").orElse(null);
+            this.widen$loader = matchesLoader(this.widen_address, "seam_widen") && MynaFFM.widen_Binding.ADDRESS == this.widen_address.address();
         }
         /** The resolved address of seam_inspect, valid while the library arena is open. */
         public MemorySegment inspect_address() {
@@ -822,30 +841,51 @@ public final class MynaFFM {
             return this.widen_address;
         }
         public long inspect(MemorySegment value) throws Throwable {
+            if (this.inspect$loader) {
+                return (long) MynaFFM.inspect_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(MynaFFM.inspect_Binding.ADDRESS), value);
+            }
             if (this.inspect_address == null) throw new UnsatisfiedLinkError("seam_inspect");
             return (long) MynaFFM.inspect_CriticalDowncall.HANDLE.invokeExact(this.inspect_address, value);
         }
         public byte lowSigned(int value) throws Throwable {
+            if (this.lowSigned$loader) {
+                return (byte) MynaFFM.lowSigned_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(MynaFFM.lowSigned_Binding.ADDRESS), value);
+            }
             if (this.lowSigned_address == null) throw new UnsatisfiedLinkError("seam_low_signed");
             return (byte) MynaFFM.lowSigned_CriticalDowncall.HANDLE.invokeExact(this.lowSigned_address, value);
         }
         public byte lowUnsigned(int value) throws Throwable {
+            if (this.lowUnsigned$loader) {
+                return (byte) MynaFFM.lowUnsigned_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(MynaFFM.lowUnsigned_Binding.ADDRESS), value);
+            }
             if (this.lowUnsigned_address == null) throw new UnsatisfiedLinkError("seam_low_unsigned");
             return (byte) MynaFFM.lowUnsigned_CriticalDowncall.HANDLE.invokeExact(this.lowUnsigned_address, value);
         }
         public MemorySegment reducer() throws Throwable {
+            if (this.reducer$loader) {
+                return (MemorySegment) MynaFFM.reducer_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(MynaFFM.reducer_Binding.ADDRESS));
+            }
             if (this.reducer_address == null) throw new UnsatisfiedLinkError("seam_reducer");
             return (MemorySegment) MynaFFM.reducer_CriticalDowncall.HANDLE.invokeExact(this.reducer_address);
         }
         public MemorySegment rotate(SegmentAllocator allocator, MemorySegment value, int times) throws Throwable {
+            if (this.rotate$loader) {
+                return (MemorySegment) MynaFFM.rotate_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(MynaFFM.rotate_Binding.ADDRESS), allocator, value, times);
+            }
             if (this.rotate_address == null) throw new UnsatisfiedLinkError("seam_rotate");
             return (MemorySegment) MynaFFM.rotate_CriticalDowncall.HANDLE.invokeExact(this.rotate_address, allocator, value, times);
         }
         public MemorySegment swapPair(SegmentAllocator allocator, MemorySegment value) throws Throwable {
+            if (this.swapPair$loader) {
+                return (MemorySegment) MynaFFM.swapPair_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(MynaFFM.swapPair_Binding.ADDRESS), allocator, value);
+            }
             if (this.swapPair_address == null) throw new UnsatisfiedLinkError("seam_swap_pair");
             return (MemorySegment) MynaFFM.swapPair_CriticalDowncall.HANDLE.invokeExact(this.swapPair_address, allocator, value);
         }
         public int widen(byte signedByte, byte unsignedByte, short signedShort, short unsignedShort, boolean flag) throws Throwable {
+            if (this.widen$loader) {
+                return (int) MynaFFM.widen_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(MynaFFM.widen_Binding.ADDRESS), signedByte, unsignedByte & 0xff, signedShort, unsignedShort & 0xffff, flag);
+            }
             if (this.widen_address == null) throw new UnsatisfiedLinkError("seam_widen");
             return (int) MynaFFM.widen_CriticalDowncall.HANDLE.invokeExact(this.widen_address, signedByte, unsignedByte & 0xff, signedShort, unsignedShort & 0xffff, flag);
         }

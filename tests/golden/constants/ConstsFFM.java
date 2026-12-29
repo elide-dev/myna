@@ -193,15 +193,24 @@ public final class ConstsFFM {
          */
         // Only bounded, nonblocking, non-reentrant native leaves are exposed.
         public static final class CriticalLibraryBinding {
+        private static boolean matchesLoader(MemorySegment symbol, String name) {
+            if (symbol == null || !symbol.isNative() || !symbol.scope().equals(Arena.global().scope())) return false;
+            MemorySegment loaded = SymbolLookup.loaderLookup().find(name).orElse(null);
+            return loaded != null && loaded.address() == symbol.address();
+        }
         private final MemorySegment setLevel_address;
+        private final boolean setLevel$loader;
         private final MemorySegment status_address;
+        private final boolean status$loader;
         public CriticalLibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
         public CriticalLibraryBinding(SymbolLookup lookup) {
             java.util.Objects.requireNonNull(lookup);
             this.setLevel_address = lookup.find("consts_set_level").orElse(null);
+            this.setLevel$loader = matchesLoader(this.setLevel_address, "consts_set_level") && ConstsFFM.setLevel_Binding.ADDRESS == this.setLevel_address.address();
             this.status_address = lookup.find("consts_status").orElse(null);
+            this.status$loader = matchesLoader(this.status_address, "consts_status") && ConstsFFM.status_Binding.ADDRESS == this.status_address.address();
         }
         /** The resolved address of consts_set_level, valid while the library arena is open. */
         public MemorySegment setLevel_address() {
@@ -214,10 +223,17 @@ public final class ConstsFFM {
             return this.status_address;
         }
         public void setLevel(byte level, MemorySegment session) throws Throwable {
+            if (this.setLevel$loader) {
+                ConstsFFM.setLevel_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(ConstsFFM.setLevel_Binding.ADDRESS), level & 0xff, session);
+                return;
+            }
             if (this.setLevel_address == null) throw new UnsatisfiedLinkError("consts_set_level");
             ConstsFFM.setLevel_CriticalDowncall.HANDLE.invokeExact(this.setLevel_address, level & 0xff, session);
         }
         public int status(MemorySegment view) throws Throwable {
+            if (this.status$loader) {
+                return (int) ConstsFFM.status_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(ConstsFFM.status_Binding.ADDRESS), view);
+            }
             if (this.status_address == null) throw new UnsatisfiedLinkError("consts_status");
             return (int) ConstsFFM.status_CriticalDowncall.HANDLE.invokeExact(this.status_address, view);
         }

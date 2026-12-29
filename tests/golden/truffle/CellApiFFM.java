@@ -732,35 +732,64 @@ public final class CellApiFFM {
          */
         // Only bounded, nonblocking, non-reentrant native leaves are exposed.
         public static final class CriticalLibraryBinding {
+        private static boolean matchesLoader(MemorySegment symbol, String name) {
+            if (symbol == null || !symbol.isNative() || !symbol.scope().equals(Arena.global().scope())) return false;
+            MemorySegment loaded = SymbolLookup.loaderLookup().find(name).orElse(null);
+            return loaded != null && loaded.address() == symbol.address();
+        }
         private final MemorySegment add_address;
+        private final boolean add$loader;
         private final MemorySegment checksum_address;
+        private final boolean checksum$loader;
         private final MemorySegment counterNext_address;
+        private final boolean counterNext$loader;
         private final MemorySegment fill_address;
+        private final boolean fill$loader;
         private final MemorySegment lowByte_address;
+        private final boolean lowByte$loader;
         private final MemorySegment peek_address;
+        private final boolean peek$loader;
         private final MemorySegment poke_address;
+        private final boolean poke$loader;
         private final MemorySegment rawLength_address;
+        private final boolean rawLength$loader;
         private final MemorySegment scale_address;
+        private final boolean scale$loader;
         private final MemorySegment strlen_address;
+        private final boolean strlen$loader;
         private final MemorySegment swap_address;
+        private final boolean swap$loader;
         private final MemorySegment widen_address;
+        private final boolean widen$loader;
         public CriticalLibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
         public CriticalLibraryBinding(SymbolLookup lookup) {
             java.util.Objects.requireNonNull(lookup);
             this.add_address = lookup.find("cells_add").orElse(null);
+            this.add$loader = matchesLoader(this.add_address, "cells_add") && CellApiFFM.add_Binding.ADDRESS == this.add_address.address();
             this.checksum_address = lookup.find("cells_checksum").orElse(null);
+            this.checksum$loader = matchesLoader(this.checksum_address, "cells_checksum") && CellApiFFM.checksum_Binding.ADDRESS == this.checksum_address.address();
             this.counterNext_address = lookup.find("cells_counter_next").orElse(null);
+            this.counterNext$loader = matchesLoader(this.counterNext_address, "cells_counter_next") && CellApiFFM.counterNext_Binding.ADDRESS == this.counterNext_address.address();
             this.fill_address = lookup.find("cells_fill").orElse(null);
+            this.fill$loader = matchesLoader(this.fill_address, "cells_fill") && CellApiFFM.fill_Binding.ADDRESS == this.fill_address.address();
             this.lowByte_address = lookup.find("cells_low_byte").orElse(null);
+            this.lowByte$loader = matchesLoader(this.lowByte_address, "cells_low_byte") && CellApiFFM.lowByte_Binding.ADDRESS == this.lowByte_address.address();
             this.peek_address = lookup.find("cells_peek").orElse(null);
+            this.peek$loader = matchesLoader(this.peek_address, "cells_peek") && CellApiFFM.peek_Binding.ADDRESS == this.peek_address.address();
             this.poke_address = lookup.find("cells_poke").orElse(null);
+            this.poke$loader = matchesLoader(this.poke_address, "cells_poke") && CellApiFFM.poke_Binding.ADDRESS == this.poke_address.address();
             this.rawLength_address = lookup.find("cells_raw_length").orElse(null);
+            this.rawLength$loader = matchesLoader(this.rawLength_address, "cells_raw_length") && CellApiFFM.rawLength_Binding.ADDRESS == this.rawLength_address.address();
             this.scale_address = lookup.find("cells_scale").orElse(null);
+            this.scale$loader = matchesLoader(this.scale_address, "cells_scale") && CellApiFFM.scale_Binding.ADDRESS == this.scale_address.address();
             this.strlen_address = lookup.find("cells_strlen").orElse(null);
+            this.strlen$loader = matchesLoader(this.strlen_address, "cells_strlen") && CellApiFFM.strlen_Binding.ADDRESS == this.strlen_address.address();
             this.swap_address = lookup.find("cells_swap").orElse(null);
+            this.swap$loader = matchesLoader(this.swap_address, "cells_swap") && CellApiFFM.swap_Binding.ADDRESS == this.swap_address.address();
             this.widen_address = lookup.find("cells_widen").orElse(null);
+            this.widen$loader = matchesLoader(this.widen_address, "cells_widen") && CellApiFFM.widen_Binding.ADDRESS == this.widen_address.address();
         }
         /** The resolved address of cells_add, valid while the library arena is open. */
         public MemorySegment add_address() {
@@ -823,50 +852,88 @@ public final class CellApiFFM {
             return this.widen_address;
         }
         public int add(int left, int right) throws Throwable {
+            if (this.add$loader) {
+                return (int) CellApiFFM.add_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.add_Binding.ADDRESS), left, right);
+            }
             if (this.add_address == null) throw new UnsatisfiedLinkError("cells_add");
             return (int) CellApiFFM.add_CriticalDowncall.HANDLE.invokeExact(this.add_address, left, right);
         }
         public long checksum(MemorySegment bytes, long count) throws Throwable {
+            if (this.checksum$loader) {
+                return (long) CellApiFFM.checksum_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.checksum_Binding.ADDRESS), bytes, count);
+            }
             if (this.checksum_address == null) throw new UnsatisfiedLinkError("cells_checksum");
             return (long) CellApiFFM.checksum_CriticalDowncall.HANDLE.invokeExact(this.checksum_address, bytes, count);
         }
         public long counterNext(MemorySegment counter) throws Throwable {
+            if (this.counterNext$loader) {
+                return (long) CellApiFFM.counterNext_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.counterNext_Binding.ADDRESS), counter);
+            }
             if (this.counterNext_address == null) throw new UnsatisfiedLinkError("cells_counter_next");
             return (long) CellApiFFM.counterNext_CriticalDowncall.HANDLE.invokeExact(this.counterNext_address, counter);
         }
         public void fill(MemorySegment bytes, int count, byte value) throws Throwable {
+            if (this.fill$loader) {
+                CellApiFFM.fill_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.fill_Binding.ADDRESS), bytes, count, value & 0xff);
+                return;
+            }
             if (this.fill_address == null) throw new UnsatisfiedLinkError("cells_fill");
             CellApiFFM.fill_CriticalDowncall.HANDLE.invokeExact(this.fill_address, bytes, count, value & 0xff);
         }
         public byte lowByte(long value) throws Throwable {
+            if (this.lowByte$loader) {
+                return (byte) CellApiFFM.lowByte_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.lowByte_Binding.ADDRESS), value);
+            }
             if (this.lowByte_address == null) throw new UnsatisfiedLinkError("cells_low_byte");
             return (byte) CellApiFFM.lowByte_CriticalDowncall.HANDLE.invokeExact(this.lowByte_address, value);
         }
         public long peek(MemorySegment cell) throws Throwable {
+            if (this.peek$loader) {
+                return (long) CellApiFFM.peek_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.peek_Binding.ADDRESS), cell);
+            }
             if (this.peek_address == null) throw new UnsatisfiedLinkError("cells_peek");
             return (long) CellApiFFM.peek_CriticalDowncall.HANDLE.invokeExact(this.peek_address, cell);
         }
         public void poke(MemorySegment cell, long value) throws Throwable {
+            if (this.poke$loader) {
+                CellApiFFM.poke_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.poke_Binding.ADDRESS), cell, value);
+                return;
+            }
             if (this.poke_address == null) throw new UnsatisfiedLinkError("cells_poke");
             CellApiFFM.poke_CriticalDowncall.HANDLE.invokeExact(this.poke_address, cell, value);
         }
         public long rawLength(MemorySegment text) throws Throwable {
+            if (this.rawLength$loader) {
+                return (long) CellApiFFM.rawLength_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.rawLength_Binding.ADDRESS), text);
+            }
             if (this.rawLength_address == null) throw new UnsatisfiedLinkError("cells_raw_length");
             return (long) CellApiFFM.rawLength_CriticalDowncall.HANDLE.invokeExact(this.rawLength_address, text);
         }
         public double scale(float value, double factor) throws Throwable {
+            if (this.scale$loader) {
+                return (double) CellApiFFM.scale_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.scale_Binding.ADDRESS), value, factor);
+            }
             if (this.scale_address == null) throw new UnsatisfiedLinkError("cells_scale");
             return (double) CellApiFFM.scale_CriticalDowncall.HANDLE.invokeExact(this.scale_address, value, factor);
         }
         public long strlen(MemorySegment text) throws Throwable {
+            if (this.strlen$loader) {
+                return (long) CellApiFFM.strlen_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.strlen_Binding.ADDRESS), text);
+            }
             if (this.strlen_address == null) throw new UnsatisfiedLinkError("cells_strlen");
             return (long) CellApiFFM.strlen_CriticalDowncall.HANDLE.invokeExact(this.strlen_address, text);
         }
         public MemorySegment swap(SegmentAllocator allocator, MemorySegment value) throws Throwable {
+            if (this.swap$loader) {
+                return (MemorySegment) CellApiFFM.swap_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.swap_Binding.ADDRESS), allocator, value);
+            }
             if (this.swap_address == null) throw new UnsatisfiedLinkError("cells_swap");
             return (MemorySegment) CellApiFFM.swap_CriticalDowncall.HANDLE.invokeExact(this.swap_address, allocator, value);
         }
         public long widen(byte small, short medium, int wide, boolean flag) throws Throwable {
+            if (this.widen$loader) {
+                return (long) CellApiFFM.widen_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.widen_Binding.ADDRESS), small & 0xff, medium & 0xffff, wide, flag);
+            }
             if (this.widen_address == null) throw new UnsatisfiedLinkError("cells_widen");
             return (long) CellApiFFM.widen_CriticalDowncall.HANDLE.invokeExact(this.widen_address, small & 0xff, medium & 0xffff, wide, flag);
         }
