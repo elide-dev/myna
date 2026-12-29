@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.31.0](https://github.com/elide-dev/myna/compare/v0.30.0...v0.31.0) (2026-12-29)
+
+
+### Features
+
+* **docs:** build HTML and Markdown API references with Elide 1.7.0-rc.4 ([52b30a3](https://github.com/elide-dev/myna/commit/52b30a3ca6f33de9bcb26f2f9f1f81d4abb3f3d5))
+* **java:** emit complete Javadoc across generated Java backends ([65492e4](https://github.com/elide-dev/myna/commit/65492e4daa21a3cea6f3f5e64c82f444b714701e))
+* **seam:** add discriminated sum-tables and borrowed arena snapshot cursors ([a6ebb9b](https://github.com/elide-dev/myna/commit/a6ebb9ba17acaca2bd970138d753db01578fce08))
+
+
+### Bug Fixes
+
+* **bench:** generate upcall fixtures with the packaged CLI on Elide 1.7 ([835d8f1](https://github.com/elide-dev/myna/commit/835d8f12fc71889bfa7118858f3573bf7b9b216d))
+* **graalpy:** preserve virtual-thread native affinity across extension calls and callbacks ([fae6b1b](https://github.com/elide-dev/myna/commit/fae6b1b675b5f22dec8142746d390811579fd83d))
+* **snapshots:** preserve numerical enum sort and harden snapshot validation ([f3d386b](https://github.com/elide-dev/myna/commit/f3d386bf6b13b99d11cc1acc5aaef74535dcefc4))
+* **svm:** support checked ownership on virtual threads and test compiled cells with Shenandoah ([fc5e371](https://github.com/elide-dev/myna/commit/fc5e3711b6281231adeb2f2087fe0f91cddbee10))
+* **truffle:** preserve primary failures during cleanup and tighten generated bindings ([a5fd6c3](https://github.com/elide-dev/myna/commit/a5fd6c330fd8c0d9879333b462443aab339cfe4b))
+
+
+### Performance Improvements
+
+* mute unstable wall times and flag clock shifts without dropping raw samples ([b139292](https://github.com/elide-dev/myna/commit/b139292498fb33ce99814826d29332cc214246fc))
+* track Native Image calls on dedicated hosts with wall time, retired instructions and RSS ([9a5191b](https://github.com/elide-dev/myna/commit/9a5191b7de07ad5daac7363a6f58d68b196e3014))
+
 ## [0.30.0](https://github.com/elide-dev/myna/compare/v0.29.0...v0.30.0) (2026-12-26)
 
 
