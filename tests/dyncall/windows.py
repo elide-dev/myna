@@ -38,7 +38,7 @@ def main():
         "stack_words 0\nhelpers struct16 long_double\nend\n")
     run(JDK / "java", "-cp", "compiler", "dev.elide.myna.cli.Main", "generate",
         "windows.seam", "--out", "generated")
-    run(JDK / "javac", "-d", "classes", "generated/DynCall.java", HERE / "NamedDouble.java")
+    run(JDK / "javac", "-cp", JDK.parent / "lib/svm/svm-shared.jar", "-d", "classes", "generated/DynCall.java", HERE / "NamedDouble.java")
     run("ml64", "/nologo", "/c", HERE.parent / "registers.asm")
     run("cl", "/nologo", "/c", "/MD", "/O2", "/std:c11", "generated/DynCall-helpers.c")
     run("cl", "/nologo", "/LD", "/MD", "/O2", HERE / "named.c", "registers.obj", "/link", "/EXPORT:dc_fixed", "/EXPORT:dc_variadic")

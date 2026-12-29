@@ -45,6 +45,14 @@ class DynamicCallsTest {
       assertTrue(
           java.contains("case 4099 -> ((Site4099) WordFactory.pointer(address)).call(a[0]);"));
       assertEquals(
+          arities + 8,
+          java.lines().filter(line -> line.contains("public long callWords(")).count());
+      assertEquals(
+          arities,
+          java.lines()
+              .filter(line -> line.contains("@com.oracle.svm.shared.Uninterruptible"))
+              .count());
+      assertEquals(
           8 * masks + 2 * arities + 8,
           java.lines().filter(line -> line.contains("@InvokeCFunctionPointer")).count());
       assertEquals(
@@ -59,6 +67,9 @@ class DynamicCallsTest {
     var subset = DynamicCalls.read(SOURCE.replace("0 8 32", "8"), Optional.empty()).orElseThrow();
     String stackOnly = subset.generate().get("DynCall.java");
     assertFalse(stackOnly.contains("NO_TRANSITION"));
+    assertFalse(stackOnly.contains("com.oracle.svm.shared"));
+    assertEquals(
+        8, stackOnly.lines().filter(line -> line.contains("public long callWords(")).count());
     assertFalse(stackOnly.contains("invokeRegisters"));
     assertTrue(stackOnly.contains("return invokeSpill(site,address,raw);"));
     String sysvStack =
@@ -82,6 +93,7 @@ class DynamicCallsTest {
             .orElseThrow()
             .generate()
             .get("DynCall.java");
+    assertFalse(wideOnly.contains("callWords("));
     assertFalse(wideOnly.contains("invokeSpill"));
     assertFalse(wideOnly.contains("invokeRegisters"));
     assertTrue(seen.add(subset.fingerprint()));
@@ -159,6 +171,14 @@ class DynamicCallsTest {
   @Test
   void guestCoercionIsOptIn() {
     String truffle = SOURCE.replace("abi=1", "truffle_cells=true");
+    String init =
+        DynamicCalls.read(truffle, Optional.empty())
+            .orElseThrow()
+            .generate()
+            .get("META-INF/native-image/fixture.DynCall/native-image.properties");
+    assertTrue(init.contains("fixture.DynCall$Site4097"));
+    assertTrue(init.contains("fixture.DynCall$Site4113"));
+    assertFalse(init.contains("fixture.DynCall$Site4115"));
     assertFalse(
         DynamicCalls.read(truffle, Optional.empty())
             .orElseThrow()
