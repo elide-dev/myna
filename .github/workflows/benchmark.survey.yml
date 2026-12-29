@@ -29,20 +29,22 @@ jobs:
         shell: bash
         run: |
           mise install python@3.13.18
-          echo "$(mise where python@3.13.18)/bin" >> "$GITHUB_PATH"
+          echo "MYNA_PYTHON=$(mise where python@3.13.18)/bin/python3" >> "$GITHUB_ENV"
       - uses: $/.github/actions/setup-graalvm
       - if: matrix.suite == 'cells' || matrix.suite == 'upcalls'
         run: mise run build:jvm
-      - run: mise exec -- python3 "benchmarks/$SUITE/run.py" build
+      - run: mise exec -- "${MYNA_PYTHON:-python3}" "benchmarks/$SUITE/run.py" build
       - if: matrix.suite == 'floor'
-        run: python3 benchmarks/comparison/inspect-floor.py build/floor build/floor/callsite-evidence
+        run: >-
+          "${MYNA_PYTHON:-python3}" benchmarks/comparison/inspect-floor.py build/floor build/floor/callsite-evidence
       - shell: bash
         run: |
           flags=()
           if [[ "$SUITE" == comparison ]]; then flags+=(--native-only); fi
           if [[ "$SUITE" != upcalls ]]; then flags+=(--counters); else export MYNA_BENCH_PERF=1; fi
-          mise exec -- python3 "benchmarks/$SUITE/run.py" run --forks 5 "${flags[@]}"
-      - run: python3 benchmarks/survey.py "build/$SUITE" > "build/$SUITE/survey.md"
+          mise exec -- "${MYNA_PYTHON:-python3}" "benchmarks/$SUITE/run.py" run --forks 5 "${flags[@]}"
+      - run: >-
+          "${MYNA_PYTHON:-python3}" benchmarks/survey.py "build/$SUITE" > "build/$SUITE/survey.md"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
