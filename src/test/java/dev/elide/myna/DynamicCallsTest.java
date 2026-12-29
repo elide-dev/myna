@@ -39,9 +39,16 @@ class DynamicCallsTest {
       assertTrue(files.get("seam.json").contains(target));
       String java = files.get("DynCall.java");
       int masks = target.contains("windows") ? 16 : 1;
+      int arities = target.contains("windows") ? 5 : target.startsWith("x86") ? 7 : 9;
+      assertTrue(
+          java.contains("case 4098 -> ((Site4098) WordFactory.pointer(address)).call(a[0]);"));
+      assertTrue(
+          java.contains("case 4099 -> ((Site4099) WordFactory.pointer(address)).call(a[0]);"));
       assertEquals(
-          8 * masks, java.lines().filter(line -> line.contains("@InvokeCFunctionPointer")).count());
-      assertEquals(2 * masks, java.lines().filter(line -> line.contains("NO_TRANSITION")).count());
+          8 * masks + 2 * arities + 8,
+          java.lines().filter(line -> line.contains("@InvokeCFunctionPointer")).count());
+      assertEquals(
+          2 * masks + arities, java.lines().filter(line -> line.contains("NO_TRANSITION")).count());
       assertFalse(java.contains("truffle"));
       String properties =
           files.get("META-INF/native-image/fixture.DynCall/native-image.properties");
@@ -50,7 +57,24 @@ class DynamicCallsTest {
       assertFalse(java.contains("static final long ADDRESS"));
     }
     var subset = DynamicCalls.read(SOURCE.replace("0 8 32", "8"), Optional.empty()).orElseThrow();
-    assertFalse(subset.generate().get("DynCall.java").contains("NO_TRANSITION"));
+    String stackOnly = subset.generate().get("DynCall.java");
+    assertFalse(stackOnly.contains("NO_TRANSITION"));
+    assertFalse(stackOnly.contains("invokeRegisters"));
+    assertTrue(stackOnly.contains("return invokeSpill(site,address,raw);"));
+    String registersOnly =
+        DynamicCalls.read(SOURCE.replace("0 8 32", "0"), Optional.empty())
+            .orElseThrow()
+            .generate()
+            .get("DynCall.java");
+    assertFalse(registersOnly.contains("invokeSpill"));
+    assertTrue(registersOnly.contains("return invokeRegisters(site,address,raw);"));
+    String wideOnly =
+        DynamicCalls.read(SOURCE.replace("0 8 32", "32"), Optional.empty())
+            .orElseThrow()
+            .generate()
+            .get("DynCall.java");
+    assertFalse(wideOnly.contains("invokeSpill"));
+    assertFalse(wideOnly.contains("invokeRegisters"));
     assertTrue(seen.add(subset.fingerprint()));
   }
 
