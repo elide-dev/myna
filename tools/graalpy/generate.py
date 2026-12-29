@@ -73,7 +73,7 @@ def emit(entries, target, out):
 
 def downcalls(listing, out):
     types = {"J": "long", "I": "int", "D": "double", "F": "float", "V": "void"}
-    sites, owners = {}, {}
+    sites, owners, twins = {}, {}, []
     for row in listing.splitlines():
         owner, index, name, descriptor = row.split()
         static = index == "-1"
@@ -91,10 +91,27 @@ def downcalls(listing, out):
         declaration = ", ".join(f"{types[t]} a{i}" for i, t in enumerate(params))
         forwarded = ", ".join(f"a{i}" for i in range(int(static), len(params)))
         call = f"((GraalPyCalls.Site{key}) WordFactory.pointer(address)).invoke({forwarded});"
+        affinity = ""
+        if static:
+            # Keep lambdas out of SVM substitution classes. Re-enter the primitive bridge
+            # on GraalPy's platform twin just as the original .19 invoker does.
+            actual = ", ".join(f"a{i}" for i in range(len(params)))
+            operation = f"ExternalFunctionInvoker.{name}({actual})"
+            if result == "void":
+                operation = "{ " + operation + "; return null; }"
+            ret = "" if result == "void" else "return "
+            twins.append(f"""
+  static {result} twin_{name}(PythonContext context, {declaration}) throws Throwable {{
+    {ret}context.callOnNativeThread(() -> {operation});
+  }}""")
+            affinity = f"""
+    if (Thread.currentThread().isVirtual() && PythonContext.get(null).hasNativeThreadAffinity()) {{
+      {ret}GraalPyCalls.twin_{name}(PythonContext.get(null), {actual});{'' if ret else ' return;'}
+    }}"""
         methods.append(f"""
   @Substitute
   @TruffleBoundary(allowInlining = true, transferToInterpreterOnException = false)
-  {'public static ' if static else ''}{result} {name}({declaration}) {{
+  {'public static ' if static else ''}{result} {name}({declaration}){' throws Throwable' if static else ''} {{{affinity}
     long address = {address};
     if (address == 0) throw new IllegalStateException("Null GraalPy function pointer");
     {'' if result == 'void' else 'return '}{call}
@@ -103,6 +120,8 @@ def downcalls(listing, out):
         raise ValueError("no GraalPy downcalls")
     lines = ["""package dev.elide.myna.graalpy;
 
+import com.oracle.graal.python.builtins.objects.cext.capi.ExternalFunctionInvoker;
+import com.oracle.graal.python.runtime.PythonContext;
 import com.oracle.svm.core.annotate.Alias;
 import com.oracle.svm.core.annotate.Substitute;
 import com.oracle.svm.core.annotate.TargetClass;
@@ -114,6 +133,7 @@ import org.graalvm.word.WordFactory;
 final class GraalPyCalls {"""]
     for key, site in sites.items():
         lines.extend([f"  interface Site{key} extends CFunctionPointer {{", site, "  }"])
+    lines.extend(twins)
     lines.append("}")
     for owner, methods in owners.items():
         lines.extend(["", f'@TargetClass(className = "com.oracle.graal.python.{owner}")',

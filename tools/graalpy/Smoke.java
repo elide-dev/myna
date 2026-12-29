@@ -6,6 +6,7 @@ import com.oracle.graal.python.builtins.modules.cext.PythonCextBuiltinRegistry;
 import com.oracle.graal.python.builtins.objects.cext.capi.CApiContext;
 import com.oracle.graal.python.runtime.GilNode;
 import com.oracle.graal.python.runtime.PythonContext;
+import com.oracle.graal.python.test.interop.ElideNativeAffinity;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.graalvm.polyglot.Context;
@@ -99,6 +100,13 @@ public final class Smoke {
   }
 
   public static void main(String[] args) throws Exception {
+    if (args.length == 2 && args[0].equals("--affinity")) {
+      Backend.bind();
+      ElideNativeAffinity.main(new String[] {args[1]});
+      Backend.verify();
+      Backend.unbind();
+      return;
+    }
     boolean isolated = args.length == 1 && args[0].equals("--isolated-contexts");
     var first = exercise(args, isolated, null);
     if (isolated) exercise(args, true, first);
