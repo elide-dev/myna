@@ -56,6 +56,12 @@ end
 import strlen symbol=cells_strlen return=usize error=no_failure
   param text type=ptr<char> nullable=false ownership=borrowed access=read nonnull=true@explicit_contract readonly=true@explicit_contract
 end
+borrow seeded bytes length=count lifetime=call
+import seeded symbol=cells_seeded return=u64 error=no_failure nounwind=true@explicit_contract truffle_heap_max=64@explicit_contract
+  param bytes type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
+  param count type=u64
+  param base type=i64
+end
 borrow checksum bytes length=count lifetime=call
 import checksum symbol=cells_checksum return=u64 error=no_failure nounwind=true@explicit_contract
   param bytes type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract

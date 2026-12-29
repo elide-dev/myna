@@ -25,6 +25,9 @@ uint64_t cells_checksum(const uint8_t *bytes, uint64_t count) {
   for (uint64_t i = 0; i < count; i++) sum += bytes[i];
   return sum;
 }
+uint64_t cells_seeded(const uint8_t *bytes, uint64_t count, int64_t salt) {
+  return cells_checksum(bytes, count) + (uint64_t)salt;
+}
 void cells_fill(uint8_t *bytes, uint32_t count, uint8_t value) { memset(bytes, value, count); }
 // Two borrowed buffers with lengths of their own beside a pointer that is not a buffer: copies what
 // fits, stores how many bytes that was through copied when it is non-null, and returns their sum.

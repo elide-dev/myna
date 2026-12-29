@@ -636,8 +636,14 @@ public final class Validator {
               && Seam.nativeLeaf(function)
               && module.nativeConfig() != null
               && module.nativeConfig().requireStatic()
-              && inputs.size() == 2
-              && function.parameters().size() == 4
+              && ((inputs.size() == 2 && function.parameters().size() == 4)
+                  || (inputs.size() == 1
+                      && function.parameters().stream()
+                          .allMatch(p ->
+                              p.name().equals(inputs.getFirst().parameter())
+                                  || p.name().equals(inputs.getFirst().length())
+                                  || Set.of(Scalar.I32, Scalar.I64, Scalar.U64, Scalar.F64)
+                                      .contains(p.type()))))
               && inputs.stream().noneMatch(b -> b.batch() || b.held())
               && function.parameters().stream()
                   .allMatch(p ->
@@ -645,7 +651,7 @@ public final class Validator {
                           || (p.access() == Access.READ && !p.facts().containsKey("align")))
               && Set.of(Scalar.I32, Scalar.I64, Scalar.U64, Scalar.F64)
                   .contains(function.returns()),
-          "truffle_heap_max requires an explicit positive int bound, a static leaf with two"
+          "truffle_heap_max requires an explicit positive int bound, a static leaf with one or two"
               + " unaligned read-only call borrows and i32, i64, u64 or f64 result");
     }
     if (!Seam.truffleCell(module, function)) return;

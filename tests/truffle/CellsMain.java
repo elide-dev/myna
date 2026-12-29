@@ -16,6 +16,8 @@ public final class CellsMain {
       int off = (Integer) arguments[1];
       int equal = CellApiTruffle.sameBytes_Cell.invoke(slab, off, 32, slab, off + 1, 32);
       long sum = CellApiTruffle.checksum_Cell.invoke(slab, off, 32);
+      if (CellApiTruffle.seeded_Cell.invoke(slab, off, 32, off) != sum + off)
+        throw new AssertionError("bounded sum");
       return new Object[] {sum + equal + add.execute(off) + add.execute((long) off), CompilerDirectives.inCompiledCode()};
     }
   }
@@ -51,6 +53,11 @@ public final class CellsMain {
         || CellApiTruffle.sameBytes_Cell.invoke(slab, 3, 256, slab.clone(), 5, 256) != 1
         || CellApiTruffle.sameBytes_Cell.invoke(slab, 0, 32, new byte[32], 0, 32) != 0)
       throw new AssertionError("separate arrays");
+    if (CellApiTruffle.seeded_Cell.invoke(slab, slab.length, 0, 19) != 19
+        || CellApiTruffle.seeded_Cell.invoke(slab, 3, 64, -1) != 447)
+      throw new AssertionError("bounded length or scalar argument");
+    invalidRange(() -> CellApiTruffle.seeded_Cell.invoke(slab, 0, 65, 0));
+    invalidRange(() -> CellApiTruffle.seeded_Cell.invoke(slab, slab.length, 1, 0));
     invalidRange(() -> CellApiTruffle.checksum_Cell.invoke(slab, -1, 1));
     invalidRange(() -> CellApiTruffle.checksum_Cell.invoke(slab, 3, Integer.MAX_VALUE));
     invalidRange(() -> CellApiTruffle.sameBytes_Cell.invoke(slab, 0, 257, slab, 0, 257));
