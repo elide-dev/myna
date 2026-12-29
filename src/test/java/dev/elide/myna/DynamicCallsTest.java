@@ -60,6 +60,7 @@ class DynamicCallsTest {
       assertFalse(java.contains("truffle"));
       String properties =
           files.get("META-INF/native-image/fixture.DynCall/native-image.properties");
+      assertTrue(properties.contains("-H:CodeAlignment=64"), target);
       assertTrue(properties.contains("fixture.DynCall$Plan$Adapter"));
       assertFalse(properties.contains("ForeignUpcallSlots"));
       assertFalse(java.contains("static final long ADDRESS"));

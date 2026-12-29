@@ -110,6 +110,9 @@ mise exec -- native-image -cp classes "-H:NativeLinkerOption=$PWD/fast.o" Main -
 
 The [compile helper](scripts/compile-native-bindings.py) uses the pinned GraalVM
 SDK jars at compile time and copies the generated Native Image metadata.
+Generated bindings and dynamic call sites request 64-byte code alignment
+for the whole image. Regenerate existing bindings and retain their
+`META-INF` tree to pick up [the new default](docs/performance-survey.md#typed-lookup-bounded-ranges-and-record-pairs).
 For a static library, see the [linkage options](docs/dsl.md#native-image-c-context-library-linkage-and-handwritten-callbacks)
 and [tested example](tests/fast/fast.seam).
 

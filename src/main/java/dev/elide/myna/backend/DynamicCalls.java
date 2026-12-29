@@ -218,7 +218,9 @@ public final class DynamicCalls {
       init += "," + qualified + "$RecordPlan," + qualified + "$RecordCallNode";
     out.put(
         "META-INF/native-image/" + qualified + "/native-image.properties",
-        "Args = --initialize-at-build-time="
+        "Args = "
+            + NativeImageProperties.CODE_ALIGNMENT
+            + " --initialize-at-build-time="
             + init
             + (slots == 0
                 ? ""
