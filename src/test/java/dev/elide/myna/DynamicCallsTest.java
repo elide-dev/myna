@@ -61,6 +61,15 @@ class DynamicCallsTest {
     assertFalse(stackOnly.contains("NO_TRANSITION"));
     assertFalse(stackOnly.contains("invokeRegisters"));
     assertTrue(stackOnly.contains("return invokeSpill(site,address,raw);"));
+    String sysvStack =
+        DynamicCalls.read(SOURCE.replace("0 8 32", "8"), Optional.of("x86_64-unknown-linux-gnu"))
+            .orElseThrow()
+            .generate()
+            .get("DynCall.java");
+    assertTrue(sysvStack.contains("return invokeSpill(address,raw);"));
+    assertTrue(sysvStack.contains("switch (a.length)"));
+    assertTrue(sysvStack.contains("case 7 -> ((Site4110)"));
+    assertTrue(sysvStack.contains("case 14 -> ((Site4124)"));
     String registersOnly =
         DynamicCalls.read(SOURCE.replace("0 8 32", "0"), Optional.empty())
             .orElseThrow()
