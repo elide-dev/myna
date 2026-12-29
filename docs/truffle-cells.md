@@ -176,6 +176,11 @@ public final class CellApiTruffle {
 }
 ```
 
+When upgrading from generated classes with a public `String[] CELLS` field, regenerate the
+bindings and recompile callers together. The field now exposes an immutable `List<String>`.
+Replace `CELLS.length` with `CELLS.size()` and `CELLS[i]` with `CELLS.get(i)`. Enhanced
+for loops work unchanged.
+
 Each `*_Cell` is a `NativeCell` (a Truffle `Node`) whose `execute(Object[])` checks arity, coerces
 every argument through a child coercion node, calls `CellApi.add(...)` and converts the result. A
 cell holds call-site profiles and is adopted once: create one per function object. `function()` wraps
