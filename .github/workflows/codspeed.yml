@@ -52,6 +52,9 @@ jobs:
           for suite in comparison floor cells upcalls; do
             mise exec -- "${MYNA_PYTHON:-python3}" "benchmarks/$suite/run.py" build
           done
+      - name: Let the Studio cool down after the four image builds
+        if: runner.os == 'macOS'
+        run: sleep 90
       - name: Measure Native Image calls
         uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5.8.3
         env:
