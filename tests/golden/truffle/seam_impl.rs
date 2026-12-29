@@ -26,7 +26,7 @@ macro_rules! assert_implementations {
     };
     ($($seam:ident)::+) => {
         const _: () = {
-            let (records, checks) = ($($seam)::+::ABI_FINGERPRINT.as_bytes(), "a4a098a6652714ddc1025833d8bb0a7a8d425e03aacb572783ec7311caeb4e00".as_bytes());
+            let (records, checks) = ($($seam)::+::ABI_FINGERPRINT.as_bytes(), "5fbd4517d8ef2f61822ad00f0b3bec1b10c3023cc5fbb031c01468ad6029defc".as_bytes());
             assert!(records.len() == checks.len(), "records and checks come from different ABIs");
             let mut i = 0;
             while i < records.len() {
@@ -62,7 +62,7 @@ pub(crate) use assert_implementations;
 macro_rules! native_image_shims {
     ($($seam:ident)::+) => {
         const _: () = {
-            let (records, checks) = ($($seam)::+::ABI_FINGERPRINT.as_bytes(), "a4a098a6652714ddc1025833d8bb0a7a8d425e03aacb572783ec7311caeb4e00".as_bytes());
+            let (records, checks) = ($($seam)::+::ABI_FINGERPRINT.as_bytes(), "5fbd4517d8ef2f61822ad00f0b3bec1b10c3023cc5fbb031c01468ad6029defc".as_bytes());
             assert!(records.len() == checks.len(), "records and checks come from different ABIs");
             let mut i = 0;
             while i < records.len() {

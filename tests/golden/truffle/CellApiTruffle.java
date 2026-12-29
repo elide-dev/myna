@@ -20,7 +20,7 @@ import org.graalvm.word.WordFactory;
 public final class CellApiTruffle {
     private CellApiTruffle() {}
     /** Canonical ABI fingerprint of the seam descriptor. */
-    public static final String ABI_FINGERPRINT = "a4a098a6652714ddc1025833d8bb0a7a8d425e03aacb572783ec7311caeb4e00";
+    public static final String ABI_FINGERPRINT = "5fbd4517d8ef2f61822ad00f0b3bec1b10c3023cc5fbb031c01468ad6029defc";
     /** Logical names of every generated cell, in symbol order. */
     public static final java.util.List<String> CELLS = java.util.List.of("add", "checksum", "counterCreate", "counterDestroy", "counterNext", "fill", "lowByte", "peek", "poke", "rawLength", "scale", "sleepyAdd", "strlen", "widen");
     /** A fresh executable per call: a cell holds call-site profiles and is adopted once.

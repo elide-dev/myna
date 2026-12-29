@@ -8,7 +8,7 @@ import java.lang.invoke.MethodHandle;
 public final class CellApiFFM {
     private CellApiFFM() {}
     /** Canonical ABI fingerprint of the seam descriptor. */
-    public static final String ABI_FINGERPRINT = "a4a098a6652714ddc1025833d8bb0a7a8d425e03aacb572783ec7311caeb4e00";
+    public static final String ABI_FINGERPRINT = "5fbd4517d8ef2f61822ad00f0b3bec1b10c3023cc5fbb031c01468ad6029defc";
     static {
         if (ValueLayout.ADDRESS.byteSize() != 8) throw new ExceptionInInitializerError("64-bit seam target required");
     }

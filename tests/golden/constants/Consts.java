@@ -28,7 +28,7 @@ import org.graalvm.word.PointerBase;
 public final class Consts {
     private Consts() {}
     /** Canonical ABI fingerprint of the seam descriptor. */
-    public static final String ABI_FINGERPRINT = "129987b038ab996e7d77d11561d33b8da6ae87cfa6832a73aa150af94d4288bb";
+    public static final String ABI_FINGERPRINT = "c6372a0eb9c21070fdc822f137cf16ae10417925b9d020a60e340040b46bd400";
     /** Binding ABI version of the generated Native Image wrappers. */
     public static final int BINDING_ABI_VERSION = 2;
     /**
@@ -36,7 +36,7 @@ public final class Consts {
      * C query resolves every @CConstant of this class, so mixing generations fails the build.
      * Never called; it costs the image nothing.
      */
-    @CConstant("CONSTANTS_SEAM_ABI_129987b038ab996e7d77d11561d33b8da6ae87cfa6832a73aa150af94d4288bb") static native int seamHeaderCheck();
+    @CConstant("CONSTANTS_SEAM_ABI_c6372a0eb9c21070fdc822f137cf16ae10417925b9d020a60e340040b46bd400") static native int seamHeaderCheck();
     /** const FLOOR: i64, from seam.h.
      * @return the constant value
      */
