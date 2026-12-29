@@ -187,6 +187,49 @@ is in instruction count. Timing ranges overlap and process RSS increased.
 | Typed 64-byte sum | 11.34 (10.73–17.52) | 10.61 (10.31–15.32) | 407 → 378 | 59.7 → 61.3 |
 | Generic pair of 32-byte ranges | 18.36 (17.56–18.86) | 17.54 (17.25–18.18) | 640 → 549 | 77.9 → 79.9 |
 
+### Static calls in Native Image
+
+The [counter run](https://app.codspeed.io/elide-dev/myna/runs/6b33f7bc483e7f8e4e5e889c)
+used five processes per case, ten warmups and ten measured samples of 2,097,152
+dependent calls. The report on CodSpeed times the outer command. These values
+come from [inside each sample](benchmarking.md) on Mac ARM64.
+Both sides call the same separately compiled function with the same transition.
+Instructions and cycles include the loop and target. No control was subtracted.
+
+| Path | Generated ns/call (range) | Handwritten ns/call (range) | Retired/call generated / handwritten | Cycles/call generated / handwritten |
+|---|---:|---:|---:|---:|
+| Direct leaf | 0.955 (0.942–0.961) | 0.999 (0.947–1.015) | 12.77 / 19.51 | 4.06 / 4.26 |
+| Direct normal | 4.423 (4.034–4.830) | 4.175 (3.955–4.793) | 40.03 / 40.02 | 18.84 / 17.70 |
+| Static critical FFM | 0.958 (0.940–0.996) | 1.984 (1.962–1.989) | 20.52 / 45.01 | 4.08 / 8.47 |
+| Static normal FFM | 4.029 (3.934–4.820) | 4.881 (4.797–5.129) | 46.05 / 76.04 | 17.19 / 20.70 |
+| Static JNI | 8.855 (8.765–10.709) | 8.990 (8.801–11.003) | 246.42 / 246.43 | 37.48 / 37.90 |
+
+All 650 samples including controls and the constant loader handle measured zero
+current-thread Java heap bytes. Peak RSS medians matched within each pair at
+8.95 MiB for direct and JNI calls and 12.64 MiB for AOT FFM. These are separate
+executables, so the difference cannot be attributed to a single adapter.
+The [timing repeat without loop counters](https://app.codspeed.io/elide-dev/myna/runs/6b33f731483e7f8e4e5e8882)
+also showed a clear advantage for static critical FFM. The other dependent
+call timings overlap their controls.
+
+The arithmetic target itself takes six ARM64 instructions. The direct generated
+leaf eliminates the handwritten leaf's eight-instruction stub, reducing retired
+instructions about 35%. The arithmetic loop is close to its Java control
+(0.942 ns). In the [identity test](https://app.codspeed.io/elide-dev/myna/runs/6b33f768483e7f8e4e5e8892)
+with 8,388,608 calls per round, the generated leaf took 0.475 ns (0.469–0.529),
+the inline pointer 0.527 ns (0.468–0.535) and handwritten no-transition
+`@CFunction` 0.997 ns (0.996–1.019). The two static cases both peaked at
+8.94 MiB by median.
+
+The normal path already inlines its transition. Forcing inlining in an
+[experimental build](https://app.codspeed.io/elide-dev/myna/runs/6b33f75f483e7f8e4e5e888e)
+kept the normalized code identical. Caching a global address segment instead
+of constructing it from the runtime address raised critical FFM from 0.950
+to 1.944 ns and normal FFM from 3.961 to 4.872 ns. Both experiments were
+discarded. The remaining FFM address loads and null checks, SVM transition
+bookkeeping and JNI exception checks have distinct purposes. Keep transition
+and lifetime contracts intact when comparing future compiler changes.
+
 ## Repeat the survey
 
 Dispatch [Native Image performance survey](../.github/workflows/benchmark.survey.yml) for five
@@ -204,8 +247,8 @@ Unsupported or multiplexed events invalidate that run. Keep ordinary timings sep
 CodSpeed upcalls launch directly for PID attribution and omit these resource totals.
 
 Use timed ns/op and per-loop retired instructions/op first. For cells, use the existing
-[loop counters](../benchmarks/cells/README.md) with matching scopes. Extend that coverage to
-downcalls and callbacks next. Never divide whole-process totals by timed calls. Compare peak RSS
+[loop counters](../benchmarks/cells/README.md) with matching scopes. The scalar comparison also supports loop
+counters. Extend that coverage to callbacks next. Never divide whole-process totals by timed calls. Compare peak RSS
 at matched iteration counts and heap settings. Track Java allocation separately. Use cycles,
 branch misses and L1/last-level cache misses per operation to explain specific gaps, especially
 for indirect dispatch and larger buffers. Check PMU event definitions per CPU. Keep cold start,
