@@ -97,6 +97,19 @@ public final class FfmMain {
         throw new AssertionError("SymbolLookup factory compatibility");
       var critical = MynaFFM.inspect(java.lang.foreign.SymbolLookup.loaderLookup(), true);
       if ((long) critical.invokeExact(value) != 42) throw new AssertionError("critical leaf");
+      if ((long) MynaFFM.LoaderHandles.inspect().invokeExact(value) != 42)
+        throw new AssertionError("loader handle");
+      var loader = SymbolLookup.loaderLookup();
+      // A global segment can name a different implementation of the same C signature.
+      var other = MynaFFM.inspect(name -> loader.find("seam_other_inspect"), true);
+      if ((long) other.invokeExact(value) != 43) throw new AssertionError("custom lookup ignored");
+      if (loader.find("seam_inspect").orElseThrow().scope().equals(Arena.global().scope())) {
+        if (!(critical.describeConstable().orElseThrow() instanceof java.lang.constant.DirectMethodHandleDesc entry) ||
+            !entry.methodName().equals("inspect"))
+          throw new AssertionError("expected the generated static entry");
+        if (independentlyBound.describeConstable().isPresent())
+          throw new AssertionError("normal lookup used a critical entry");
+      }
       var normal = MynaFFM.inspect(java.lang.foreign.SymbolLookup.loaderLookup(), false);
       if ((long) normal.invokeExact(value) != 42) throw new AssertionError("normal downcall");
       criticalScopesAndGc(critical, normal, value, args[0]);

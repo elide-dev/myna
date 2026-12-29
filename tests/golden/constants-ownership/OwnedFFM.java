@@ -14,7 +14,12 @@ public final class OwnedFFM {
     // mode: enum Status: values in OwnedConstants.Status
     public static final FunctionDescriptor check_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT);
     public static MethodHandle check(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("owned_check").orElseThrow(() -> new UnsatisfiedLinkError("owned_check")), check_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("owned_check").orElseThrow(() -> new UnsatisfiedLinkError("owned_check"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("owned_check").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && check_Binding.ADDRESS == symbol.address()) return check_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, check_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle check(SymbolLookup lookup, boolean critical) {
@@ -25,7 +30,12 @@ public final class OwnedFFM {
     // wanted: flags Perms: values in OwnedConstants.Perms
     public static final FunctionDescriptor permissions_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT);
     public static MethodHandle permissions(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("owned_permissions").orElseThrow(() -> new UnsatisfiedLinkError("owned_permissions")), permissions_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("owned_permissions").orElseThrow(() -> new UnsatisfiedLinkError("owned_permissions"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("owned_permissions").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && permissions_Binding.ADDRESS == symbol.address()) return permissions_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, permissions_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle permissions(SymbolLookup lookup, boolean critical) {
@@ -34,7 +44,12 @@ public final class OwnedFFM {
     }
     public static final FunctionDescriptor ticketCreate_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.ADDRESS);
     public static MethodHandle ticketCreate(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("owned_ticket_create").orElseThrow(() -> new UnsatisfiedLinkError("owned_ticket_create")), ticketCreate_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("owned_ticket_create").orElseThrow(() -> new UnsatisfiedLinkError("owned_ticket_create"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("owned_ticket_create").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && ticketCreate_Binding.ADDRESS == symbol.address()) return ticketCreate_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, ticketCreate_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle ticketCreate(SymbolLookup lookup, boolean critical) {
@@ -43,16 +58,35 @@ public final class OwnedFFM {
     }
     public static final FunctionDescriptor ticketDestroy_DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.ADDRESS);
     public static MethodHandle ticketDestroy(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("owned_ticket_destroy").orElseThrow(() -> new UnsatisfiedLinkError("owned_ticket_destroy")), ticketDestroy_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("owned_ticket_destroy").orElseThrow(() -> new UnsatisfiedLinkError("owned_ticket_destroy"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("owned_ticket_destroy").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && ticketDestroy_Binding.ADDRESS == symbol.address()) return ticketDestroy_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, ticketDestroy_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle ticketDestroy(SymbolLookup lookup, boolean critical) {
         if (!critical) return ticketDestroy(lookup);
         throw new IllegalArgumentException("critical downcall requires a native leaf contract");
     }
+    /** Constant handles to typed loader entries. Symbols resolve on first call. */
+    public static final class LoaderHandles {
+        private LoaderHandles() {}
+        public static MethodHandle check() { return check_Downcall.ENTRY; }
+        public static MethodHandle permissions() { return permissions_Downcall.ENTRY; }
+        public static MethodHandle ticketCreate() { return ticketCreate_Downcall.ENTRY; }
+        public static MethodHandle ticketDestroy() { return ticketDestroy_Downcall.ENTRY; }
+    }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class check_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(OwnedFFM.check_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(OwnedFFM.class, "check", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class check_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("owned_check").orElseThrow(() -> new UnsatisfiedLinkError("owned_check")).address();
@@ -63,6 +97,12 @@ public final class OwnedFFM {
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class permissions_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(OwnedFFM.permissions_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(OwnedFFM.class, "permissions", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class permissions_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("owned_permissions").orElseThrow(() -> new UnsatisfiedLinkError("owned_permissions")).address();
@@ -73,6 +113,12 @@ public final class OwnedFFM {
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class ticketCreate_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(OwnedFFM.ticketCreate_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(OwnedFFM.class, "ticketCreate", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class ticketCreate_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("owned_ticket_create").orElseThrow(() -> new UnsatisfiedLinkError("owned_ticket_create")).address();
@@ -83,6 +129,12 @@ public final class OwnedFFM {
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class ticketDestroy_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(OwnedFFM.ticketDestroy_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(OwnedFFM.class, "ticketDestroy", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class ticketDestroy_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("owned_ticket_destroy").orElseThrow(() -> new UnsatisfiedLinkError("owned_ticket_destroy")).address();

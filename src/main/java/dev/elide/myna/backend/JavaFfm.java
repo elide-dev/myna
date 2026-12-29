@@ -129,15 +129,9 @@ public final class JavaFfm implements Backend {
           .append(");\n");
       out.append("    public static MethodHandle ")
           .append(f.name())
-          .append(
-              "(SymbolLookup lookup) {\n"
-                  + "        return Linker.nativeLinker().downcallHandle(lookup.find(")
-          .append(prepared.symbol())
-          .append(").orElseThrow(() -> new UnsatisfiedLinkError(")
-          .append(prepared.symbol())
-          .append(")), ")
-          .append(f.name())
-          .append("_DESCRIPTOR);\n    }\n");
+          .append("(SymbolLookup lookup) {\n");
+      lookupFactory(prepared, false, out);
+      out.append("    }\n");
       out.append(
               "    /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf"
                   + " contract. */\n")
@@ -148,13 +142,7 @@ public final class JavaFfm implements Backend {
           .append(f.name())
           .append("(lookup);\n");
       if (prepared.leaf()) {
-        out.append("        return Linker.nativeLinker().downcallHandle(lookup.find(")
-            .append(prepared.symbol())
-            .append(").orElseThrow(() -> new UnsatisfiedLinkError(")
-            .append(prepared.symbol())
-            .append(")), ")
-            .append(f.name())
-            .append("_DESCRIPTOR, Linker.Option.critical(false));\n");
+        lookupFactory(prepared, true, out);
       } else {
         out.append(
             "        throw new IllegalArgumentException(\"critical downcall requires a native leaf"
@@ -162,10 +150,28 @@ public final class JavaFfm implements Backend {
       }
       out.append("    }\n");
     }
+    if (functions.stream().anyMatch(JavaFfm::exactEntry)) {
+      out.append(
+              "    /** Constant handles to typed loader entries. Symbols resolve on first call."
+                  + " */\n")
+          .append("    public static final class LoaderHandles {\n")
+          .append("        private LoaderHandles() {}\n");
+      for (FfmFunction prepared : functions) {
+        if (!exactEntry(prepared)) continue;
+        String name = prepared.function().name();
+        out.append("        public static MethodHandle ")
+            .append(name)
+            .append("() { return ")
+            .append(name)
+            .append(prepared.leaf() ? "_CriticalDowncall" : "_Downcall")
+            .append(".ENTRY; }\n");
+      }
+      out.append("    }\n");
+    }
     for (FfmFunction prepared : functions) {
       Function f = prepared.function();
       String carrier = prepared.carrier();
-      if (prepared.leaf())
+      if (prepared.leaf()) {
         out.append("    private static final class ")
             .append(f.name())
             .append("_CriticalDowncall {\n")
@@ -174,7 +180,10 @@ public final class JavaFfm implements Backend {
             .append(ffm)
             .append('.')
             .append(f.name())
-            .append("_DESCRIPTOR, Linker.Option.critical(false));\n    }\n");
+            .append("_DESCRIPTOR, Linker.Option.critical(false));\n");
+        entryHandle(prepared, ffm, out);
+        out.append("    }\n");
+      }
       out.append(
               "    // ABI adapters may be compiled into an image; addresses remain"
                   + " runtime-bound.\n")
@@ -186,7 +195,9 @@ public final class JavaFfm implements Backend {
           .append(ffm)
           .append('.')
           .append(f.name())
-          .append("_DESCRIPTOR);\n    }\n")
+          .append("_DESCRIPTOR);\n");
+      if (!prepared.leaf()) entryHandle(prepared, ffm, out);
+      out.append("    }\n")
           .append("    private static final class ")
           .append(f.name())
           .append("_Binding {\n")
@@ -1192,6 +1203,58 @@ public final class JavaFfm implements Backend {
    */
   private static Function ffmForm(Module m, Function f) {
     return f.direction() == Direction.EXPORT ? ByValue.lower(m, f) : f;
+  }
+
+  // The public typed entry widens small unsigned inputs. A raw handle must retain its
+  // descriptor's int parameters, including their full range.
+  private static boolean exactEntry(FfmFunction f) {
+    return f.abiParameters().stream().noneMatch(p -> unsignedSmall(p.type()));
+  }
+
+  private static void lookupFactory(FfmFunction f, boolean critical, StringBuilder out) {
+    String name = f.function().name();
+    out.append("        MemorySegment symbol = lookup.find(")
+        .append(f.symbol())
+        .append(").orElseThrow(() -> new UnsatisfiedLinkError(")
+        .append(f.symbol())
+        .append("));\n");
+    // A library lookup can return the same address under a confined or closeable scope.
+    // Never substitute a loader entry for such a segment, or for another library's symbol.
+    if (critical == f.leaf() && exactEntry(f)) {
+      out.append(
+              "        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {\n")
+          .append("            MemorySegment loaded = SymbolLookup.loaderLookup().find(")
+          .append(f.symbol())
+          .append(").orElse(null);\n")
+          .append("            if (loaded != null && loaded.address() == symbol.address() && ")
+          .append(name)
+          .append("_Binding.ADDRESS == symbol.address()) return ")
+          .append(name)
+          .append(critical ? "_CriticalDowncall" : "_Downcall")
+          .append(".ENTRY;\n        }\n");
+    }
+    out.append("        return Linker.nativeLinker().downcallHandle(symbol, ")
+        .append(name)
+        .append("_DESCRIPTOR")
+        .append(critical ? ", Linker.Option.critical(false)" : "")
+        .append(");\n");
+  }
+
+  private static void entryHandle(FfmFunction f, String ffm, StringBuilder out) {
+    if (!exactEntry(f)) return;
+    // Only the address-free Java entry goes in the image heap. Its handle has exactly
+    // the linker's bound type, including any leading record result allocator.
+    out.append("        static final MethodHandle ENTRY;\n")
+        .append("        static {\n            try {\n")
+        .append("                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(")
+        .append(ffm)
+        .append(".class, \"")
+        .append(f.function().name())
+        .append("\", HANDLE.type().dropParameterTypes(0, 1));\n")
+        .append(
+            "            } catch (ReflectiveOperationException failure) { throw new"
+                + " ExceptionInInitializerError(failure); }\n")
+        .append("        }\n");
   }
 
   /** Per-emission formatting shared by the static, scoped and critical entrypoints. */

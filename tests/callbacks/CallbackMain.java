@@ -71,13 +71,13 @@ public final class CallbackMain {
       return (byte) 200;
     };
     var bytes = direct ? CallbackApiFFM.ByteResultUpcalls.createDirect(byteTarget, (byte) 255, arena)
-                       : CallbackApiFFM.ByteResultUpcalls.create(byteTarget, (byte) 255, arena);
+                       : CallbackApiFFM.ByteResultUpcalls.createGeneric(byteTarget, (byte) 255, arena);
     CallbackApiFFM.ShortResultCallback shortTarget = fail -> {
       if (fail) throw new IllegalStateException("short sentinel");
       return (short) 60000;
     };
     var shorts = direct ? CallbackApiFFM.ShortResultUpcalls.createDirect(shortTarget, (short) 65535, arena)
-                        : CallbackApiFFM.ShortResultUpcalls.create(shortTarget, (short) 65535, arena);
+                        : CallbackApiFFM.ShortResultUpcalls.createGeneric(shortTarget, (short) 65535, arena);
     if (binding.invokeByte(bytes, false) != 200 || binding.invokeByte(bytes, true) != 255
         || binding.invokeShort(shorts, false) != 60000 || binding.invokeShort(shorts, true) != 65535)
       throw new AssertionError("unsigned callback return extension");
@@ -87,7 +87,7 @@ public final class CallbackMain {
       throw new IllegalStateException("void callback exception is discarded");
     };
     var notify = direct ? CallbackApiFFM.NotifyUpcalls.createDirect(notifyTarget, arena)
-                        : CallbackApiFFM.NotifyUpcalls.create(notifyTarget, arena);
+                        : CallbackApiFFM.NotifyUpcalls.createGeneric(notifyTarget, arena);
     binding.callNotify(CallbackApiFFM.NotifyUpcalls.create(arena), 17);
     if (CallbackOps.lastNotice != 17) throw new AssertionError("static void callback");
     binding.callNotify(notify, 7);
@@ -98,7 +98,7 @@ public final class CallbackMain {
       return value;
     };
     var pointers = direct ? CallbackApiFFM.PointerResultUpcalls.createDirect(pointerTarget, MemorySegment.NULL, arena)
-                          : CallbackApiFFM.PointerResultUpcalls.create(pointerTarget, MemorySegment.NULL, arena);
+                          : CallbackApiFFM.PointerResultUpcalls.createGeneric(pointerTarget, MemorySegment.NULL, arena);
     if (binding.invokePointer(pointers, memory).address() != memory.address()
         || binding.invokePointer(pointers, MemorySegment.NULL).address() != 0)
       throw new AssertionError("pointer callback sentinel");
@@ -107,13 +107,13 @@ public final class CallbackMain {
       return value * 2;
     };
     var floats = direct ? CallbackApiFFM.FloatResultUpcalls.createDirect(floatTarget, -7.5f, arena)
-                        : CallbackApiFFM.FloatResultUpcalls.create(floatTarget, -7.5f, arena);
+                        : CallbackApiFFM.FloatResultUpcalls.createGeneric(floatTarget, -7.5f, arena);
     CallbackApiFFM.DoubleResultCallback doubleTarget = value -> {
       if (value < 0) throw new IllegalStateException("double sentinel");
       return value * 2;
     };
     var doubles = direct ? CallbackApiFFM.DoubleResultUpcalls.createDirect(doubleTarget, -8.5, arena)
-                         : CallbackApiFFM.DoubleResultUpcalls.create(doubleTarget, -8.5, arena);
+                         : CallbackApiFFM.DoubleResultUpcalls.createGeneric(doubleTarget, -8.5, arena);
     if (binding.invokeFloat(floats, 1.25f) != 2.5f || binding.invokeFloat(floats, -1) != -7.5f
         || binding.invokeDouble(doubles, 1.25) != 2.5 || binding.invokeDouble(doubles, -1) != -8.5)
       throw new AssertionError("floating point callback carriers");

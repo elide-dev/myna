@@ -26,6 +26,8 @@ class FfmTest {
                 + "import slow return=void error=no_failure native_leaf=false@explicit_contract\n"
                 + "end\n");
     String ffm = output.get("MynaFFM.java");
+    assertTrue(ffm.contains("MethodHandle leaf() { return leaf_CriticalDowncall.ENTRY; }"));
+    assertTrue(ffm.contains("MethodHandle slow() { return slow_Downcall.ENTRY; }"));
     String critical =
         ffm.substring(ffm.indexOf("public static final class CriticalLibraryBinding"));
     assertTrue(critical.contains("leaf_CriticalDowncall.HANDLE.invokeExact"));
@@ -117,6 +119,9 @@ class FfmTest {
         ffm.contains(
             "findStatic(NotifyUpcalls.class, \"invoke\","
                 + " java.lang.invoke.MethodType.methodType(void.class, NotifyCallback.class))"));
+    assertTrue(ffm.contains("return createDirect(target, sentinel, arena);"));
+    assertTrue(ffm.contains("return createDirect(target, arena);"));
+    assertTrue(ffm.contains("createGeneric(ReduceCallback target, long sentinel, Arena arena)"));
     assertTrue(ffm.contains("insertArguments(HANDLE, 0, target, sentinel)"));
     assertTrue(ffm.contains("insertArguments(HANDLE, 0, target)"));
     assertTrue(

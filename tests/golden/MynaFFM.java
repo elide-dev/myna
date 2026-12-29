@@ -33,7 +33,12 @@ public final class MynaFFM {
     public static final long Triple_c_OFFSET = 16L;
     public static final FunctionDescriptor classify_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.ADDRESS, ValueLayout.JAVA_SHORT, ValueLayout.JAVA_BOOLEAN);
     public static MethodHandle classify(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_classify").orElseThrow(() -> new UnsatisfiedLinkError("seam_classify")), classify_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_classify").orElseThrow(() -> new UnsatisfiedLinkError("seam_classify"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("seam_classify").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && classify_Binding.ADDRESS == symbol.address()) return classify_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, classify_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle classify(SymbolLookup lookup, boolean critical) {
@@ -42,7 +47,8 @@ public final class MynaFFM {
     }
     public static final FunctionDescriptor echo_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.ADDRESS, ValueLayout.JAVA_INT);
     public static MethodHandle echo(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_echo").orElseThrow(() -> new UnsatisfiedLinkError("seam_echo")), echo_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_echo").orElseThrow(() -> new UnsatisfiedLinkError("seam_echo"));
+        return Linker.nativeLinker().downcallHandle(symbol, echo_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle echo(SymbolLookup lookup, boolean critical) {
@@ -51,7 +57,12 @@ public final class MynaFFM {
     }
     public static final FunctionDescriptor exercise_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS);
     public static MethodHandle exercise(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_exercise").orElseThrow(() -> new UnsatisfiedLinkError("seam_exercise")), exercise_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_exercise").orElseThrow(() -> new UnsatisfiedLinkError("seam_exercise"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("seam_exercise").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && exercise_Binding.ADDRESS == symbol.address()) return exercise_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, exercise_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle exercise(SymbolLookup lookup, boolean critical) {
@@ -60,7 +71,12 @@ public final class MynaFFM {
     }
     public static final FunctionDescriptor forEach_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG);
     public static MethodHandle forEach(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_for_each").orElseThrow(() -> new UnsatisfiedLinkError("seam_for_each")), forEach_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_for_each").orElseThrow(() -> new UnsatisfiedLinkError("seam_for_each"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("seam_for_each").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && forEach_Binding.ADDRESS == symbol.address()) return forEach_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, forEach_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle forEach(SymbolLookup lookup, boolean critical) {
@@ -69,16 +85,23 @@ public final class MynaFFM {
     }
     public static final FunctionDescriptor inspect_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS);
     public static MethodHandle inspect(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_inspect").orElseThrow(() -> new UnsatisfiedLinkError("seam_inspect")), inspect_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_inspect").orElseThrow(() -> new UnsatisfiedLinkError("seam_inspect"));
+        return Linker.nativeLinker().downcallHandle(symbol, inspect_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle inspect(SymbolLookup lookup, boolean critical) {
         if (!critical) return inspect(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_inspect").orElseThrow(() -> new UnsatisfiedLinkError("seam_inspect")), inspect_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("seam_inspect").orElseThrow(() -> new UnsatisfiedLinkError("seam_inspect"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("seam_inspect").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && inspect_Binding.ADDRESS == symbol.address()) return inspect_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, inspect_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor isHigh_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, ValueLayout.ADDRESS, ValueLayout.JAVA_INT);
     public static MethodHandle isHigh(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_is_high").orElseThrow(() -> new UnsatisfiedLinkError("seam_is_high")), isHigh_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_is_high").orElseThrow(() -> new UnsatisfiedLinkError("seam_is_high"));
+        return Linker.nativeLinker().downcallHandle(symbol, isHigh_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle isHigh(SymbolLookup lookup, boolean critical) {
@@ -87,43 +110,72 @@ public final class MynaFFM {
     }
     public static final FunctionDescriptor lowSigned_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_INT);
     public static MethodHandle lowSigned(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_low_signed").orElseThrow(() -> new UnsatisfiedLinkError("seam_low_signed")), lowSigned_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_low_signed").orElseThrow(() -> new UnsatisfiedLinkError("seam_low_signed"));
+        return Linker.nativeLinker().downcallHandle(symbol, lowSigned_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle lowSigned(SymbolLookup lookup, boolean critical) {
         if (!critical) return lowSigned(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_low_signed").orElseThrow(() -> new UnsatisfiedLinkError("seam_low_signed")), lowSigned_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("seam_low_signed").orElseThrow(() -> new UnsatisfiedLinkError("seam_low_signed"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("seam_low_signed").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && lowSigned_Binding.ADDRESS == symbol.address()) return lowSigned_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, lowSigned_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor lowUnsigned_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_INT);
     public static MethodHandle lowUnsigned(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_low_unsigned").orElseThrow(() -> new UnsatisfiedLinkError("seam_low_unsigned")), lowUnsigned_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_low_unsigned").orElseThrow(() -> new UnsatisfiedLinkError("seam_low_unsigned"));
+        return Linker.nativeLinker().downcallHandle(symbol, lowUnsigned_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle lowUnsigned(SymbolLookup lookup, boolean critical) {
         if (!critical) return lowUnsigned(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_low_unsigned").orElseThrow(() -> new UnsatisfiedLinkError("seam_low_unsigned")), lowUnsigned_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("seam_low_unsigned").orElseThrow(() -> new UnsatisfiedLinkError("seam_low_unsigned"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("seam_low_unsigned").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && lowUnsigned_Binding.ADDRESS == symbol.address()) return lowUnsigned_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, lowUnsigned_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor reducer_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.ADDRESS);
     public static MethodHandle reducer(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_reducer").orElseThrow(() -> new UnsatisfiedLinkError("seam_reducer")), reducer_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_reducer").orElseThrow(() -> new UnsatisfiedLinkError("seam_reducer"));
+        return Linker.nativeLinker().downcallHandle(symbol, reducer_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle reducer(SymbolLookup lookup, boolean critical) {
         if (!critical) return reducer(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_reducer").orElseThrow(() -> new UnsatisfiedLinkError("seam_reducer")), reducer_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("seam_reducer").orElseThrow(() -> new UnsatisfiedLinkError("seam_reducer"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("seam_reducer").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && reducer_Binding.ADDRESS == symbol.address()) return reducer_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, reducer_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor rotate_DESCRIPTOR = FunctionDescriptor.of(Triple_LAYOUT, Triple_LAYOUT, ValueLayout.JAVA_INT);
     public static MethodHandle rotate(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_rotate").orElseThrow(() -> new UnsatisfiedLinkError("seam_rotate")), rotate_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_rotate").orElseThrow(() -> new UnsatisfiedLinkError("seam_rotate"));
+        return Linker.nativeLinker().downcallHandle(symbol, rotate_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle rotate(SymbolLookup lookup, boolean critical) {
         if (!critical) return rotate(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_rotate").orElseThrow(() -> new UnsatisfiedLinkError("seam_rotate")), rotate_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("seam_rotate").orElseThrow(() -> new UnsatisfiedLinkError("seam_rotate"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("seam_rotate").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && rotate_Binding.ADDRESS == symbol.address()) return rotate_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, rotate_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor scale_DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS);
     public static MethodHandle scale(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_scale_myna_ref").orElseThrow(() -> new UnsatisfiedLinkError("seam_scale_myna_ref")), scale_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_scale_myna_ref").orElseThrow(() -> new UnsatisfiedLinkError("seam_scale_myna_ref"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("seam_scale_myna_ref").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && scale_Binding.ADDRESS == symbol.address()) return scale_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, scale_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle scale(SymbolLookup lookup, boolean critical) {
@@ -132,7 +184,12 @@ public final class MynaFFM {
     }
     public static final FunctionDescriptor spread_DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS);
     public static MethodHandle spread(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_spread_myna_ref").orElseThrow(() -> new UnsatisfiedLinkError("seam_spread_myna_ref")), spread_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_spread_myna_ref").orElseThrow(() -> new UnsatisfiedLinkError("seam_spread_myna_ref"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("seam_spread_myna_ref").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && spread_Binding.ADDRESS == symbol.address()) return spread_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, spread_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle spread(SymbolLookup lookup, boolean critical) {
@@ -141,7 +198,12 @@ public final class MynaFFM {
     }
     public static final FunctionDescriptor structProbe_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS);
     public static MethodHandle structProbe(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_struct_probe").orElseThrow(() -> new UnsatisfiedLinkError("seam_struct_probe")), structProbe_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_struct_probe").orElseThrow(() -> new UnsatisfiedLinkError("seam_struct_probe"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("seam_struct_probe").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && structProbe_Binding.ADDRESS == symbol.address()) return structProbe_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, structProbe_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle structProbe(SymbolLookup lookup, boolean critical) {
@@ -150,7 +212,12 @@ public final class MynaFFM {
     }
     public static final FunctionDescriptor sum_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG);
     public static MethodHandle sum(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_sum").orElseThrow(() -> new UnsatisfiedLinkError("seam_sum")), sum_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_sum").orElseThrow(() -> new UnsatisfiedLinkError("seam_sum"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("seam_sum").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && sum_Binding.ADDRESS == symbol.address()) return sum_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, sum_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle sum(SymbolLookup lookup, boolean critical) {
@@ -159,16 +226,27 @@ public final class MynaFFM {
     }
     public static final FunctionDescriptor swapPair_DESCRIPTOR = FunctionDescriptor.of(Pair_LAYOUT, Pair_LAYOUT);
     public static MethodHandle swapPair(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_swap_pair").orElseThrow(() -> new UnsatisfiedLinkError("seam_swap_pair")), swapPair_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_swap_pair").orElseThrow(() -> new UnsatisfiedLinkError("seam_swap_pair"));
+        return Linker.nativeLinker().downcallHandle(symbol, swapPair_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle swapPair(SymbolLookup lookup, boolean critical) {
         if (!critical) return swapPair(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_swap_pair").orElseThrow(() -> new UnsatisfiedLinkError("seam_swap_pair")), swapPair_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("seam_swap_pair").orElseThrow(() -> new UnsatisfiedLinkError("seam_swap_pair"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("seam_swap_pair").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && swapPair_Binding.ADDRESS == symbol.address()) return swapPair_CriticalDowncall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, swapPair_DESCRIPTOR, Linker.Option.critical(false));
     }
     public static final FunctionDescriptor visit_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG);
     public static MethodHandle visit(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_visit").orElseThrow(() -> new UnsatisfiedLinkError("seam_visit")), visit_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_visit").orElseThrow(() -> new UnsatisfiedLinkError("seam_visit"));
+        if (symbol.isNative() && symbol.scope().equals(Arena.global().scope())) {
+            MemorySegment loaded = SymbolLookup.loaderLookup().find("seam_visit").orElse(null);
+            if (loaded != null && loaded.address() == symbol.address() && visit_Binding.ADDRESS == symbol.address()) return visit_Downcall.ENTRY;
+        }
+        return Linker.nativeLinker().downcallHandle(symbol, visit_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle visit(SymbolLookup lookup, boolean critical) {
@@ -177,16 +255,42 @@ public final class MynaFFM {
     }
     public static final FunctionDescriptor widen_DESCRIPTOR = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_BYTE, ValueLayout.JAVA_INT, ValueLayout.JAVA_SHORT, ValueLayout.JAVA_INT, ValueLayout.JAVA_BOOLEAN);
     public static MethodHandle widen(SymbolLookup lookup) {
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_widen").orElseThrow(() -> new UnsatisfiedLinkError("seam_widen")), widen_DESCRIPTOR);
+        MemorySegment symbol = lookup.find("seam_widen").orElseThrow(() -> new UnsatisfiedLinkError("seam_widen"));
+        return Linker.nativeLinker().downcallHandle(symbol, widen_DESCRIPTOR);
     }
     /** Critical calls require the declared bounded, nonblocking, non-reentrant leaf contract. */
     public static MethodHandle widen(SymbolLookup lookup, boolean critical) {
         if (!critical) return widen(lookup);
-        return Linker.nativeLinker().downcallHandle(lookup.find("seam_widen").orElseThrow(() -> new UnsatisfiedLinkError("seam_widen")), widen_DESCRIPTOR, Linker.Option.critical(false));
+        MemorySegment symbol = lookup.find("seam_widen").orElseThrow(() -> new UnsatisfiedLinkError("seam_widen"));
+        return Linker.nativeLinker().downcallHandle(symbol, widen_DESCRIPTOR, Linker.Option.critical(false));
+    }
+    /** Constant handles to typed loader entries. Symbols resolve on first call. */
+    public static final class LoaderHandles {
+        private LoaderHandles() {}
+        public static MethodHandle classify() { return classify_Downcall.ENTRY; }
+        public static MethodHandle exercise() { return exercise_Downcall.ENTRY; }
+        public static MethodHandle forEach() { return forEach_Downcall.ENTRY; }
+        public static MethodHandle inspect() { return inspect_CriticalDowncall.ENTRY; }
+        public static MethodHandle lowSigned() { return lowSigned_CriticalDowncall.ENTRY; }
+        public static MethodHandle lowUnsigned() { return lowUnsigned_CriticalDowncall.ENTRY; }
+        public static MethodHandle reducer() { return reducer_CriticalDowncall.ENTRY; }
+        public static MethodHandle rotate() { return rotate_CriticalDowncall.ENTRY; }
+        public static MethodHandle scale() { return scale_Downcall.ENTRY; }
+        public static MethodHandle spread() { return spread_Downcall.ENTRY; }
+        public static MethodHandle structProbe() { return structProbe_Downcall.ENTRY; }
+        public static MethodHandle sum() { return sum_Downcall.ENTRY; }
+        public static MethodHandle swapPair() { return swapPair_CriticalDowncall.ENTRY; }
+        public static MethodHandle visit() { return visit_Downcall.ENTRY; }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class classify_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(MynaFFM.classify_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(MynaFFM.class, "classify", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class classify_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("seam_classify").orElseThrow(() -> new UnsatisfiedLinkError("seam_classify")).address();
@@ -207,6 +311,12 @@ public final class MynaFFM {
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class exercise_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(MynaFFM.exercise_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(MynaFFM.class, "exercise", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class exercise_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("seam_exercise").orElseThrow(() -> new UnsatisfiedLinkError("seam_exercise")).address();
@@ -217,6 +327,12 @@ public final class MynaFFM {
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class forEach_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(MynaFFM.forEach_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(MynaFFM.class, "forEach", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class forEach_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("seam_for_each").orElseThrow(() -> new UnsatisfiedLinkError("seam_for_each")).address();
@@ -226,6 +342,12 @@ public final class MynaFFM {
     }
     private static final class inspect_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(MynaFFM.inspect_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(MynaFFM.class, "inspect", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class inspect_Downcall {
@@ -249,6 +371,12 @@ public final class MynaFFM {
     }
     private static final class lowSigned_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(MynaFFM.lowSigned_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(MynaFFM.class, "lowSigned", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class lowSigned_Downcall {
@@ -262,6 +390,12 @@ public final class MynaFFM {
     }
     private static final class lowUnsigned_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(MynaFFM.lowUnsigned_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(MynaFFM.class, "lowUnsigned", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class lowUnsigned_Downcall {
@@ -275,6 +409,12 @@ public final class MynaFFM {
     }
     private static final class reducer_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(MynaFFM.reducer_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(MynaFFM.class, "reducer", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class reducer_Downcall {
@@ -288,6 +428,12 @@ public final class MynaFFM {
     }
     private static final class rotate_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(MynaFFM.rotate_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(MynaFFM.class, "rotate", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class rotate_Downcall {
@@ -302,6 +448,12 @@ public final class MynaFFM {
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class scale_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(MynaFFM.scale_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(MynaFFM.class, "scale", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class scale_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("seam_scale_myna_ref").orElseThrow(() -> new UnsatisfiedLinkError("seam_scale_myna_ref")).address();
@@ -312,6 +464,12 @@ public final class MynaFFM {
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class spread_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(MynaFFM.spread_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(MynaFFM.class, "spread", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class spread_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("seam_spread_myna_ref").orElseThrow(() -> new UnsatisfiedLinkError("seam_spread_myna_ref")).address();
@@ -322,6 +480,12 @@ public final class MynaFFM {
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class structProbe_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(MynaFFM.structProbe_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(MynaFFM.class, "structProbe", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class structProbe_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("seam_struct_probe").orElseThrow(() -> new UnsatisfiedLinkError("seam_struct_probe")).address();
@@ -332,6 +496,12 @@ public final class MynaFFM {
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class sum_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(MynaFFM.sum_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(MynaFFM.class, "sum", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class sum_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("seam_sum").orElseThrow(() -> new UnsatisfiedLinkError("seam_sum")).address();
@@ -341,6 +511,12 @@ public final class MynaFFM {
     }
     private static final class swapPair_CriticalDowncall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(MynaFFM.swapPair_DESCRIPTOR, Linker.Option.critical(false));
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(MynaFFM.class, "swapPair", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class swapPair_Downcall {
@@ -355,6 +531,12 @@ public final class MynaFFM {
     // ABI adapters may be compiled into an image; addresses remain runtime-bound.
     private static final class visit_Downcall {
         static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(MynaFFM.visit_DESCRIPTOR);
+        static final MethodHandle ENTRY;
+        static {
+            try {
+                ENTRY = java.lang.invoke.MethodHandles.lookup().findStatic(MynaFFM.class, "visit", HANDLE.type().dropParameterTypes(0, 1));
+            } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
+        }
     }
     private static final class visit_Binding {
         static final long ADDRESS = SymbolLookup.loaderLookup().find("seam_visit").orElseThrow(() -> new UnsatisfiedLinkError("seam_visit")).address();
@@ -698,6 +880,10 @@ public final class MynaFFM {
          * Use a shared arena for native threads. Exceptions return the supplied sentinel.
          * A void callback discards exceptions; catch inside the callback to report them. */
         public static MemorySegment create(ReducerCallback target, long sentinel, Arena arena) {
+            return createDirect(target, sentinel, arena);
+        }
+        /** Shared ABI stub for registration-heavy workloads. Same lifetime and exception policy as create. */
+        public static MemorySegment createGeneric(ReducerCallback target, long sentinel, Arena arena) {
             java.util.Objects.requireNonNull(target);
             return Linker.nativeLinker().upcallStub(java.lang.invoke.MethodHandles.insertArguments(HANDLE, 0, target, sentinel), Reducer_CALLBACK_DESCRIPTOR, arena);
         }
@@ -737,6 +923,10 @@ public final class MynaFFM {
          * Use a shared arena for native threads. Exceptions return the supplied sentinel.
          * A void callback discards exceptions; catch inside the callback to report them. */
         public static MemorySegment create(VisitorCallback target, int sentinel, Arena arena) {
+            return createDirect(target, sentinel, arena);
+        }
+        /** Shared ABI stub for registration-heavy workloads. Same lifetime and exception policy as create. */
+        public static MemorySegment createGeneric(VisitorCallback target, int sentinel, Arena arena) {
             java.util.Objects.requireNonNull(target);
             return Linker.nativeLinker().upcallStub(java.lang.invoke.MethodHandles.insertArguments(HANDLE, 0, target, sentinel), Visitor_CALLBACK_DESCRIPTOR, arena);
         }
