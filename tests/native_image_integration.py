@@ -519,10 +519,13 @@ class NativeImageIntegrationTests(unittest.TestCase):
                        ROOT / "tests/ownership/ConfinedOwner.java", ROOT / "tests/ownership/OwnershipMain.java")
         shutil.copytree(work / "confined/META-INF", classes / "META-INF", dirs_exist_ok=True)
         app = work / "ownership-app"
-        native_image( "-O1", "-cp", classes,
+        options = ("--gc=shenandoah", "-H:+UnlockExperimentalVMOptions", "-H:ShenandoahGCMode=generational",
+                   "-H:+VMContinuations", "-H:-UnlockExperimentalVMOptions") if os.environ.get("MYNA_OWNERSHIP_GC") == "shenandoah" else ()
+        native_image("-O1", *options, "-cp", classes,
             "-H:+UnlockExperimentalVMOptions", f"-H:NativeLinkerOption={fixture}", "-H:-UnlockExperimentalVMOptions",
             "OwnershipMain", "-o", app)
         self.assertIn("Native Image consumer ownership and off-heap buffers passed", run(app).stdout)
+        self.assertIn("ownership passed on a virtual thread", run(app, "virtual").stdout)
 
     def test_generated_aot_ffm_stubs(self):
         work = ROOT / "build/aot-ffm-test"

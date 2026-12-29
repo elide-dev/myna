@@ -107,6 +107,24 @@ public final class OwnershipMain {
   }
 
   public static void main(String[] args) throws Throwable {
+    if (args.length == 1 && args[0].equals("virtual")) {
+      var failure = new java.util.concurrent.atomic.AtomicReference<Throwable>();
+      Thread.startVirtualThread(() -> {
+        try {
+          check(Thread.currentThread().isVirtual());
+          runChecks();
+        } catch (Throwable t) {
+          failure.set(t);
+        }
+      }).join();
+      if (failure.get() != null) throw failure.get();
+      System.out.println("ownership passed on a virtual thread");
+      return;
+    }
+    runChecks();
+  }
+
+  private static void runChecks() throws Throwable {
     check(NativeApi.liveCount() == 0);
     Owner owner = NativeApiOwnership.Ticket.create(Owner::new);
     check(owner.address() != 0 && NativeApi.liveCount() == 1);

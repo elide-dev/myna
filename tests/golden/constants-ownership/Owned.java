@@ -59,6 +59,10 @@ public final class Owned {
         static final CGlobalData<CFunctionPointer> permissions = CGlobalDataFactory.forSymbol("owned_permissions");
         static final CGlobalData<CFunctionPointer> ticketCreate = CGlobalDataFactory.forSymbol("owned_ticket_create");
         static final CGlobalData<CFunctionPointer> ticketDestroy = CGlobalDataFactory.forSymbol("owned_ticket_destroy");
+        static final CGlobalData<org.graalvm.word.Pointer> empty$ = CGlobalDataFactory.createBytes(() -> 1);
+    }
+    static org.graalvm.nativeimage.c.type.CCharPointer empty$() {
+        return org.graalvm.word.WordFactory.pointer((MynaSymbols.empty$.get().rawValue() + 0L) & -1L);
     }
     /** The linked address of owned_check, for a symbol handed to native code rather than called. */
     public static CFunctionPointer check_address() {

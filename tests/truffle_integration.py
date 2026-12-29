@@ -140,8 +140,18 @@ class TruffleIntegrationTests(unittest.TestCase):
         app = self.work / "cells-app"
         module_path = self.module_path()
         # Direct stub calls (elide-dev/graal#196) and isolate-compiled code installation (#197) both
-        # need the pinned 25.5.5-elide.26 fork; the fixture uses the default direct transitions.
-        build = native_image("-O2", "--macro:truffle-svm", "--enable-native-access=ALL-UNNAMED",
+        # require the pinned fork. Exercise the default direct transitions.
+        profile = os.environ.get("MYNA_TRUFFLE_PROFILE", "default")
+        options = {
+            "default": (),
+            "virtual": ("--gc=serial", "-H:+UnlockExperimentalVMOptions", "-H:+VMContinuations",
+                        "-H:+VMContinuationsWithRuntimeCompilation", "-H:-UnlockExperimentalVMOptions"),
+            "combined": ("--gc=shenandoah", "-H:+UnlockExperimentalVMOptions", "-H:ShenandoahGCMode=generational",
+                         "-H:+VMContinuations", "-H:+VMContinuationsWithRuntimeCompilation", "-H:-UnlockExperimentalVMOptions"),
+            "shenandoah": ("--gc=shenandoah", "-H:+UnlockExperimentalVMOptions",
+                           "-H:ShenandoahGCMode=generational", "-H:-UnlockExperimentalVMOptions"),
+        }[profile]
+        build = native_image("-O2", "--macro:truffle-svm", "--enable-native-access=ALL-UNNAMED", *options,
                              # The generated properties cover the cells; the probes are the consumer's own node classes.
                              "--initialize-at-build-time=fixture.cells.CellsMain$Probe,fixture.cells.CellsMain$TypedAdd,fixture.cells.CellsMain$RangeProbe,fixture.cells.CachedAdd,fixture.cells.CachedAddNodeGen,fixture.cells.CellsMain$Repeat,fixture.cells.CellsMain$Creates,fixture.cells.CellsMain$BufferProbe,fixture.cells.CellChecks$GuestConstants",
                              "-H:+UnlockExperimentalVMOptions", "-H:+PrintRuntimeCompileMethods", "-H:-UnlockExperimentalVMOptions",
@@ -150,6 +160,13 @@ class TruffleIntegrationTests(unittest.TestCase):
                              "fixture.cells.CellsMain", "-o", app)
         self.assert_cells_are_runtime_compilable(build.stdout)
         result = run(app)
+        if profile in ("shenandoah", "combined"):
+            self.assertIn("GC Shenandoah", result.stdout)
+        if profile in ("virtual", "combined"):
+            virtual = run(app, "-Djdk.virtualThreadScheduler.parallelism=1",
+                          "-Djdk.virtualThreadScheduler.maxPoolSize=1", "virtual")
+            self.assertIn("compiled cells passed on a virtual thread", virtual.stdout)
+            self.assertIn("typed ranges ran in compiled code", virtual.stdout)
         # Reads of constants.Status.ok compared with a cell result: compiled, folded to a compilation
         # constant, no deoptimization and no allocation; lowByte's u8 255 equals constants.Octet.top
         # (CellChecks.guestConstants throws otherwise).

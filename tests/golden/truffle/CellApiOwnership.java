@@ -60,7 +60,7 @@ public final class CellApiOwnership {
             long address = arg0.address();
             if (length < 0 || (address == 0 && length != 0)) throw new IllegalArgumentException("invalid buffer extent");
             org.graalvm.nativeimage.c.type.CCharPointer pointer = address == 0
-                ? org.graalvm.nativeimage.StackValue.get(1) : org.graalvm.word.WordFactory.pointer(address);
+                ? CellApi.empty$() : org.graalvm.word.WordFactory.pointer(address);
             return CellApi.checksum(pointer, length);
         } finally {
             arg0.release(false);
@@ -71,7 +71,7 @@ public final class CellApiOwnership {
     public static long checksum(byte[] arg0) {
         long length = arg0.length;
         if (length == 0) {
-            org.graalvm.nativeimage.c.type.CCharPointer pointer = org.graalvm.nativeimage.StackValue.get(1);
+            org.graalvm.nativeimage.c.type.CCharPointer pointer = CellApi.empty$();
             return CellApi.checksum(pointer, length);
         }
         org.graalvm.nativeimage.PinnedObject pin = org.graalvm.nativeimage.PinnedObject.create(arg0);
@@ -90,7 +90,7 @@ public final class CellApiOwnership {
             long address = arg0.address();
             if (length < 0 || (address == 0 && length != 0)) throw new IllegalArgumentException("invalid buffer extent");
             org.graalvm.nativeimage.c.type.CCharPointer pointer = address == 0
-                ? org.graalvm.nativeimage.StackValue.get(1) : org.graalvm.word.WordFactory.pointer(address);
+                ? CellApi.empty$() : org.graalvm.word.WordFactory.pointer(address);
             CellApi.fill(pointer, (int) length, arg2);
         } finally {
             arg0.release(true);
@@ -101,7 +101,7 @@ public final class CellApiOwnership {
     public static void fill(byte[] arg0, byte arg2) {
         long length = arg0.length;
         if (length == 0) {
-            org.graalvm.nativeimage.c.type.CCharPointer pointer = org.graalvm.nativeimage.StackValue.get(1);
+            org.graalvm.nativeimage.c.type.CCharPointer pointer = CellApi.empty$();
             CellApi.fill(pointer, (int) length, arg2);
             return;
         }

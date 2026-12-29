@@ -208,7 +208,15 @@ GC registration belongs above this API: your resource factory can register clean
 
 #### Stack values on virtual threads
 
-The ownership wrappers lend native calls a few words of stack: the out slot of a [status plus out-pointer](#status-plus-out-pointer) constructor, the dummy a present empty buffer is lent, and the 128-byte region of a [batch](#batches-of-buffers) of up to eight elements. They allocate it with `org.graalvm.nativeimage.StackValue`, which throws `IllegalThreadStateException` on a virtual thread outside `@Uninterruptible` code. The module option `native_stack_values=unsafe` (default `checked`) uses the Elide fork's `com.oracle.svm.guest.staging.core.graal.stackvalue.UnsafeStackValue` instead, which skips that check. It is safe only while no code that could make the virtual thread park and resume on another carrier runs between taking a stack address and the native call that uses it, so in this mode the wrappers are arranged so that:
+The default `native_stack_values=checked` works on platform and virtual threads.
+A [status plus out-pointer](#status-plus-out-pointer) constructor uses an eight-byte slot.
+A [batch](#batches-of-buffers) of up to eight elements uses at most 128 bytes for pointers and lengths.
+Platform threads use checked `StackValue` for these temporaries. Virtual threads use unmanaged
+storage freed in a `finally` block, since a park can move execution to a different stack.
+A present empty buffer gets a non-null, aligned address from linker storage. Its zero length
+permits no reads or writes. No process address is stored in the image heap.
+
+The module option `native_stack_values=unsafe` (default `checked`) uses the Elide fork's `com.oracle.svm.guest.staging.core.graal.stackvalue.UnsafeStackValue` instead, which skips that check. It is safe only while no code that could make the virtual thread park and resume on another carrier runs between taking a stack address and the native call that uses it, so in this mode the wrappers are arranged so that:
 
 - an out slot over the raw binding is read into a local straight after the call, before `onFailure` or the factory runs; over a buffer or C-string wrapper, whose `NativeBuffer` hooks and pins run around the call, the slot is 8 bytes of unmanaged memory, freed before either callback;
 - each lent pointer, and so each empty-buffer dummy, is declared after every buffer has been acquired or pinned;

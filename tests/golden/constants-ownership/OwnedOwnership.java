@@ -60,7 +60,7 @@ public final class OwnedOwnership {
             long address = arg0.address();
             if (length < 0 || (address == 0 && length != 0)) throw new IllegalArgumentException("invalid buffer extent");
             org.graalvm.nativeimage.c.type.CCharPointer pointer = address == 0
-                ? org.graalvm.nativeimage.StackValue.get(1) : org.graalvm.word.WordFactory.pointer(address);
+                ? Owned.empty$() : org.graalvm.word.WordFactory.pointer(address);
             return Owned.check(pointer, length, arg2);
         } finally {
             arg0.release(false);
@@ -71,7 +71,7 @@ public final class OwnedOwnership {
     public static int check(byte[] arg0, int arg2) {
         long length = arg0.length;
         if (length == 0) {
-            org.graalvm.nativeimage.c.type.CCharPointer pointer = org.graalvm.nativeimage.StackValue.get(1);
+            org.graalvm.nativeimage.c.type.CCharPointer pointer = Owned.empty$();
             return Owned.check(pointer, length, arg2);
         }
         org.graalvm.nativeimage.PinnedObject pin = org.graalvm.nativeimage.PinnedObject.create(arg0);
@@ -89,7 +89,7 @@ public final class OwnedOwnership {
             long address = arg0.address();
             if (length < 0 || (address == 0 && length != 0)) throw new IllegalArgumentException("invalid buffer extent");
             org.graalvm.nativeimage.c.type.CCharPointer pointer = address == 0
-                ? org.graalvm.nativeimage.StackValue.get(1) : org.graalvm.word.WordFactory.pointer(address);
+                ? Owned.empty$() : org.graalvm.word.WordFactory.pointer(address);
             return Owned.permissions(pointer, length, arg2);
         } finally {
             arg0.release(false);
@@ -100,7 +100,7 @@ public final class OwnedOwnership {
     public static int permissions(byte[] arg0, int arg2) {
         long length = arg0.length;
         if (length == 0) {
-            org.graalvm.nativeimage.c.type.CCharPointer pointer = org.graalvm.nativeimage.StackValue.get(1);
+            org.graalvm.nativeimage.c.type.CCharPointer pointer = Owned.empty$();
             return Owned.permissions(pointer, length, arg2);
         }
         org.graalvm.nativeimage.PinnedObject pin = org.graalvm.nativeimage.PinnedObject.create(arg0);

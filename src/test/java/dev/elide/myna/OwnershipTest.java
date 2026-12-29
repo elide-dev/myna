@@ -247,7 +247,7 @@ class OwnershipTest {
                         long address1 = arg1.address();
                         if (length1 < 0 || (address1 == 0 && length1 != 0)) throw new IllegalArgumentException("invalid buffer extent");
                         org.graalvm.nativeimage.c.type.CCharPointer pointer1 = address1 == 0
-                            ? org.graalvm.nativeimage.StackValue.get(1) : org.graalvm.word.WordFactory.pointer(address1);
+                            ? Api.empty$() : org.graalvm.word.WordFactory.pointer(address1);
                         arg4.acquire(true);
                         try {
                             long length4 = arg4.byteSize();
@@ -255,7 +255,7 @@ class OwnershipTest {
                             long address4 = arg4.address();
                             if (length4 < 0 || (address4 == 0 && length4 != 0)) throw new IllegalArgumentException("invalid buffer extent");
                             org.graalvm.nativeimage.c.type.CCharPointer pointer4 = address4 == 0
-                                ? org.graalvm.nativeimage.StackValue.get(1) : org.graalvm.word.WordFactory.pointer(address4);
+                                ? Api.empty$() : org.graalvm.word.WordFactory.pointer(address4);
                             return Api.transfer(arg0, pointer1, length1, (int) length4, pointer4, arg5, arg6);
                         } finally {
                             arg4.release(true);
@@ -279,11 +279,11 @@ class OwnershipTest {
                     org.graalvm.nativeimage.PinnedObject pin1 = length1 == 0 ? null : org.graalvm.nativeimage.PinnedObject.create(arg1);
                     try {
                         org.graalvm.nativeimage.c.type.CCharPointer pointer1 = pin1 == null
-                            ? org.graalvm.nativeimage.StackValue.get(1) : pin1.addressOfArrayElement(0);
+                            ? Api.empty$() : pin1.addressOfArrayElement(0);
                         org.graalvm.nativeimage.PinnedObject pin4 = length4 == 0 ? null : org.graalvm.nativeimage.PinnedObject.create(arg4);
                         try {
                             org.graalvm.nativeimage.c.type.CCharPointer pointer4 = pin4 == null
-                                ? org.graalvm.nativeimage.StackValue.get(1) : pin4.addressOfArrayElement(0);
+                                ? Api.empty$() : pin4.addressOfArrayElement(0);
                             return Api.transfer(arg0, pointer1, length1, (int) length4, pointer4, arg5, arg6);
                         } finally {
                             if (pin4 != null) pin4.close();
@@ -1428,7 +1428,7 @@ class OwnershipTest {
     String java = output.get("ApiOwnership.java");
     assertTrue(
         java.contains(
-            "            int status = ApiOwnership.open(arg0,"
+            "                status = ApiOwnership.open(arg0,"
                 + " org.graalvm.word.WordFactory.pointer(slot.rawValue()), arg2);\n"),
         java);
     assertTrue(java.contains("public interface Failure<T> { T failed(int status); }"), java);
@@ -2885,7 +2885,7 @@ class OwnershipTest {
                         long address0 = arg0.address();
                         if (length0 < 0 || (address0 == 0 && length0 != 0)) throw new IllegalArgumentException("invalid buffer extent");
                         org.graalvm.nativeimage.c.type.CCharPointer pointer0 = address0 == 0
-                            ? org.graalvm.nativeimage.StackValue.get(1) : org.graalvm.word.WordFactory.pointer(address0);
+                            ? Api.empty$() : org.graalvm.word.WordFactory.pointer(address0);
                         if (arg2 != null) arg2.acquire(true);
                         try {
                             long length2 = arg2 == null ? 0 : arg2.byteSize();
@@ -2893,7 +2893,7 @@ class OwnershipTest {
                             long address2 = arg2 == null ? 0 : arg2.address();
                             if (length2 < 0 || (address2 == 0 && length2 != 0)) throw new IllegalArgumentException("invalid buffer extent");
                             org.graalvm.nativeimage.c.type.CCharPointer pointer2 = arg2 == null ? org.graalvm.word.WordFactory.nullPointer() : address2 == 0
-                                ? org.graalvm.nativeimage.StackValue.get(1) : org.graalvm.word.WordFactory.pointer(address2);
+                                ? Api.empty$() : org.graalvm.word.WordFactory.pointer(address2);
                             return Api.decode(pointer0, length0, pointer2, (int) length2);
                         } finally {
                             if (arg2 != null) arg2.release(true);
@@ -2917,11 +2917,11 @@ class OwnershipTest {
                     org.graalvm.nativeimage.PinnedObject pin0 = length0 == 0 ? null : org.graalvm.nativeimage.PinnedObject.create(arg0);
                     try {
                         org.graalvm.nativeimage.c.type.CCharPointer pointer0 = pin0 == null
-                            ? org.graalvm.nativeimage.StackValue.get(1) : pin0.addressOfArrayElement(0);
+                            ? Api.empty$() : pin0.addressOfArrayElement(0);
                         org.graalvm.nativeimage.PinnedObject pin2 = length2 == 0 ? null : org.graalvm.nativeimage.PinnedObject.create(arg2);
                         try {
                             org.graalvm.nativeimage.c.type.CCharPointer pointer2 = arg2 == null ? org.graalvm.word.WordFactory.nullPointer() : pin2 == null
-                                ? org.graalvm.nativeimage.StackValue.get(1) : pin2.addressOfArrayElement(0);
+                                ? Api.empty$() : pin2.addressOfArrayElement(0);
                             return Api.decode(pointer0, length0, pointer2, (int) length2);
                         } finally {
                             if (pin2 != null) pin2.close();
@@ -2945,7 +2945,7 @@ class OwnershipTest {
                     }
                     long length = arg0.length;
                     if (length == 0) {
-                        org.graalvm.nativeimage.c.type.CCharPointer pointer = org.graalvm.nativeimage.StackValue.get(1);
+                        org.graalvm.nativeimage.c.type.CCharPointer pointer = Api.empty$();
                         return Api.tally(pointer, length);
                     }
                     org.graalvm.nativeimage.PinnedObject pin = org.graalvm.nativeimage.PinnedObject.create(arg0);
@@ -2970,7 +2970,7 @@ class OwnershipTest {
                         long address = arg1 == null ? 0 : arg1.address();
                         if (length < 0 || (address == 0 && length != 0)) throw new IllegalArgumentException("invalid buffer extent");
                         org.graalvm.nativeimage.c.type.CCharPointer pointer = arg1 == null ? org.graalvm.word.WordFactory.nullPointer() : address == 0
-                            ? org.graalvm.nativeimage.StackValue.get(1) : org.graalvm.word.WordFactory.pointer(address);
+                            ? Api.empty$() : org.graalvm.word.WordFactory.pointer(address);
                         Api.clear((int) length, pointer);
                     } finally {
                         if (arg1 != null) arg1.release(true);

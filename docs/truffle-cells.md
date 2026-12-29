@@ -929,3 +929,25 @@ executable wrapper. In each consumer: exposing a cell as a real JS function or P
 `bun:ffi`-style modules, `toArrayBuffer`, and dynamic (`dlopen` + signature) FFI over Truffle NFI.
 
 Host Java `null` arguments follow the same nullable pointer and byte-buffer rules as interop null values. Non-nullable pointers, byte buffers, and scalar coercions reject them with `NativeCellException`.
+
+## Virtual threads and generational Shenandoah
+
+On Linux AMD64 the Elide 25.7.0-elide.19 image runs compiled cells on continuation-backed
+virtual threads with generational Shenandoah. The driver's experimental option help still
+mentions serial GC. Test the exact driver and target before deploying. After building the
+CLI and JARs, run the combined integration profile with
+
+```sh
+MYNA_TRUFFLE_PROFILE=combined mise run test:truffle
+```
+
+The profile uses `--gc=shenandoah`, `-H:ShenandoahGCMode=generational`, `-H:+VMContinuations`
+and `-H:+VMContinuationsWithRuntimeCompilation`. It checks the collector, rejects platform-backed
+virtual threads and exercises scratch isolation with a single carrier. The allocation canary runs
+on a platform thread in a separate process because the thread allocation bean does not track
+virtual threads. Use `MYNA_TRUFFLE_PROFILE=virtual` to check continuations with serial GC.
+
+Keep scratch ownership on the logical thread. Never cache carrier-local addresses across a park.
+Bound concurrent native calls and release buffers promptly. Each virtual thread that uses scratch
+can retain a native block until reclamation. Use the checked [ownership wrappers](ownership.md#stack-values-on-virtual-threads)
+and keep blocking and reentrant calls on transitioning imports.

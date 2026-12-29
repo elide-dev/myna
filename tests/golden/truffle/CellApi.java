@@ -119,6 +119,10 @@ public final class CellApi {
         static final CGlobalData<CFunctionPointer> counterDestroy = CGlobalDataFactory.forSymbol("cells_counter_destroy");
         static final CGlobalData<CFunctionPointer> sleepyAdd = CGlobalDataFactory.forSymbol("cells_sleepy_add");
         static final CGlobalData<CFunctionPointer> swap$declared = CGlobalDataFactory.forSymbol("cells_swap");
+        static final CGlobalData<org.graalvm.word.Pointer> empty$ = CGlobalDataFactory.createBytes(() -> 1);
+    }
+    static org.graalvm.nativeimage.c.type.CCharPointer empty$() {
+        return org.graalvm.word.WordFactory.pointer((MynaSymbols.empty$.get().rawValue() + 0L) & -1L);
     }
     /** The linked address of cells_add, for a symbol handed to native code rather than called. */
     public static CFunctionPointer add_address() {
