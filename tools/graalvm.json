@@ -1,19 +1,19 @@
 {
-  "version": "25.7.0-elide.16",
+  "version": "25.7.0-elide.19",
   "edition": "ce",
-  "windowsSha256": "3f45ce07e1b3bbeb110d8680a7eb3327c7396c5e6cb4c45773922d3699ec7eaa",
+  "windowsSha256": "e0c5c7d52e5b704e0fce291eb428dc0d2f066a5153421f397537fba30ed3fcba",
   "platforms": {
     "Darwin-arm64": {
       "archive": "macos-aarch64",
-      "sha256": "a5d933f8e84914ab8cfe81bd864ae5827df368b01f927252c1d3b79e5a6e5987"
+      "sha256": "4fd29f1b7cdc18a0b9b76d3b0b685a38813430d056c30800f2d2a0130896f3fc"
     },
     "Linux-x86_64": {
       "archive": "linux-amd64",
-      "sha256": "820cbbe9141ee90da088e73fd5cfb199cdd0fcd3b5f00294987cae64638761d5"
+      "sha256": "f5b43c42b890e9c81b2152a2aae710e458562024721ba9eb1e4fcd535c75c54c"
     },
     "Linux-aarch64": {
       "archive": "linux-aarch64",
-      "sha256": "351c29a2e5f1b0033545905d7f1e057b555354f4981207703563926977bd0806"
+      "sha256": "556a70c0e18211841531a5a518736d29befde5ebb45432c0909fd5e73b829a7d"
     }
   }
 }
