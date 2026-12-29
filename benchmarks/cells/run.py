@@ -22,6 +22,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "benchmarks"))
 from gate import fork_order
+from process_metrics import measure_process
 SOURCE = Path(__file__).resolve().parent
 WORK = ROOT / 'build/cells'
 TRUFFLE_JAR = ROOT / '.dev/artifacts/jar/myna-truffle/myna-truffle.jar'
@@ -170,7 +171,7 @@ def build():
                      '-H:+UnlockExperimentalVMOptions', '-H:-CheckToolchain', f'-H:CCompilerPath={cc}',
                      '-H:-UnlockExperimentalVMOptions', *args])
     files = [*sorted(SOURCE.glob('*')), nfi_shim, ROOT / 'benchmarks/comparison/kernel.c', ROOT / 'tests/support.py',
-             ROOT / 'tests/truffle_integration.py', ROOT / 'tools/graalvm.json', ROOT / 'tools/truffle.json', ROOT / 'benchmarks/gate.py', *generator_sources]
+             ROOT / 'tests/truffle_integration.py', ROOT / 'tools/graalvm.json', ROOT / 'tools/truffle.json', ROOT / 'benchmarks/gate.py', ROOT / 'benchmarks/process_metrics.py', *generator_sources]
     versions = {name: execute(*command).stdout for name, command in {
         'clang': (cc, '--version'), 'graalvm': (home / 'bin/native-image', '--version')}.items()}
     metadata = {'workload': WORKLOAD, 'binding_abi': 2, 'revision': execute('git', 'rev-parse', 'HEAD').stdout.strip(),
@@ -205,7 +206,7 @@ def measure(args):
             if '-copy-' in name: options.append('-Dmyna.truffle.pinThreshold=2147483647')
             command = [WORK / 'svm', *options, name, count]
             print(f'{fork + 1}/{args.forks}: {name}', flush=True)
-            result = run(*command)
+            result, process = measure_process(command)
             (logs / f'{fork}-{name}.log').write_text(result.stdout + result.stderr)
             samples = [json.loads(line) for line in path.read_text().splitlines()]
             if len(samples) != 10 or any(s['ns'] <= 0 or s['iterations'] != count or s['case'] != name
@@ -218,7 +219,7 @@ def measure(args):
             # The compilation trace must show the measured root compiled before the first sample.
             if 'opt done' not in result.stdout + result.stderr:
                 raise RuntimeError('No Truffle compilation trace for ' + name)
-            results.append({'case': name, 'fork': fork, 'iterations': count, 'command': list(map(str, command)), 'samples': samples})
+            results.append({'case': name, 'fork': fork, 'iterations': count, 'command': list(map(str, command)), 'process': process, 'samples': samples})
     data = {'build': metadata, 'host': {'platform': platform.platform(), 'machine': platform.machine(), 'cpu': cpu},
             'forks': args.forks, 'iterations': args.iterations, 'seed': args.seed,
             'counter_scope': ('darwin-process' if sys.platform == 'darwin' else 'linux-user-thread') if args.counters else None,

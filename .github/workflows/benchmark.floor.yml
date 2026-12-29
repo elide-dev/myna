@@ -5,6 +5,7 @@ name: Native call floor
   pull_request:
     paths:
       - 'benchmarks/gate.py'
+      - 'benchmarks/process_metrics.py'
       - 'benchmarks/floor/**'
       - 'src/main/java/**'
       - 'benchmarks/comparison/boundary.seam'

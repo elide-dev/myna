@@ -13,6 +13,8 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "benchmarks/native"))
+sys.path.insert(0, str(ROOT / "benchmarks"))
+from process_metrics import measure_process
 from support import run, sha256_file
 from upcall_fixture import LIB_NAME, build_upcall_fixture
 from walltime import report
@@ -38,6 +40,7 @@ def build_hashes(jars):
     return {
         "binaries": {p.name: sha256_file(p) for p in (APP, LIB)},
         "sources": {p.name: sha256_file(p) for p in SOURCE.iterdir() if p.is_file() and p.suffix in (".py", ".java", ".c", ".seam")},
+        "process_metrics_sha256": sha256_file(ROOT / "benchmarks/process_metrics.py"),
         "fixture_sha256": sha256_file(ROOT / "tests/upcall_fixture.py"),
         "nfi_shim_sha256": sha256_file(ROOT / "benchmarks/native/nfi_memfd.c"),
         "dependencies": {name: sha256_file(path) for name, path in {"myna-truffle": TRUFFLE_JAR, **jars}.items()},
@@ -92,20 +95,32 @@ def measure(forks, include_nfi):
         order = cases if fork % 2 == 0 else reversed(cases)
         for case in order:
             count = 262144 if case.startswith(("guest-", "reducer-")) else 256 if case.endswith("setup") else 16384
-            proc = subprocess.Popen([APP, LIB, case, str(count)], stdout=subprocess.PIPE, text=True)
-            stdout, _ = proc.communicate()
+            command = [APP, LIB, case, str(count)]
+            folder = os.getenv("CODSPEED_PROFILE_FOLDER")
+            if folder:
+                # CodSpeed attributes samples to the executable's PID. Keep its launch direct.
+                with subprocess.Popen(command, stdout=subprocess.PIPE, text=True) as proc:
+                    stdout, _ = proc.communicate()
+                    if proc.returncode:
+                        raise RuntimeError(f"upcall process failed for {case}")
+                    details = {"pid": proc.pid}
+            else:
+                result, process = measure_process(command)
+                sys.stderr.write(result.stderr)
+                stdout = result.stdout
+                details = {"process": process}
             samples = list(map(int, stdout.splitlines()))
-            if proc.returncode or len(samples) != 12 or min(samples) <= 0:
+            if len(samples) != 12 or min(samples) <= 0:
                 raise RuntimeError(f"invalid measurement for {case}")
             raw = dict(case=case, campaign=metadata["campaign"], iterations=count, warmup_iters=count * 3,
-                       samples_ns=samples, pid=proc.pid)
+                       samples_ns=samples, **details)
             (output / f"{case}-{fork}.json").write_text(json.dumps(raw, indent=2))
-            if folder := os.getenv("CODSPEED_PROFILE_FOLDER"):
+            if folder:
                 payload = report(raw)
                 payload["benchmarks"][0]["uri"] = "benchmarks/upcalls/Measure.java::" + case
                 results = Path(folder) / "results"
                 results.mkdir(parents=True, exist_ok=True)
-                (results / f"{proc.pid}.json").write_text(json.dumps(payload))
+                (results / f"{raw['pid']}.json").write_text(json.dumps(payload))
     (output / "metadata.json").write_text(json.dumps(metadata, indent=2))
 
 

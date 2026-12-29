@@ -14,6 +14,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "benchmarks"))
 from gate import fork_order
+from process_metrics import measure_process
 SOURCE = Path(__file__).resolve().parent
 WORK = ROOT / 'build/floor'
 sys.path.insert(0, str(ROOT / 'benchmarks/comparison'))
@@ -70,7 +71,7 @@ def build():
     (WORK/'stress.log').write_text(stress.stdout+stress.stderr)
     files=[*SOURCE.glob('*'),*sorted((ROOT/'examples/leaf-pointer').glob('*')),ROOT/'benchmarks/comparison/kernel.c',ROOT/'benchmarks/comparison/Measure.java',
            ROOT/'benchmarks/comparison/boundary.seam',ROOT/'benchmarks/comparison/run.py',ROOT/'tests/support.py',
-           ROOT/'mise.lock',ROOT/'tools/graalvm.json',ROOT / 'benchmarks/gate.py', *generator_sources]
+           ROOT/'mise.lock',ROOT/'tools/graalvm.json',ROOT / 'benchmarks/gate.py', ROOT / 'benchmarks/process_metrics.py', *generator_sources]
     versions={name:execute(*command).stdout for name,command in {
         'clang':(cc,'--version'),'graalvm':(home/'bin/native-image','--version')}.items()}
     metadata={'workload':'leaf-floor-v2','binding_abi':2,'revision':execute('git','rev-parse','HEAD').stdout.strip(),
@@ -97,7 +98,7 @@ def measure(args):
             command=([WORK/'svm',f'-Dmyna.bench.results={path}',name,args.iterations] if mode=='svm'
                      else [WORK/'native',name,args.iterations,path])
             print(f'{fork+1}/{args.forks}: {mode}/{name}',flush=True)
-            result=run(*command)
+            result, process = measure_process(command)
             (logs/f'{fork}-{mode}-{name}.log').write_text(result.stdout+result.stderr)
             samples=[json.loads(line) for line in path.read_text().splitlines()]
             if len(samples)!=10 or any(s['ns']<=0 or s['iterations']!=args.iterations or s['case']!=name for s in samples):
@@ -111,7 +112,7 @@ def measure(args):
                 expected=(123456789+s['sample']) if name.startswith('identity-') else (mul*(123456789+s['sample'])+add)%(1<<64)
                 if s['checksum']%(1<<64)!=expected: raise RuntimeError('Independent checksum mismatch')
             results.append({'mode':mode,'case':name,'fork':fork,'batch':int(name.split('-')[-1]) if 'batch-' in name else 1,
-                            'command':list(map(str,command)),'samples':samples})
+                            'command':list(map(str,command)),'process':process,'samples':samples})
     data={'build':metadata,'host':{'platform':platform.platform(),'machine':platform.machine(),'cpu':comparison.cpu_identity()},
           'forks':args.forks,'iterations':args.iterations,'seed':args.seed,
           'smoke':args.forks<5 or args.iterations<1_000_000,'results':results}

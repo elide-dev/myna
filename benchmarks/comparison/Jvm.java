@@ -88,6 +88,9 @@ public final class Jvm {
   static long generatedStaticCriticalFfm(int n, long x) throws Throwable {
     for (int i=0; i<n; ++i) x=GeneratedFFM.leaf(x); return x;
   }
+  static long generatedLoaderCriticalFfm(int n, long x) throws Throwable {
+    for (int i=0; i<n; ++i) x=(long)GeneratedFFM.LoaderHandles.leaf().invokeExact(x); return x;
+  }
   static long jni(int n, long x) {
     for (int i=0; i<n; ++i) x=step(x); return x;
   }
@@ -121,6 +124,9 @@ public final class Jvm {
   static final class GeneratedStaticCriticalFfm implements Measure.Loop {
     public long run(int n, long x) throws Throwable { return generatedStaticCriticalFfm(n, x); }
   }
+  static final class GeneratedLoaderCriticalFfm implements Measure.Loop {
+    public long run(int n, long x) throws Throwable { return generatedLoaderCriticalFfm(n, x); }
+  }
   static final class ManualInstanceCriticalFfm implements Measure.Loop {
     public long run(int n, long x) throws Throwable { return manualInstanceCriticalFfm(n, x); }
   }
@@ -144,6 +150,7 @@ public final class Jvm {
       case "manual-unbound-critical-ffm" -> new ManualUnboundCriticalFfm();
       case "generated-typed-critical-ffm" -> new GeneratedTypedCriticalFfm();
       case "generated-static-critical-ffm" -> new GeneratedStaticCriticalFfm();
+      case "generated-loader-critical-ffm" -> new GeneratedLoaderCriticalFfm();
       case "manual-instance-critical-ffm" -> new ManualInstanceCriticalFfm();
       case "manual-instance-library-ffm" -> new ManualInstanceLibraryFfm();
       case "jni" -> new Jni();

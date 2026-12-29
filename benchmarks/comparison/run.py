@@ -16,6 +16,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "benchmarks"))
 from gate import fork_order
+from process_metrics import measure_process
 sys.path.insert(0, str(ROOT / "tests"))
 from support import jspecify_jar, TARGET, native_image, run
 SOURCE = Path(__file__).resolve().parent
@@ -29,6 +30,7 @@ FFM_METHODS = {
     "manual-unbound-critical-ffm": "manualUnboundCriticalFfm",
     "generated-typed-critical-ffm": "generatedTypedCriticalFfm",
     "generated-static-critical-ffm": "generatedStaticCriticalFfm",
+    "generated-loader-critical-ffm": "generatedLoaderCriticalFfm",
     "manual-instance-critical-ffm": "manualInstanceCriticalFfm",
     "manual-instance-library-ffm": "manualInstanceLibraryFfm",
 }
@@ -128,7 +130,7 @@ def build():
         path = WORK / f"{name}.asm"
         execute(llvm / "llvm-objdump", "--disassemble", WORK / name, output=path)
         assembly.append(path)
-    sources = [ROOT / "benchmarks/gate.py", *SOURCE.glob("*"), *generator_sources, ROOT / "tests/support.py", ROOT / "mise.lock", ROOT / "tools/graalvm.json"]
+    sources = [ROOT / "benchmarks/gate.py", ROOT / "benchmarks/process_metrics.py", *SOURCE.glob("*"), *generator_sources, ROOT / "tests/support.py", ROOT / "mise.lock", ROOT / "tools/graalvm.json"]
     binaries = [WORK / "native", WORK / "ffm-aot", library, archive, symbols, WORK / "kernel.o", *wrappers,
                 *classes.rglob("*.class")]
     versions = {}
@@ -208,9 +210,11 @@ def measure(args):
                                "-XX:+UseJVMCICompiler", "-XX:-TieredCompilation", "-XX:+PrintCompilation",
                                *options, "-cp", WORK / "classes", "bench.Jvm", name, args.iterations]
                 else:
+                    if name in ("generated-static-critical-ffm", "generated-loader-critical-ffm"):
+                        options.append("-Dmyna.bench.zero-allocation=true")
                     command = [WORK / "ffm-aot", *options, name, args.iterations]
             print(f"{fork + 1}/{args.forks}: {mode}/{name}", flush=True)
-            result = run(*command)
+            result, process = measure_process(command)
             (logs / f"{fork}-{mode}-{name}.log").write_text(result.stdout + result.stderr)
             parsed = [json.loads(line) for line in samples_file.read_text().splitlines()]
             if len(parsed) != 10:
@@ -236,7 +240,7 @@ def measure(args):
                 if not evidence:
                     raise RuntimeError(f"No synchronous Graal compilation before measurement: {method}")
             samples.append({"compilation_evidence": evidence,"mode": mode, "case": name, "fork": fork,
-                            "command": list(map(str, command)), "samples": parsed})
+                            "command": list(map(str, command)), "process": process, "samples": parsed})
     result = {"build": metadata, "host": {"platform": platform.platform(), "machine": platform.machine(),
               "cpu": cpu},
               "seed": args.seed, "forks": args.forks, "iterations": args.iterations,

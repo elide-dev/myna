@@ -5,6 +5,7 @@ name: Truffle cell costs
   pull_request:
     paths:
       - 'benchmarks/gate.py'
+      - 'benchmarks/process_metrics.py'
       - 'benchmarks/cells/**'
       - 'src/main/java/**'
       - 'src/truffle/**'
