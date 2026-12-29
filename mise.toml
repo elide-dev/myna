@@ -112,9 +112,9 @@ description = "Analyze native production code for common vulnerabilities"
 run = "python3 scripts/quality.py native"
 
 [tasks."check:trufflecheck"]
-description = "Report-only trufflecheck: Error Prone rules over Truffle and Java, clippy and cargo-deny profiles over Rust"
+description = "Gate Truffle runtime and generated cells, report Java and Rust findings"
 depends = ["build:jvm"]
-run = "python3 scripts/trufflecheck.py"
+run = "python3 scripts/trufflecheck.py --check-cells"
 
 [tasks."check:repeatable"]
 description = "Rebuild distributables twice and compare exact bytes"

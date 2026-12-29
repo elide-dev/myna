@@ -1,6 +1,6 @@
 # Copyright the Myna contributors.
 # SPDX-License-Identifier: Apache-2.0 OR MIT
-"""Report-only trufflecheck run: Error Prone + trufflecheck over the Java tree, clippy and cargo-deny over Rust.
+"""Trufflecheck run: Error Prone + trufflecheck over the Java tree, clippy and cargo-deny over Rust.
 
 Analyzer JARs and the trufflecheck profiles come from tools/trufflecheck.json, pinned by sha256 and cached in
 $TRUFFLECHECK_CACHE (default /build/caches/trufflecheck when /build/caches exists, else $XDG_CACHE_HOME/trufflecheck),
@@ -12,7 +12,8 @@ recorded in the report. Maven Central analyzers publish no attestation and rely 
 
 Areas: the Truffle runtime (src/truffle), generated Truffle cells (tests/truffle/cells.seam in both backends and
 examples/truffle.seam) with the binding classes they compile against, the generator/values/Feature Java, the Cargo
-workspace, and generated seam.rs files. Findings never fail the run; a missing tool, a checksum mismatch or a failed
+workspace, and generated seam.rs files. With --check-cells, any runtime, cell, binding or fixture finding fails the run.
+Other findings are advisory; a missing tool, a checksum mismatch or a failed
 attestation does, and so does an analyzer that fails without reporting findings (javac rejecting its arguments, a
 Cargo download failure, a clippy crash): the remaining analyses still run and their reports are written, but the run
 names each failed analysis and exits nonzero. Reports land in build/trufflecheck: findings.json, summary.md and each
@@ -280,6 +281,10 @@ def generate(out, java, jar):
                                  '--out', str(cells / name), '--target', TARGET], cwd=ROOT, stdout=subprocess.DEVNULL)
         if result.returncode != 0:
             raise SystemExit(f'generating the {name} fixture failed (exit {result.returncode})')
+    # Include programmatic class initialization from the hosted feature alongside native-image.properties.
+    feature = (cells / 'cells-ffm/CellApiForeignFeature.java').read_text()
+    initialized = re.findall(r'^\s*RuntimeClassInitialization\.initializeAtBuildTime\("([\w.$]+)"\);', feature, re.M)
+    (cells / 'ffm-buildtime.txt').write_text(''.join(f'{name}\n' for name in initialized))
     return cells
 
 
@@ -473,6 +478,7 @@ def summary(out, findings, meta):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--check-cells', action='store_true', help='Fail on any Truffle runtime or cell fixture finding')
     parser.add_argument('--skip-rust', action='store_true', help='Run only the Java checks')
     parser.add_argument('--skip-attestation', action='store_true',
                         help='Run without gh attestation checks (also TRUFFLECHECK_SKIP_ATTESTATION=1); recorded in the report')
@@ -517,7 +523,10 @@ def main():
     ffm = ('CellApiConstants', 'CellApiFFM', 'CellApiTruffle', 'CellApiForeignFeature')
     for name in ('cells', 'cells-ffm', 'example'):
         sources = [cells / name / f'{n}.java' for n in (ffm if name == 'cells-ffm' else svm)]
+        if not (cells / name / 'CellApiTruffle.java').is_file():
+            raise SystemExit(f'{name} did not generate CellApiTruffle.java')
         sources = [s for s in sources if s.is_file()]
+        sources.append(ROOT / 'tests/truffle/package-info.java')
         if name == 'cells':
             sources.append(ROOT / 'tests/truffle/Directives.java')
         options = ('-proc:none',) if name == 'cells-ffm' else ('-proc:none', '--module-path', os.pathsep.join(map(str, api)))
@@ -557,6 +566,13 @@ def main():
     (out / 'github.sarif').write_text(json.dumps(sarif(published)) + '\n')
     print(f'GitHub code scanning: {len(published)} of {len(findings)} findings. '
           'The full report includes generated fixtures and annotation warnings.')
+    if args.check_cells:
+        blocked = [f for f in findings if f['area'] in {'runtime', 'cells', 'cell-bindings', 'fixture'}
+                   or f['rule'].startswith('ErrorProneCrash(')]
+        for f in blocked:
+            print(f"{f['file']}:{f['line']}: [{f['rule']}] {f['message']}", file=sys.stderr)
+        if blocked:
+            return 1
     return 0
 
 
