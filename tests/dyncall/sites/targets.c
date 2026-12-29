@@ -6,6 +6,12 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+typedef struct { uint64_t a, b; } dc_pair_result;
+dc_pair_result dc_pair(uint64_t a, uint64_t b) {
+  return (dc_pair_result){a + 1, b - 1};
+}
+uintptr_t dc_pair_address(void) { return (uintptr_t)&dc_pair; }
+
 int64_t dc_inc(int64_t n) { return n + 1; }
 int64_t dc_dec(int64_t n) { return n - 1; }
 

@@ -130,6 +130,7 @@ record DynamicHelpers(
               }
             """);
     String direct = "";
+    String pair = "";
     if (abi != 3 && sizes.contains(0)) {
       // A register-only integer signature can use its input words as-is. Avoid
       // clearing unused SIMD lanes and routing through a generic result switch.
@@ -141,7 +142,10 @@ record DynamicHelpers(
           .append("  @CFunction(\"")
           .append(symbol)
           .append("pair\") private static native void invokePair(long target, long out");
-      var args = new StringBuilder("if(pairWords) { invokePair(address,output");
+      var args =
+          new StringBuilder(
+              "if(ImageInfo.inImageCode() && pairWords) { if(raw.length==2)"
+                  + " invokePair2(address,raw[0],raw[1],output); else invokePair(address,output");
       for (int i = 0; i < gp; i++) {
         c.append(", uint64_t a").append(i);
         source.append(", long a").append(i);
@@ -155,12 +159,37 @@ record DynamicHelpers(
           .append(values)
           .append(");\n  memcpy((void *)out, &value, sizeof(value));\n}\n");
       source.append(");\n");
+      // Two integer words in and two out fit entirely in registers, including
+      // the helper's target and output pointers. SysV still requires the FP count.
+      c.append("void ")
+          .append(symbol)
+          .append("pair2(uintptr_t target, uint64_t a, uint64_t b, uintptr_t out) {\n")
+          .append("  ii value = ((ii (*)(")
+          .append(abi == 0 ? "uint64_t, ..." : "uint64_t, uint64_t")
+          .append("))target)(a, b);\n  memcpy((void *)out, &value, sizeof(value));\n}\n");
+      source
+          .append("  @CFunction(\"")
+          .append(symbol)
+          .append(
+              "pair2\") private static native void invokePair2(long target, long a, long b, long"
+                  + " out);\n");
+      pair =
+          """
+              /** Two GP words in, two out. The caller supplies 16 writable bytes at output. */
+              public void callPair(long address,long first,long second,long output) {
+                if(!pairWords || count!=2 || address==0 || output==0)
+                  throw new IllegalArgumentException("bad record pair");
+                if(ImageInfo.inImageCode()) invokePair2(address,first,second,output);
+                else call(address,new long[]{first,second},new long[scratchWords()],output);
+              }
+          """;
       direct = args.append("); return 0; }").toString();
     }
     source.append(
         PLAN.replace("@SYMBOL@", symbol)
             .replace("@CAPTURE@", capture)
             .replace("@DIRECT@", direct)
+            .replace("@PAIR@", pair)
             .replace("@REGISTERS@", Integer.toString(registers()))
             .replace("@SIZES@", String.join(",", sizes.stream().map(String::valueOf).toList()))
             .replace("@EXTENDED@", Boolean.toString(extended))
@@ -328,7 +357,7 @@ record DynamicHelpers(
             shape=result | mask<<8 | width<<16 | error<<24;
             count=b[9]&255;
             moves=new int[(b.length-12)/4];
-            boolean direct=ImageInfo.inImageCode() && k==0 && result==3 && width==16 &&
+            boolean direct=k==0 && result==3 && width==16 &&
                 error==0 && count<=Plan.GP && moves.length==count;
             long[] used=new long[@REGISTERS@+k];
             for(int i=0;i<moves.length;i++) {
@@ -356,9 +385,10 @@ record DynamicHelpers(
           }
 
           public int inputWords() { return count; }
-          public int scratchWords() { return pairWords?0:@REGISTERS@+k; }
+          public int scratchWords() { return ImageInfo.inImageCode() && pairWords?0:@REGISTERS@+k; }
           public int resultBytes() { return (int)(shape>>>16)&255; }
 
+      @PAIR@
           /** Return the captured error code. The caller owns aligned indirect copies and output storage. */
           @UNROLL@
           public int call(long address,long[] raw,long[] scratch,long output) {

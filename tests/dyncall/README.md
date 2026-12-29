@@ -157,6 +157,13 @@ try (var arena = Arena.ofConfined()) {
 }
 ```
 
+For a contiguous pair of full-width general-purpose input words and a
+16-byte integer-register result, a K=0 plan with capture set to `"none"`
+can use `plan.callPair(address, first, second, result.address())` on SysV
+AMD64 and ARM64. The caller owns the live, writable 16-byte result buffer.
+The normal transition remains in place. Incompatible plans and zero addresses
+are rejected before native entry. Rebuild the C helper and Java sources together.
+
 Pack `inputWords()` words in declaration order as described by MDA1.
 The caller supplies fresh private copies for indirect arguments and retains
 all memory through the call. Never share mutable scratch, copies or output
