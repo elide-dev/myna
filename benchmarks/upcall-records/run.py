@@ -79,7 +79,7 @@ def build():
     for d in (generation, classes):
         if d.exists():
             shutil.rmtree(d)
-    run("java", "-cp", ROOT / ".dev/jvm/classes/main/java", "dev.elide.myna.cli.Main",
+    run("java", "-jar", ROOT / ".dev/artifacts/jar/myna/myna.jar",
         "generate", SOURCE / "records.seam", "--out", generation, "--target", TARGET)
     run("cc", "-O3", "-shared", "-fPIC", "-I", generation, SOURCE / "ranges.c", "-o", RANGES)
     compile_native(classes, generation, *sorted(generation.glob("*.java")), *sorted(SOURCE.glob("*.java")),
