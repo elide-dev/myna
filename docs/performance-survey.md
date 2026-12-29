@@ -418,8 +418,16 @@ Rebuilding both FFM executables with the pinned Native Image driver's
 `-H:+UnlockExperimentalVMOptions -H:CodeAlignment=64 -H:-UnlockExperimentalVMOptions`
 gave 0.896 ns and 4.51 cycles for both loops in both builds. The new typed
 binding stayed at 0.995 ns. This setting applies to the whole image. It
-added 197,160 bytes to the new benchmark binary, so the default is unchanged.
-Measure the final executable before adopting it.
+added 197,160 bytes to the new benchmark binary.
+
+Generated bindings and dynamic call sites now request **64-byte code
+alignment by default** in `native-image.properties`. The setting travels
+with the shared bindings JAR across platforms. Keep the generated
+`META-INF` tree when compiling and packaging the classes. To compare
+against the driver's automatic layout, put
+`-H:+UnlockExperimentalVMOptions -H:CodeAlignment=0 -H:-UnlockExperimentalVMOptions`
+after the class path. It changes compiled code placement only. Native
+data layouts, transitions and ABI fingerprints stay the same.
 
 **Read-only ranges.** The [bounded overload](truffle-cells.md#typed-byte-ranges-on-native-image)
 now accepts one input and scalar arguments. At 1,048,576 calls per sample,

@@ -1788,6 +1788,22 @@ class GeneratorTest {
           + "native-image.properties";
 
   @Test
+  void nativeImageDefaultsPreserveBindingInitialization() {
+    for (String binding :
+        List.of(
+            VALID,
+            VALID.replace(
+                "error=no_failure", "error=no_failure native_leaf=false@explicit_contract"))) {
+      String properties = generate(binding).get(PROPERTIES);
+      assertTrue(
+          properties.contains(
+              "-H:+UnlockExperimentalVMOptions -H:CodeAlignment=64 -H:-UnlockExperimentalVMOptions"
+                  + " --initialize-at-build-time="));
+      assertEquals(1, properties.lines().filter(line -> line.startsWith("Args = ")).count());
+    }
+  }
+
+  @Test
   void nativeImageClassAlwaysHasTheGeneratedContextAndConstantAccessors() {
     String constants =
         MODULE

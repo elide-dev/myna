@@ -16,7 +16,13 @@ public final class NativeImageProperties implements Backend {
         + "/native-image.properties";
   }
 
+  // Keep this image-wide default identical across platforms sharing a binding JAR.
+  // An explicit driver option after the class path can override it.
+  static final String CODE_ALIGNMENT =
+      "-H:+UnlockExperimentalVMOptions -H:CodeAlignment=64 -H:-UnlockExperimentalVMOptions";
+
   public String generate(Module module) {
+    String args = "Args = " + CODE_ALIGNMENT + " ";
     String type = module.javaPackageName() + "." + module.nativeClass();
     var leaves =
         module.functions().stream().filter(f -> Seam.nativeLeaf(f) && !Seam.directCall(f)).toList();
@@ -36,7 +42,8 @@ public final class NativeImageProperties implements Backend {
           + "JavaArgs ="
           + heapExports
           + " --add-exports=org.graalvm.nativeimage.guest.staging/com.oracle.svm.guest.staging.c=ALL-UNNAMED\n"
-          + "Args = --initialize-at-build-time="
+          + args
+          + "--initialize-at-build-time="
           + type
           + ","
           + type
@@ -45,9 +52,14 @@ public final class NativeImageProperties implements Backend {
           + truffle(module, " ")
           + "\n";
     if (leaves.isEmpty()) {
-      if (!hasLiterals) return result + truffle(module, "Args = ");
+      if (!hasLiterals) {
+        if (module.truffleConfig() != null) return result + truffle(module, args);
+        if (module.functions().isEmpty() && module.callbacks().isEmpty()) return result;
+        return result + "Args = " + CODE_ALIGNMENT + "\n";
+      }
       return result
-          + "Args = --initialize-at-build-time="
+          + args
+          + "--initialize-at-build-time="
           + type
           + "$Literals"
           + truffle(module, " ")
@@ -57,7 +69,8 @@ public final class NativeImageProperties implements Backend {
         + "JavaArgs ="
         + heapExports
         + " --add-exports=org.graalvm.nativeimage.guest.staging/com.oracle.svm.guest.staging.c=ALL-UNNAMED\n"
-        + "Args = --initialize-at-build-time="
+        + args
+        + "--initialize-at-build-time="
         + type
         + ","
         + type
