@@ -192,7 +192,7 @@ def main():
     else:
         run(os.environ.get("CC", "cc"), "-fPIC", "-Werror", "-c", "targets.c", "-o", obj)
         run(os.environ.get("CC", "cc"), "-std=c11", "-O2", "-fPIC", "-Werror", "-c", *helpers)
-    run(home / "bin/javac", "-d", ".", "Probe.java", HERE / "sites/Records.java", "generated/DynCall.java")
+    run(home / "bin/javac", "-cp", home / "lib/svm/svm-shared.jar", "-d", ".", "Probe.java", HERE / "sites/Records.java", "generated/DynCall.java")
     helper_objects = [(WORK / Path(name).stem).with_suffix(obj.suffix) for name in helpers]
     run(home / ("bin/native-image.cmd" if win else "bin/native-image"), "-Ob",
         *(["--static", "--libc=musl", "-H:CCompilerPath=/usr/bin/musl-gcc"] if args.musl else []),

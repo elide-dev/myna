@@ -170,6 +170,7 @@ public final class DynamicCalls {
     source.append(
         PLAN.replace("@SIZES@", options)
             .replace("@WORD_CALL@", wordCall())
+            .replace("@WORD_OVERLOADS@", wordOverloads())
             .replace(
                 "@REJECT_DUPLICATE@",
                 windowsAdapter
@@ -209,6 +210,10 @@ public final class DynamicCalls {
     String qualified = pkg + "." + api;
     String init = qualified + "$Plan$Adapter";
     if (truffle) init += "," + qualified + "," + qualified + "$Plan," + qualified + "$DynCallNode";
+    // Runtime compilation can reach the inlined leaf interfaces. They contain no fields
+    // or native addresses and are safe to initialize in the image.
+    if (truffle && sizes.contains(0))
+      for (int n = 0; n <= gpRegisters(); n++) init += "," + qualified + "$Site" + wordKey(n, true);
     if (truffle && !helpers.isEmpty())
       init += "," + qualified + "$RecordPlan," + qualified + "$RecordCallNode";
     out.put(
@@ -226,7 +231,7 @@ public final class DynamicCalls {
     // Keep the register-only switch small enough for Native Image to inline. Combining
     // it with spilled arguments left an extra dispatch call even for one argument.
     var methods = new ArrayList<>(List.of(dispatch, words));
-    int gp = abi == 0 ? 6 : abi == 3 ? 4 : 8;
+    int gp = gpRegisters();
     if (sizes.contains(0)) {
       var registers = dispatcher("invokeRegisters");
       methods.add(registers);
@@ -267,6 +272,58 @@ public final class DynamicCalls {
     return out;
   }
 
+  private int gpRegisters() {
+    return abi == 0 ? 6 : abi == 3 ? 4 : 8;
+  }
+
+  private static int wordKey(int count, boolean leaf) {
+    return 4096 + 2 * count + (leaf ? 1 : 0);
+  }
+
+  // An exact site encodes both arity and transition policy. Keep the site check
+  // even for a fixed Java signature: the plan itself is supplied at runtime.
+  private String wordOverloads() {
+    var out = new StringBuilder();
+    int gp = gpRegisters();
+    for (int n = 0; n <= gp + 8; n++) {
+      if (!sizes.contains(n <= gp ? 0 : 8)) continue;
+      int key = wordKey(n, false);
+      var args = new StringJoiner(", ");
+      out.append(
+              "    /** Fixed word arguments and word result. The caller keeps all addresses live."
+                  + " */\n")
+          .append("    public long callWords(long address");
+      for (int i = 0; i < n; i++) {
+        out.append(", long p").append(i);
+        args.add("p" + i);
+      }
+      out.append(
+          ") {\n"
+              + "      if(address==0) throw new IllegalArgumentException(\"null address\");\n"
+              + "      ");
+      if (n <= gp)
+        out.append("if(site==")
+            .append(key + 1)
+            .append(") {\n        if(ImageInfo.inImageCode()) return ((Site")
+            .append(key + 1)
+            .append(") WordFactory.pointer(address)).call(")
+            .append(args)
+            .append(");\n      } else ");
+      out.append("if(site!=")
+          .append(key)
+          .append(") throw new IllegalArgumentException(\"bad word call\");\n")
+          .append("      if(!ImageInfo.inImageCode()) return jvmCall(address,new long[]{")
+          .append(args)
+          .append("});\n");
+      out.append("      return ((Site")
+          .append(key)
+          .append(") WordFactory.pointer(address)).call(")
+          .append(args)
+          .append(");\n    }\n");
+    }
+    return out.toString();
+  }
+
   private String wordCall() {
     if (!sizes.contains(0) && !sizes.contains(8)) return "";
     String registers = "invokeRegisters(site,address,raw)";
@@ -289,7 +346,7 @@ public final class DynamicCalls {
   // and zero fill per absent GP argument. Keep their keys disjoint from the ABI masks.
   private static void wordSite(
       StringBuilder code, StringBuilder words, int count, boolean leaf, boolean byLength) {
-    int key = 4096 + 2 * count + (leaf ? 1 : 0);
+    int key = wordKey(count, leaf);
     var params = new StringJoiner(", ");
     var args = new StringJoiner(", ");
     for (int i = 0; i < count; i++) {
@@ -329,9 +386,13 @@ public final class DynamicCalls {
 
   private static void emitInterface(
       StringBuilder code, int key, StringJoiner params, boolean fp, boolean leaf) {
-    code.append("  interface Site")
-        .append(key)
-        .append(" extends CFunctionPointer {\n    @InvokeCFunctionPointer")
+    code.append("  interface Site").append(key).append(" extends CFunctionPointer {\n");
+    if (leaf && key >= 4096)
+      code.append("    @com.oracle.svm.shared.AlwaysInline(\"Myna exact word leaf\")\n")
+          .append(
+              "    @com.oracle.svm.shared.Uninterruptible(reason = \"Bounded word call without"
+                  + " reentry\", mayBeInlined = true)\n");
+    code.append("    @InvokeCFunctionPointer")
         .append(leaf ? "(transition = CFunction.Transition.NO_TRANSITION)" : "")
         .append("\n    ")
         .append(fp ? "double" : "long")
@@ -616,6 +677,7 @@ public final class DynamicCalls {
           public int scratchWords() {return words;}
           public int arity() {return arity;}
 
+      @WORD_OVERLOADS@
           /** Address, raw arguments and per-invocation scratch belong to the caller. */
           public long call(long address,long[] raw,long[] scratch) {
             if(address==0 || raw.length!=arity || scratch.length<words || raw==scratch)

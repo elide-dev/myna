@@ -73,6 +73,21 @@ select a call site with exactly the declared argument count. This avoids filling
 unused registers and stack slots. Only K=0 supports bounded leaves.
 Descriptor validation cannot check the signature of an address.
 
+When the Java caller knows the arity, use the fixed-arity overloads to avoid
+the argument array and scratch checks in Native Image. For example, a plan
+for one 64-bit integer argument and a 64-bit integer result supports
+`long result = plan.callWords(address, value);`. The address can change
+on every call. Keep the same native lifetimes as for `call`.
+
+The generator emits overloads for the selected K=0 and K=8 capacities.
+They accept only nonvariadic plans whose arguments and result are 64-bit
+integers or pointers. A zero function address, incompatible plan or wrong
+arity throws `IllegalArgumentException` before native entry. The decoded
+plan determines the transition. Use `call` for other signatures.
+For K=0, put the pinned GraalVM's `lib/svm/svm-shared.jar` on the
+compile-only classpath for the leaf annotations. The repository's
+`scripts/compile-native-bindings.py` includes it.
+
 Normal transitions permit blocking and re-entry. Use `Plan.boundedLeaf(bytes)`
 only for K=0 callees guaranteed to be short, bounded and nonblocking, with
 no re-entry or safepoints. Truffle callers can adopt a

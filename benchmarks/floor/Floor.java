@@ -29,7 +29,7 @@ public final class Floor {
   static native long spill(long a,long b,long c,long d,long e,long f,long g,long h,long x);
 
   // Prepare the runtime signature, address and caller-owned arrays outside the timed loop.
-  static Measure.Loop dynamic(boolean stack, boolean leaf) {
+  static Measure.Loop dynamic(boolean stack, boolean leaf, boolean words) {
     int abi = System.getProperty("os.name").equals("Mac OS X") ? 2
         : System.getProperty("os.arch").equals("aarch64") ? 1 : 0;
     int gp = abi == 0 ? 6 : 8;
@@ -44,6 +44,14 @@ public final class Floor {
     }
     Dynamic.Plan prepared = leaf ? Dynamic.Plan.boundedLeaf(plan) : Dynamic.Plan.decode(plan);
     long address = stack ? spillAddress() : pointer.rawValue();
+    if (words && stack) return (n,x) -> {
+      for (int i=0;i<n;i++) x=prepared.callWords(address,0,0,0,0,0,0,0,0,x);
+      return x;
+    };
+    if (words) return (n,x) -> {
+      for (int i=0;i<n;i++) x=prepared.callWords(address,x);
+      return x;
+    };
     long[] arguments = new long[count], scratch = new long[prepared.scratchWords()];
     return (n,x) -> {
       for (int i=0;i<n;i++) {
@@ -129,9 +137,12 @@ public final class Floor {
       case "identity-inline-pointer-u4" -> (n,x) -> { LongLeaf fn=pointer; for(int i=0;i<n;i+=4) { x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); } return x; };
       case "inline-pointer-u16" -> (n,x) -> { LongLeaf fn=pointer; for(int i=0;i<n;i+=16) { x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); } return x; };
       case "identity-inline-pointer-u16" -> (n,x) -> { LongLeaf fn=pointer; for(int i=0;i<n;i+=16) { x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); x=fn.invoke(x); } return x; };
-      case "dyncall-k0" -> dynamic(false,false);
-      case "dyncall-k0-leaf" -> dynamic(false,true);
-      case "dyncall-k8" -> dynamic(true,false);
+      case "dyncall-k0" -> dynamic(false,false,false);
+      case "words-k0" -> dynamic(false,false,true);
+      case "dyncall-k0-leaf" -> dynamic(false,true,false);
+      case "words-k0-leaf" -> dynamic(false,true,true);
+      case "dyncall-k8" -> dynamic(true,false,false);
+      case "words-k8" -> dynamic(true,false,true);
       case "manual-normal" -> (n,x) -> { for(int i=0;i<n;i++) x=normal(x); return x; };
       case "manual-spill" -> (n,x) -> { for(int i=0;i<n;i++) x=spill(0,0,0,0,0,0,0,0,x); return x; };
       case "control" -> Measure::reference;

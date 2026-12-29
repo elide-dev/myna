@@ -252,6 +252,24 @@ public final class Sites {
         expected = raw[0] = target;
         guestPointers(plan, target);
       }
+      switch (name) {
+        case "inc", "dec", "echo" -> {
+          if (plan.callWords(target, raw[0]) != expected
+              || DynCall.Plan.boundedLeaf(descriptor).callWords(target, raw[0]) != expected)
+            throw new AssertionError(name + " word call");
+          reject(() -> plan.callWords(0, raw[0]));
+          reject(() -> plan.callWords(target));
+          reject(() -> plan.callWords(target, raw[0], 0));
+        }
+        case "spill" -> {
+          if (plan.callWords(
+                  target, raw[0], raw[1], raw[2], raw[3], raw[4], raw[5], raw[6], raw[7], raw[8])
+              != expected) throw new AssertionError("word spill");
+        }
+        case "single", "asdouble" -> reject(() -> plan.callWords(target, raw[0]));
+        case "nothing" -> reject(() -> plan.callWords(target));
+        case "varword" -> reject(() -> plan.callWords(target, raw[0], raw[1]));
+      }
       Reentry.raw(name, descriptor, plan, raw, expected);
       if (i == 0) {
         invalid(descriptor, target);
