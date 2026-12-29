@@ -66,5 +66,9 @@ mise exec -- python3 benchmarks/comparison/inspect-adapters.py build/comparison 
 
 The extractor streams full disassembly, verifies executable and assembly hashes,
 requires each named selection, and checks the normal/C-JNI normalized matches.
-It accepts ARM64 Mach-O or ELF objdump output with an optional leading symbol
-underscore, and rejects unsupported decoder formats or empty instruction sets.
+It accepts ARM64 Mach-O, ARM64 ELF and Linux AMD64 ELF from LLVM objdump.
+The file format must match the recorded target. AMD64 uses variable-length
+instruction encodings. RIP-relative displacements and alignment are retained,
+so a normalized mismatch on AMD64 requests manual inspection. ARM64 keeps its
+existing equivalence checks. Empty selections and standalone generated leaf
+stubs fail on both architectures.
