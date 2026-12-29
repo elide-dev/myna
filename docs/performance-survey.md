@@ -311,6 +311,60 @@ cycles. A separate user-mode cycle profile attributed 91% of samples to
 case, method-handle argument conversion and internal invocation accounted
 for about 45% of samples together.
 
+### Fixed-arity dynamic calls
+
+At `2c24aaa`, callers that know the argument count can use
+[`Plan.callWords`](../tests/dyncall/README.md). This keeps the address and
+signature dynamic. The plan still selects the transition. The AMD64 binary
+checks the address and compares the site with 4099 (leaf) and 4098 (normal)
+for one argument. The leaf branch calls the pointer directly. The normal
+branch retains the SVM transition and atomic state update.
+
+Existing array callers also benefit from inlining the bounded leaf.
+Alternating the previous and new executables across five processes each
+at 4,194,304 calls per sample reduced the one-word leaf from 2.187 ns
+(2.185–2.190) to 1.612 ns (1.605–1.674). The one-word normal, nine-word
+normal and 16-byte record timing ranges overlapped across builds.
+
+The same executable ran each row on CPU 7 with five fresh processes and
+2,097,152 dependent calls per sample. Wall time and peak RSS come from
+ordinary runs. Separate runs counted user instructions and cycles around
+the timed loop. Each group calls the same native target.
+
+| Path | ns/call (range) | Retired/call | Cycles/call | Peak MiB |
+|---|---:|---:|---:|---:|
+| One word, generated static leaf | 0.844 (0.844–0.845) | 12.50 | 4.25 | 9.58 |
+| One word, handwritten leaf | 1.639 (1.637–1.639) | 16.75 | 8.25 | 9.31 |
+| One word, array leaf | 1.594 (1.592–1.692) | 63 | 8.01 | 9.64 |
+| One word, fixed-arity leaf | 0.993 (0.992–1.191) | 26 | 6.00 | 9.66 |
+| One word, handwritten normal | 5.158 (5.155–5.159) | 34 | 26.00 | 9.36 |
+| One word, array normal | 5.955 (5.954–5.956) | 80 | 30.00 | 9.66 |
+| One word, fixed-arity normal | 5.358 (5.354–5.359) | 47 | 27.00 | 9.68 |
+| Nine words, handwritten normal | 5.359 (5.358–5.361) | 49 | 27.00 | 9.32 |
+| Nine words, array normal | 6.949 (6.943–6.952) | 123 | 35.01 | 10.02 |
+| Nine words, fixed-arity normal | 5.556 (5.553–5.561) | 59 | 28.00 | 9.68 |
+
+The one-word fixed-arity leaf took 1.191 ns in the counter run. Treat
+sub-nanosecond timing as variable. The normal paths came within one cycle
+of the matching handwritten calls. For nine arguments the first eight
+are constant zeros in both the fixed-arity and handwritten loops. The
+array path loads them from reused storage.
+
+For an independent allocation check, a separate build replaced the
+`FloorMeasure.run` call in `Floor.java` with `Measure.run` from the scalar
+comparison harness. Five processes each ran the three array cases, three
+fixed-arity cases and both generated static controls with
+`-Dmyna.bench.zero-allocation=true` and 1,048,576 calls per sample.
+All 400 measured samples reported zero current-thread Java heap bytes.
+The allocation canary recorded at least 4,104 bytes. This excludes plan
+setup and native allocation. Peak RSS showed no consistent saving.
+
+On Mac ARM64, five processes per case at 1,048,576 calls per sample gave
+different results. The nine-word array path took 4.250 ns (4.231–4.375)
+versus 4.852 ns (4.611–5.358) for fixed arity, despite 132 versus 68
+instructions. The one-word array leaf took 1.665 ns versus 1.697 ns for
+fixed arity. Keep the array API available on both platforms.
+
 ### Buffer tradeoff
 
 In a separate paired test of two generic read-only 256-byte ranges,
