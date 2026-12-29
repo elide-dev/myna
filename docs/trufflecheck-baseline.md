@@ -340,7 +340,7 @@ twice. Provenance checks fail closed:
   record that provenance wasn't verified.
 - Error Prone, NullAway and JSpecify come from Maven Central without GitHub attestations, so they rely on their
   sha256 pins. Downloads are cached in `$TRUFFLECHECK_CACHE`. Without it, the cache is `/build/caches/trufflecheck` when
-`/build/caches` exists, and `$XDG_CACHE_HOME/trufflecheck` otherwise. Attestation results are cached beside each artifact,
+the runner can write there, and `$XDG_CACHE_HOME/trufflecheck` otherwise. Attestation results are cached beside each artifact,
 per digest and signer. Pass `--skip-rust` for the Java checks alone.
 
 trufflecheck is a pinned download rather than a git submodule. Myna needs only the Error Prone JAR and the profiles

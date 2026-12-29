@@ -24,6 +24,12 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: '2026.10.25'
+      - name: Use Python with safe tar extraction on macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          mise install python@3.13.18
+          echo "$(mise where python@3.13.18)/bin" >> "$GITHUB_PATH"
       - uses: $/.github/actions/setup-graalvm
       - if: matrix.suite == 'cells' || matrix.suite == 'upcalls'
         run: mise run build:jvm
