@@ -301,7 +301,7 @@ build/dist/myna --version
 ```
 
 The [pinned tools](mise.toml) include Elide 1.6.4 and elide-dev/toolchain
-2026.12.5. Setup verifies the [Elide GraalVM 25.7.0-elide.16 distribution](tools/graalvm.json).
+2026.12.5. Setup verifies the [Elide GraalVM 25.7.0-elide.19 distribution](tools/graalvm.json).
 Elide compiles Java and supplies Python. Native builds use the external
 GraalVM driver. Use `mise run build` if you only need the CLI and JARs.
 

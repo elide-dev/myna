@@ -2,7 +2,7 @@
 
 This opt-in experiment builds a GraalPy host with one linked C entry point
 per builtin. It uses the GraalVM version from
-[tools/graalvm.json](../graalvm.json). The pinned 25.7.0-elide.16 build
+[tools/graalvm.json](../graalvm.json). The 25.7.0-elide.16 reference build
 has 547 builtin IDs. Another 29 direct upcall targets in its metadata
 are outside the registry and stay with GraalPy.
 
