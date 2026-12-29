@@ -55,7 +55,7 @@ FFM_FORBIDDEN = {
     "IMPL_LOOKUP": re.compile(r"\bIMPL_LOOKUP\b"),
     "invokeWithArguments": re.compile(r"\binvokeWithArguments\("),
     "custom Linker": re.compile(r"\bimplements\s+(?:[\w.]+\s*,\s*)*(?:java\.lang\.foreign\.)?Linker\b"),
-    "CGlobalDataFactory other than forSymbol": re.compile(r"\bCGlobalDataFactory\.(?!forSymbol\()\w+"),
+    "unexpected CGlobalDataFactory use": re.compile(r"\bCGlobalDataFactory\.(?!forSymbol\()\w+"),
     "word cast to a function pointer": re.compile(
         r"\(\s*[\w.$]+\s*\)\s*(?:org\.graalvm\.word\.)?(?:WordFactory|Word)\.(?:pointer|unsigned|signed)\("),
 }
@@ -100,6 +100,14 @@ def scan_control_flow(root):
     return scan(root, CONTROL_FLOW)
 
 
+# Checked empty borrows reserve zero-filled data for a non-null aligned pointer.
+# Only this exact data declaration can bypass the symbol-only factory rule.
+EMPTY_BORROW = re.compile(
+    r"static final CGlobalData<org\.graalvm\.word\.Pointer> empty\$ = "
+    r"CGlobalDataFactory\.createBytes\(\(\) -> [1-9][0-9]*\);"
+)
+
+
 def scan_ffm(root):
     """Generated Java may reach native code only through Linker.nativeLinker() handles and stubs
     (registered with RuntimeForeignAccess, so SVM generates them) called on addresses a
@@ -111,6 +119,8 @@ def scan_ffm(root):
         where = path.relative_to(root)
         for number, line in enumerate(text.splitlines(), 1):
             for name, rule in FFM_FORBIDDEN.items():
+                if name == "unexpected CGlobalDataFactory use" and EMPTY_BORROW.fullmatch(line.strip()):
+                    continue
                 if rule.search(line):
                     found.append(f"{where}:{number}: {name}")
             if len(STUB_CALL.findall(line)) != len(SVM_STUB_CALL.findall(line)):
@@ -210,8 +220,12 @@ class GeneratedCodeRulesTest(unittest.TestCase):
             (scan_ffm, "BadFFM.java", "sun.misc.Unsafe u = null;\n", ": sun.misc"),
             (scan_ffm, "BadFFM.java", "MethodHandle m = sun.invoke.util.Wrapper.x();\n", ": sun.invoke"),
             (scan_ffm, "BadFFM.java", "var l = MethodHandles.Lookup.IMPL_LOOKUP;\n", ": IMPL_LOOKUP"),
+            (scan_ffm, "Bad.java", "static final CGlobalData<CFunctionPointer> empty$ = CGlobalDataFactory.createBytes(() -> 1);\n",
+             ": unexpected CGlobalDataFactory use"),
+            (scan_ffm, "Bad.java", "static final CGlobalData<org.graalvm.word.Pointer> empty$ = CGlobalDataFactory.createBytes(() -> raw);\n",
+             ": unexpected CGlobalDataFactory use"),
             (scan_ffm, "Bad.java", "static final CGlobalData<CFunctionPointer> f = CGlobalDataFactory.createWord(raw);\n",
-             ": CGlobalDataFactory other than forSymbol"),
+             ": unexpected CGlobalDataFactory use"),
             (scan_ffm, "Bad.java", "return ((f_Leaf) WordFactory.pointer(raw)).invoke(x);\n",
              ": word cast to a function pointer"),
             # Linker stubs SVM was never told to generate.
