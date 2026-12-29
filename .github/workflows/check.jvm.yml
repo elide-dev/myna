@@ -30,8 +30,13 @@ jobs:
         run: mise run check:style
       - name: Enforce production Java warnings
         run: mise run check:java
-      - name: Build JVM artifacts
-        run: mise run build:jvm
+      - name: Build JVM artifacts and render the API reference
+        run: mise run docs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: myna-api-docs
+          path: build/dist/*-javadoc.jar
+          if-no-files-found: error
       - name: Run JVM tests and coverage gate
         run: mise run test:jvm
       - name: Upload coverage to Codecov

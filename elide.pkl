@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 amends "elide:project.pkl"
 import "elide:Jvm.pkl" as Jvm
+import "elide:dependencies.pkl" as deps
 import "elide:Sources.pkl" as Sources
 import "elide:Testing.pkl" as Testing
 import "elide:Coverage.pkl" as Coverage
@@ -25,6 +26,14 @@ sources {
   }
   ["truffle"] = new Sources.SourceSetSpec {
     paths { "src/truffle/java/**/*.java" }
+  }
+  ["examples"] = new Sources.SourceSetSpec {
+    dependsOn { "truffle" }
+    paths { "build/api-examples/**/*.java"; "build/api-support/BufferOps.java" }
+    dependencies {
+      deps.compileOnly("file:.dev/toolchains/graalvm/lib/svm/svm-shared.jar")
+      deps.compileOnly("file:.dev/toolchains/graalvm/lib/svm/svm-guest-staging.jar")
+    }
   }
   ["test"] = new Sources.SourceSetSpec {
     dependsOn { "main"; "feature"; "values"; "truffle" }
@@ -74,21 +83,28 @@ artifacts {
     sources { "truffle" }
   }
 
-}
-
-dependencies {
-  maven {
-    repositories { ["gvm-elide"] = "https://maven.elide.dev/gvm-elide/25.7.0-elide.19" }
-    compileOnly { "org.jspecify:jspecify:1.0.1"; "org.graalvm.sdk:nativeimage:25.7.0-elide.19"; "org.graalvm.truffle:truffle-api:25.7.0-elide.19" }
-    processors { "org.graalvm.truffle:truffle-dsl-processor:25.7.0-elide.19" }
-    testPackages {
-      "org.junit.jupiter:junit-jupiter:6.1.3"
-      "org.graalvm.sdk:nativeimage:25.7.0-elide.19"
-      "org.graalvm.truffle:truffle-api:25.7.0-elide.19"
-    }
+  ["javadoc"] = new Jvm.JavadocJar {
+    sources { "main"; "feature"; "truffle"; "values"; "examples" }
+    docTitle = "Myna"
+    windowTitle = "Myna"
   }
 }
 
+dependencyResolution {
+  maven {
+    repositories { ["gvm-elide"] = "https://maven.elide.dev/gvm-elide/25.7.0-elide.19" }
+  }
+}
+
+dependencies {
+  deps.compileOnly("maven:org.jspecify:jspecify:1.0.1")
+  deps.compileOnly("maven:org.graalvm.sdk:nativeimage:25.7.0-elide.19")
+  deps.compileOnly("maven:org.graalvm.truffle:truffle-api:25.7.0-elide.19")
+  deps.annotationProcessor("maven:org.graalvm.truffle:truffle-dsl-processor:25.7.0-elide.19")
+  deps.hostTests("maven:org.junit.jupiter:junit-jupiter:6.1.3")
+  deps.hostTests("maven:org.graalvm.sdk:nativeimage:25.7.0-elide.19")
+  deps.hostTests("maven:org.graalvm.truffle:truffle-api:25.7.0-elide.19")
+}
 
 testing {
   reports { Testing.xmlReport() }

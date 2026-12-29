@@ -24,7 +24,7 @@ See the [Native Image call survey](performance-survey.md) for the AMD64 and ARM6
 
 ## Toolchain and execution modes
 
-Pin Elide 1.6.4, the native toolchain 2026.12.5, and GraalVM
+Pin Elide 1.7.0-rc.4, the native toolchain 2026.12.5, and GraalVM
 25.7.0-elide.19. The latter is an explicit external distribution: native builds
 use it directly independently of the driver bundled with Elide. Retain archive checksums,
 compiler versions, edition, target, JVM flags and native link flags with results.

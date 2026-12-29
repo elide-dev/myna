@@ -28,8 +28,8 @@ class BuildPolicyTest(unittest.TestCase):
     def test_jspecify_compile_only_matches_analyzer(self):
         pin = json.loads((ROOT / "tools/trufflecheck.json").read_text())["analyzers"]["jspecify"]
         version = Path(pin["url"]).parent.name
-        compile_only = (ROOT / "elide.pkl").read_text().split("compileOnly {", 1)[1].split("}", 1)[0]
-        self.assertIn(f'"org.jspecify:jspecify:{version}"', compile_only)
+        manifest = (ROOT / "elide.pkl").read_text()
+        self.assertIn(f'deps.compileOnly("maven:org.jspecify:jspecify:{version}")', manifest)
         for path in ("pom.xml", "benchmarks/pom.xml"):
             pom = ET.parse(ROOT / path)
             dep = pom.find("./{*}dependencies/{*}dependency[{*}groupId='org.jspecify'][{*}artifactId='jspecify']")
