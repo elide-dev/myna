@@ -5,10 +5,10 @@ package bench;
 /** Single case per process: no polymorphic callsite shares compilation profiles. */
 final class Measure {
   @org.graalvm.nativeimage.c.function.CFunction("myna_bench_instructions")
-  private static native long instructions();
+  static native long instructions();
 
   @org.graalvm.nativeimage.c.function.CFunction("myna_bench_cycles")
-  private static native long cycles();
+  static native long cycles();
 
   interface Loop { long run(int count, long seed) throws Throwable; }
   static final class ReferenceLoop implements Loop {

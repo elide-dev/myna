@@ -45,7 +45,8 @@ def build():
     cpu_flags=['-march=armv8-a'] if sys.platform=='linux' and platform.machine()=='aarch64' else []
     flags=['-O3',*cpu_flags,'-fPIC','-I',home/'include','-I',home/'include'/('darwin' if sys.platform=='darwin' else 'linux')]
     cc=os.environ['CC']
-    for source, output in ((ROOT/'benchmarks/comparison/kernel.c','kernel.o'),(SOURCE/'batch.c','batch.o'),(generated/'dynamic/Dynamic-helpers.c','helpers.o'),(SOURCE/'native.c','caller.o')):
+    counters=ROOT/'benchmarks/native/counters.c'
+    for source, output in ((counters,'counters.o'),(ROOT/'benchmarks/comparison/kernel.c','kernel.o'),(SOURCE/'batch.c','batch.o'),(generated/'dynamic/Dynamic-helpers.c','helpers.o'),(SOURCE/'native.c','caller.o')):
         execute(cc,*flags,'-c',source,'-o',WORK/output)
     execute(cc,WORK/'caller.o',WORK/'kernel.o',WORK/'batch.o','-o',WORK/'native')
     # Generator names its direct binding according to java_class, not the filename suffix.
@@ -57,7 +58,7 @@ def build():
         shutil.copytree(directory/'META-INF',classes/'META-INF',dirs_exist_ok=True)
     args=['-O3','-march=compatibility','--initialize-at-build-time=bench.Generated','-cp',str(classes),
           '-H:+UnlockExperimentalVMOptions','-H:-DeleteLocalSymbols',
-          f'-H:NativeLinkerOption={WORK / "kernel.o"}',f'-H:NativeLinkerOption={WORK / "batch.o"}',f'-H:NativeLinkerOption={WORK / "helpers.o"}',
+          f'-H:NativeLinkerOption={WORK / "counters.o"}',f'-H:NativeLinkerOption={WORK / "kernel.o"}',f'-H:NativeLinkerOption={WORK / "batch.o"}',f'-H:NativeLinkerOption={WORK / "helpers.o"}',
           '-H:-UnlockExperimentalVMOptions','bench.Floor','-o',str(WORK/'svm')]
     result=native_image(*args)
     (WORK/'build.log').write_text(result.stdout+result.stderr)
@@ -69,7 +70,7 @@ def build():
         (WORK/f'{binary}.asm').write_text(disassembly.stdout)
     stress=execute(WORK/'svm','stress')
     (WORK/'stress.log').write_text(stress.stdout+stress.stderr)
-    files=[*SOURCE.glob('*'),*sorted((ROOT/'examples/leaf-pointer').glob('*')),ROOT/'benchmarks/comparison/kernel.c',ROOT/'benchmarks/comparison/Measure.java',
+    files=[counters,*SOURCE.glob('*'),*sorted((ROOT/'examples/leaf-pointer').glob('*')),ROOT/'benchmarks/comparison/kernel.c',ROOT/'benchmarks/comparison/Measure.java',
            ROOT/'benchmarks/comparison/boundary.seam',ROOT/'benchmarks/comparison/run.py',ROOT/'tests/support.py',
            ROOT/'mise.lock',ROOT/'tools/graalvm.json',ROOT / 'benchmarks/gate.py', ROOT / 'benchmarks/process_metrics.py', *generator_sources]
     versions={name:execute(*command).stdout for name,command in {
@@ -77,7 +78,7 @@ def build():
     metadata={'workload':'leaf-floor-v2','binding_abi':2,'revision':execute('git','rev-parse','HEAD').stdout.strip(),
               'dirty':execute('git','status','--porcelain').stdout,'target':TARGET,'commands':commands,'versions':versions,
               'sources':{str(p.relative_to(ROOT)):digest(p) for p in files if p.is_file()},
-              'binaries':{str((WORK/p).relative_to(ROOT)):digest(WORK/p) for p in ('native','svm','kernel.o','batch.o','helpers.o','caller.o')},
+              'binaries':{str((WORK/p).relative_to(ROOT)):digest(WORK/p) for p in ('native','svm','kernel.o','batch.o','helpers.o','caller.o','counters.o')},
               'annotation_jar_sha256':digest(shared),'graalvm':json.loads((ROOT/'tools/graalvm.json').read_text()),
               'execution_profile':{'native_image_cpu':'compatibility','c_cpu_flags':cpu_flags,'lto':False}}
     (WORK/'build.json').write_text(json.dumps(metadata,indent=2)+'\n')
@@ -97,12 +98,17 @@ def measure(args):
             path=(logs/f'{fork}-{mode}-{name}.jsonl').resolve();path.unlink(missing_ok=True)
             command=([WORK/'svm',f'-Dmyna.bench.results={path}',name,args.iterations] if mode=='svm'
                      else [WORK/'native',name,args.iterations,path])
+            if mode=='svm' and args.counters:
+                command.insert(1,'-Dmyna.bench.counters=true')
             print(f'{fork+1}/{args.forks}: {mode}/{name}',flush=True)
             result, process = measure_process(command)
             (logs/f'{fork}-{mode}-{name}.log').write_text(result.stdout+result.stderr)
             samples=[json.loads(line) for line in path.read_text().splitlines()]
             if len(samples)!=10 or any(s['ns']<=0 or s['iterations']!=args.iterations or s['case']!=name for s in samples):
                 raise RuntimeError('Invalid samples')
+            if mode=='svm' and args.counters and any(
+                    type(s.get(k)) is not int or s[k]<=0 for s in samples for k in ('instructions','cycles')):
+                raise RuntimeError('Invalid hardware counter sample')
             # Verify independently of the implementation/reference loops, using affine exponentiation modulo 2^64.
             mul,add,a,b,n=1,0,1664525,1013904223,args.iterations
             while n:
@@ -114,6 +120,7 @@ def measure(args):
             results.append({'mode':mode,'case':name,'fork':fork,'batch':int(name.split('-')[-1]) if 'batch-' in name else 1,
                             'command':list(map(str,command)),'process':process,'samples':samples})
     data={'build':metadata,'host':{'platform':platform.platform(),'machine':platform.machine(),'cpu':comparison.cpu_identity()},
+          'counter_scope': ('darwin-process' if sys.platform=='darwin' else 'linux-user-thread') if args.counters else None,
           'forks':args.forks,'iterations':args.iterations,'seed':args.seed,
           'smoke':args.forks<5 or args.iterations<1_000_000,'results':results}
     args.output.write_text(json.dumps(data,indent=2)+'\n');report(args.output)
@@ -140,6 +147,7 @@ if __name__=='__main__':
     parser.add_argument('--forks',type=int,default=5)
     parser.add_argument('--iterations',type=int,default=16777216)
     parser.add_argument('--seed',type=int,default=1729)
+    parser.add_argument('--counters',action='store_true',help='Read instructions and cycles around SVM samples')
     args=parser.parse_args()
     if args.forks<1 or args.iterations<=0 or args.iterations>2147483647 or args.iterations%256: parser.error('Positive forks and iterations divisible by 256 required')
     if args.command=='build': build()

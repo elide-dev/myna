@@ -2,6 +2,21 @@
 
 Run `mise run bench:floor-build`, then `mise run bench:floor`. The dedicated Native call floor workflow runs the same experiment on compatible ARM hardware. Results, complete disassembly, input/binary hashes, commands, toolchain identities, and per-process samples are retained under `build/floor/` and in CI artifacts. Use the same machine and build for comparisons; absolute times from the existing Linux scalar baseline are not interchangeable with local macOS results.
 
+To measure retired instructions and cycles on the Native Image loops, use a
+separate run after the same build.
+
+```sh
+mise exec -- python3 benchmarks/floor/run.py run --counters --forks 5 --iterations 1048576 --output build/floor/pmu/results.json
+python3 benchmarks/survey.py build/floor/pmu
+```
+
+The counters bracket the full sample outside the timer. Linux uses a pinned
+user-mode perf group on the measuring thread. macOS measures the process.
+If the requested counters are unavailable, the run fails. The native C
+controls retain their ordinary timings and have no per-loop counters.
+Process totals and peak RSS include startup and warmup. Use a separate run
+without counters for wall-clock comparisons.
+
 Each runtime executes the **same separately compiled kernel object**, without LTO. The scalar native function is noinline, and each result is checked against both the implementation's reference loop and an independent Python affine-exponentiation oracle. Recurrence cases include the scalar arithmetic dependency chain; identity cases return their input and expose call/loop costs without that arithmetic. One operation is one call, including the callee and loop. Controls are not subtracted. Five fresh processes per case, ten retained samples per process, ten warmups, and seeded case order with adjacent matched pairs and alternating first side match the comparison harness.
 
 - `native/direct`: ordinary C caller to the linked native leaf; the practical call floor for this workload.
