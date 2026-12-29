@@ -4,11 +4,14 @@ package dev.elide.myna.truffle;
 
 import static java.util.Objects.requireNonNull;
 
+import com.oracle.truffle.api.CompilerAsserts;
 import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.interop.InteropLibrary;
 import com.oracle.truffle.api.interop.InvalidBufferOffsetException;
 import com.oracle.truffle.api.interop.UnsupportedMessageException;
+import com.oracle.truffle.api.memory.ByteArraySupport;
+import com.oracle.truffle.api.nodes.ExplodeLoop;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
@@ -151,8 +154,7 @@ public final class Borrow {
     if (ImageInfo.inImageRuntimeCode() && length >= pinThreshold()) {
       Pins.pin(borrow, bytes, offset, length);
     } else {
-      Scratch scratch =
-          length <= Scratch.LARGEST ? Scratch.push(bytes, offset, length, false) : null;
+      Scratch scratch = length <= Scratch.LARGEST ? Scratch.pushRange(bytes, offset, length) : null;
       if (scratch != null) {
         int start = (int) (scratch.top - Scratch.reservation(length));
         borrow.own(SCRATCH, scratch, scratch.base + start, length);
@@ -733,7 +735,8 @@ public final class Borrow {
 
     private final Thread thread = Thread.currentThread();
     @Nullable MemorySegment block;
-    private long wanted = INITIAL;
+    // Only a nested overflow can leave growth pending. Never move an outstanding borrow.
+    private long pending;
 
     /** The address of {@link #block}, read by compiled code after a push. */
     long base;
@@ -766,16 +769,27 @@ public final class Borrow {
     /** The block to copy {@code size} bytes into at {@link #top}, or {@code null} if it is full. */
     @Nullable MemorySegment reserve(long size) {
       long end = top + reservation(size);
-      wanted = Math.max(wanted, end);
-      if (top == 0 && (block == null || block.byteSize() < wanted)) {
-        long capacity = block == null ? INITIAL : block.byteSize();
-        while (capacity < wanted && capacity < LIMIT) capacity *= 2;
-        if (block == null || capacity != block.byteSize()) {
-          block = Arena.ofAuto().allocate(capacity, ALIGNMENT);
-          base = block.address();
-        }
+      MemorySegment current = block;
+      if (current != null && end <= current.byteSize() && (top != 0 || pending == 0)) {
+        return current;
       }
-      return end <= requireNonNull(block).byteSize() ? block : null;
+      return grow(end);
+    }
+
+    private @Nullable MemorySegment grow(long end) {
+      if (top != 0) {
+        pending = Math.max(pending, Math.min(end, LIMIT));
+        return null;
+      }
+      long wanted = Math.max(pending, end);
+      long capacity = block == null ? INITIAL : block.byteSize();
+      while (capacity < wanted && capacity < LIMIT) capacity *= 2;
+      if (block == null || capacity != block.byteSize()) {
+        block = Arena.ofAuto().allocate(capacity, ALIGNMENT);
+        base = block.address();
+      }
+      pending = 0;
+      return end <= capacity ? block : null;
     }
 
     /** The current thread's stack. */
@@ -815,6 +829,31 @@ public final class Borrow {
       MemorySegment.copy(segment, 0, block, scratch.top, size);
       scratch.top += reservation(size);
       return scratch;
+    }
+
+    // For a short fixed slice the compiled caller already knows the source bounds.
+    // Reserve in the boundary, then let partial evaluation specialize the copy.
+    static @Nullable Scratch pushRange(byte[] bytes, int offset, int length) {
+      if (ImageInfo.inImageRuntimeCode()
+          && CompilerDirectives.isPartialEvaluationConstant(length)
+          && length <= 64
+          && (length & 7) == 0) {
+        Scratch scratch = region(length);
+        if (scratch != null) scratch.copyWords(bytes, offset, length);
+        return scratch;
+      }
+      return push(bytes, offset, length, false);
+    }
+
+    @ExplodeLoop
+    private void copyWords(byte[] bytes, int offset, int length) {
+      CompilerAsserts.partialEvaluationConstant(length);
+      long start = top - reservation(length);
+      MemorySegment target = requireNonNull(block);
+      for (int i = 0; i < length; i += 8) {
+        long word = ByteArraySupport.littleEndian().getLong(bytes, offset + i);
+        Memory.putLong(base, target, start + i, word);
+      }
     }
 
     /**

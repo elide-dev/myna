@@ -27,7 +27,7 @@ public final class CellsMain {
 
   static void checkRanges() throws Exception {
     byte[] slab = new byte[1 << 16];
-    for (int length : new int[]{0, 32, 64, 4096, 8192, 20000}) {
+    for (int length : new int[]{0, 1, 7, 8, 9, 31, 32, 64, 127, 128, 129, 4096, 8192, 20000}) {
       int start = length == 0 ? slab.length : 3;
       java.util.Arrays.fill(slab, (byte) 42);
       java.util.Arrays.fill(slab, start, start + length, (byte) 7);
