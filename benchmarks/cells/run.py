@@ -72,7 +72,8 @@ CREATES = [f'{kind}-{PIN_SIZE}' for kind in ('direct-create-adopt', 'glue-create
 # NativeBytes' scalar buffer messages (a write and a read per step of the recurrence) over a global,
 # a shared and a confined segment: the cost of the scope check the messages make before raw access.
 BUFFERS = ['buffer-native', 'buffer-shared', 'buffer-confined']
-WINDOWS = [[f'{kind}-sum-range-{n}' for kind in ('typed', 'hand')] for n in (0, 32, 64, 4096, 8192)]
+WINDOWS = [[f'{kind}-sum-range-{n}' for kind in ('typed', 'hand', 'bounded')] for n in (0, 32, 64)]
+WINDOWS += [[f'{kind}-sum-range-{n}' for kind in ('typed', 'hand')] for n in (4096, 8192)]
 WINDOWS += [[f'{kind}-ranges-{n}' for kind in ('typed', 'hand', 'generic')] for n in (16, 32, 64, 256)]
 RANGES = [name for group in WINDOWS for name in group]
 CASES = RANGES + SCALAR + BUFFERS + STRINGS + SLAB + BORROWS + PINS + FFM_SUMS + FFM_SLAB + CREATES
@@ -129,8 +130,10 @@ def build():
     ffm_seam.write_text(native_seam.read_text().replace('java_class=Cells truffle_cells=true',
                                                         'java_class=FfmCells truffle_cells=true truffle_backend=ffm'))
     boundary_seam = WORK / 'cells-boundary.seam'
+    # The sum is a leaf in both variants. Only this copy opts into a bounded heap range.
     boundary_seam.write_text(native_seam.read_text().replace('java_class=Cells truffle_cells=true',
-                                                             'java_class=BoundaryCells truffle_cells=true truffle_transitions=boundary'))
+                                                             'java_class=BoundaryCells truffle_cells=true truffle_transitions=boundary')
+                             .replace('symbol=myna_bench_sum ', 'symbol=myna_bench_sum truffle_heap_max=64@explicit_contract '))
     for seam, name in ((native_seam, 'native'), (ffm_seam, 'ffm'), (boundary_seam, 'boundary')):
         execute('java', '-cp', genclasses, 'dev.elide.myna.cli.Main', 'generate', seam, '--out', generated / name, '--target', TARGET)
     cpu_flags = ['-march=armv8-a'] if sys.platform == 'linux' and platform.machine() == 'aarch64' else []

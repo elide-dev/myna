@@ -1,5 +1,11 @@
 # Truffle cell call costs
 
+The `bounded-sum-range-{0,32,64}` cases use the same native sum, offset
+and dependent salt as `typed-sum-range`. The benchmark's `BoundaryCells`
+variant adds an explicit 64-byte heap maximum to this leaf. The ordinary
+variant keeps its scratch and pinning policy. Compare the two only for
+inputs that meet the bound. Both loops run in compiled Truffle code.
+
 Run `mise run build:jvm`, `mise run bench:cells-build`, then `mise run bench:cells`. Results, the
 Native Image build log, per-process samples with each process's Truffle compilation trace, input
 and binary hashes, commands and toolchain identities are retained under `build/cells/`. The

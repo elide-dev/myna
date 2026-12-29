@@ -38,13 +38,15 @@ final class TruffleRanges {
                 ? n + "$borrow.address()"
                 : "WordFactory.pointer(org.graalvm.word.impl.Word.objectToUntrackedPointer("
                     + n
-                    + ").add($base).add("
+                    + ").add($$base).add("
                     + n
                     + "$offset).rawValue())");
       } else if (length != null && inputs.contains(length)) {
         args.add((bound == null ? "" : "$") + length.parameter() + "$length");
       } else {
-        params.add(raw.get(i));
+        String parameter = raw.get(i);
+        params.add(parameter.substring(0, parameter.lastIndexOf(' ') + 1) + n);
+        forwarded.add(n);
         args.add(n);
       }
     }
@@ -119,14 +121,14 @@ final class TruffleRanges {
           .append("        private static ")
           .append(result)
           .append(" invokeHeap(")
-          .append(direct ? "" : bindings + "." + f.name() + "_Leaf $leaf, ")
+          .append(direct ? "" : bindings + "." + f.name() + "_Leaf $$leaf, ")
           .append(signature)
           .append(") {\n")
           .append(
-              "            int $base ="
+              "            int $$base ="
                   + " com.oracle.svm.guest.staging.core.hub.LayoutEncoding.getArrayBaseOffsetAsInt(com.oracle.svm.guest.staging.core.hub.DynamicHub.fromClass(byte[].class).getLayoutEncoding());\n")
           .append("            return ")
-          .append(direct ? bindings + "." + f.name() : "$leaf.invoke")
+          .append(direct ? bindings + "." + f.name() : "$$leaf.invoke")
           .append("(")
           .append(String.join(", ", args))
           .append(");\n");

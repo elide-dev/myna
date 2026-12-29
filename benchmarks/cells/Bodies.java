@@ -134,7 +134,7 @@ public abstract class Bodies extends NativeCell {
       int size = Integer.parseInt(name.substring(name.lastIndexOf('-') + 1));
       String kind = name.substring(0, name.lastIndexOf('-'));
       return switch (kind) {
-        case "typed-sum-range", "hand-sum-range" -> new RangeSum(name, size, name.startsWith("hand-"));
+        case "typed-sum-range", "bounded-sum-range", "hand-sum-range" -> new RangeSum(name, size, name.startsWith("hand-"));
         case "direct-sum" -> new DirectSum(name, size);
         case "glue-sum-native" -> new GlueSum(name, NativeBytes.of(nativePattern(size), false));
         case "glue-sum-pin", "glue-sum-copy" -> new GlueSum(name, new HeapBytes(pattern(size), false));
@@ -1048,10 +1048,13 @@ public abstract class Bodies extends NativeCell {
     private byte[] bytes = new byte[1 << 16];
     private final long scratch = Arena.global().allocate(256).address();
 
+    private final boolean bounded;
+
     RangeSum(String name, int size, boolean hand) {
       super(name);
       this.size = size;
       this.hand = hand;
+      this.bounded = name.startsWith("bounded-");
       System.arraycopy(pattern(size), 0, bytes, 3, size);
     }
 
@@ -1070,7 +1073,8 @@ public abstract class Bodies extends NativeCell {
 
     @Override long run(int count, long x, Object extra) {
       for (int i = 0; i < count; i++)
-        x = hand ? manual(bytes, 3, size, scratch, x) : CellsTruffle.sum_Cell.invoke(bytes, 3, size, x);
+        x = bounded ? BoundaryCellsTruffle.sum_Cell.invoke(bytes, 3, size, x)
+            : hand ? manual(bytes, 3, size, scratch, x) : CellsTruffle.sum_Cell.invoke(bytes, 3, size, x);
       return x;
     }
   }

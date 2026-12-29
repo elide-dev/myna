@@ -218,19 +218,21 @@ keep their existing APIs.
 
 The ordinary overload chooses scratch space or a scoped pin using the requested length.
 It releases borrows in reverse order on every exit. The leaf or transition policy is unchanged.
-An explicitly bounded two-input static leaf can instead opt into
+An explicitly bounded static leaf with one or two input ranges can opt into
 `truffle_heap_max=256@explicit_contract`. This promises synchronous, bounded, nonblocking,
-non-reentrant work, even on overlap. Both inputs must be read-only and non-capturing, without
-alignment facts. The function takes only the two buffer and length pairs and returns
-`i32`, `i64`, `u64` or `f64`. It must never retain, return or publish either address.
+non-reentrant work, even on overlap. Each input must be read-only and non-capturing, without
+alignment facts. A single buffer and length pair can be accompanied by scalar arguments of
+type `i32`, `i64`, `u64` or `f64`, such as a running checksum. Two pairs take no other
+arguments. The result must be `i32`, `i64`, `u64` or `f64`. The leaf must never retain,
+return or publish a heap address.
 
-The checked entry runs behind a Truffle boundary, verifies both windows and the per-input
+The checked entry runs behind a Truffle boundary, verifies each window and the per-input
 maximum, then resolves any linked leaf pointer before entering an uninterruptible AOT helper.
 Only that helper derives heap addresses and it calls the leaf once. It uses the pinned SDK's
 array layout and word intrinsics. Use `scripts/compile-native-bindings.py` or add
 `--add-exports=org.graalvm.word/org.graalvm.word.impl=ALL-UNNAMED` to javac and keep the
 generated Native Image metadata. The maximum governs this overload only. Ordinary guest calls
-use the existing borrow machinery. See [the two-input declaration](../tests/truffle/cells.seam).
+use the existing borrow machinery. See [the seeded and sameBytes declarations](../tests/truffle/cells.seam).
 
 Partial evaluation inlines only methods of build-time-initialized classes, so every class that
 takes part in a compiled guest call must initialize at image build time: `myna-truffle.jar` carries

@@ -2170,10 +2170,15 @@ class TruffleCellsTest {
   void heapRangesRequireStaticReadOnlyLeaves() throws Exception {
     String source = Files.readString(Path.of("tests/truffle/cells.seam"));
     String bound = "truffle_heap_max=256@explicit_contract";
+    String single = "truffle_heap_max=64@explicit_contract";
     for (String bad :
         List.of(
             source.replace(bound, bound + " native_leaf=false@explicit_contract"),
             source.replace(bound, "truffle_heap_max=0@explicit_contract"),
+            source.replace(single, single + " native_leaf=false@explicit_contract"),
+            source.replace(
+                "param base type=i64",
+                "param base type=ptr<i64> nullable=false ownership=borrowed access=read"),
             source.replace("c_library_static=true", "c_library_static=false"),
             source.replace(
                 "param right type=ptr<u8>",
@@ -2187,13 +2192,20 @@ class TruffleCellsTest {
     assertTrue(cells.contains("return invokeHeap(CellApi.sameBytesLeafPointer(),"));
     assertTrue(
         cells.contains(
+            "return invokeHeap(CellApi.seededLeafPointer(), $bytes, $bytes$offset, $bytes$length,"
+                + " $base);"));
+    assertTrue(
+        cells.contains(
             "public static int invoke(long left, long leftLength, long right, long rightLength)"));
     assertTrue(
         generate(source.replace(bound, bound + " direct_call=true@explicit_contract"))
             .get("CellApiTruffle.java")
             .contains("return CellApi.sameBytes(WordFactory.pointer(org.graalvm.word.impl.Word."));
     String ordinary =
-        generate(source.replace(bound, "native_leaf=false@explicit_contract"))
+        generate(
+                source
+                    .replace(bound, "native_leaf=false@explicit_contract")
+                    .replace(single, "native_leaf=false@explicit_contract"))
             .get("CellApiTruffle.java");
     assertFalse(ordinary.contains("invokeHeap("));
     assertTrue(ordinary.contains("Borrow.ofRange(right, right$offset, right$length)"));
