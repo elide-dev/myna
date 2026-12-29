@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Like a {@link Borrow}, a batch that a compiled cell acquires and releases is not allocated:
  * nothing on its paths passes it to code that partial evaluation does not inline.
  */
-public final class Batch {
+public final class Batch implements AutoCloseable {
   /** The scratch stack, whose top the batch pops back to {@link #mark} on release. */
   private Borrow.@Nullable Scratch scratch;
 
@@ -223,5 +223,11 @@ public final class Batch {
     } finally {
       java.lang.ref.Reference.reachabilityFence(this);
     }
+  }
+
+  /** Ends this borrow, preserving any primary failure under try-with-resources. */
+  @Override
+  public void close() {
+    release();
   }
 }

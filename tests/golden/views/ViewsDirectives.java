@@ -100,7 +100,7 @@ public final class ViewsDirectives implements org.graalvm.nativeimage.c.CContext
                         // The builder is exiting; nothing else can be done.
                     }
                 }));
-                java.nio.file.Files.writeString(file, String.join("", HEADER_0));
+                java.nio.file.Files.writeString(file, HEADER_0);
                 return "\"" + file + "\"";
             } catch (java.io.IOException e) {
                 throw new java.io.UncheckedIOException(e);

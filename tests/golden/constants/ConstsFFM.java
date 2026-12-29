@@ -138,6 +138,11 @@ public final class ConstsFFM {
     public static int status(MemorySegment view) throws Throwable {
         return (int) ConstsFFM.status_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(ConstsFFM.status_Binding.ADDRESS), view);
     }
+    private static final class Myna$Annotations {
+        /** A missing symbol or unlisted enum value is represented by Java null. */
+        @java.lang.annotation.Target({java.lang.annotation.ElementType.FIELD, java.lang.annotation.ElementType.METHOD})
+        @interface Nullable {}
+    }
         /**
          * Explicit library binding. The caller owns the lookup/library arena and must keep it
          * alive for every call and any native values or callbacks that outlive a call.
@@ -145,9 +150,9 @@ public final class ConstsFFM {
          * Missing symbols fail only when invoked, allowing import-only libraries.
          */
         public static final class LibraryBinding {
-        private final MemorySegment blockingStatus_address;
-        private final MemorySegment setLevel_address;
-        private final MemorySegment status_address;
+        @Myna$Annotations.Nullable private final MemorySegment blockingStatus_address;
+        @Myna$Annotations.Nullable private final MemorySegment setLevel_address;
+        @Myna$Annotations.Nullable private final MemorySegment status_address;
         public LibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
@@ -198,9 +203,9 @@ public final class ConstsFFM {
             MemorySegment loaded = SymbolLookup.loaderLookup().find(name).orElse(null);
             return loaded != null && loaded.address() == symbol.address();
         }
-        private final MemorySegment setLevel_address;
+        @Myna$Annotations.Nullable private final MemorySegment setLevel_address;
         private final boolean setLevel$loader;
-        private final MemorySegment status_address;
+        @Myna$Annotations.Nullable private final MemorySegment status_address;
         private final boolean status$loader;
         public CriticalLibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));

@@ -12,6 +12,11 @@ public final class ConstsConstants {
     public static final long LIMIT = 0xffffffffffffffffL;
     /** const MAGIC: u32 */
     public static final int MAGIC = 0x3141514b;
+    private static final class Myna$Annotations {
+        /** A missing symbol or unlisted enum value is represented by Java null. */
+        @java.lang.annotation.Target({java.lang.annotation.ElementType.FIELD, java.lang.annotation.ElementType.METHOD})
+        @interface Nullable {}
+    }
 
     /** enum BinaryOp: u64 */
     public static final class BinaryOp {
@@ -21,7 +26,7 @@ public final class ConstsConstants {
         public static final int ADD_KEY = 0;
         public static final int SUB_KEY = 1;
         /** The declared name of {@code value}, or null for an unlisted value. */
-        public static String name(long value) {
+        @Myna$Annotations.Nullable public static String name(long value) {
             if (value == ADD) return "add";
             if (value == SUB) return "sub";
             return null;
@@ -41,7 +46,7 @@ public final class ConstsConstants {
         public static final byte BOXED = (byte) 5;
         public static final byte LAST = (byte) 255;
         /** The declared name of {@code value}, or null for an unlisted value. */
-        public static String name(byte value) {
+        @Myna$Annotations.Nullable public static String name(byte value) {
             return switch (value) {
                 case PLAIN -> "plain";
                 case BOXED -> "boxed";
@@ -59,7 +64,7 @@ public final class ConstsConstants {
         public static final int LOW_KEY = 0;
         public static final int HIGH_KEY = 255;
         /** The declared name of {@code value}, or null for an unlisted value. */
-        public static String name(byte value) {
+        @Myna$Annotations.Nullable public static String name(byte value) {
             return switch (value) {
                 case LOW -> "low";
                 case HIGH -> "high";
@@ -82,7 +87,7 @@ public final class ConstsConstants {
         public static final int UNARY = 2;
         public static final int WRITE = 3;
         /** The declared name of {@code value}, or null for an unlisted value. */
-        public static String name(int value) {
+        @Myna$Annotations.Nullable public static String name(int value) {
             return switch (value) {
                 case READ -> "read";
                 case BINARY -> "binary";
@@ -101,7 +106,7 @@ public final class ConstsConstants {
         public static final int INTERNAL_ERROR = 3;
         public static final int SYNTAX_ERROR = 16;
         /** The declared name of {@code value}, or null for an unlisted value. */
-        public static String name(int value) {
+        @Myna$Annotations.Nullable public static String name(int value) {
             return switch (value) {
                 case NULL_RESULT -> "null_result";
                 case OK -> "ok";
@@ -120,7 +125,7 @@ public final class ConstsConstants {
         public static final int NEGATE_KEY = 0;
         public static final int INVERT_KEY = 1;
         /** The declared name of {@code value}, or null for an unlisted value. */
-        public static String name(int value) {
+        @Myna$Annotations.Nullable public static String name(int value) {
             return switch (value) {
                 case NEGATE -> "negate";
                 case INVERT -> "invert";

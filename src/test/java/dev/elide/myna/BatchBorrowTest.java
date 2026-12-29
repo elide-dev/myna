@@ -163,11 +163,7 @@ class BatchBorrowTest {
     assertFalse(java.contains("8 * "), java);
     assertTrue(
         java.contains("writeLong(org.graalvm.word.WordFactory.signed(8L * i), address);"), java);
-    assertTrue(
-        java.contains(
-            "if ((long) count5 > 2147483647L) throw new IllegalArgumentException(\"merge.deps:"
-                + " batch count exceeds ABI range\");"),
-        java);
+    assertFalse(java.contains("batch count exceeds ABI range"), java);
     assertTrue(java.contains(": org.graalvm.nativeimage.StackValue.get(128);"), java);
     // FFM: an array of native segments, lent through the arena.
     String ffm = output.get("ApiFFM.java");
@@ -181,11 +177,7 @@ class BatchBorrowTest {
     assertTrue(ffm.contains("private static MemorySegment lendBatch("), ffm);
     assertTrue(
         ffm.contains("arrays.setAtIndex(ValueLayout.JAVA_LONG, (long) count + i, length);"), ffm);
-    assertTrue(
-        ffm.contains(
-            "if ((long) count > Long.MAX_VALUE) throw new"
-                + " IllegalArgumentException(\"digest.sources: batch count exceeds ABI range\");"),
-        ffm);
+    assertFalse(ffm.contains("batch count exceeds ABI range"), ffm);
   }
 
   @Test

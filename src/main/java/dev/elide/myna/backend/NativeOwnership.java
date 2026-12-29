@@ -1384,13 +1384,7 @@ public final class NativeOwnership implements Backend {
           .append(" : ")
           .append(b.name())
           .append(".clone();\n");
-    out.append(pad)
-        .append("int count")
-        .append(s)
-        .append(" = ")
-        .append(source)
-        .append(".length;\n")
-        .append(countCheck(call, b.borrow(), "count" + s, pad));
+    out.append(pad).append("int count").append(s).append(" = ").append(source).append(".length;\n");
     // The pins array comes first: nothing is left to free if its allocation fails.
     if (arrays)
       out.append(pad)
@@ -1473,28 +1467,6 @@ public final class NativeOwnership implements Backend {
           .append(b.borrow().elementsNullable())
           .append(");\n");
     out.append(pad).append("    try {\n");
-  }
-
-  /**
-   * Rejects a batch whose count its declared type cannot carry, before anything is allocated or
-   * acquired: an {@code IllegalArgumentException}, as for a buffer length outside the ABI range. A
-   * Java array always fits a 32- or 64-bit count, so the comparison folds away; it states the rule
-   * where the count is read. Every offset and size derived from the count is computed in {@code
-   * long}.
-   */
-  static String countCheck(CallBorrows call, BufferBorrow b, String count, String pad) {
-    Scalar type = call.countType(b);
-    String max = type.bytes == 8 ? "Long.MAX_VALUE" : CallBorrows.max32(type);
-    return pad
-        + "if ((long) "
-        + count
-        + " > "
-        + max
-        + ") throw new IllegalArgumentException(\""
-        + call.function().name()
-        + "."
-        + b.parameter()
-        + ": batch count exceeds ABI range\");\n";
   }
 
   private static void batchClose(

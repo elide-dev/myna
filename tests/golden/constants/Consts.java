@@ -40,6 +40,11 @@ public final class Consts {
     @CConstant("CONSTANTS_LIMIT") public static native long limit();
     /** const MAGIC: u32, from seam.h. */
     @CConstant("CONSTANTS_MAGIC") public static native int magic();
+    private static final class Myna$Annotations {
+        /** A missing symbol or unlisted enum value is represented by Java null. */
+        @java.lang.annotation.Target({java.lang.annotation.ElementType.FIELD, java.lang.annotation.ElementType.METHOD})
+        @interface Nullable {}
+    }
     /** enum BinaryOp: u64. The raw carrier keeps unlisted values; {@code of} maps them to null. */
     @CEnum("constants_binary_op_t")
     public enum BinaryOp {
@@ -54,7 +59,7 @@ public final class Consts {
         @CEnumValue public native long cValue();
         @CEnumLookup public static native BinaryOp lookup(long value);
         /** A switch: no image-heap table, no virtual call. Null for an unlisted value. */
-        public static BinaryOp of(long value) {
+        @Myna$Annotations.Nullable public static BinaryOp of(long value) {
             if (value == 0L) return ADD;
             if (value == 1L) return SUB;
             return null;
@@ -75,7 +80,7 @@ public final class Consts {
         @CEnumValue public native byte cValue();
         @CEnumLookup public static native Kind lookup(byte value);
         /** A switch: no image-heap table, no virtual call. Null for an unlisted value. */
-        public static Kind of(byte value) {
+        @Myna$Annotations.Nullable public static Kind of(byte value) {
             switch (value) {
                 case (byte) 0: return PLAIN;
                 case (byte) 5: return BOXED;
@@ -98,7 +103,7 @@ public final class Consts {
         @CEnumValue public native byte cValue();
         @CEnumLookup public static native Level lookup(byte value);
         /** A switch: no image-heap table, no virtual call. Null for an unlisted value. */
-        public static Level of(byte value) {
+        @Myna$Annotations.Nullable public static Level of(byte value) {
             switch (value) {
                 case (byte) 0: return LOW;
                 case (byte) 255: return HIGH;
@@ -122,7 +127,7 @@ public final class Consts {
         @CEnumValue public native int cValue();
         @CEnumLookup public static native NodeTag lookup(int value);
         /** A switch: no image-heap table, no virtual call. Null for an unlisted value. */
-        public static NodeTag of(int value) {
+        @Myna$Annotations.Nullable public static NodeTag of(int value) {
             switch (value) {
                 case 0: return READ;
                 case 1: return BINARY;
@@ -148,7 +153,7 @@ public final class Consts {
         @CEnumValue public native int cValue();
         @CEnumLookup public static native Status lookup(int value);
         /** A switch: no image-heap table, no virtual call. Null for an unlisted value. */
-        public static Status of(int value) {
+        @Myna$Annotations.Nullable public static Status of(int value) {
             switch (value) {
                 case -1: return NULL_RESULT;
                 case 0: return OK;
@@ -172,7 +177,7 @@ public final class Consts {
         @CEnumValue public native int cValue();
         @CEnumLookup public static native UnaryOp lookup(int value);
         /** A switch: no image-heap table, no virtual call. Null for an unlisted value. */
-        public static UnaryOp of(int value) {
+        @Myna$Annotations.Nullable public static UnaryOp of(int value) {
             switch (value) {
                 case 0: return NEGATE;
                 case 1: return INVERT;

@@ -11,6 +11,17 @@ import org.jspecify.annotations.Nullable;
 final class Types {
   private Types() {}
 
+  // Standalone generated sources have no annotation dependency. Keep the declaration marker
+  // in a reserved namespace so even a user-defined enum called Nullable remains usable.
+  static final String NULLABILITY =
+"""
+    private static final class Myna$Annotations {
+        /** A missing symbol or unlisted enum value is represented by Java null. */
+        @java.lang.annotation.Target({java.lang.annotation.ElementType.FIELD, java.lang.annotation.ElementType.METHOD})
+        @interface Nullable {}
+    }
+""";
+
   static String c(Type type) {
     if (type instanceof FunctionPointer f) return f.signature();
     if (type == Isolate.THREAD) return "void *";

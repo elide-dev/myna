@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
  * thread safety, exactly as the Native Image ownership API does.
  */
 @ExportLibrary(InteropLibrary.class)
-public final class NativeResource implements TruffleObject {
+public final class NativeResource implements TruffleObject, AutoCloseable {
   /** Frees one allocation; called at most once per resource, never with the null address. */
   @FunctionalInterface
   public interface Destructor {
@@ -295,13 +295,21 @@ public final class NativeResource implements TruffleObject {
   @TruffleBoundary
   public static RuntimeException closeAfterFailure(
       @Nullable NativeResource created, RuntimeException failure) {
+    closeOnFailure(created, failure);
+    return failure;
+  }
+
+  /** Keep the original guest exception or control transfer even if destruction also fails. */
+  @TruffleBoundary
+  @SuppressWarnings("ReferenceEquality") // Throwable.addSuppressed checks identity.
+  public static void closeOnFailure(@Nullable AutoCloseable created, Throwable failure) {
     if (created != null)
       try {
         created.close();
-      } catch (RuntimeException destroy) {
+      } catch (Exception | Error destroy) {
+        // Throwable forbids self-suppression even when equals is overridden.
         if (destroy != failure) failure.addSuppressed(destroy);
       }
-    return failure;
   }
 
   /** Gives up a {@link #hold} that no created resource took over. */
@@ -376,6 +384,7 @@ public final class NativeResource implements TruffleObject {
    * @throws NativeCellException if resources created from this one are still open: the native side
    *     may still use it through them, so they are closed first
    */
+  @Override
   public void close() {
     checkThread();
     if (state.holds.get() == State.REUSING) throw unavailableForReuse();

@@ -4,6 +4,11 @@ package fixture.constants.owned;
 /** Named constants of seam constants_owned: literal primitives, no imports, no static initializer. */
 public final class OwnedConstants {
     private OwnedConstants() {}
+    private static final class Myna$Annotations {
+        /** A missing symbol or unlisted enum value is represented by Java null. */
+        @java.lang.annotation.Target({java.lang.annotation.ElementType.FIELD, java.lang.annotation.ElementType.METHOD})
+        @interface Nullable {}
+    }
 
     /** enum Status: i32 */
     public static final class Status {
@@ -11,7 +16,7 @@ public final class OwnedConstants {
         public static final int BAD = -1;
         public static final int OK = 0;
         /** The declared name of {@code value}, or null for an unlisted value. */
-        public static String name(int value) {
+        @Myna$Annotations.Nullable public static String name(int value) {
             return switch (value) {
                 case BAD -> "bad";
                 case OK -> "ok";

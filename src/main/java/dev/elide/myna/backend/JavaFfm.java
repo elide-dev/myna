@@ -220,8 +220,19 @@ public final class JavaFfm implements Backend {
       loaderCall(prepared, ffm, out);
       out.append("    }\n");
     }
+    if (CallBorrows.of(m).stream().anyMatch(CallBorrows::batched)) out.append(LEND_BATCH);
+    if (!functions.isEmpty()) out.append(Types.NULLABILITY);
     binding(m, ffm, functions, out, false);
     binding(m, ffm, functions, out, true);
+    if (!m.ownedResources().isEmpty())
+      out.append(
+"""
+    // Throwable.addSuppressed forbids self-suppression by identity, regardless of equals.
+    @SuppressWarnings("ReferenceEquality")
+    private static void suppress$cleanup(Throwable failure, Throwable cleanup) {
+        if (cleanup != failure) failure.addSuppressed(cleanup);
+    }
+""");
     ownership(m, layouts, out);
     FfmCallbacks.generate(m, layouts, out);
     return out.append("}\n").toString();
@@ -556,8 +567,8 @@ public final class JavaFfm implements Backend {
             .append(r.destroy())
             .append("(address); }\n")
             .append(
-                "                catch (Throwable cleanup) { if (cleanup != failure)"
-                    + " failure.addSuppressed(cleanup); }\n")
+                "                catch (Throwable cleanup) { suppress$cleanup(failure, cleanup);"
+                    + " }\n")
             .append("                throw failure;\n            }\n        }\n");
       }
       out.append("    }\n");
@@ -717,8 +728,8 @@ public final class JavaFfm implements Backend {
             "));\n"
                 + "            } catch (Throwable failure) {\n"
                 + "                try { destructor.destroy(address); }\n"
-                + "                catch (Throwable cleanup) { if (cleanup != failure)"
-                + " failure.addSuppressed(cleanup); }\n"
+                + "                catch (Throwable cleanup) { suppress$cleanup(failure, cleanup);"
+                + " }\n"
                 + "                throw failure;\n"
                 + "            }\n"
                 + "        }\n");
@@ -801,7 +812,9 @@ public final class JavaFfm implements Backend {
       Function f = function.function();
       // A typed, nullable field keeps the per-call path to one load and a null check; an
       // Optional adds a dependent load and, in Native Image, a type check on every call.
-      out.append("        private final MemorySegment ").append(f.name()).append("_address;\n");
+      out.append("        @Myna$Annotations.Nullable private final MemorySegment ")
+          .append(f.name())
+          .append("_address;\n");
       if (critical)
         out.append("        private final boolean ").append(f.name()).append("$loader;\n");
     }
@@ -886,13 +899,10 @@ public final class JavaFfm implements Backend {
           .append(function.arguments())
           .append(");\n        }\n");
     }
-    boolean batches = false;
     for (CallBorrows call : CallBorrows.of(m))
       if (functions.stream().anyMatch(f -> f.function().name().equals(call.function().name()))) {
         buffer(call, out);
-        batches |= call.batched();
       }
-    if (batches) out.append(LEND_BATCH);
     out.append("    }\n");
   }
 
@@ -945,7 +955,6 @@ public final class JavaFfm implements Backend {
             .append(" = held")
             .append(s)
             .append(".length;\n")
-            .append(NativeOwnership.countCheck(call, buffer, "count" + s, "                "))
             .append("                MemorySegment arrays")
             .append(s)
             .append(" = count")
@@ -1129,14 +1138,11 @@ public final class JavaFfm implements Backend {
               .append(");\n");
       }
       invoke =
-          (f.returns() == Scalar.VOID ? "" : Types.ffmCarrier(f.returns()) + " result = ")
-              + "this."
-              + f.name()
-              + "("
-              + String.join(", ", args)
-              + ");\n"
-              + fences
-              + (f.returns() == Scalar.VOID ? "" : "                return result;\n");
+          "try {\n                    "
+              + invoke
+              + "                } finally {\n"
+              + fences.toString().indent(4)
+              + "                }\n";
     }
     out.append(
             batched
@@ -1237,7 +1243,14 @@ public final class JavaFfm implements Backend {
 
         /** A thread that never starts, against which a confined segment is not accessible. */
         private static final class BatchSentinel {
-            static final Thread THREAD = Thread.ofPlatform().unstarted(() -> {});
+            // Scope probe only. Never start it or retain caller locals or the context loader.
+            @SuppressWarnings("TruffleStaticContextState")
+            static final Thread THREAD = sentinel();
+            private static Thread sentinel() {
+                Thread thread = Thread.ofPlatform().inheritInheritableThreadLocals(false).unstarted(() -> {});
+                thread.setContextClassLoader(null);
+                return thread;
+            }
         }
 """;
 

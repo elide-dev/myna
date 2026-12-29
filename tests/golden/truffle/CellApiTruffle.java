@@ -20,7 +20,7 @@ public final class CellApiTruffle {
     private CellApiTruffle() {}
     public static final String ABI_FINGERPRINT = "a4a098a6652714ddc1025833d8bb0a7a8d425e03aacb572783ec7311caeb4e00";
     /** Logical names of every generated cell, in symbol order. */
-    public static final String[] CELLS = {"add", "checksum", "counterCreate", "counterDestroy", "counterNext", "fill", "lowByte", "peek", "poke", "rawLength", "scale", "sleepyAdd", "strlen", "widen"};
+    public static final java.util.List<String> CELLS = java.util.List.of("add", "checksum", "counterCreate", "counterDestroy", "counterNext", "fill", "lowByte", "peek", "poke", "rawLength", "scale", "sleepyAdd", "strlen", "widen");
     /** A fresh executable per call: a cell holds call-site profiles and is adopted once. */
     public static NativeFunction function(String name) {
         return switch (name) {

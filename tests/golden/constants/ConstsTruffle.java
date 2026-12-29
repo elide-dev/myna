@@ -16,7 +16,7 @@ public final class ConstsTruffle {
     private ConstsTruffle() {}
     public static final String ABI_FINGERPRINT = "129987b038ab996e7d77d11561d33b8da6ae87cfa6832a73aa150af94d4288bb";
     /** Logical names of every generated cell, in symbol order. */
-    public static final String[] CELLS = {"blockingStatus", "setLevel", "status"};
+    public static final java.util.List<String> CELLS = java.util.List.of("blockingStatus", "setLevel", "status");
     /** A fresh executable per call: a cell holds call-site profiles and is adopted once. */
     public static NativeFunction function(String name) {
         return switch (name) {
@@ -131,6 +131,11 @@ public final class ConstsTruffle {
     public static NativeConstants constants() {
         return CONSTANTS;
     }
+    private static final class Myna$Annotations {
+        /** A missing symbol or unlisted enum value is represented by Java null. */
+        @java.lang.annotation.Target({java.lang.annotation.ElementType.FIELD, java.lang.annotation.ElementType.METHOD})
+        @interface Nullable {}
+    }
     /** Names of enum BinaryOp: u64. */
     public static final class BinaryOpNames {
         private BinaryOpNames() {}
@@ -142,7 +147,7 @@ public final class ConstsTruffle {
          * The declared name of a value, or null when the enum does not list it. Folds to a
          * constant for a constant value; no boundary.
          */
-        public static TruffleString name(long value) {
+        @Myna$Annotations.Nullable public static TruffleString name(long value) {
             if (value == 0L) return ADD;
             if (value == 1L) return SUB;
             return null;
@@ -161,7 +166,7 @@ public final class ConstsTruffle {
          * The declared name of a value, or null when the enum does not list it. Folds to a
          * constant for a constant value; no boundary.
          */
-        public static TruffleString name(byte value) {
+        @Myna$Annotations.Nullable public static TruffleString name(byte value) {
             switch (value) {
                 case 0: return PLAIN;
                 case 5: return BOXED;
@@ -170,7 +175,7 @@ public final class ConstsTruffle {
             }
         }
         /** The same, for the value as a cell returns it: no narrowing needed. */
-        public static TruffleString name(int value) {
+        @Myna$Annotations.Nullable public static TruffleString name(int value) {
             switch (value) {
                 case 0: return PLAIN;
                 case 5: return BOXED;
@@ -190,7 +195,7 @@ public final class ConstsTruffle {
          * The declared name of a value, or null when the enum does not list it. Folds to a
          * constant for a constant value; no boundary.
          */
-        public static TruffleString name(byte value) {
+        @Myna$Annotations.Nullable public static TruffleString name(byte value) {
             switch (value) {
                 case 0: return LOW;
                 case -1: return HIGH;
@@ -198,7 +203,7 @@ public final class ConstsTruffle {
             }
         }
         /** The same, for the value as a cell returns it: no narrowing needed. */
-        public static TruffleString name(int value) {
+        @Myna$Annotations.Nullable public static TruffleString name(int value) {
             switch (value) {
                 case 0: return LOW;
                 case 255: return HIGH;
@@ -221,7 +226,7 @@ public final class ConstsTruffle {
          * The declared name of a value, or null when the enum does not list it. Folds to a
          * constant for a constant value; no boundary.
          */
-        public static TruffleString name(int value) {
+        @Myna$Annotations.Nullable public static TruffleString name(int value) {
             switch (value) {
                 case 0: return READ;
                 case 1: return BINARY;
@@ -231,7 +236,7 @@ public final class ConstsTruffle {
             }
         }
         /** The same, for the value as a cell returns it: no narrowing needed. */
-        public static TruffleString name(long value) {
+        @Myna$Annotations.Nullable public static TruffleString name(long value) {
             if (value == 0L) return READ;
             if (value == 1L) return BINARY;
             if (value == 2L) return UNARY;
@@ -254,7 +259,7 @@ public final class ConstsTruffle {
          * The declared name of a value, or null when the enum does not list it. Folds to a
          * constant for a constant value; no boundary.
          */
-        public static TruffleString name(int value) {
+        @Myna$Annotations.Nullable public static TruffleString name(int value) {
             switch (value) {
                 case -1: return NULL_RESULT;
                 case 0: return OK;
@@ -275,7 +280,7 @@ public final class ConstsTruffle {
          * The declared name of a value, or null when the enum does not list it. Folds to a
          * constant for a constant value; no boundary.
          */
-        public static TruffleString name(int value) {
+        @Myna$Annotations.Nullable public static TruffleString name(int value) {
             switch (value) {
                 case 0: return NEGATE;
                 case 1: return INVERT;
@@ -283,7 +288,7 @@ public final class ConstsTruffle {
             }
         }
         /** The same, for the value as a cell returns it: no narrowing needed. */
-        public static TruffleString name(long value) {
+        @Myna$Annotations.Nullable public static TruffleString name(long value) {
             if (value == 0L) return NEGATE;
             if (value == 1L) return INVERT;
             return null;

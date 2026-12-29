@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
  * would keep the method out of runtime compilation) or passes the borrow to a method behind a
  * Truffle boundary; {@code tests/truffle_integration.py} checks both.
  */
-public final class Borrow {
+public final class Borrow implements AutoCloseable {
   /**
    * Heap arrays at least this long are pinned rather than copied in a Native Image. {@code
    * benchmarks/cells} measured pinning as a fixed cost (about 15 ns over lending native memory)
@@ -1073,5 +1073,11 @@ public final class Borrow {
               + top
               + ")");
     }
+  }
+
+  /** Ends this borrow, preserving any primary failure under try-with-resources. */
+  @Override
+  public void close() {
+    release();
   }
 }

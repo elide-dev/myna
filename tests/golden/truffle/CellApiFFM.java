@@ -510,6 +510,11 @@ public final class CellApiFFM {
     public static long widen(byte small, short medium, int wide, boolean flag) throws Throwable {
         return (long) CellApiFFM.widen_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(CellApiFFM.widen_Binding.ADDRESS), small & 0xff, medium & 0xffff, wide, flag);
     }
+    private static final class Myna$Annotations {
+        /** A missing symbol or unlisted enum value is represented by Java null. */
+        @java.lang.annotation.Target({java.lang.annotation.ElementType.FIELD, java.lang.annotation.ElementType.METHOD})
+        @interface Nullable {}
+    }
         /**
          * Explicit library binding. The caller owns the lookup/library arena and must keep it
          * alive for every call and any native values or callbacks that outlive a call.
@@ -517,21 +522,21 @@ public final class CellApiFFM {
          * Missing symbols fail only when invoked, allowing import-only libraries.
          */
         public static final class LibraryBinding {
-        private final MemorySegment add_address;
-        private final MemorySegment checksum_address;
-        private final MemorySegment counterCreate_address;
-        private final MemorySegment counterDestroy_address;
-        private final MemorySegment counterNext_address;
-        private final MemorySegment fill_address;
-        private final MemorySegment lowByte_address;
-        private final MemorySegment peek_address;
-        private final MemorySegment poke_address;
-        private final MemorySegment rawLength_address;
-        private final MemorySegment scale_address;
-        private final MemorySegment sleepyAdd_address;
-        private final MemorySegment strlen_address;
-        private final MemorySegment swap_address;
-        private final MemorySegment widen_address;
+        @Myna$Annotations.Nullable private final MemorySegment add_address;
+        @Myna$Annotations.Nullable private final MemorySegment checksum_address;
+        @Myna$Annotations.Nullable private final MemorySegment counterCreate_address;
+        @Myna$Annotations.Nullable private final MemorySegment counterDestroy_address;
+        @Myna$Annotations.Nullable private final MemorySegment counterNext_address;
+        @Myna$Annotations.Nullable private final MemorySegment fill_address;
+        @Myna$Annotations.Nullable private final MemorySegment lowByte_address;
+        @Myna$Annotations.Nullable private final MemorySegment peek_address;
+        @Myna$Annotations.Nullable private final MemorySegment poke_address;
+        @Myna$Annotations.Nullable private final MemorySegment rawLength_address;
+        @Myna$Annotations.Nullable private final MemorySegment scale_address;
+        @Myna$Annotations.Nullable private final MemorySegment sleepyAdd_address;
+        @Myna$Annotations.Nullable private final MemorySegment strlen_address;
+        @Myna$Annotations.Nullable private final MemorySegment swap_address;
+        @Myna$Annotations.Nullable private final MemorySegment widen_address;
         public LibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
@@ -737,29 +742,29 @@ public final class CellApiFFM {
             MemorySegment loaded = SymbolLookup.loaderLookup().find(name).orElse(null);
             return loaded != null && loaded.address() == symbol.address();
         }
-        private final MemorySegment add_address;
+        @Myna$Annotations.Nullable private final MemorySegment add_address;
         private final boolean add$loader;
-        private final MemorySegment checksum_address;
+        @Myna$Annotations.Nullable private final MemorySegment checksum_address;
         private final boolean checksum$loader;
-        private final MemorySegment counterNext_address;
+        @Myna$Annotations.Nullable private final MemorySegment counterNext_address;
         private final boolean counterNext$loader;
-        private final MemorySegment fill_address;
+        @Myna$Annotations.Nullable private final MemorySegment fill_address;
         private final boolean fill$loader;
-        private final MemorySegment lowByte_address;
+        @Myna$Annotations.Nullable private final MemorySegment lowByte_address;
         private final boolean lowByte$loader;
-        private final MemorySegment peek_address;
+        @Myna$Annotations.Nullable private final MemorySegment peek_address;
         private final boolean peek$loader;
-        private final MemorySegment poke_address;
+        @Myna$Annotations.Nullable private final MemorySegment poke_address;
         private final boolean poke$loader;
-        private final MemorySegment rawLength_address;
+        @Myna$Annotations.Nullable private final MemorySegment rawLength_address;
         private final boolean rawLength$loader;
-        private final MemorySegment scale_address;
+        @Myna$Annotations.Nullable private final MemorySegment scale_address;
         private final boolean scale$loader;
-        private final MemorySegment strlen_address;
+        @Myna$Annotations.Nullable private final MemorySegment strlen_address;
         private final boolean strlen$loader;
-        private final MemorySegment swap_address;
+        @Myna$Annotations.Nullable private final MemorySegment swap_address;
         private final boolean swap$loader;
-        private final MemorySegment widen_address;
+        @Myna$Annotations.Nullable private final MemorySegment widen_address;
         private final boolean widen$loader;
         public CriticalLibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
@@ -973,6 +978,11 @@ public final class CellApiFFM {
             }
         }
     }
+    // Throwable.addSuppressed forbids self-suppression by identity, regardless of equals.
+    @SuppressWarnings("ReferenceEquality")
+    private static void suppress$cleanup(Throwable failure, Throwable cleanup) {
+        if (cleanup != failure) failure.addSuppressed(cleanup);
+    }
         @FunctionalInterface
         public interface NativeDestructor { void destroy(MemorySegment address) throws Throwable; }
         /**
@@ -995,7 +1005,7 @@ public final class CellApiFFM {
                 return java.util.Objects.requireNonNull(factory.adopt(address, binding::counterDestroy, Thread.currentThread()));
             } catch (Throwable failure) {
                 try { binding.counterDestroy(address); }
-                catch (Throwable cleanup) { if (cleanup != failure) failure.addSuppressed(cleanup); }
+                catch (Throwable cleanup) { suppress$cleanup(failure, cleanup); }
                 throw failure;
             }
         }

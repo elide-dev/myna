@@ -166,7 +166,7 @@ and check the registration for failure before consuming it.
 ```java
 public final class CellApiTruffle {
     public static final String ABI_FINGERPRINT = "...";
-    public static final String[] CELLS = {"add", ...};
+    public static final java.util.List<String> CELLS = java.util.List.of("add", ...);
     public static NativeFunction function(String name);   // a fresh executable for any cell
     public static NativeFunction add();                   // one factory per cell
     public static final class add_Cell extends NativeCell {
