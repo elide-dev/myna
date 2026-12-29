@@ -97,7 +97,10 @@ if tool == 'javac':
         finish(None, '', f'{sources[0]}:3: {level}: [{rule}] stub finding\n1 {level}\n', code)
     finish(spec)
 if tool == 'java':
-    Path(args[args.index('--out') + 1]).mkdir(parents=True)
+    out = Path(args[args.index('--out') + 1])
+    out.mkdir(parents=True)
+    (out / 'CellApiTruffle.java').touch()
+    (out / 'CellApiForeignFeature.java').write_text('RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM");')
     finish(scenario.get('java'))
 if tool == 'cargo':
     if args == ['clippy', '--version']:
@@ -153,6 +156,7 @@ class Checkout:
         self.write('src/values/java/dev/elide/myna/values/Values.java', 'final class Values {}\n')
         self.write('src/feature/java/dev/elide/myna/feature/Feature.java', 'final class Feature {}\n')
         self.write('tests/truffle/cells.seam', 'library cells truffle_cells=true\n')
+        self.write('tests/truffle/package-info.java', 'package fixture.cells;\n')
         self.write('tests/truffle/Directives.java', 'final class Directives {}\n')
         self.write('tests/ownership/ownership.seam', 'library ownership\n')
         self.write('examples/truffle.seam', 'library example truffle_cells=true\n')
@@ -279,6 +283,19 @@ class TrufflecheckRunTest(unittest.TestCase):
         self.assertEqual(len(full['runs'][0]['results']), 2)
         self.assertEqual([r['ruleId'] for r in github['runs'][0]['results']],
                          ['errorprone/TruffleGenericCatch'])
+
+    def test_cell_gate_rejects_warnings_and_errors_after_writing_reports(self):
+        checkout = self.checkout()
+        for name, level in [('runtime', 'error'), ('cells', 'warning'), ('cells-ffm', 'warning'), ('example', 'error')]:
+            with self.subTest(name=name):
+                result = checkout.run('--check-cells', scenario={'javac': {name: {'finding': [level, 'TestRule']}}})
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn('[TestRule]', result.stderr)
+                self.assertTrue((checkout.root / 'build/trufflecheck/findings.sarif').exists())
+        result = checkout.run('--check-cells', scenario={'javac': {'java': {'finding': ['warning', 'MissingOverride']}}})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((checkout.root / 'build/trufflecheck/cells/ffm-buildtime.txt').read_text(),
+                         'fixture.cells.CellApiFFM\n')
 
     def test_findings_are_reported_without_failing(self):
         checkout = self.checkout()

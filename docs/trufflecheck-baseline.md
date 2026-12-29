@@ -13,7 +13,21 @@ default. Each exception gives a local reason, and unsafe blocks document the gua
 callers rely on. Test and benchmark helpers that intentionally panic on invalid fixtures explain
 that choice at the call site or function.
 
-Use `mise run check:trufflecheck` for the wider advisory report (see [Running the check](#running-the-check)).
+Run `mise run check:trufflecheck` before shipping changes to cells. The pull request gate requires
+zero errors and zero warnings in the runtime, generated SVM and FFM cells, their generated Java
+bindings and the Java fixtures. The rest of the Java and Rust findings are advisory. Error Prone
+crashes fail the gate even when the retry finishes. See [Running the check](#running-the-check).
+
+Version 0.2.0 reads the FFM feature's literal build-time registrations along with the generated
+Native Image properties. The fixture package declares its unmarked nullness default. Standalone
+bindings use a local declaration marker for nullable symbol fields and enum lookups, so consumers
+need no annotation JAR. The unstarted scope probe inherits neither thread locals nor a context
+loader. Its identity check and throwable self-suppression checks use narrow, explained exceptions.
+
+Writable constructor cells preserve an invocation failure while releasing borrows in reverse order.
+Suppression and destruction run behind a Truffle boundary. Java try-with-resources would emit
+`Throwable.addSuppressed` in code compiled by Truffle, which Substrate rejects.
+
 The measurements and proposed fixes below record the original 0.1.1 baseline.
 
 ## What was run for the original baseline
@@ -305,7 +319,7 @@ The counts cover two files, `ownership/seam.rs` and `cells/seam.rs`.
 ## Running the check
 
 ```sh
-mise run check:trufflecheck   # builds the JVM jars first; never fails on findings
+mise run check:trufflecheck   # builds the JVM jars first and enforces the cell gate
 ```
 
 The check runs `scripts/trufflecheck.py` and writes its output to `build/trufflecheck/`:
@@ -315,7 +329,7 @@ The check runs `scripts/trufflecheck.py` and writes its output to `build/truffle
   versions;
 - the raw output of each tool: `errorprone-*.log`, `clippy-*.json` and `cargo-deny.json`.
 
-The run fails only on a tool error: a checksum mismatch, a failed attestation, a missing tool, or a check that crashes
+The run also fails on tool errors including a checksum mismatch, a failed attestation, a missing tool, or a check that crashes
 twice. Provenance checks fail closed:
 
 - Every download is checked against its sha256 pin before anything runs.
@@ -336,10 +350,10 @@ release (`"ref": "v0.2.0"`); bump that `ref` together with the version and sha25
 
 ### Default-branch reporting
 
-Pushes to `main` run the [Trufflecheck workflow](../.github/workflows/trufflecheck.yml).
+Pull requests and pushes to `main` run the [Trufflecheck workflow](../.github/workflows/trufflecheck.yml).
 The `trufflecheck-report` artifact retains the full `findings.sarif`, `findings.json`,
 `summary.md`, the generated Java and Rust sources, and the separate `github.sarif`
-uploaded under the `trufflecheck` category in
+uploaded on trusted runs under the `trufflecheck` category in
 [GitHub code scanning](https://github.com/elide-dev/myna/security/code-scanning).
 
 Two groups stay in the full report only. Files under `build/trufflecheck/cells/`
