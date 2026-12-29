@@ -376,6 +376,73 @@ affects other arrays too, so the default remains unchanged. The existing
 typed pair took 4.73 ns, 150 instructions and no per-call allocation on this
 workload.
 
+## Typed lookup, bounded ranges and record pairs
+
+The next pass used five fresh Native Image processes per case on each
+machine. Entries below are median nanoseconds per call from ordinary runs
+and retired instructions per call from separate counter runs. These are
+comparisons of invocation paths within each executable. Setup, plan
+decoding and symbol resolution occur before the loop. The Mac was under
+variable load. Compare the two paths on each host separately.
+
+| Invocation paths | Mac ARM64 ns | Mac instructions | Linux AMD64 ns | Linux instructions |
+|---|---:|---:|---:|---:|
+| Runtime handle → typed critical binding | 33.29 → 2.22 | 660 → 30 | 15.91 → 0.99 | 502 → 29 |
+| Ordinary → bounded 32-byte sum | 12.23 → 6.66 | 330 → 158 | 12.30 → 4.30 | 304 → 150 |
+| Ordinary → bounded 64-byte sum | 13.69 → 7.27 | 379 → 186 | 14.78 → 6.64 | 392 → 226 |
+| Generic → existing bounded 256-byte pair | 31.22 → 9.85 | 701 → 248 | 35.82 → 4.75 | 537 → 150 |
+| Two-word record, array → fixed inputs | 5.61 → 4.98 | 122 → 75 | 7.51 → 5.75 | 119 → 66 |
+
+**Runtime FFM.** For 524,288 calls per sample, a reused
+[`CriticalLibraryBinding`](jvm-roadmap.md) eliminated the runtime handle's
+48 Java heap bytes per call. Peak RSS fell from 61.1 to 12.6 MiB on Mac
+and 70.5 to 13.6 MiB on Linux. Matching loader symbols use the same
+critical adapter as the static method. On Linux the typed call took 5.01
+cycles, matching the static control. On Mac the typed and handwritten
+instance timing ranges overlapped. A raw handle stored in a runtime field
+still pays for dynamic invocation.
+
+An alternating AMD64 repeat with 2,097,152 calls per sample isolated
+the improvement to the existing typed binding in `f8f985c`. It went from
+1.429 to 0.995 ns, 47 to 29 instructions and 7.19 to 5.01 cycles. Both
+versions already allocated zero bytes per call.
+
+**AMD64 code alignment.** The same repeat exposed a layout effect. The
+static FFM control went from 0.896 to 0.995 ns. In the counter run the
+constant loader handle moved in the opposite direction. Both loops
+retired 18.51 instructions per call, with matching instruction and register
+sequences. Whichever loop started on a 64-byte boundary took 4.51 cycles.
+The other started 32 bytes into a cache line and took 5.01 cycles.
+
+Rebuilding both FFM executables with the pinned Native Image driver's
+`-H:+UnlockExperimentalVMOptions -H:CodeAlignment=64 -H:-UnlockExperimentalVMOptions`
+gave 0.896 ns and 4.51 cycles for both loops in both builds. The new typed
+binding stayed at 0.995 ns. This setting applies to the whole image. It
+added 197,160 bytes to the new benchmark binary, so the default is unchanged.
+Measure the final executable before adopting it.
+
+**Read-only ranges.** The [bounded overload](truffle-cells.md#typed-byte-ranges-on-native-image)
+now accepts one input and scalar arguments. At 1,048,576 calls per sample,
+both sum sizes had disjoint timing ranges on both hosts. Every measured
+sample ran in compiled code. Peak RSS for the 32-byte sum went from 61.1
+to 52.2 MiB on Mac and 69.9 to 61.0 MiB on Linux. The existing bounded
+two-input call also avoids the generic pair's 48 bytes of pins per call.
+Forcing scratch copies and unrolling up to 256 bytes in an AMD64 trial
+cut the generic pair's peak RSS to 96 MiB but raised instructions from
+537 to 659. That experiment was discarded. Use the bounded overload only
+when the native contract permits it.
+
+**Record pairs.** The [two-word helper](../tests/dyncall/README.md) in
+`d4f268a` removes padding for existing array calls. On AMD64 those calls
+dropped from 150 to 119 instructions. With 4,194,304 calls per sample,
+`callPair` and the handwritten helper both took 29 cycles and had the same
+5.751–5.758 ns timing range. Mac ranges overlapped for the array
+(5.474–6.770 ns), fixed inputs (4.615–5.936 ns) and handwritten helper
+(4.990–6.226 ns). A separate Linux allocation build
+used the scalar allocation harness with 1,048,576 calls per round.
+All 150 measured samples across the three record cases reported zero
+current-thread Java heap bytes. The allocation canary recorded 4,104 bytes.
+
 ## Repeat the survey
 
 Dispatch [Native Image performance survey](../.github/workflows/benchmark.survey.yml) for five
