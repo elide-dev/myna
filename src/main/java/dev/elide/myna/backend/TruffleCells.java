@@ -147,11 +147,11 @@ public final class TruffleCells implements Backend {
         .append(SeamJson.quote(fingerprint))
         .append(";\n")
         .append("    /** Logical names of every generated cell, in symbol order. */\n")
-        .append("    public static final String[] CELLS = {")
+        .append("    public static final java.util.List<String> CELLS = java.util.List.of(")
         .append(
             String.join(
                 ", ", cells.stream().map(c -> SeamJson.quote(c.function().name())).toList()))
-        .append("};\n")
+        .append(");\n")
         .append(
             "    /** A fresh executable per call: a cell holds call-site profiles and is adopted"
                 + " once. */\n")
@@ -245,6 +245,7 @@ public final class TruffleCells implements Backend {
                 + "     */\n")
         .append("    public static NativeConstants constants() {\n")
         .append("        return CONSTANTS;\n    }\n");
+    if (!m.enums().isEmpty()) out.append(Types.NULLABILITY);
     for (EnumGroup e : m.enums()) {
       String carrier = Types.java(e.type());
       out.append("    /** Names of enum ")
@@ -268,7 +269,7 @@ public final class TruffleCells implements Backend {
                   + " it. Folds to a\n"
                   + "         * constant for a constant value; no boundary.\n"
                   + "         */\n")
-          .append("        public static TruffleString name(")
+          .append("        @Myna$Annotations.Nullable public static TruffleString name(")
           .append(carrier)
           .append(" value) {\n");
       nameBody(e, carrier, v -> literal(e.type(), v.value()), out);
@@ -278,7 +279,7 @@ public final class TruffleCells implements Backend {
             .append(
                 "        /** The same, for the value as a cell returns it: no narrowing needed."
                     + " */\n")
-            .append("        public static TruffleString name(")
+            .append("        @Myna$Annotations.Nullable public static TruffleString name(")
             .append(guest)
             .append(" value) {\n");
         nameBody(e, guest, v -> guestLiteral(e.type(), v.value()), out);
@@ -1063,7 +1064,9 @@ public final class TruffleCells implements Backend {
             cell.creates().handleField() == null && !m.outPointer(cell.creates());
         String inner = "                ";
         if (!retained.isEmpty()) result.append("            Object hold = null;\n");
-        result.append("            boolean adopted = false;\n").append("            try {\n");
+        boolean trackAdoption = resourceInPlace || !retained.isEmpty();
+        if (trackAdoption) result.append("            boolean adopted = false;\n");
+        result.append("            try {\n");
         if (!retained.isEmpty())
           result
               .append(inner)
@@ -1072,18 +1075,13 @@ public final class TruffleCells implements Backend {
               .append(");\n");
         for (String line : body.toString().lines().toList())
           result.append(inner).append(line).append('\n');
-        result
-            .append(inner)
-            .append("NativeResource resource = ")
-            .append(owner)
-            .append(";\n")
-            .append(inner)
-            .append("adopted = true;\n");
+        result.append(inner).append("NativeResource resource = ").append(owner).append(";\n");
+        if (trackAdoption) result.append(inner).append("adopted = true;\n");
         for (String line : after.toString().lines().toList())
           if (!line.isEmpty()) result.append(inner).append(line).append('\n');
         result.append(inner).append("return resource;\n").append("            } finally {\n");
         if (!resourceInPlace) result.append(inner).append("out.free();\n");
-        if (resourceInPlace || !retained.isEmpty()) {
+        if (trackAdoption) {
           result.append(inner).append("if (!adopted) {\n");
           if (resourceInPlace) result.append(inner).append("    out.free();\n");
           if (!retained.isEmpty())
@@ -1147,6 +1145,9 @@ public final class TruffleCells implements Backend {
       imports.add(RUNTIME + "NativeResource");
       // Seam identifiers have no '$', so the local cannot collide with a parameter's.
       callBlock.append(indent).append("NativeResource owner$ = null;\n");
+      callBlock.append(indent).append("Throwable primary$ = null;\n");
+      callBlock.append(indent).append("try {\n");
+      indent += "    ";
       borrowed =
           borrowed
               .replace("return new NativeResource(", "return owner$ = new NativeResource(")
@@ -1179,23 +1180,43 @@ public final class TruffleCells implements Backend {
     for (int i = borrows.size() - 1; i >= 0; i--) {
       indent = indent.substring(4);
       String local = borrows.get(i).substring(0, borrows.get(i).indexOf(' '));
-      callBlock.append(indent).append("} finally {\n");
-      if (destroyOnRelease && writableBorrows.contains(local))
+      if (destroyOnRelease) {
+        // javac's try-with-resources calls Throwable.addSuppressed in compiled code, which
+        // Substrate forbids. Keep suppression on the exceptional path behind a boundary.
         callBlock
             .append(indent)
-            .append("    try {\n")
+            .append("} catch (RuntimeException | Error failure) {\n")
             .append(indent)
-            .append("        ")
+            .append("    primary$ = failure;\n")
+            .append(indent)
+            .append("    throw failure;\n")
+            .append(indent)
+            .append("} finally {\n")
+            .append(indent)
+            .append("    if (primary$ == null) ")
             .append(local)
             .append(".release();\n")
             .append(indent)
-            .append("    } catch (RuntimeException failure) {\n")
-            .append(indent)
-            .append("        throw NativeResource.closeAfterFailure(owner$, failure);\n")
-            .append(indent)
-            .append("    }\n");
-      else callBlock.append(indent).append("    ").append(local).append(".release();\n");
+            .append("    else NativeResource.closeOnFailure(")
+            .append(local)
+            .append(", primary$);\n");
+      } else {
+        callBlock.append(indent).append("} finally {\n");
+        callBlock.append(indent).append("    ").append(local).append(".release();\n");
+      }
       callBlock.append(indent).append("}\n");
+    }
+    if (destroyOnRelease) {
+      indent = indent.substring(4);
+      callBlock
+          .append(indent)
+          .append("} catch (RuntimeException | Error failure) {\n")
+          .append(indent)
+          .append("    NativeResource.closeOnFailure(owner$, failure);\n")
+          .append(indent)
+          .append("    throw failure;\n")
+          .append(indent)
+          .append("}\n");
     }
     if (!fields.isEmpty()) imports.add("com.oracle.truffle.api.nodes.Node");
     out.append("    /** ")

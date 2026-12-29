@@ -557,6 +557,11 @@ public final class MynaFFM {
     public static int widen(byte signedByte, byte unsignedByte, short signedShort, short unsignedShort, boolean flag) throws Throwable {
         return (int) MynaFFM.widen_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(MynaFFM.widen_Binding.ADDRESS), signedByte, unsignedByte & 0xff, signedShort, unsignedShort & 0xffff, flag);
     }
+    private static final class Myna$Annotations {
+        /** A missing symbol or unlisted enum value is represented by Java null. */
+        @java.lang.annotation.Target({java.lang.annotation.ElementType.FIELD, java.lang.annotation.ElementType.METHOD})
+        @interface Nullable {}
+    }
         /**
          * Explicit library binding. The caller owns the lookup/library arena and must keep it
          * alive for every call and any native values or callbacks that outlive a call.
@@ -564,23 +569,23 @@ public final class MynaFFM {
          * Missing symbols fail only when invoked, allowing import-only libraries.
          */
         public static final class LibraryBinding {
-        private final MemorySegment classify_address;
-        private final MemorySegment echo_address;
-        private final MemorySegment exercise_address;
-        private final MemorySegment forEach_address;
-        private final MemorySegment inspect_address;
-        private final MemorySegment isHigh_address;
-        private final MemorySegment lowSigned_address;
-        private final MemorySegment lowUnsigned_address;
-        private final MemorySegment reducer_address;
-        private final MemorySegment rotate_address;
-        private final MemorySegment scale_address;
-        private final MemorySegment spread_address;
-        private final MemorySegment structProbe_address;
-        private final MemorySegment sum_address;
-        private final MemorySegment swapPair_address;
-        private final MemorySegment visit_address;
-        private final MemorySegment widen_address;
+        @Myna$Annotations.Nullable private final MemorySegment classify_address;
+        @Myna$Annotations.Nullable private final MemorySegment echo_address;
+        @Myna$Annotations.Nullable private final MemorySegment exercise_address;
+        @Myna$Annotations.Nullable private final MemorySegment forEach_address;
+        @Myna$Annotations.Nullable private final MemorySegment inspect_address;
+        @Myna$Annotations.Nullable private final MemorySegment isHigh_address;
+        @Myna$Annotations.Nullable private final MemorySegment lowSigned_address;
+        @Myna$Annotations.Nullable private final MemorySegment lowUnsigned_address;
+        @Myna$Annotations.Nullable private final MemorySegment reducer_address;
+        @Myna$Annotations.Nullable private final MemorySegment rotate_address;
+        @Myna$Annotations.Nullable private final MemorySegment scale_address;
+        @Myna$Annotations.Nullable private final MemorySegment spread_address;
+        @Myna$Annotations.Nullable private final MemorySegment structProbe_address;
+        @Myna$Annotations.Nullable private final MemorySegment sum_address;
+        @Myna$Annotations.Nullable private final MemorySegment swapPair_address;
+        @Myna$Annotations.Nullable private final MemorySegment visit_address;
+        @Myna$Annotations.Nullable private final MemorySegment widen_address;
         public LibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
@@ -771,19 +776,19 @@ public final class MynaFFM {
             MemorySegment loaded = SymbolLookup.loaderLookup().find(name).orElse(null);
             return loaded != null && loaded.address() == symbol.address();
         }
-        private final MemorySegment inspect_address;
+        @Myna$Annotations.Nullable private final MemorySegment inspect_address;
         private final boolean inspect$loader;
-        private final MemorySegment lowSigned_address;
+        @Myna$Annotations.Nullable private final MemorySegment lowSigned_address;
         private final boolean lowSigned$loader;
-        private final MemorySegment lowUnsigned_address;
+        @Myna$Annotations.Nullable private final MemorySegment lowUnsigned_address;
         private final boolean lowUnsigned$loader;
-        private final MemorySegment reducer_address;
+        @Myna$Annotations.Nullable private final MemorySegment reducer_address;
         private final boolean reducer$loader;
-        private final MemorySegment rotate_address;
+        @Myna$Annotations.Nullable private final MemorySegment rotate_address;
         private final boolean rotate$loader;
-        private final MemorySegment swapPair_address;
+        @Myna$Annotations.Nullable private final MemorySegment swapPair_address;
         private final boolean swapPair$loader;
-        private final MemorySegment widen_address;
+        @Myna$Annotations.Nullable private final MemorySegment widen_address;
         private final boolean widen$loader;
         public CriticalLibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));

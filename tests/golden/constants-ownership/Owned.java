@@ -26,6 +26,11 @@ public final class Owned {
      * Never called; it costs the image nothing.
      */
     @CConstant("CONSTANTS_OWNED_SEAM_ABI_7a11cd173a0bd41f37bb3221a9c9203e83049836d5a89aa8b158ecfef924137b") static native int seamHeaderCheck();
+    private static final class Myna$Annotations {
+        /** A missing symbol or unlisted enum value is represented by Java null. */
+        @java.lang.annotation.Target({java.lang.annotation.ElementType.FIELD, java.lang.annotation.ElementType.METHOD})
+        @interface Nullable {}
+    }
     /** enum Status: i32. The raw carrier keeps unlisted values; {@code of} maps them to null. */
     @CEnum("constants_owned_status_t")
     public enum Status {
@@ -40,7 +45,7 @@ public final class Owned {
         @CEnumValue public native int cValue();
         @CEnumLookup public static native Status lookup(int value);
         /** A switch: no image-heap table, no virtual call. Null for an unlisted value. */
-        public static Status of(int value) {
+        @Myna$Annotations.Nullable public static Status of(int value) {
             switch (value) {
                 case -1: return BAD;
                 case 0: return OK;

@@ -791,15 +791,9 @@ class OwnershipTest {
         analyze.contains("NativeResource resource = owner$ = new NativeResource(\"Parsed\""),
         analyze);
     assertTrue(
-        analyze.contains(
-            """
-                            try {
-                                borrow_request.release();
-                            } catch (RuntimeException failure) {
-                                throw NativeResource.closeAfterFailure(owner$, failure);
-                            }
-            """),
-        analyze);
+        analyze.contains("NativeResource.closeOnFailure(borrow_request, primary$);"), analyze);
+    assertTrue(analyze.contains("NativeResource.closeOnFailure(owner$, failure);"), analyze);
+    assertTrue(analyze.contains("throw failure;"), analyze);
     // A read-only buffer cannot fail its release: that cell is unchanged.
     String parse =
         cells.substring(
@@ -820,8 +814,7 @@ class OwnershipTest {
     assertTrue(
         handles.contains("NativeResource resource = owner$ = new NativeResource(\"Layout\""),
         handles);
-    assertTrue(
-        handles.contains("throw NativeResource.closeAfterFailure(owner$, failure);"), handles);
+    assertTrue(handles.contains("NativeResource.closeOnFailure(owner$, failure);"), handles);
   }
 
   @Test

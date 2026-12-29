@@ -103,10 +103,15 @@ public final class NativeImageDirectives implements Backend {
             + "                        // The builder is exiting; nothing else can be done.\n"
             + "                    }\n"
             + "                }));\n"
-            + "                java.nio.file.Files.writeString(file, String.join(\"\"");
-    for (int i = 0; i < pieces.size(); i++) out.append(", HEADER_").append(i);
+            + "                java.nio.file.Files.writeString(file, ");
+    if (pieces.size() == 1) out.append("HEADER_0");
+    else {
+      out.append("String.join(\"\"");
+      for (int i = 0; i < pieces.size(); i++) out.append(", HEADER_").append(i);
+      out.append(")");
+    }
     out.append(
-        "));\n"
+        ");\n"
             + "                return \"\\\"\" + file + \"\\\"\";\n"
             + "            } catch (java.io.IOException e) {\n"
             + "                throw new java.io.UncheckedIOException(e);\n"

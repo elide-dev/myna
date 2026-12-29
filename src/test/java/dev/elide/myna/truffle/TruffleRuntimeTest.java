@@ -882,6 +882,23 @@ class TruffleRuntimeTest {
   }
 
   @Test
+  void cleanupPreservesPrimaryAndSkipsSelfSuppression() {
+    var primary = new AssertionError("invoke");
+    var release = new IllegalStateException("release");
+    NativeResource.closeOnFailure(
+        () -> {
+          throw release;
+        },
+        primary);
+    NativeResource.closeOnFailure(
+        () -> {
+          throw primary;
+        },
+        primary);
+    assertArrayEquals(new Throwable[] {release}, primary.getSuppressed());
+  }
+
+  @Test
   void closeAfterFailureDestroysWhatACreateMadeAndKeepsItsFailure() {
     var failure = NativeCellException.of(null, "write-back failed");
     // Nothing made: the failure passes through untouched.

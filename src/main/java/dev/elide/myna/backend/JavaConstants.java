@@ -62,6 +62,7 @@ public final class JavaConstants implements Backend {
           c.type(),
           c.name().toUpperCase(Locale.ROOT),
           Types.javaLiteral(c.type(), c.value(), c.type().text().startsWith("u")));
+    if (!m.enums().isEmpty()) out.append(Types.NULLABILITY);
     for (EnumGroup e : m.enums()) enumGroup(e, m.intKeys(e), out);
     for (FlagSet f : m.flagSets()) flagSet(m, f, out);
     return out.append("}\n").toString();
@@ -121,7 +122,7 @@ public final class JavaConstants implements Backend {
     String carrier = Types.java(e.type());
     out.append(
             "        /** The declared name of {@code value}, or null for an unlisted value. */\n")
-        .append("        public static String name(")
+        .append("        @Myna$Annotations.Nullable public static String name(")
         .append(carrier)
         .append(" value) {\n");
     if (carrier.equals("long")) {

@@ -204,6 +204,11 @@ public final class ViewsFFM {
     public static MemorySegment program() throws Throwable {
         return (MemorySegment) ViewsFFM.program_CriticalDowncall.HANDLE.invokeExact(MemorySegment.ofAddress(ViewsFFM.program_Binding.ADDRESS));
     }
+    private static final class Myna$Annotations {
+        /** A missing symbol or unlisted enum value is represented by Java null. */
+        @java.lang.annotation.Target({java.lang.annotation.ElementType.FIELD, java.lang.annotation.ElementType.METHOD})
+        @interface Nullable {}
+    }
         /**
          * Explicit library binding. The caller owns the lookup/library arena and must keep it
          * alive for every call and any native values or callbacks that outlive a call.
@@ -211,8 +216,8 @@ public final class ViewsFFM {
          * Missing symbols fail only when invoked, allowing import-only libraries.
          */
         public static final class LibraryBinding {
-        private final MemorySegment empty_address;
-        private final MemorySegment program_address;
+        @Myna$Annotations.Nullable private final MemorySegment empty_address;
+        @Myna$Annotations.Nullable private final MemorySegment program_address;
         public LibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
@@ -253,9 +258,9 @@ public final class ViewsFFM {
             MemorySegment loaded = SymbolLookup.loaderLookup().find(name).orElse(null);
             return loaded != null && loaded.address() == symbol.address();
         }
-        private final MemorySegment empty_address;
+        @Myna$Annotations.Nullable private final MemorySegment empty_address;
         private final boolean empty$loader;
-        private final MemorySegment program_address;
+        @Myna$Annotations.Nullable private final MemorySegment program_address;
         private final boolean program$loader;
         public CriticalLibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));

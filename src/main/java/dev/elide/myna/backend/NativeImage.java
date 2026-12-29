@@ -382,6 +382,7 @@ public final class NativeImage implements Backend {
       }
     }
     constants(m, fingerprint, out);
+    if (!m.enums().isEmpty()) out.append(Types.NULLABILITY);
     for (EnumGroup e : m.enums()) cEnum(m, e, out);
     leafBindings(m, out);
     for (String opaque : m.opaqueTypes())
@@ -886,7 +887,7 @@ public final class NativeImage implements Backend {
         .append(
             "        /** A switch: no image-heap table, no virtual call. Null for an unlisted"
                 + " value. */\n")
-        .append("        public static ")
+        .append("        @Myna$Annotations.Nullable public static ")
         .append(e.name())
         .append(" of(")
         .append(carrier)

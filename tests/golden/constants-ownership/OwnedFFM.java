@@ -142,6 +142,11 @@ public final class OwnedFFM {
     public static void ticketDestroy(MemorySegment ticket) throws Throwable {
         OwnedFFM.ticketDestroy_Downcall.HANDLE.invokeExact(MemorySegment.ofAddress(OwnedFFM.ticketDestroy_Binding.ADDRESS), ticket);
     }
+    private static final class Myna$Annotations {
+        /** A missing symbol or unlisted enum value is represented by Java null. */
+        @java.lang.annotation.Target({java.lang.annotation.ElementType.FIELD, java.lang.annotation.ElementType.METHOD})
+        @interface Nullable {}
+    }
         /**
          * Explicit library binding. The caller owns the lookup/library arena and must keep it
          * alive for every call and any native values or callbacks that outlive a call.
@@ -149,10 +154,10 @@ public final class OwnedFFM {
          * Missing symbols fail only when invoked, allowing import-only libraries.
          */
         public static final class LibraryBinding {
-        private final MemorySegment check_address;
-        private final MemorySegment permissions_address;
-        private final MemorySegment ticketCreate_address;
-        private final MemorySegment ticketDestroy_address;
+        @Myna$Annotations.Nullable private final MemorySegment check_address;
+        @Myna$Annotations.Nullable private final MemorySegment permissions_address;
+        @Myna$Annotations.Nullable private final MemorySegment ticketCreate_address;
+        @Myna$Annotations.Nullable private final MemorySegment ticketDestroy_address;
         public LibraryBinding(java.nio.file.Path path, Arena arena) {
             this(SymbolLookup.libraryLookup(path, arena));
         }
@@ -247,6 +252,11 @@ public final class OwnedFFM {
             java.util.Objects.requireNonNull(lookup);
         }
     }
+    // Throwable.addSuppressed forbids self-suppression by identity, regardless of equals.
+    @SuppressWarnings("ReferenceEquality")
+    private static void suppress$cleanup(Throwable failure, Throwable cleanup) {
+        if (cleanup != failure) failure.addSuppressed(cleanup);
+    }
         @FunctionalInterface
         public interface NativeDestructor { void destroy(MemorySegment address) throws Throwable; }
         /**
@@ -269,7 +279,7 @@ public final class OwnedFFM {
                 return java.util.Objects.requireNonNull(factory.adopt(address, binding::ticketDestroy, null));
             } catch (Throwable failure) {
                 try { binding.ticketDestroy(address); }
-                catch (Throwable cleanup) { if (cleanup != failure) failure.addSuppressed(cleanup); }
+                catch (Throwable cleanup) { suppress$cleanup(failure, cleanup); }
                 throw failure;
             }
         }

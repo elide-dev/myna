@@ -389,7 +389,10 @@ class TruffleCellsTest {
     // Opt-outs and registry.
     assertFalse(truffle.contains("swap_Cell"));
     assertTrue(truffle.contains("case \"strlen\" -> strlen();"));
-    assertTrue(truffle.contains("public static final String[] CELLS = {\"add\", \"checksum\","));
+    assertTrue(
+        truffle.contains(
+            "public static final java.util.List<String> CELLS = java.util.List.of(\"add\","
+                + " \"checksum\","));
     assertTrue(truffle.contains("/** Leaf import cells_add through the Native Image binding. */"));
     assertTrue(
         truffle.contains(
@@ -596,7 +599,8 @@ class TruffleCellsTest {
                     + "end\n")
             .get("MynaTruffle.java");
     assertFalse(empty.contains("interface Call"));
-    assertTrue(empty.contains("public static final String[] CELLS = {};"));
+    assertTrue(
+        empty.contains("public static final java.util.List<String> CELLS = java.util.List.of();"));
   }
 
   @Test
@@ -1274,7 +1278,6 @@ class TruffleCellsTest {
         truffle.contains(
             """
                             NativeStruct out = NativeStruct.allocate(24L, arguments[1], "layoutCompile", "result", this);
-                            boolean adopted = false;
                             try {
                                 int status = invoke(borrow_schema.address(), borrow_schema.length(), out.address());
                                 if (!(status == 0L || status == 2L)) {
@@ -1285,7 +1288,6 @@ class TruffleCellsTest {
                                     throw out.copyToAfterFailure(arguments[1], NativeCellException.noResource("layoutCompile", this));
                                 }
                                 NativeResource resource = new NativeResource("Layout", created, DESTRUCTOR, Thread.currentThread());
-                                adopted = true;
                                 out.copyTo(arguments[1], resource);
                                 return resource;
                             } finally {
@@ -1387,7 +1389,6 @@ class TruffleCellsTest {
                         Borrow borrow_schema = coerce_schema.execute(arguments[0]);
                         try {
                             NativeStruct out = NativeStruct.allocate(24L, arguments[1], "layoutCompile", "result", this);
-                            boolean adopted = false;
                             try {
                                 int status = invoke(borrow_schema.address(), borrow_schema.length(), out.address());
                                 if (!(status == 0L || status == 2L)) {
@@ -1398,7 +1399,6 @@ class TruffleCellsTest {
                                     throw out.copyToAfterFailure(arguments[1], NativeCellException.noResource("layoutCompile", this));
                                 }
                                 NativeResource resource = new NativeResource("Layout", created, DESTRUCTOR, Thread.currentThread(), null, null, borrow_schema.keep());
-                                adopted = true;
                                 out.copyTo(arguments[1], resource);
                                 return resource;
                             } finally {
@@ -1858,7 +1858,7 @@ class TruffleCellsTest {
     var exportsOnly =
         generate(
             MODULE + "export e return=i64 java=fixture.Ops.e isolate=thread error=abort\nend\n");
-    assertTrue(exportsOnly.get("MynaTruffle.java").contains("CELLS = {};"));
+    assertTrue(exportsOnly.get("MynaTruffle.java").contains("CELLS = java.util.List.of();"));
     assertFalse(exportsOnly.get("MynaTruffle.java").contains("_Cell"));
   }
 
