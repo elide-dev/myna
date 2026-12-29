@@ -72,43 +72,43 @@ url = "https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-mac
 url_api = "https://api.github.com/repos/Kitware/CMake/releases/assets/682699600"
 
 [[tools."github:elide-dev/elide"]]
-version = "1.6.4"
+version = "1.7.0-rc.4"
 backend = "github:elide-dev/elide"
-specifiers = ["1.6.4"]
+specifiers = ["1.7.0-rc.4"]
 
 [tools."github:elide-dev/elide".options]
-url = "https://github.com/elide-dev/elide/releases/download/v1.6.4/elide.linux-arm64.txz"
+url = "https://github.com/elide-dev/elide/releases/download/v1.7.0-rc.4/elide.linux-arm64.txz"
 
 [tools."github:elide-dev/elide"."platforms.linux-arm64"]
-checksum = "sha256:ca717e10f2e4329bd880b719a1138934c4503e15991fc515e2d370bf8b7ef4fc"
-url = "https://github.com/elide-dev/elide/releases/download/v1.6.4/elide.linux-arm64.txz"
-url_api = "https://github.com/elide-dev/elide/releases/download/v1.6.4/elide.linux-arm64.txz"
+checksum = "sha256:27c322ef51a62cb1a008807cdcbb51c759661c006f673d5b32bb5b1c736abd9f"
+url = "https://github.com/elide-dev/elide/releases/download/v1.7.0-rc.4/elide.linux-arm64.txz"
+url_api = "https://github.com/elide-dev/elide/releases/download/v1.7.0-rc.4/elide.linux-arm64.txz"
 
 [[tools."github:elide-dev/elide"]]
-version = "1.6.4"
+version = "1.7.0-rc.4"
 backend = "github:elide-dev/elide"
-specifiers = ["1.6.4"]
+specifiers = ["1.7.0-rc.4"]
 
 [tools."github:elide-dev/elide".options]
-url = "https://github.com/elide-dev/elide/releases/download/v1.6.4/elide.linux-amd64.txz"
+url = "https://github.com/elide-dev/elide/releases/download/v1.7.0-rc.4/elide.linux-amd64.txz"
 
 [tools."github:elide-dev/elide"."platforms.linux-x64"]
-checksum = "sha256:0eb9c2bb1dca1d0f4d4c457f0f227f2441193de56c0c0f4bd3aee6017a5e1fc9"
-url = "https://github.com/elide-dev/elide/releases/download/v1.6.4/elide.linux-amd64.txz"
-url_api = "https://github.com/elide-dev/elide/releases/download/v1.6.4/elide.linux-amd64.txz"
+checksum = "sha256:4fe69fa9967f8fcc22b7da2ee2e307adedaea43a71f91d35a025ea824ebfb9c7"
+url = "https://github.com/elide-dev/elide/releases/download/v1.7.0-rc.4/elide.linux-amd64.txz"
+url_api = "https://github.com/elide-dev/elide/releases/download/v1.7.0-rc.4/elide.linux-amd64.txz"
 
 [[tools."github:elide-dev/elide"]]
-version = "1.6.4"
+version = "1.7.0-rc.4"
 backend = "github:elide-dev/elide"
-specifiers = ["1.6.4"]
+specifiers = ["1.7.0-rc.4"]
 
 [tools."github:elide-dev/elide".options]
-url = "https://github.com/elide-dev/elide/releases/download/v1.6.4/elide.macos-arm64.txz"
+url = "https://github.com/elide-dev/elide/releases/download/v1.7.0-rc.4/elide.macos-arm64.txz"
 
 [tools."github:elide-dev/elide"."platforms.macos-arm64"]
-checksum = "sha256:2055590026ceef911a7d606a50148cefcf5bde0fc32d6495ca78eccb328293bd"
-url = "https://github.com/elide-dev/elide/releases/download/v1.6.4/elide.macos-arm64.txz"
-url_api = "https://github.com/elide-dev/elide/releases/download/v1.6.4/elide.macos-arm64.txz"
+checksum = "sha256:774b783459d6605e006633bb811f4438c75611c956913c4b395d9f38f9583b26"
+url = "https://github.com/elide-dev/elide/releases/download/v1.7.0-rc.4/elide.macos-arm64.txz"
+url_api = "https://github.com/elide-dev/elide/releases/download/v1.7.0-rc.4/elide.macos-arm64.txz"
 
 [[tools."github:elide-dev/toolchain"]]
 version = "2026.12.5"

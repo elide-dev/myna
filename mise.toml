@@ -9,13 +9,13 @@ shellcheck = "0.12.0"
 "aqua:EmbarkStudios/cargo-deny" = "0.22.3"
 
 [tools."github:elide-dev/elide"]
-version = "1.6.4"
+version = "1.7.0-rc.4"
 bin_path = "bin"
 
 [tools."github:elide-dev/elide".platforms]
-linux-x64 = { url = "https://github.com/elide-dev/elide/releases/download/v1.6.4/elide.linux-amd64.txz" }
-linux-arm64 = { url = "https://github.com/elide-dev/elide/releases/download/v1.6.4/elide.linux-arm64.txz" }
-macos-arm64 = { url = "https://github.com/elide-dev/elide/releases/download/v1.6.4/elide.macos-arm64.txz" }
+linux-x64 = { url = "https://github.com/elide-dev/elide/releases/download/v1.7.0-rc.4/elide.linux-amd64.txz" }
+linux-arm64 = { url = "https://github.com/elide-dev/elide/releases/download/v1.7.0-rc.4/elide.linux-arm64.txz" }
+macos-arm64 = { url = "https://github.com/elide-dev/elide/releases/download/v1.7.0-rc.4/elide.macos-arm64.txz" }
 
 [tools."github:elide-dev/toolchain"]
 version = "2026.12.5"
@@ -36,7 +36,12 @@ run = ["rustup component add rustfmt clippy llvm-tools-preview", "elide setup py
 
 [tasks."build:jvm"]
 description = "Build the CLI, hosted Feature, value reader and Truffle cell JARs with Elide"
-run = "elide build :jar :feature-jar :values-jar :truffle-jar"
+run = '"$(mise which elide)" build :jar :feature-jar :values-jar :truffle-jar'
+
+[tasks.docs]
+description = "Render the Java API and generated bindings with Elide Doclet"
+depends = ["build:jvm"]
+run = "python3 scripts/api-docs.py"
 
 [tasks.build]
 description = "Build the native CLI and JARs"

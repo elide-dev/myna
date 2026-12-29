@@ -18,7 +18,7 @@ and LLVM contracts together. Myna targets **GraalVM Native Image (Substrate VM)*
 first. Java 25 applications can call the same library through the Foreign Function
 & Memory API (FFM), and Truffle languages can expose imports as guest-callable cells.
 
-[Quick start](#quick-start) · [Examples](#examples-and-guides) · [Performance](#performance) · [Build from source](#build-from-source) · [Releases](https://github.com/elide-dev/myna/releases)
+[Quick start](#quick-start) · [Examples](#examples-and-guides) · [Java API](https://elide-dev.github.io/myna/) · [Performance](#performance) · [Build from source](#build-from-source) · [Releases](https://github.com/elide-dev/myna/releases)
 
 ## Quick start
 
@@ -287,6 +287,19 @@ to C on every call.
 
 </details>
 
+## Java API reference
+
+Browse the [HTML reference](https://elide-dev.github.io/myna/) or start with
+[llms.txt](https://elide-dev.github.io/myna/llms.txt) for package links in
+[Markdown](https://elide-dev.github.io/myna/index.md). The
+[Javadoc JAR](https://elide-dev.github.io/myna/myna-javadoc.jar) includes both
+formats, seven generated examples, the full page list in `llms-pages.txt`,
+and the combined reference in `llms-full.txt`.
+
+After setup, `mise run docs` builds `build/dist/myna-<version>-javadoc.jar`
+and stages the site in `build/docs/`. Extract the JAR and open `index.html`
+or read `llms.txt` at its root.
+
 ## Build from source
 
 Install mise 2026.10.25 or later and your platform SDK. In a checkout of Myna,
@@ -301,7 +314,7 @@ mise run build:llvm
 build/dist/myna --version
 ```
 
-The [pinned tools](mise.toml) include Elide 1.6.4 and elide-dev/toolchain
+The [pinned tools](mise.toml) include Elide 1.7.0-rc.4 and elide-dev/toolchain
 2026.12.5. Setup verifies the [Elide GraalVM 25.7.0-elide.19 distribution](tools/graalvm.json).
 Elide compiles Java and supplies Python. Native builds use the external
 GraalVM driver. Use `mise run build` if you only need the CLI and JARs.

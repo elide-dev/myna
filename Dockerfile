@@ -31,7 +31,7 @@ RUN cmake -S llvm -B output -DLLVM_DIR=/opt/elide-toolchain/lib/cmake/llvm -DCMA
 
 FROM native-toolchain AS java-build
 ARG TARGETARCH
-ARG ELIDE_VERSION=1.6.4
+ARG ELIDE_VERSION=1.7.0-rc.4
 WORKDIR /tmp
 RUN mkdir -p /opt/elide \
     && curl -fsSLO "https://github.com/elide-dev/elide/releases/download/v${ELIDE_VERSION}/elide.linux-${TARGETARCH}.txz" \
