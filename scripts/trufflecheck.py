@@ -3,7 +3,7 @@
 """Trufflecheck run: Error Prone + trufflecheck over the Java tree, clippy and cargo-deny over Rust.
 
 Analyzer JARs and the trufflecheck profiles come from tools/trufflecheck.json, pinned by sha256 and cached in
-$TRUFFLECHECK_CACHE (default /build/caches/trufflecheck when /build/caches exists, else $XDG_CACHE_HOME/trufflecheck),
+$TRUFFLECHECK_CACHE (default /build/caches/trufflecheck when writable, else $XDG_CACHE_HOME/trufflecheck),
 as are the Truffle jars from tools/truffle.json when Elide's cache lacks them. A sha256 mismatch always stops the run.
 Artifacts marked `attested` in tools/trufflecheck.json (the trufflecheck JAR and profiles) are also checked with
 `gh attestation verify` against the pinned release workflow, once per digest, and fail closed: a missing gh or a failed
@@ -63,8 +63,10 @@ def failure(failures, analysis, reason, log):
 def cache_dir():
     if os.environ.get('TRUFFLECHECK_CACHE'):
         return Path(os.environ['TRUFFLECHECK_CACHE'])
-    if Path('/build/caches').is_dir():
-        return Path('/build/caches/trufflecheck')
+    shared = Path('/build/caches/trufflecheck')
+    target = shared if shared.exists() else shared.parent
+    if target.is_dir() and os.access(target, os.W_OK | os.X_OK):
+        return shared
     return Path(os.environ.get('XDG_CACHE_HOME', Path.home() / '.cache')) / 'trufflecheck'
 
 
