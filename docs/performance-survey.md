@@ -429,6 +429,17 @@ against the driver's automatic layout, put
 after the class path. It changes compiled code placement only. Native
 data layouts, transitions and ABI fingerprints stay the same.
 
+The default in `062c684` reproduced the explicit flag's result without a
+command-line alignment option. On Linux AMD64, five alternating processes
+per build ran 2,097,152 dependent calls per sample. Static critical FFM
+went from 0.996 ns (0.995–0.997) to 0.896 ns (0.896–0.897). The loader
+handle held at 0.896 ns and the typed binding at 0.995 ns. Static FFM
+peak RSS rose from 13.57 to 13.90 MiB. The separate floor benchmark
+retained 26 cycles for direct normal calls and 29 for record pairs.
+The paired Mac ARM64 runs showed overlapping timing ranges for all six
+cases, including static critical FFM at 1.166 ns (0.989–1.214) before
+and 1.140 ns (1.094–1.212) after. No Mac speedup is established.
+
 **Read-only ranges.** The [bounded overload](truffle-cells.md#typed-byte-ranges-on-native-image)
 now accepts one input and scalar arguments. At 1,048,576 calls per sample,
 both sum sizes had disjoint timing ranges on both hosts. Every measured
