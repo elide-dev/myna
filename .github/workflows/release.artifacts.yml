@@ -43,11 +43,12 @@ jobs:
         id: package
         run: |
           mise run package:values
+          mise run docs
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')
           echo "version=$version" >> "$GITHUB_OUTPUT"
           git archive --format=tar.gz --prefix="myna-$version/" HEAD > "build/dist/myna-source-$version.tar.gz"
           cp LICENSE LICENSE-APACHE LICENSE-MIT THIRD_PARTY.md build/dist/
-          (cd build/dist && sha256sum ./*.tar.gz > SHA256SUMS)
+          (cd build/dist && sha256sum ./*.tar.gz ./*-javadoc.jar > SHA256SUMS)
       - name: Inventory source dependencies
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
@@ -64,7 +65,9 @@ jobs:
         id: provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: build/dist/*.tar.gz
+          subject-path: |
+            build/dist/*.tar.gz
+            build/dist/*-javadoc.jar
       - name: Retain the signed provenance bundle with the downloads
         env:
           BUNDLE_PATH: ${{ steps.provenance.outputs.bundle-path }}
