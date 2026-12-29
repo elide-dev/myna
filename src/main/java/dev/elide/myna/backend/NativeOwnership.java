@@ -240,21 +240,10 @@ public final class NativeOwnership implements Backend {
         unsafeSlot(m, target, status, args, succeeded, out);
         return;
       }
-      out.append(
-              "            org.graalvm.word.Pointer slot ="
-                  + " org.graalvm.nativeimage.StackValue.get(8);\n")
-          .append("            slot.writeLong(0, 0L);\n")
-          .append("            ")
-          .append(status)
-          .append(" status = ")
-          .append(target)
-          .append('(')
-          .append(String.join(", ", args))
-          .append(");\n")
-          .append("            if (!(")
+      checkedSlot(status, target + "(" + String.join(", ", args) + ")", "            ", out);
+      out.append("            if (!(")
           .append(String.join(" || ", succeeded))
           .append(")) return onFailure.failed(status);\n")
-          .append("            long address = slot.readLong(0);\n")
           // A success that wrote no handle created nothing either.
           .append("            if (address == 0) return onFailure.failed(status);\n")
           .append("            return adoptUnsafe(address, factory);\n        }\n");
@@ -274,6 +263,41 @@ public final class NativeOwnership implements Backend {
         .append(").rawValue();\n")
         .append("            if (address == 0) return null;\n")
         .append("            return adoptUnsafe(address, factory);\n        }\n");
+  }
+
+  /** Checked StackValue rejects virtual threads. Read and free the fallback before guest hooks. */
+  private static void checkedSlot(String status, String call, String pad, StringBuilder out) {
+    out.append(pad)
+        .append("boolean virtual$ = java.lang.Thread.currentThread().isVirtual();\n")
+        .append(pad)
+        .append("org.graalvm.word.Pointer slot = virtual$\n")
+        .append(pad)
+        .append(
+            "    ?"
+                + " org.graalvm.nativeimage.UnmanagedMemory.malloc(org.graalvm.word.WordFactory.unsigned(8))\n")
+        .append(pad)
+        .append("    : org.graalvm.nativeimage.StackValue.get(8);\n")
+        .append(pad)
+        .append(status)
+        .append(" status;\n")
+        .append(pad)
+        .append("long address;\n")
+        .append(pad)
+        .append("try {\n")
+        .append(pad)
+        .append("    slot.writeLong(0, 0L);\n")
+        .append(pad)
+        .append("    status = ")
+        .append(call)
+        .append(";\n")
+        .append(pad)
+        .append("    address = slot.readLong(0);\n")
+        .append(pad)
+        .append("} finally {\n")
+        .append(pad)
+        .append("    if (virtual$) org.graalvm.nativeimage.UnmanagedMemory.free(slot);\n")
+        .append(pad)
+        .append("}\n");
   }
 
   /**
@@ -638,20 +662,22 @@ public final class NativeOwnership implements Backend {
       for (long value : r.success())
         succeeded.add(
             Types.statusMatches((Scalar) create.returns(), charUnsigned, "status", value));
+      if (!Seam.unsafeStackValues(m)) checkedSlot(status, invoke, pad, out);
+      else
+        out.append(pad)
+            .append("org.graalvm.word.Pointer slot = ")
+            .append(stackValue(m))
+            .append(".get(8);\n")
+            .append(pad)
+            .append("slot.writeLong(0, 0L);\n")
+            .append(pad)
+            .append(status)
+            .append(" status = ")
+            .append(invoke)
+            .append(";\n")
+            .append(pad)
+            .append("long address = slot.readLong(0);\n");
       out.append(pad)
-          .append("org.graalvm.word.Pointer slot = ")
-          .append(stackValue(m))
-          .append(".get(8);\n")
-          .append(pad)
-          .append("slot.writeLong(0, 0L);\n")
-          .append(pad)
-          .append(status)
-          .append(" status = ")
-          .append(invoke)
-          .append(";\n")
-          .append(pad)
-          .append("long address = slot.readLong(0);\n")
-          .append(pad)
           .append("if (!(")
           .append(String.join(" || ", succeeded))
           .append(") || address == 0) {\n")
@@ -722,6 +748,7 @@ public final class NativeOwnership implements Backend {
    * one rounded up to the fact, since LLVM's {@code align} attribute does not depend on the extent.
    */
   private static String dummy(Module m, CallBorrows call, BufferBorrow b) {
+    if (!Seam.unsafeStackValues(m)) return m.nativeClass() + ".empty$()";
     long align = call.align(b);
     if (align <= 1) return stackValue(m) + ".get(1)";
     return "org.graalvm.word.WordFactory.pointer(("
@@ -1423,18 +1450,24 @@ public final class NativeOwnership implements Backend {
       return;
     }
     out.append(pad)
-        .append("org.graalvm.word.Pointer arrays")
+        .append("boolean unmanaged$")
         .append(s)
         .append(" = count")
         .append(s)
-        .append(
-            " > 8\n"
-                + pad
-                + "    ?"
-                + " org.graalvm.nativeimage.UnmanagedMemory.malloc(org.graalvm.word.WordFactory.unsigned(16L"
-                + " * count")
+        .append(" > 8 || java.lang.Thread.currentThread().isVirtual();\n")
+        .append(pad)
+        .append("org.graalvm.word.Pointer arrays")
         .append(s)
-        .append("))\n")
+        .append(" = unmanaged$")
+        .append(s)
+        .append("\n")
+        .append(pad)
+        .append(
+            "    ?"
+                + " org.graalvm.nativeimage.UnmanagedMemory.malloc(org.graalvm.word.WordFactory.unsigned(16L"
+                + " * Math.max(1, count")
+        .append(s)
+        .append(")))\n")
         .append(pad)
         .append("    : org.graalvm.nativeimage.StackValue.get(128);\n");
     out.append(pad).append("try {\n").append(pad).append("    ");
@@ -1488,9 +1521,9 @@ public final class NativeOwnership implements Backend {
             Seam.unsafeStackValues(m)
                 ? ""
                 : pad
-                    + "    if (count"
+                    + "    if (unmanaged$"
                     + s
-                    + " > 8) org.graalvm.nativeimage.UnmanagedMemory.free(arrays"
+                    + ") org.graalvm.nativeimage.UnmanagedMemory.free(arrays"
                     + s
                     + ");\n")
         .append(pad)

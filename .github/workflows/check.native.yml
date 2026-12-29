@@ -188,6 +188,12 @@ jobs:
       - name: Build native CLI and object applicator
         run: mise run build:llvm
       - run: mise run test:native-image
+      - name: Exercise runtime-compiled cells on virtual threads under generational Shenandoah
+        if: runner.os == 'Linux'
+        env:
+          MYNA_TRUFFLE_PROFILE: combined
+          PYTHONPATH: tests
+        run: mise exec -- python3 -m unittest truffle_integration.TruffleIntegrationTests.test_native_image_cells_run_from_compiled_code
       - run: mise run test:dyncall
       - name: Measure SVM text crossover
         run: mise exec -- python3 benchmarks/text/run.py --output build/reports/text-crossover.json

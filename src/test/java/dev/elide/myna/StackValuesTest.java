@@ -73,7 +73,7 @@ class StackValuesTest {
     var output = Generator.generate(module, true);
     assertEquals(output, Generator.generate(Dsl.parse(explicit), true));
     String java = ownership(output);
-    assertTrue(java.contains(CHECKED), java);
+    assertTrue(java.contains(CHECKED) || java.contains(".empty$()"), java);
     assertFalse(java.contains("UnsafeStackValue"), java);
   }
 

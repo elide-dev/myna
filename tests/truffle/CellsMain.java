@@ -316,6 +316,36 @@ public final class CellsMain {
     }
   }
   public static void main(String[] args) throws Exception {
+    for (var collector : java.lang.management.ManagementFactory.getGarbageCollectorMXBeans())
+      System.out.println("GC " + collector.getName());
+    if (args.length == 1 && args[0].equals("virtual")) {
+      var task = new java.util.concurrent.FutureTask<Void>(() -> {
+        if (!Thread.currentThread().isVirtual() || !Thread.currentThread().getClass().getName().equals("java.lang.VirtualThread"))
+          throw new AssertionError("continuation-backed virtual thread required: " + Thread.currentThread().getClass());
+        System.out.println("VM thread " + Thread.currentThread().getClass().getName());
+        // Park with live scratch storage. A second virtual thread must get its own block.
+        try (Borrow held = Borrow.ofString("first", true)) {
+          var other = new java.util.concurrent.FutureTask<Long>(() -> {
+            try (Borrow nested = Borrow.ofString("second", true)) {
+              return nested.address();
+            }
+          });
+          Thread.startVirtualThread(other);
+          if (other.get(30, java.util.concurrent.TimeUnit.SECONDS) == held.address())
+            throw new AssertionError("scratch shared between virtual threads");
+        }
+        runChecks();
+        return null;
+      });
+      Thread.startVirtualThread(task);
+      task.get();
+      System.out.println("compiled cells passed on a virtual thread");
+    } else {
+      runChecks();
+    }
+  }
+
+  private static void runChecks() throws Exception {
     if (CellApi.BINDING_ABI_VERSION != 2) throw new AssertionError("binding ABI");
     String runtime = Truffle.getRuntime().getName();
     System.out.println("Truffle runtime: " + runtime);
@@ -373,6 +403,9 @@ public final class CellsMain {
         Borrow balanced = Borrow.ofString("probe", true);
         if (balanced.address() != base) throw new AssertionError("scratch stack unbalanced after compiled transfer calls");
         balanced.release();
+        // Allocation counters cover platform threads only. The same image always runs the
+        // full platform suite in a separate process, including its positive allocation canary.
+        if (Thread.currentThread().isVirtual()) return;
         // What a compiled call allocates: nothing for scalars, lent native memory and scratch
         // copies, and only the pin itself for a pinned heap array (never the borrow).
         var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();

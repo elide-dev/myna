@@ -260,7 +260,34 @@ public final class NativeImage implements Backend {
             .append("$declared = CGlobalDataFactory.forSymbol(")
             .append(SeamJson.quote(f.symbol()))
             .append(");\n");
+    // Present, zero-length buffers need a non-null aligned address but permit no access.
+    // Reserve just enough linker storage to round up to the strongest declared alignment.
+    long emptyAlignment =
+        Seam.unsafeStackValues(m)
+            ? 0
+            : CallBorrows.of(m).stream()
+                .flatMapToLong(call ->
+                    call.borrows().stream()
+                        .filter(b -> !b.batch())
+                        .mapToLong(b -> Math.max(1L, call.align(b))))
+                .max()
+                .orElse(0);
+    if (emptyAlignment != 0)
+      out.append(
+              "        static final CGlobalData<org.graalvm.word.Pointer> empty$ ="
+                  + " CGlobalDataFactory.createBytes(() -> ")
+          .append(emptyAlignment)
+          .append(");\n");
     out.append("    }\n");
+    if (emptyAlignment != 0)
+      out.append("    static org.graalvm.nativeimage.c.type.CCharPointer empty$() {\n")
+          .append(
+              "        return"
+                  + " org.graalvm.word.WordFactory.pointer((MynaSymbols.empty$.get().rawValue() + ")
+          .append(emptyAlignment - 1)
+          .append("L) & -")
+          .append(emptyAlignment)
+          .append("L);\n    }\n");
     // The linked address of each import, read at run time: never a value in the image heap.
     for (Function f : m.functions()) {
       if (f.direction() != Direction.IMPORT) continue;
