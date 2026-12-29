@@ -230,6 +230,98 @@ discarded. The remaining FFM address loads and null checks, SVM transition
 bookkeeping and JNI exception checks have distinct purposes. Keep transition
 and lifetime contracts intact when comparing future compiler changes.
 
+## Linux AMD64 follow-up
+
+On December 29, 2026, the controlled Linux host `unclemax` (Ryzen Threadripper
+PRO 9965WX, performance governor) ran the Native Image executables on CPU 7.
+The pinned compiler was GraalVM 25.7.0-elide.16 with the external driver,
+`-O3 -march=compatibility`. The measurements used five processes per case.
+Timings are medians of per-process medians. Ranges span the process medians.
+Peak RSS includes startup. Head `b033214` contains all six Mac commits.
+
+### Static calls
+
+Each round used 2,097,152 dependent calls. All 650 measured samples including
+controls and the loader handle recorded zero current-thread Java heap bytes.
+Timings and peak RSS come from uninstrumented runs. Separate runs used
+a pinned hardware counter group on the measuring thread for retired user
+instructions and cycles, with process-scoped perf access. Both counters
+include the loop and native target. No control was subtracted.
+
+| Path | Myna ns (range) | Handwritten ns (range) | Retired/call Myna / handwritten | Cycles/call Myna / handwritten | Peak MiB Myna / handwritten |
+|---|---:|---:|---:|---:|---:|
+| Direct leaf | 0.845 (0.845–0.845) | 1.589 (1.589–1.590) | 12.50 / 16.75 | 4.25 / 8.00 | 9.02 / 9.06 |
+| Direct normal | 5.161 (5.159–5.163) | 5.162 (5.160–5.162) | 34 / 34 | 26.01 / 26.00 | 8.85 / 9.00 |
+| Critical FFM | 0.896 (0.896–0.897) | 1.394 (1.393–1.394) | 18.51 / 43.01 | 4.51 / 7.01 | 13.24 / 13.24 |
+| Normal FFM | 5.163 (5.159–5.164) | 5.958 (5.954–5.959) | 37 / 70 | 26.01 / 30.01 | 13.43 / 13.43 |
+| Static JNI | 17.528 (17.523–17.530) | 17.531 (17.518–17.537) | 199.63 / 199.63 | 88.27 / 88.27 | 9.06 / 9.29 |
+
+The constant loader handle measured 0.996 ns, with the same normalized code
+and retired count as typed critical FFM, but 5.01 cycles per call. Its timing
+difference remains unexplained. The normal direct loops differ only in a RIP-relative displacement
+to the same address. The generated JNI C wrapper has two extra alignment
+`int3` bytes after its final jump. Neither shows extra executed instructions.
+
+### Changes since the pre-optimization revision
+
+Alternating pairs used `abcd7fa` and `b033214` on the same core. The original
+callback default is the old dynamic case. The new default is the bound case.
+Each callback process took 12 samples, with 16,384 invocations per sample
+or 256 registrations and teardowns. The scalar FFM comparison used 32,768
+calls per round, dynamic calls 4,194,304 and compiled cells 1,048,576.
+
+| Case | Previous ns | Current ns | Peak MiB before → after |
+|---|---:|---:|---:|
+| Critical runtime lookup | 1576.12 | 21.95 | 62.5 → 43.6 |
+| Callback on caller | 2288.13 | 12.48 | 69.6 → 18.8 |
+| Callback on worker | 2279.21 | 12.48 | 69.6 → 18.8 |
+| Callback setup and teardown | 3220.15 | 4961.59 | 37.1 → 53.3 |
+| Dynamic one-word leaf | 2.959 | 2.198 | 9.32 → 9.20 |
+| Dynamic one-word normal | 6.751 | 5.955 | 9.32 → 9.27 |
+| Dynamic nine-word normal | 8.144 | 7.149 | 9.33 → 9.19 |
+| Typed 32-byte sum | 17.98 | 12.33 | 70.7 → 71.6 |
+| Typed 64-byte sum | 19.28 | 14.91 | 70.7 → 71.9 |
+| Generic pair of 32-byte ranges | 21.94 | 15.70 | 87.6 → 89.5 |
+
+Runtime lookup allocation dropped from about 3,464 to 48 B/call. Typed static
+FFM remained at 0.896 ns and zero allocation in both builds. Registration-heavy
+workloads can still choose the generic callback. Record call timing ranges
+overlapped. The 256-byte range pair still pinned two arrays at 48 B/call.
+
+### AMD64 spill dispatch
+
+The nine-word path on SysV AMD64 has six register arguments and three stack
+arguments. Switching on the already validated array length lets Graal prove
+the argument loads safe. The dispatcher's disassembly went from 76 unsigned
+`jb` branches to zero. Register calls and other ABIs keep their original
+switches. A trial on the Mac slowed the same case from 5.07 to 5.55 ns, so
+the change is limited to SysV AMD64.
+
+For the change in `282180c`, two alternating five-process comparisons went
+from 7.148 to 6.949 ns and from 7.149 to 6.951 ns. The second run's ranges
+were 7.146–7.150 and 6.950–6.952 ns. A third run built both sides with the
+[hardware counter harness](../benchmarks/floor/README.md) and found **137 to
+123 instructions and 36 to 35 cycles per call**. The one-word leaf, normal
+and record cases held at 68, 80 and 150 instructions. Peak RSS moved in
+opposite directions between runs. No memory saving is claimed.
+
+The handwritten nine-word control still takes only 49 instructions and 27
+cycles. A separate user-mode cycle profile attributed 91% of samples to
+`Dynamic_invokeSpill`, including its transition. For the runtime lookup FFM
+case, method-handle argument conversion and internal invocation accounted
+for about 45% of samples together.
+
+### Buffer tradeoff
+
+In a separate paired test of two generic read-only 256-byte ranges,
+`-Dmyna.truffle.pinThreshold=257` forced scratch copies. The counter run
+reduced allocation from 48 to effectively zero B/call, median peak RSS from
+134 to 86 MiB and cycles from 180 to 136. Retired instructions rose from 537
+to 746. The earlier uninstrumented timing ranges overlapped. This setting
+affects other arrays too, so the default remains unchanged. The existing
+typed pair took 4.73 ns, 150 instructions and no per-call allocation on this
+workload.
+
 ## Repeat the survey
 
 Dispatch [Native Image performance survey](../.github/workflows/benchmark.survey.yml) for five
