@@ -231,14 +231,23 @@ public final class DynamicCalls {
       var registers = dispatcher("invokeRegisters");
       methods.add(registers);
       for (int count = 0; count <= gp; count++) {
-        wordSite(source, registers, count, false);
-        wordSite(source, registers, count, true);
+        wordSite(source, registers, count, false, false);
+        wordSite(source, registers, count, true, false);
       }
     }
     if (sizes.contains(8)) {
-      var spill = dispatcher("invokeSpill");
+      // Spilled word calls always transition. On SysV AMD64, dispatch by the validated
+      // array length to prove each argument load in bounds. The same switch slowed
+      // down Apple ARM64, where we keep site dispatch.
+      var spill =
+          abi == 0
+              ? new StringBuilder(
+                  "  private static long invokeSpill(long address, long[] a) {\n"
+                      + "    return switch (a.length) {\n")
+              : dispatcher("invokeSpill");
       methods.add(spill);
-      for (int count = gp + 1; count <= gp + 8; count++) wordSite(source, spill, count, false);
+      for (int count = gp + 1; count <= gp + 8; count++)
+        wordSite(source, spill, count, false, abi == 0);
     }
     for (int mask = 0; mask < (abi == 3 ? 16 : 1); mask++)
       for (int size : sizes)
@@ -261,7 +270,7 @@ public final class DynamicCalls {
   private String wordCall() {
     if (!sizes.contains(0) && !sizes.contains(8)) return "";
     String registers = "invokeRegisters(site,address,raw)";
-    String spill = "invokeSpill(site,address,raw)";
+    String spill = abi == 0 ? "invokeSpill(address,raw)" : "invokeSpill(site,address,raw)";
     String call = sizes.contains(0) ? registers : spill;
     if (sizes.contains(0) && sizes.contains(8))
       call = "raw.length<=GP ? " + registers + " : " + spill;
@@ -278,7 +287,8 @@ public final class DynamicCalls {
 
   // Fixed word-only signatures need neither unused FP registers nor a bounds test
   // and zero fill per absent GP argument. Keep their keys disjoint from the ABI masks.
-  private static void wordSite(StringBuilder code, StringBuilder words, int count, boolean leaf) {
+  private static void wordSite(
+      StringBuilder code, StringBuilder words, int count, boolean leaf, boolean byLength) {
     int key = 4096 + 2 * count + (leaf ? 1 : 0);
     var params = new StringJoiner(", ");
     var args = new StringJoiner(", ");
@@ -287,7 +297,7 @@ public final class DynamicCalls {
       args.add("a[" + i + "]");
     }
     emitInterface(code, key, params, false, leaf);
-    addCase(words, key, false, args);
+    addCase(words, byLength ? count : key, key, false, args);
   }
 
   private void site(
@@ -331,10 +341,15 @@ public final class DynamicCalls {
   }
 
   private static void addCase(StringBuilder dispatch, int key, boolean fp, StringJoiner args) {
+    addCase(dispatch, key, key, fp, args);
+  }
+
+  private static void addCase(
+      StringBuilder dispatch, int selector, int key, boolean fp, StringJoiner args) {
     String call = "((Site" + key + ") WordFactory.pointer(address)).call(" + args + ")";
     dispatch
         .append("      case ")
-        .append(key)
+        .append(selector)
         .append(" -> ")
         .append(fp ? "Double.doubleToRawLongBits(" + call + ")" : call)
         .append(";\n");
