@@ -108,7 +108,7 @@ jobs:
         if: runner.os == 'Linux'
       - name: Upload native production coverage
         if: ${{ !cancelled() && hashFiles('build/reports/*.lcov') != '' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           plugins: noop
@@ -118,7 +118,7 @@ jobs:
           fail_ci_if_error: true
       - name: Upload native test results to Codecov
         if: ${{ !cancelled() && hashFiles('build/reports/*.xml') != '' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           report_type: test_results
           use_oidc: true
@@ -199,7 +199,7 @@ jobs:
         run: mise exec -- python3 benchmarks/text/run.py --output build/reports/text-crossover.json
       - name: Upload Native Image test results to Codecov
         if: ${{ !cancelled() && hashFiles('build/reports/native-image-integration.xml') != '' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           report_type: test_results
           use_oidc: true
