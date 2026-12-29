@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>BatchCoercion (Myna)</title><meta
+name=description content="Coerces a guest array of byte buffers or strings to a batch: the pointer and length arrays of a borrow F SOURCES lengths=LENGTHS count=COUNT declaration."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.truffle.BatchCoercion><meta
+name=apidocs:name content=dev.elide.myna.truffle.BatchCoercion><meta
+name=apidocs:package content=dev.elide.myna.truffle><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="BatchCoercion.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="BatchCoercion.html#content" blocking=render></head><body
+><a class=skip href="BatchCoercion.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: BatchCoercion.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.truffle</a></ol></nav><api-formats md=BatchCoercion></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>BatchCoercion</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.truffle</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>BatchCoercion</b> <i>extends</i> <a href="Coercion.html">Coercion</a></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+><code>Node</code><li
+><a href="Coercion.html"><code>Coercion</code></a><li
+aria-current=true><code>BatchCoercion</code></ol></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Coerces a guest array of byte buffers or strings to a batch: the pointer and length arrays of a <code>borrow F SOURCES lengths=LENGTHS count=COUNT</code> declaration. Every element is lent by the single-buffer coercion, under exactly its rules (pin, copy or lend in place, strings for read access), and the <a href="Batch.html"><code>Batch</code></a> takes over what each element must undo, so one <a href="Batch.html#release()"><code>Batch.release()</code></a> ends them all, in reverse. Guest <code>null</code>, or an empty array, is the empty batch: null arrays with count zero.<p
+>The array's size is read once, and each element exactly once, as it is lent: what the call lends, and what its release undoes, is what was read, whatever the guest stores into the array meanwhile (and never re-read). An FFM cell validates the elements it lent in place again right before its call (<a href="Batch.html#recheck(com.oracle.truffle.api.nodes.Node)"><code>Batch.recheck</code></a>), since coercing later elements may run guest code. A failure to lend element <code>k</code> releases the <code>k</code> elements before it.<p
+>The arrays take <code>16 * count</code> bytes of the current thread's scratch stack, above which the elements' copies stack, so a batch of small buffers costs what as many single borrows do; a batch whose arrays do not fit there takes an arena of its own, as a large copy does.<p
+>FFM cells pass a single buffer's own segment to the downcall, which then holds its scope for the call. The addresses of a batch are in memory, where the linker holds nothing, so an FFM cell lends an element of scoped native memory in place only when nothing can close it during the call, as the host wrapper does: confined to the calling thread, under a native leaf. It copies any other (shared, automatic, or confined under an import that can call back) through its segment, a scope-checked read, straight onto the scratch stack.</div></div></div></section><fieldset
+class=members-filter><legend class=visually-hidden>Members shown</legend><label
+><input type=radio name=apidocs-members value=declared data-members-filter checked> Declared</label><label
+><input type=radio name=apidocs-members value=all data-members-filter> With 6 inherited</label></fieldset><script>(function(){var v=new URLSearchParams(location.search).get("members");if(v!=="all"&&v!=="declared")try{v=localStorage.getItem("apidocs-members")}catch(e){}if(v==="all"){var r=document.querySelector('input[data-members-filter][value="all"]');if(r)r.checked=true}})()</script><section
+id="field-details" class="section members" data-inherited-only><h2
+class=members-heading data-expandable><span>Fields</span><span class=members-count>0<span class=members-inherited-count> + 2 inherited</span></span></h2><div
+class="member member-linked member-inherited"><a class=member-row href="Coercion.html#function"><span class=member-sig><code
+class=summary-sig><a>String</a> <b>function</b></code></span><span
+class=member-brief></span><span class=member-marks><span class=member-from>from Coercion</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="Coercion.html#parameter"><span class=member-sig><code
+class=summary-sig><a>String</a> <b>parameter</b></code></span><span
+class=member-brief></span><span class=member-marks><span class=member-from>from Coercion</span></span></a></div></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>1</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><b>BatchCoercion</b>(<small>
+    </small><a>String</a><small> <var>function</var></small>,
+    <a>String</a><small> <var>parameter</var></small>,
+    <i>boolean</i><small> <var>elementsNullable</var></small>,
+    <i>boolean</i><small> <var>wide</var></small>,
+    <i>long</i><small> <var>maxLength</var></small>,
+    <i>boolean</i><small> <var>ffm</var></small>,
+    <i>boolean</i><small> <var>leaf</var>
+</small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(java.lang.String,java.lang.String,boolean,boolean,long,boolean,boolean)"><a aria-label="Link to BatchCoercion" href="BatchCoercion.html#%3Cinit%3E(java.lang.String,java.lang.String,boolean,boolean,long,boolean,boolean)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.BatchCoercion#&lt;init>(java.lang.String,java.lang.String,boolean,boolean,long,boolean,boolean)</code><div
+>function · @NullMarked on package dev.elide.myna.truffle</div><div
+>parameter · @NullMarked on package dev.elide.myna.truffle</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>function</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>parameter</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>elementsNullable</code><dd>whether an element may be absent: interop <code>null</code>, lent as the null pointer with length zero</div><div
+class=fact><dt><code
+class=fact-name>wide</code><dd>whether each length is 8 bytes; otherwise 4</div><div
+class=fact><dt><code
+class=fact-name>maxLength</code><dd>the largest byte length the lengths' type carries</div><div
+class=fact><dt><code
+class=fact-name>ffm</code><dd>whether the cell calls through FFM, which copies scoped native memory unless nothing can close it during the call</div><div
+class=fact><dt><code
+class=fact-name>leaf</code><dd>whether the import is a native leaf, which cannot call back into guest code: a segment confined to the calling thread then stays open for the call</div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>1<span class=members-inherited-count> + 4 inherited</span></span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Batch</a> <b>execute</b>(<small><a class=tk-a>@Nullable</a> </small><a>Object</a><small> <var>value</var></small>)</code></h3><span
+data-lead=65></span></summary><div
+><header
+id="execute(java.lang.Object)"><a aria-label="Link to execute" href="BatchCoercion.html#execute(java.lang.Object)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.BatchCoercion#execute(java.lang.Object)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Lends every element of <code>value</code> for one call; see the class comment.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><div
+class="member member-linked member-inherited"><a class=member-row href="Coercion.html#interop()"><span class=member-sig><code
+class=summary-sig><a>InteropLibrary</a> <b>interop</b>()</code></span><span
+class=member-brief></span><span class=member-marks><span class=member-from>from Coercion</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="Coercion.html#mismatch(java.lang.String,java.lang.Object)"><span class=member-sig><code
+class=summary-sig><a>NativeCellException</a> <b>mismatch</b>(<span><a>String</a></span><span>, <a>Object</a></span>)</code></span><span
+class=member-brief data-brief="A failing coercion is never a fast path: leave compiled code, then build the message."></span><span class=member-marks><span class=member-from>from Coercion</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="Coercion.html#parameterName()"><span class=member-sig><code
+class=summary-sig><a>String</a> <b>parameterName</b>()</code></span><span
+class=member-brief></span><span class=member-marks><span class=member-from>from Coercion</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="Coercion.html#unexpectedOwner(dev.elide.myna.truffle.NativeResource)"><span class=member-sig><code
+class=summary-sig><a>NativeCellException</a> <b>unexpectedOwner</b>(<span><a>NativeResource</a></span>)</code></span><span
+class=member-brief data-brief="An owner passed where no resource is declared."></span><span class=member-marks><span class=member-from>from Coercion</span></span></a></div></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Node</code></h3><p
+class=inherited-list><span><code>accept</code></span><span>, <code>adoptChildren</code></span><span>, <code>atomic</code></span><span>, <code>atomic</code></span><span>, <code>copy</code></span><span>, <code>deepCopy</code></span><span>, <code>getChildren</code></span><span>, <code>getCost</code></span><span>, <code>getDebugProperties</code></span><span>, <code>getDescription</code></span><span>, <code>getEncapsulatingSourceSection</code></span><span>, <code>getLock</code></span><span>, <code>getParent</code></span><span>, <code>getRootNode</code></span><span>, <code>getSourceSection</code></span><span>, <code>insert</code></span><span>, <code>insert</code></span><span>, <code>isAdoptable</code></span><span>, <code>isSafelyReplaceableBy</code></span><span>, <code>notifyInserted</code></span><span>, <code>onReplace</code></span><span>, <code>replace</code></span><span>, <code>replace</code></span><span>, <code>reportPolymorphicSpecialize</code></span><span>, <code>reportReplace</code></span><span>, <code>toString</code></span></div><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

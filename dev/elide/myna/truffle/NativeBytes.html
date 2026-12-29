@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>NativeBytes (Myna)</title><meta
+name=description content="A zero-copy guest buffer over native memory: an interop buffer and an interop pointer at once."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.truffle.NativeBytes><meta
+name=apidocs:name content=dev.elide.myna.truffle.NativeBytes><meta
+name=apidocs:package content=dev.elide.myna.truffle><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="NativeBytes.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="NativeBytes.html#content" blocking=render></head><body
+><a class=skip href="NativeBytes.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: NativeBytes.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.truffle</a></ol></nav><api-formats md=NativeBytes></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>NativeBytes</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.truffle</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeBytes</b> <i>implements</i> <a>TruffleObject</a></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>NativeBytes</code></ol></div><div
+><dt>Implements<dd><ul
+class=inline-list><li
+><code><a>TruffleObject</a></code></ul></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>A zero-copy guest buffer over native memory: an interop buffer and an interop pointer at once. Cells lend its address directly. The caller keeps the memory alive for as long as the object is reachable from guest code; this object does not own or free it.<p
+>Every buffer message checks the segment's scope before it touches the memory, in both runtimes, and fails with a guest error, a <a href="NativeCellException.html"><code>NativeCellException</code></a> that guest code can catch: once the arena is closed, or on a thread other than a confined arena's owner. Its cause is the exception the segment's own accessors throw for the same access (<code>IllegalStateException</code>, <code>WrongThreadException</code>). A Native Image reads and writes through word operations, which check nothing themselves, so this check is what keeps a guest from touching the memory of a closed confined arena there. It is a check, not a hold: it does not protect a shared arena closed by another thread (in compiled code one check may cover a whole loop of reads), so the caller keeps a shared arena open while guest code can reach the buffer. Memory viewed through <a href="NativeBytes.html#of(long,long,boolean)"><code>of(long, long, boolean)</code></a> and the global arena have no scope to check.</div></div></div></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>7</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>NativeBytes</a> <b>of</b>(<i>long</i><small> <var>address</var></small>, <i>long</i><small> <var>size</var></small>, <i>boolean</i><small> <var>writable</var></small>)</code></h3><span
+data-lead=130></span></summary><div
+><header
+id="of(long,long,boolean)"><a aria-label="Link to of" href="NativeBytes.html#of(long,long,boolean)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeBytes#of(long,long,boolean)</code><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Views <code>size</code> bytes at <code>address</code>; the caller vouches for the extent and for the memory staying valid, so no call checks a scope for it.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>NativeBytes</a> <b>of</b>(<a>MemorySegment</a><small> <var>segment</var></small>, <i>boolean</i><small> <var>writable</var></small>)</code></h3><span
+data-lead=51></span></summary><div
+><header
+id="of(java.lang.foreign.MemorySegment,boolean)"><a aria-label="Link to of" href="NativeBytes.html#of(java.lang.foreign.MemorySegment,boolean)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeBytes#of(java.lang.foreign.MemorySegment,boolean)</code><div
+>segment · @NullMarked on package dev.elide.myna.truffle</div><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Views a native segment; its scope governs validity. Heap segments are rejected.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>segment</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>address</b>()</code></h3><span></span></summary><div
+><header
+id="address()"><a aria-label="Link to address" href="NativeBytes.html#address()">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>size</b>()</code></h3><span></span></summary><div
+><header
+id="size()"><a aria-label="Link to size" href="NativeBytes.html#size()">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>boolean</i> <b>isWritable</b>()</code></h3><span></span></summary><div
+><header
+id="isWritable()"><a aria-label="Link to isWritable" href="NativeBytes.html#isWritable()">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>segment</b>()</code></h3><span></span></summary><div
+><header
+id="segment()"><a aria-label="Link to segment" href="NativeBytes.html#segment()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeBytes#segment()</code><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>String</a> <b>toString</b>()</code></h3><span
+data-lead=24 data-elsewhere></span></summary><div
+><header
+id="toString()"><a aria-label="Link to toString" href="NativeBytes.html#toString()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeBytes#toString()</code><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><p
+class=inherited-from>Described in <code>toString()</code>.<div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

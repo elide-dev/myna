@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>MynaNative (Myna)</title><meta
+name=description content="Native Image C-interface bindings for seam buffer."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.generated.MynaNative><meta
+name=apidocs:name content=dev.elide.myna.generated.MynaNative><meta
+name=apidocs:package content=dev.elide.myna.generated><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="MynaNative.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="MynaNative.html#content" blocking=render></head><body
+><a class=skip href="MynaNative.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: MynaNative.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.generated</a></ol></nav><api-formats md=MynaNative></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>MynaNative</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.generated</code></a></span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>MynaNative</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>MynaNative</code></ol></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Native Image C-interface bindings for seam <code>buffer</code>.</div></div></div></section><section
+id="nested-types" class=section><h2
+>Nested types</h2><ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="MynaNative.Buffer.html" title="public interface MynaNative.Buffer extends PointerBase"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.Buffer</b></code></a><p
+class=decl-summary>Opaque pointer handle for <code>Buffer</code>.</p><li
+class=decl-item><a class=decl href="MynaNative.BufferView.html" title="public interface MynaNative.BufferView extends PointerBase"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.BufferView</b></code></a><p
+class=decl-summary>Native C struct interface for <code>BufferView</code>.</p><li
+class=decl-item><a class=decl href="MynaNative.Literals.html" title="public static final class MynaNative.Literals"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Literals</b></code></a><p
+class=decl-summary>Entry-point addresses; CEntryPointLiteral.create is hosted-only, so initialize this class at image build time.</p><li
+class=decl-item><a class=decl href="MynaNative.Pair.html" title="public interface MynaNative.Pair extends PointerBase"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.Pair</b></code></a><p
+class=decl-summary>Native C struct interface for <code>Pair</code>.</p><li
+class=decl-item><a class=decl href="MynaNative.Reducer.html" title="public interface MynaNative.Reducer extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.Reducer</b></code></a><p
+class=decl-summary>Function-pointer type for callback <code>Reducer</code>.</p><li
+class=decl-item><a class=decl href="MynaNative.Triple.html" title="public interface MynaNative.Triple extends PointerBase"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.Triple</b></code></a><p
+class=decl-summary>Native C struct interface for <code>Triple</code>.</p><li
+class=decl-item><a class=decl href="MynaNative.Visitor.html" title="public interface MynaNative.Visitor extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.Visitor</b></code></a><p
+class=decl-summary>Function-pointer type for callback <code>Visitor</code>.</p><li
+class=decl-item><a class=decl href="MynaNative.inspect_Leaf.html" title="public interface MynaNative.inspect_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.inspect_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>seam_inspect</code>.</p><li
+class=decl-item><a class=decl href="MynaNative.lowSigned_Leaf.html" title="public interface MynaNative.lowSigned_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.lowSigned_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>seam_low_signed</code>.</p><li
+class=decl-item><a class=decl href="MynaNative.lowUnsigned_Leaf.html" title="public interface MynaNative.lowUnsigned_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.lowUnsigned_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>seam_low_unsigned</code>.</p><li
+class=decl-item><a class=decl href="MynaNative.reducer_Leaf.html" title="public interface MynaNative.reducer_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.reducer_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>seam_reducer</code>.</p><li
+class=decl-item><a class=decl href="MynaNative.rotate_Leaf.html" title="public interface MynaNative.rotate_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.rotate_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>seam_rotate_myna_ref</code>.</p><li
+class=decl-item><a class=decl href="MynaNative.swapPair_Leaf.html" title="public interface MynaNative.swapPair_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.swapPair_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>seam_swap_pair_myna_ref</code>.</p><li
+class=decl-item><a class=decl href="MynaNative.widen_Leaf.html" title="public interface MynaNative.widen_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.widen_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>seam_widen</code>.</p></ul></section><section
+id="field-details" class="section members"><h2
+class=members-heading data-expandable><span>Fields</span><span class=members-count>2</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><a>String</a> <b>ABI_FINGERPRINT</b></code></h3><span
+data-lead=49></span></summary><div
+><header
+id="ABI_FINGERPRINT"><a aria-label="Link to ABI_FINGERPRINT" href="MynaNative.html#ABI_FINGERPRINT">#</a></header><div
+class=prose><p
+>Canonical ABI fingerprint of the seam descriptor.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>&quot;92089ab792c0a7b82a40b90c8db359f9856b087de35b9291cd8a6f131f7a510a&quot;</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BINDING_ABI_VERSION</b></code></h3><span
+data-lead=59></span></summary><div
+><header
+id="BINDING_ABI_VERSION"><a aria-label="Link to BINDING_ABI_VERSION" href="MynaNative.html#BINDING_ABI_VERSION">#</a></header><div
+class=prose><p
+>Binding ABI version of the generated Native Image wrappers.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>32</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>forEach_address</b>()</code></h3><span
+data-lead=91></span></summary><div
+><header
+id="forEach_address()"><a aria-label="Link to forEach_address" href="MynaNative.html#forEach_address()">#</a></header><div
+class=prose><p
+>The linked address of seam_for_each, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>inspect_address</b>()</code></h3><span
+data-lead=90></span></summary><div
+><header
+id="inspect_address()"><a aria-label="Link to inspect_address" href="MynaNative.html#inspect_address()">#</a></header><div
+class=prose><p
+>The linked address of seam_inspect, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>lowSigned_address</b>()</code></h3><span
+data-lead=93></span></summary><div
+><header
+id="lowSigned_address()"><a aria-label="Link to lowSigned_address" href="MynaNative.html#lowSigned_address()">#</a></header><div
+class=prose><p
+>The linked address of seam_low_signed, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>lowUnsigned_address</b>()</code></h3><span
+data-lead=95></span></summary><div
+><header
+id="lowUnsigned_address()"><a aria-label="Link to lowUnsigned_address" href="MynaNative.html#lowUnsigned_address()">#</a></header><div
+class=prose><p
+>The linked address of seam_low_unsigned, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>reducer_address</b>()</code></h3><span
+data-lead=90></span></summary><div
+><header
+id="reducer_address()"><a aria-label="Link to reducer_address" href="MynaNative.html#reducer_address()">#</a></header><div
+class=prose><p
+>The linked address of seam_reducer, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>rotate_address</b>()</code></h3><span
+data-lead=89></span></summary><div
+><header
+id="rotate_address()"><a aria-label="Link to rotate_address" href="MynaNative.html#rotate_address()">#</a></header><div
+class=prose><p
+>The linked address of seam_rotate, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>swapPair_address</b>()</code></h3><span
+data-lead=92></span></summary><div
+><header
+id="swapPair_address()"><a aria-label="Link to swapPair_address" href="MynaNative.html#swapPair_address()">#</a></header><div
+class=prose><p
+>The linked address of seam_swap_pair, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>widen_address</b>()</code></h3><span
+data-lead=88></span></summary><div
+><header
+id="widen_address()"><a aria-label="Link to widen_address" href="MynaNative.html#widen_address()">#</a></header><div
+class=prose><p
+>The linked address of seam_widen, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>classify</b>(<a>IsolateThread</a><small> <var>isolate_thread</var></small>, <i>short</i><small> <var>value</var></small>, <i>boolean</i><small> <var>strict</var></small>)</code></h3><span
+data-lead=37></span></summary><div
+><header
+id="classify(org.graalvm.nativeimage.IsolateThread,short,boolean)"><a aria-label="Link to classify" href="MynaNative.html#classify(org.graalvm.nativeimage.IsolateThread,short,boolean)">#</a></header><div
+class=prose><p
+>Exported C entry point <code>seam_classify</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>strict</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>echo</b>(<a>IsolateThread</a><small> <var>isolate_thread</var></small>, <i>byte</i><small> <var>value</var></small>)</code></h3><span
+data-lead=33></span></summary><div
+><header
+id="echo(org.graalvm.nativeimage.IsolateThread,byte)"><a aria-label="Link to echo" href="MynaNative.html#echo(org.graalvm.nativeimage.IsolateThread,byte)">#</a></header><div
+class=prose><p
+>Exported C entry point <code>seam_echo</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>long</i> <b>exercise</b>(<a>IsolateThread</a><small> <var>isolate_thread</var></small>)</code></h3><span
+data-lead=37></span></summary><div
+><header
+id="exercise(org.graalvm.nativeimage.IsolateThread)"><a aria-label="Link to exercise" href="MynaNative.html#exercise(org.graalvm.nativeimage.IsolateThread)">#</a></header><div
+class=prose><p
+>Exported C entry point <code>seam_exercise</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>forEach</b>(<a>MynaNative.Visitor</a><small> <var>visitor</var></small>, <a>IsolateThread</a><small> <var>isolate</var></small>, <i>long</i><small> <var>count</var></small>)</code></h3><span
+data-lead=36></span></summary><div
+><header
+id="forEach(dev.elide.myna.generated.MynaNative.Visitor,org.graalvm.nativeimage.IsolateThread,long)"><a aria-label="Link to forEach" href="MynaNative.html#forEach(dev.elide.myna.generated.MynaNative.Visitor,org.graalvm.nativeimage.IsolateThread,long)">#</a></header><div
+class=prose><p
+>Invokes native import <code>seam_for_each</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>visitor</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>isolate</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>count</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>MynaNative.inspect_Leaf</a> <b>inspectLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="inspectLeafPointer()"><a aria-label="Link to inspectLeafPointer" href="MynaNative.html#inspectLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>long</i> <b>inspect</b>(<a>CLongPointer</a><small> <var>value</var></small>)</code></h3><span
+data-lead=33></span></summary><div
+><header
+id="inspect(org.graalvm.nativeimage.c.type.CLongPointer)"><a aria-label="Link to inspect" href="MynaNative.html#inspect(org.graalvm.nativeimage.c.type.CLongPointer)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>seam_inspect</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the leaf argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the leaf return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>isHigh</b>(<a>IsolateThread</a><small> <var>isolate_thread</var></small>, <i>byte</i><small> <var>value</var></small>)</code></h3><span
+data-lead=36></span></summary><div
+><header
+id="isHigh(org.graalvm.nativeimage.IsolateThread,byte)"><a aria-label="Link to isHigh" href="MynaNative.html#isHigh(org.graalvm.nativeimage.IsolateThread,byte)">#</a></header><div
+class=prose><p
+>Exported C entry point <code>seam_is_high</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>MynaNative.lowSigned_Leaf</a> <b>lowSignedLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="lowSignedLeafPointer()"><a aria-label="Link to lowSignedLeafPointer" href="MynaNative.html#lowSignedLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>byte</i> <b>lowSigned</b>(<i>int</i><small> <var>value</var></small>)</code></h3><span
+data-lead=36></span></summary><div
+><header
+id="lowSigned(int)"><a aria-label="Link to lowSigned" href="MynaNative.html#lowSigned(int)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>seam_low_signed</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the leaf argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the leaf return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>MynaNative.lowUnsigned_Leaf</a> <b>lowUnsignedLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="lowUnsignedLeafPointer()"><a aria-label="Link to lowUnsignedLeafPointer" href="MynaNative.html#lowUnsignedLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>byte</i> <b>lowUnsigned</b>(<i>int</i><small> <var>value</var></small>)</code></h3><span
+data-lead=38></span></summary><div
+><header
+id="lowUnsigned(int)"><a aria-label="Link to lowUnsigned" href="MynaNative.html#lowUnsigned(int)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>seam_low_unsigned</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the leaf argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the leaf return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>MynaNative.reducer_Leaf</a> <b>reducerLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="reducerLeafPointer()"><a aria-label="Link to reducerLeafPointer" href="MynaNative.html#reducerLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>MynaNative.Reducer</a> <b>reducer</b>()</code></h3><span
+data-lead=33></span></summary><div
+><header
+id="reducer()"><a aria-label="Link to reducer" href="MynaNative.html#reducer()">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>seam_reducer</code>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the leaf return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>MynaNative.rotate_Leaf</a> <b>rotateLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="rotateLeafPointer()"><a aria-label="Link to rotateLeafPointer" href="MynaNative.html#rotateLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>void</i> <b>rotate</b>(<a>MynaNative.Triple</a><small> <var>value</var></small>, <i>int</i><small> <var>times</var></small>, <a>MynaNative.Triple</a><small> <var>result</var></small>)</code></h3><span
+data-lead=41></span></summary><div
+><header
+id="rotate(dev.elide.myna.generated.MynaNative.Triple,int,dev.elide.myna.generated.MynaNative.Triple)"><a aria-label="Link to rotate" href="MynaNative.html#rotate(dev.elide.myna.generated.MynaNative.Triple,int,dev.elide.myna.generated.MynaNative.Triple)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>seam_rotate_myna_ref</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>times</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>result</code><dd>the leaf argument</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>void</i> <b>scale</b>(<small>
+    </small><a>IsolateThread</a><small> <var>isolate_thread</var></small>,
+    <a>MynaNative.Pair</a><small> <var>value</var></small>,
+    <i>int</i><small> <var>factor</var></small>,
+    <a>MynaNative.Pair</a><small> <var>result</var>
+</small>)</code></h3><span
+data-lead=43></span></summary><div
+><header
+id="scale(org.graalvm.nativeimage.IsolateThread,dev.elide.myna.generated.MynaNative.Pair,int,dev.elide.myna.generated.MynaNative.Pair)"><a aria-label="Link to scale" href="MynaNative.html#scale(org.graalvm.nativeimage.IsolateThread,dev.elide.myna.generated.MynaNative.Pair,int,dev.elide.myna.generated.MynaNative.Pair)">#</a></header><div
+class=prose><p
+>Exported C entry point <code>seam_scale_myna_ref</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>factor</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>result</code><dd>the call argument</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>void</i> <b>spread</b>(<small>
+    </small><a>IsolateThread</a><small> <var>isolate_thread</var></small>,
+    <a>MynaNative.Triple</a><small> <var>value</var></small>,
+    <a>MynaNative.Triple</a><small> <var>result</var>
+</small>)</code></h3><span
+data-lead=44></span></summary><div
+><header
+id="spread(org.graalvm.nativeimage.IsolateThread,dev.elide.myna.generated.MynaNative.Triple,dev.elide.myna.generated.MynaNative.Triple)"><a aria-label="Link to spread" href="MynaNative.html#spread(org.graalvm.nativeimage.IsolateThread,dev.elide.myna.generated.MynaNative.Triple,dev.elide.myna.generated.MynaNative.Triple)">#</a></header><div
+class=prose><p
+>Exported C entry point <code>seam_spread_myna_ref</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>result</code><dd>the call argument</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>structProbe</b>(<a>IsolateThread</a><small> <var>isolate_thread</var></small>)</code></h3><span
+data-lead=41></span></summary><div
+><header
+id="structProbe(org.graalvm.nativeimage.IsolateThread)"><a aria-label="Link to structProbe" href="MynaNative.html#structProbe(org.graalvm.nativeimage.IsolateThread)">#</a></header><div
+class=prose><p
+>Exported C entry point <code>seam_struct_probe</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>long</i> <b>sum</b>(<a>IsolateThread</a><small> <var>isolate_thread</var></small>, <a>CCharPointer</a><small> <var>data</var></small>, <i>long</i><small> <var>length</var></small>)</code></h3><span
+data-lead=32></span></summary><div
+><header
+id="sum(org.graalvm.nativeimage.IsolateThread,org.graalvm.nativeimage.c.type.CCharPointer,long)"><a aria-label="Link to sum" href="MynaNative.html#sum(org.graalvm.nativeimage.IsolateThread,org.graalvm.nativeimage.c.type.CCharPointer,long)">#</a></header><div
+class=prose><p
+>Exported C entry point <code>seam_sum</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>data</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>length</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>MynaNative.swapPair_Leaf</a> <b>swapPairLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="swapPairLeafPointer()"><a aria-label="Link to swapPairLeafPointer" href="MynaNative.html#swapPairLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>void</i> <b>swapPair</b>(<a>MynaNative.Pair</a><small> <var>value</var></small>, <a>MynaNative.Pair</a><small> <var>result</var></small>)</code></h3><span
+data-lead=44></span></summary><div
+><header
+id="swapPair(dev.elide.myna.generated.MynaNative.Pair,dev.elide.myna.generated.MynaNative.Pair)"><a aria-label="Link to swapPair" href="MynaNative.html#swapPair(dev.elide.myna.generated.MynaNative.Pair,dev.elide.myna.generated.MynaNative.Pair)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>seam_swap_pair_myna_ref</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>result</code><dd>the leaf argument</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>visit</b>(<a>IsolateThread</a><small> <var>isolate_thread</var></small>, <i>long</i><small> <var>value</var></small>)</code></h3><span
+data-lead=34></span></summary><div
+><header
+id="visit(org.graalvm.nativeimage.IsolateThread,long)"><a aria-label="Link to visit" href="MynaNative.html#visit(org.graalvm.nativeimage.IsolateThread,long)">#</a></header><div
+class=prose><p
+>Exported C entry point <code>seam_visit</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>MynaNative.widen_Leaf</a> <b>widenLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="widenLeafPointer()"><a aria-label="Link to widenLeafPointer" href="MynaNative.html#widenLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>widen</b>(<small>
+    </small><i>byte</i><small> <var>signedByte</var></small>,
+    <i>byte</i><small> <var>unsignedByte</var></small>,
+    <i>short</i><small> <var>signedShort</var></small>,
+    <i>short</i><small> <var>unsignedShort</var></small>,
+    <i>boolean</i><small> <var>flag</var>
+</small>)</code></h3><span
+data-lead=31></span></summary><div
+><header
+id="widen(byte,byte,short,short,boolean)"><a aria-label="Link to widen" href="MynaNative.html#widen(byte,byte,short,short,boolean)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>seam_widen</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>signedByte</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>unsignedByte</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>signedShort</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>unsignedShort</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>flag</code><dd>the leaf argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the leaf return value</div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

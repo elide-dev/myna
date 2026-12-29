@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>ValueTape (Myna)</title><meta
+name=description content="Read-only access to Myna value ABI v2, v3, and v4."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.values.ValueTape><meta
+name=apidocs:name content=dev.elide.myna.values.ValueTape><meta
+name=apidocs:package content=dev.elide.myna.values><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="ValueTape.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="ValueTape.html#content" blocking=render></head><body
+><a class=skip href="ValueTape.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: ValueTape.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.values</a></ol></nav><api-formats md=ValueTape></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>ValueTape</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>abstract class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.values</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>abstract</i> <i>class</i> <b>ValueTape</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>ValueTape</code></ol></div><div
+><dt>Known subtypes<dd><ul
+class=inline-list><li
+><a href="NativeValueTape.html"><code>NativeValueTape</code></a></ul></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Read-only access to Myna value ABI v2, v3, and v4. Node indexes replace per-value wrappers. The caller must keep the backing storage alive and immutable for every read. Implementations must bounds-check their backing allocation at construction.</div></div></div></section><section
+id="nested-types" class=section><h2
+>Nested types</h2><ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="ValueTape.Utf8Key.html" title="public static final class ValueTape.Utf8Key"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Utf8Key</b></code></a><p
+class=decl-summary>A prepared key avoids repacking short field names on every lookup.</p></ul></section><section
+id="field-details" class="section members"><h2
+class=members-heading data-expandable><span>Fields</span><span class=members-count>16</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ABI_VERSION</b></code></h3><span></span></summary><div
+><header
+id="ABI_VERSION"><a aria-label="Link to ABI_VERSION" href="ValueTape.html#ABI_VERSION">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>3</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ABI_VERSION_V4</b></code></h3><span></span></summary><div
+><header
+id="ABI_VERSION_V4"><a aria-label="Link to ABI_VERSION_V4" href="ValueTape.html#ABI_VERSION_V4">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>4</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ALLOW_NON_FINITE</b></code></h3><span
+data-lead=76></span></summary><div
+><header
+id="ALLOW_NON_FINITE"><a aria-label="Link to ALLOW_NON_FINITE" href="ValueTape.html#ALLOW_NON_FINITE">#</a></header><div
+class=prose><p
+>Descriptor flag permitting non-finite binary F64 values, not decimal tokens.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>NULL</b></code></h3><span></span></summary><div
+><header
+id="NULL"><a aria-label="Link to NULL" href="ValueTape.html#NULL">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>0</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BOOL</b></code></h3><span></span></summary><div
+><header
+id="BOOL"><a aria-label="Link to BOOL" href="ValueTape.html#BOOL">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>I64</b></code></h3><span></span></summary><div
+><header
+id="I64"><a aria-label="Link to I64" href="ValueTape.html#I64">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>U64</b></code></h3><span></span></summary><div
+><header
+id="U64"><a aria-label="Link to U64" href="ValueTape.html#U64">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>3</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>F64</b></code></h3><span></span></summary><div
+><header
+id="F64"><a aria-label="Link to F64" href="ValueTape.html#F64">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>4</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>STRING</b></code></h3><span></span></summary><div
+><header
+id="STRING"><a aria-label="Link to STRING" href="ValueTape.html#STRING">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>5</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ARRAY</b></code></h3><span></span></summary><div
+><header
+id="ARRAY"><a aria-label="Link to ARRAY" href="ValueTape.html#ARRAY">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>6</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>OBJECT</b></code></h3><span></span></summary><div
+><header
+id="OBJECT"><a aria-label="Link to OBJECT" href="ValueTape.html#OBJECT">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>7</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>DECIMAL</b></code></h3><span></span></summary><div
+><header
+id="DECIMAL"><a aria-label="Link to DECIMAL" href="ValueTape.html#DECIMAL">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>8</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>REF</b></code></h3><span></span></summary><div
+><header
+id="REF"><a aria-label="Link to REF" href="ValueTape.html#REF">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>9</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>REGION_TEXT</b></code></h3><span></span></summary><div
+><header
+id="REGION_TEXT"><a aria-label="Link to REGION_TEXT" href="ValueTape.html#REGION_TEXT">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>256</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>KIND_MASK</b></code></h3><span></span></summary><div
+><header
+id="KIND_MASK"><a aria-label="Link to KIND_MASK" href="ValueTape.html#KIND_MASK">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>255</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>NODE_SIZE</b></code></h3><span></span></summary><div
+><header
+id="NODE_SIZE"><a aria-label="Link to NODE_SIZE" href="ValueTape.html#NODE_SIZE">#</a></header><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>24</code></div></dl></div></div></details></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>3</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> </small><b>ValueTape</b>(<i>long</i><small> <var>nodeCount</var></small>, <i>long</i><small> <var>byteCount</var></small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(long,long)"><a aria-label="Link to ValueTape" href="ValueTape.html#%3Cinit%3E(long,long)">#</a></header><p
+class=undocumented></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>protected</i> </small><b>ValueTape</b>(<i>long</i><small> <var>nodeCount</var></small>, <i>long</i><small> <var>byteCount</var></small>, <i>int</i><small> <var>version</var></small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(long,long,int)"><a aria-label="Link to ValueTape" href="ValueTape.html#%3Cinit%3E(long,long,int)">#</a></header><p
+class=undocumented></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>protected</i> </small><b>ValueTape</b>(<i>long</i><small> <var>nodeCount</var></small>, <i>long</i><small> <var>byteCount</var></small>, <i>int</i><small> <var>version</var></small>, <i>int</i><small> <var>flags</var></small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(long,long,int,int)"><a aria-label="Link to ValueTape" href="ValueTape.html#%3Cinit%3E(long,long,int,int)">#</a></header><p
+class=undocumented></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>42</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> <i>final</i> </small><i>void</i> <b>resetDescriptor</b>(<i>long</i><small> <var>nodeCount</var></small>, <i>long</i><small> <var>byteCount</var></small>, <i>int</i><small> <var>version</var></small>, <i>int</i><small> <var>flags</var></small>)</code></h3><span
+data-lead=76></span></summary><div
+><header
+id="resetDescriptor(long,long,int,int)"><a aria-label="Link to resetDescriptor" href="ValueTape.html#resetDescriptor(long,long,int,int)">#</a></header><div
+class=prose><p
+>Thread-confined rebinding: validate all descriptor fields before committing.</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> <i>abstract</i> </small><i>int</i> <b>readInt</b>(<i>long</i><small> <var>nodeByteOffset</var></small>)</code></h3><span></span></summary><div
+><header
+id="readInt(long)"><a aria-label="Link to readInt" href="ValueTape.html#readInt(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> <i>abstract</i> </small><i>long</i> <b>readLong</b>(<i>long</i><small> <var>nodeByteOffset</var></small>)</code></h3><span></span></summary><div
+><header
+id="readLong(long)"><a aria-label="Link to readLong" href="ValueTape.html#readLong(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> <i>abstract</i> </small><i>byte</i> <b>readByte</b>(<i>long</i><small> <var>byteOffset</var></small>)</code></h3><span></span></summary><div
+><header
+id="readByte(long)"><a aria-label="Link to readByte" href="ValueTape.html#readByte(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>nodeCount</b>()</code></h3><span></span></summary><div
+><header
+id="nodeCount()"><a aria-label="Link to nodeCount" href="ValueTape.html#nodeCount()">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>byteCount</b>()</code></h3><span></span></summary><div
+><header
+id="byteCount()"><a aria-label="Link to byteCount" href="ValueTape.html#byteCount()">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>flags</b>()</code></h3><span></span></summary><div
+><header
+id="flags()"><a aria-label="Link to flags" href="ValueTape.html#flags()">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>version</b>()</code></h3><span></span></summary><div
+><header
+id="version()"><a aria-label="Link to version" href="ValueTape.html#version()">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>kindAt</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span
+data-lead=61></span></summary><div
+><header
+id="kindAt(long)"><a aria-label="Link to kindAt" href="ValueTape.html#kindAt(long)">#</a></header><div
+class=prose><p
+>Checked kind accessor with its own bounds and tag validation.</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>referenceTarget</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span
+data-lead=75></span></summary><div
+><header
+id="referenceTarget(long)"><a aria-label="Link to referenceTarget" href="ValueTape.html#referenceTarget(long)">#</a></header><div
+class=prose><p
+>Explicit reference access; never expands aliases or allocates a value tree.</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> </small><i>long</i> <b>directoryCount</b>()</code></h3><span></span></summary><div
+><header
+id="directoryCount()"><a aria-label="Link to directoryCount" href="ValueTape.html#directoryCount()">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> </small><i>int</i> <b>directoryHash</b>(<i>long</i><small> <var>index</var></small>)</code></h3><span></span></summary><div
+><header
+id="directoryHash(long)"><a aria-label="Link to directoryHash" href="ValueTape.html#directoryHash(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> </small><i>long</i> <b>directoryKeyOffset</b>(<i>long</i><small> <var>index</var></small>)</code></h3><span></span></summary><div
+><header
+id="directoryKeyOffset(long)"><a aria-label="Link to directoryKeyOffset" href="ValueTape.html#directoryKeyOffset(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> </small><i>int</i> <b>readMetadata</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span></span></summary><div
+><header
+id="readMetadata(long)"><a aria-label="Link to readMetadata" href="ValueTape.html#readMetadata(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>metadata</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span></span></summary><div
+><header
+id="metadata(long)"><a aria-label="Link to metadata" href="ValueTape.html#metadata(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>tag</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span></span></summary><div
+><header
+id="tag(long)"><a aria-label="Link to tag" href="ValueTape.html#tag(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>boolean</i> <b>isInlineText</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span></span></summary><div
+><header
+id="isInlineText(long)"><a aria-label="Link to isInlineText" href="ValueTape.html#isInlineText(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> </small><i>long</i> <b>regionLength</b>(<i>long</i><small> <var>region</var></small>)</code></h3><span></span></summary><div
+><header
+id="regionLength(long)"><a aria-label="Link to regionLength" href="ValueTape.html#regionLength(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> </small><i>byte</i> <b>readRegionByte</b>(<i>long</i><small> <var>region</var></small>, <i>long</i><small> <var>offset</var></small>)</code></h3><span></span></summary><div
+><header
+id="readRegionByte(long,long)"><a aria-label="Link to readRegionByte" href="ValueTape.html#readRegionByte(long,long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>length</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span></span></summary><div
+><header
+id="length(long)"><a aria-label="Link to length" href="ValueTape.html#length(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>bits</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span></span></summary><div
+><header
+id="bits(long)"><a aria-label="Link to bits" href="ValueTape.html#bits(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>next</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span></span></summary><div
+><header
+id="next(long)"><a aria-label="Link to next" href="ValueTape.html#next(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>boolean</i> <b>booleanValue</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span></span></summary><div
+><header
+id="booleanValue(long)"><a aria-label="Link to booleanValue" href="ValueTape.html#booleanValue(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>signedValue</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span></span></summary><div
+><header
+id="signedValue(long)"><a aria-label="Link to signedValue" href="ValueTape.html#signedValue(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>unsignedBits</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span
+data-lead=80></span></summary><div
+><header
+id="unsignedBits(long)"><a aria-label="Link to unsignedBits" href="ValueTape.html#unsignedBits(long)">#</a></header><div
+class=prose><p
+>Preserves all 64 bits; use Long.compareUnsigned/toUnsignedString as appropriate.</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>double</i> <b>doubleValue</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span></span></summary><div
+><header
+id="doubleValue(long)"><a aria-label="Link to doubleValue" href="ValueTape.html#doubleValue(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>byte</i> <b>stringByte</b>(<i>long</i><small> <var>node</var></small>, <i>long</i><small> <var>index</var></small>)</code></h3><span></span></summary><div
+><header
+id="stringByte(long,long)"><a aria-label="Link to stringByte" href="ValueTape.html#stringByte(long,long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>copyStringUtf8</b>(<i>long</i><small> <var>node</var></small>, <i>byte</i>[]<small> <var>output</var></small>, <i>int</i><small> <var>outputOffset</var></small>)</code></h3><span
+data-lead=66></span></summary><div
+><header
+id="copyStringUtf8(long,byte[],int)"><a aria-label="Link to copyStringUtf8" href="ValueTape.html#copyStringUtf8(long,byte[],int)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.values.ValueTape#copyStringUtf8(long,byte[],int)</code><div
+>output · @NullMarked on package dev.elide.myna.values</div></div><div
+class=prose><p
+>Copy into caller-owned reusable UTF-8 storage, without allocating.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>output</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.values">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.values</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>stringValue</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span
+data-lead=65></span></summary><div
+><header
+id="stringValue(long)"><a aria-label="Link to stringValue" href="ValueTape.html#stringValue(long)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.values.ValueTape#stringValue(long)</code><div
+>Returns · @NullMarked on package dev.elide.myna.values</div></div><div
+class=prose><p
+>Allocates only when the caller explicitly asks for a Java String.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.values">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.values</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> </small><a>String</a> <b>decodeExternalUtf8</b>(<i>long</i><small> <var>region</var></small>, <i>long</i><small> <var>start</var></small>, <i>int</i><small> <var>len</var></small>)</code></h3><span></span></summary><div
+><header
+id="decodeExternalUtf8(long,long,int)"><a aria-label="Link to decodeExternalUtf8" href="ValueTape.html#decodeExternalUtf8(long,long,int)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.values.ValueTape#decodeExternalUtf8(long,long,int)</code><div
+>Returns · @NullMarked on package dev.elide.myna.values</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.values">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.values</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> </small><i>void</i> <b>copyRegionBytes</b>(<i>long</i><small> <var>region</var></small>, <i>long</i><small> <var>start</var></small>, <i>byte</i>[]<small> <var>output</var></small>, <i>int</i><small> <var>offset</var></small>, <i>int</i><small> <var>len</var></small>)</code></h3><span
+data-lead=67></span></summary><div
+><header
+id="copyRegionBytes(long,long,byte[],int,int)"><a aria-label="Link to copyRegionBytes" href="ValueTape.html#copyRegionBytes(long,long,byte[],int,int)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.values.ValueTape#copyRegionBytes(long,long,byte[],int,int)</code><div
+>output · @NullMarked on package dev.elide.myna.values</div></div><div
+class=prose><p
+>Called only after source and destination extents have been checked.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>output</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.values">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.values</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>boolean</i> <b>stringEquals</b>(<i>long</i><small> <var>node</var></small>, <i>byte</i>[]<small> <var>utf8</var></small>)</code></h3><span
+data-lead=72></span></summary><div
+><header
+id="stringEquals(long,byte[])"><a aria-label="Link to stringEquals" href="ValueTape.html#stringEquals(long,byte[])">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.values.ValueTape#stringEquals(long,byte[])</code><div
+>utf8 · @NullMarked on package dev.elide.myna.values</div></div><div
+class=prose><p
+>Compare to a reusable UTF-8 key without allocating or decoding a String.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>utf8</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.values">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.values</span></span><dd></div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>boolean</i> <b>stringEquals</b>(<i>long</i><small> <var>node</var></small>, <a>ValueTape.Utf8Key</a><small> <var>key</var></small>)</code></h3><span></span></summary><div
+><header
+id="stringEquals(long,dev.elide.myna.values.ValueTape.Utf8Key)"><a aria-label="Link to stringEquals" href="ValueTape.html#stringEquals(long,dev.elide.myna.values.ValueTape.Utf8Key)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.values.ValueTape#stringEquals(long,dev.elide.myna.values.ValueTape.Utf8Key)</code><div
+>key · @NullMarked on package dev.elide.myna.values</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>key</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.values">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.values</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>hashUtf8</b>(<i>byte</i>[]<small> <var>bytes</var></small>)</code></h3><span></span></summary><div
+><header
+id="hashUtf8(byte[])"><a aria-label="Link to hashUtf8" href="ValueTape.html#hashUtf8(byte[])">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.values.ValueTape#hashUtf8(byte[])</code><div
+>bytes · @NullMarked on package dev.elide.myna.values</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.values">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.values</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>boolean</i> <b>keyMatches</b>(<i>long</i><small> <var>node</var></small>, <a>ValueTape.Utf8Key</a><small> <var>key</var></small>)</code></h3><span
+data-lead=78></span></summary><div
+><header
+id="keyMatches(long,dev.elide.myna.values.ValueTape.Utf8Key)"><a aria-label="Link to keyMatches" href="ValueTape.html#keyMatches(long,dev.elide.myna.values.ValueTape.Utf8Key)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.values.ValueTape#keyMatches(long,dev.elide.myna.values.ValueTape.Utf8Key)</code><div
+>key · @NullMarked on package dev.elide.myna.values</div></div><div
+class=prose><p
+>Prepared-key comparison including type/extent checks, without materialization.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>key</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.values">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.values</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>numberText</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span
+data-lead=81></span></summary><div
+><header
+id="numberText(long)"><a aria-label="Link to numberText" href="ValueTape.html#numberText(long)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.values.ValueTape#numberText(long)</code><div
+>Returns · @NullMarked on package dev.elide.myna.values</div></div><div
+class=prose><p
+>Exact token text; huge exponents remain representable without decimal allocation.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.values">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.values</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>BigDecimal</a> <b>decimalValue</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span
+data-lead=75></span></summary><div
+><header
+id="decimalValue(long)"><a aria-label="Link to decimalValue" href="ValueTape.html#decimalValue(long)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.values.ValueTape#decimalValue(long)</code><div
+>Returns · @NullMarked on package dev.elide.myna.values</div></div><div
+class=prose><p
+>Explicit conversion; BigDecimal may reject exponents outside its own range.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.values">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.values</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>decimalLongExact</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span></span></summary><div
+><header
+id="decimalLongExact(long)"><a aria-label="Link to decimalLongExact" href="ValueTape.html#decimalLongExact(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>first</b>(<i>long</i><small> <var>node</var></small>)</code></h3><span
+data-lead=55></span></summary><div
+><header
+id="first(long)"><a aria-label="Link to first" href="ValueTape.html#first(long)">#</a></header><div
+class=prose><p
+>First child/key, or the container's end index if empty. Iterate with next().</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>find</b>(<i>long</i><small> <var>object</var></small>, <i>byte</i>[]<small> <var>utf8</var></small>)</code></h3><span
+data-lead=67></span></summary><div
+><header
+id="find(long,byte[])"><a aria-label="Link to find" href="ValueTape.html#find(long,byte[])">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.values.ValueTape#find(long,byte[])</code><div
+>utf8 · @NullMarked on package dev.elide.myna.values</div></div><div
+class=prose><p
+>Linear lookup, preserving first-match semantics for duplicate keys.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>utf8</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.values">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.values</span></span><dd></div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>find</b>(<i>long</i><small> <var>object</var></small>, <a>ValueTape.Utf8Key</a><small> <var>key</var></small>)</code></h3><span></span></summary><div
+><header
+id="find(long,dev.elide.myna.values.ValueTape.Utf8Key)"><a aria-label="Link to find" href="ValueTape.html#find(long,dev.elide.myna.values.ValueTape.Utf8Key)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.values.ValueTape#find(long,dev.elide.myna.values.ValueTape.Utf8Key)</code><div
+>key · @NullMarked on package dev.elide.myna.values</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>key</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.values">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.values</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>void</i> <b>validate</b>()</code></h3><span></span></summary><div
+><header
+id="validate()"><a aria-label="Link to validate" href="ValueTape.html#validate()">#</a></header><p
+class=undocumented></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

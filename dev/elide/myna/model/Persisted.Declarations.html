@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>Persisted.Declarations (Myna)</title><meta
+name=description content="Every persisted-format declaration of a module, each list sorted by name."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.model.Persisted$Declarations><meta
+name=apidocs:name content=dev.elide.myna.model.Persisted.Declarations><meta
+name=apidocs:package content=dev.elide.myna.model><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="Persisted.Declarations.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="Persisted.Declarations.html#content" blocking=render></head><body
+><a class=skip href="Persisted.Declarations.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: Persisted.Declarations.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.model</a><li
+><a href="Persisted.html">Persisted</a><li
+><span aria-current=page>Declarations</span></ol></nav><api-formats md=Persisted.Declarations></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=record><i class=glyph-large data-tone=record></i>Persisted.Declarations</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>record</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.model</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>record</i> <b>Persisted.Declarations</b>(
+    <a>List</a>&lt;<wbr><a title="Non-null by default through @NullMarked on package dev.elide.myna.model" href="Persisted.Family.html">Persisted.Family</a>> <var>families</var>,
+    <a>List</a>&lt;<wbr><a title="Non-null by default through @NullMarked on package dev.elide.myna.model" href="Persisted.Format.html">Persisted.Format</a>> <var>formats</var>,
+    <a>List</a>&lt;<wbr><a title="Non-null by default through @NullMarked on package dev.elide.myna.model" href="Persisted.Node.html">Persisted.Node</a>> <var>nodes</var>,
+    <a>List</a>&lt;<wbr><a title="Non-null by default through @NullMarked on package dev.elide.myna.model" href="Persisted.Element.html">Persisted.Element</a>> <var>elements</var>,
+    <a>List</a>&lt;<wbr><a title="Non-null by default through @NullMarked on package dev.elide.myna.model" href="Persisted.Kind.html">Persisted.Kind</a>> <var>kinds</var>,
+    <a>List</a>&lt;<wbr><a title="Non-null by default through @NullMarked on package dev.elide.myna.model" href="Persisted.Union.html">Persisted.Union</a>> <var>unions</var>,
+    <a>Map</a>&lt;<wbr><a title="Non-null by default through @NullMarked on package dev.elide.myna.model">String</a>, <a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Integer</a>> <var>lines</var>
+)</code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+><code>Record</code><li
+aria-current=true><code>Declarations</code></ol></div><div
+><dt>Enclosing type<dd><a href="Persisted.html"><code>Persisted</code></a></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Every persisted-format declaration of a module, each list sorted by name. <code>lines</code> maps a declaration (<code>&quot;node Name&quot;</code>, <code>&quot;kind Name&quot;</code>, ...) or a member (<code>&quot;node Name
+member name&quot;</code>) to its 1-based descriptor line, for diagnostics only: it is not part of equality, the canonical JSON or any fingerprint, and is empty for a module not parsed from a descriptor.</div></div></div></section><section
+id="record-components" class=section-tight><div
+class=facts><h2
+class=facts-title>Record components</h2><dl
+class=facts-list><div
+class=fact id="param-families"><dt><code
+class=fact-name>families</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-formats"><dt><code
+class=fact-name>formats</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-nodes"><dt><code
+class=fact-name>nodes</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-elements"><dt><code
+class=fact-name>elements</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-kinds"><dt><code
+class=fact-name>kinds</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-unions"><dt><code
+class=fact-name>unions</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-lines"><dt><code
+class=fact-name>lines</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></section><section
+id="field-details" class="section members"><h2
+class=members-heading data-expandable><span>Fields</span><span class=members-count>1</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><a>Persisted.Declarations</a> <b>EMPTY</b></code></h3><span></span></summary><div
+><header
+id="EMPTY"><a aria-label="Link to EMPTY" href="Persisted.Declarations.html#EMPTY">#</a><span class=member-badges><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span></span></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Persisted$Declarations#EMPTY</code><div
+>@NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented></div></details></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>2</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><b>Declarations</b>(<small>
+    </small><a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Family</a>><small> <var>families</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Format</a>><small> <var>formats</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Node</a>><small> <var>nodes</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Element</a>><small> <var>elements</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Kind</a>><small> <var>kinds</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Union</a>><small> <var>unions</var>
+</small>)</code></h3><span
+data-lead=34></span></summary><div
+><header
+id="&lt;init>(java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List)"><a aria-label="Link to Declarations" href="Persisted.Declarations.html#%3Cinit%3E(java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Persisted$Declarations#&lt;init>(java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List)</code><div
+>families · @NullMarked on package dev.elide.myna.model</div><div
+>formats · @NullMarked on package dev.elide.myna.model</div><div
+>nodes · @NullMarked on package dev.elide.myna.model</div><div
+>elements · @NullMarked on package dev.elide.myna.model</div><div
+>kinds · @NullMarked on package dev.elide.myna.model</div><div
+>unions · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Declarations without source lines.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>families</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>formats</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>nodes</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>elements</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>kinds</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>unions</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><b>Declarations</b>(<small>
+    </small><a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Family</a>><small> <var>families</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Format</a>><small> <var>formats</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Node</a>><small> <var>nodes</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Element</a>><small> <var>elements</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Kind</a>><small> <var>kinds</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Union</a>><small> <var>unions</var></small>,
+    <a>Map</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">String</a>, <a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Integer</a>><small> <var>lines</var>
+</small>)</code></h3><span
+data-lead=36></span></summary><div
+><header
+id="&lt;init>(java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.Map)"><a aria-label="Link to Declarations" href="Persisted.Declarations.html#%3Cinit%3E(java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.Map)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Persisted$Declarations#&lt;init>(java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.Map)</code><div
+>families · @NullMarked on package dev.elide.myna.model</div><div
+>formats · @NullMarked on package dev.elide.myna.model</div><div
+>nodes · @NullMarked on package dev.elide.myna.model</div><div
+>elements · @NullMarked on package dev.elide.myna.model</div><div
+>kinds · @NullMarked on package dev.elide.myna.model</div><div
+>unions · @NullMarked on package dev.elide.myna.model</div><div
+>lines · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Creates a new Declarations instance.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>families</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>formats</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>nodes</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>elements</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>kinds</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>unions</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>lines</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>12</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>line</b>(<a>String</a><small> <var>declaration</var></small>)</code></h3><span
+data-lead=54></span></summary><div
+><header
+id="line(java.lang.String)"><a aria-label="Link to line" href="Persisted.Declarations.html#line(java.lang.String)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Persisted$Declarations#line(java.lang.String)</code><div
+>declaration · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>The descriptor line of <code>declaration</code>, or 0 when unknown.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>declaration</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>boolean</i> <b>equals</b>(<small><a class=tk-a>@Nullable</a> </small><a>Object</a><small> <var>o</var></small>)</code></h3><span
+data-lead=38 data-elsewhere></span></summary><div
+><header
+id="equals(java.lang.Object)"><a aria-label="Link to equals" href="Persisted.Declarations.html#equals(java.lang.Object)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Persisted$Declarations#equals(java.lang.Object)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div></div><p
+class=inherited-from>Described in <code>equals(java.lang.Object)</code>.<div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>o</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>hashCode</b>()</code></h3><span
+data-lead=24 data-elsewhere></span></summary><div
+><header
+id="hashCode()"><a aria-label="Link to hashCode" href="Persisted.Declarations.html#hashCode()">#</a></header><p
+class=inherited-from>Described in <code>hashCode()</code>.</div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>boolean</i> <b>isEmpty</b>()</code></h3><span></span></summary><div
+><header
+id="isEmpty()"><a aria-label="Link to isEmpty" href="Persisted.Declarations.html#isEmpty()">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>toString</b>()</code></h3><span
+data-lead=85></span></summary><div
+><header
+id="toString()"><a aria-label="Link to toString" href="Persisted.Declarations.html#toString()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Persisted$Declarations#toString()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Returns a string containing the record class name and its component names and values.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div><p
+class=overrides>Overrides <code>toString()</code>.</div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Family</a>> <b>families</b>()</code></h3><span></span></summary><div
+><header
+id="families()"><a aria-label="Link to families" href="Persisted.Declarations.html#families()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Persisted$Declarations#families()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Format</a>> <b>formats</b>()</code></h3><span></span></summary><div
+><header
+id="formats()"><a aria-label="Link to formats" href="Persisted.Declarations.html#formats()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Persisted$Declarations#formats()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Node</a>> <b>nodes</b>()</code></h3><span></span></summary><div
+><header
+id="nodes()"><a aria-label="Link to nodes" href="Persisted.Declarations.html#nodes()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Persisted$Declarations#nodes()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Element</a>> <b>elements</b>()</code></h3><span></span></summary><div
+><header
+id="elements()"><a aria-label="Link to elements" href="Persisted.Declarations.html#elements()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Persisted$Declarations#elements()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Kind</a>> <b>kinds</b>()</code></h3><span></span></summary><div
+><header
+id="kinds()"><a aria-label="Link to kinds" href="Persisted.Declarations.html#kinds()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Persisted$Declarations#kinds()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Persisted.Union</a>> <b>unions</b>()</code></h3><span></span></summary><div
+><header
+id="unions()"><a aria-label="Link to unions" href="Persisted.Declarations.html#unions()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Persisted$Declarations#unions()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Map</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">String</a>, <a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Integer</a>> <b>lines</b>()</code></h3><span></span></summary><div
+><header
+id="lines()"><a aria-label="Link to lines" href="Persisted.Declarations.html#lines()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Persisted$Declarations#lines()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

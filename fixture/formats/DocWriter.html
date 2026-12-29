@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang=en data-root=../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>DocWriter (Myna)</title><meta
+name=description content="Builds Doc nodes in any order that puts children first; finish* writes canonical bytes."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=fixture.formats.DocWriter><meta
+name=apidocs:name content=fixture.formats.DocWriter><meta
+name=apidocs:package content=fixture.formats><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="DocWriter.md"><link
+rel=index type=text/markdown href="../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../llms.txt"><link
+rel=describedby type=text/plain href="../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../contracts.ndjson"><link
+rel=stylesheet href="../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../assets/favicon.svg"><script
+src=../../assets/boot.js></script><script
+defer src=../../assets/apidocs.js></script><link
+rel=expect href="DocWriter.html#content" blocking=render></head><body
+><a class=skip href="DocWriter.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../index.html">All packages and types</a></section><script
+src=../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: DocWriter.md . Find a declaration by its name's first letter, with the address to cite: ../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../index.html">Myna</a><li
+><a href="index.html">fixture.formats</a></ol></nav><api-formats md=DocWriter></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>DocWriter</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>fixture.formats</code></a></span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>DocWriter</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>DocWriter</code></ol></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Builds <code>Doc</code> nodes in any order that puts children first; <code>finish*</code> writes canonical bytes. Ids are provisional <code>int</code>s; a <code>unique</code> node may be referenced once.</div></div></div></section><section
+id="nested-types" class=section><h2
+>Nested types</h2><ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="DocWriter.Attr.html" title="public record DocWriter.Attr(int key, int value, boolean important)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Attr</b>(…)</code></a><p
+class=decl-summary>An inline <code>Attr</code> element.</p><li
+class=decl-item><a class=decl href="DocWriter.Span.html" title="public sealed interface DocWriter.Span permits DocWriter.Span.SpanText, DocWriter.Span.SpanBreak, DocWriter.Span.SpanStyled"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>sealed</i> <i>interface</i> <b>.Span</b></code></a><p
+class=decl-summary>An element of union <code>Span</code>.</p></ul></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>1</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><b>DocWriter</b>()</code></h3><span
+data-lead=28></span></summary><div
+><header
+id="&lt;init>()"><a aria-label="Link to DocWriter" href="DocWriter.html#%3Cinit%3E()">#</a></header><div
+class=prose><p
+>Creates an empty <code>Doc</code> writer.</div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>11</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>string</b>(<a>String</a><small> <var>text</var></small>)</code></h3><span
+data-lead=44></span></summary><div
+><header
+id="string(java.lang.String)"><a aria-label="Link to string" href="DocWriter.html#string(java.lang.String)">#</a></header><div
+class=prose><p
+>Interns <code>text</code>; equal strings get the same id. Unpaired surrogates are rejected.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>text</code><dd>the text to intern</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the provisional string id</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>style</b>(<i>int</i><small> <var>face</var></small>, <i>int</i><small> <var>flags</var></small>, <i>byte</i><small> <var>align</var></small>, <i>long</i><small> <var>sizeBits</var></small>, <i>int</i><small> <var>parent</var></small>)</code></h3><span
+data-lead=58></span></summary><div
+><header
+id="style(int,int,byte,long,int)"><a aria-label="Link to style" href="DocWriter.html#style(int,int,byte,long,int)">#</a></header><div
+class=prose><p
+>Adds a <code>Style</code> node, or returns the equal one already added.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>face</code><dd>the interned string id for <code>face</code></div><div
+class=fact><dt><code
+class=fact-name>flags</code><dd>the u32 value for <code>flags</code></div><div
+class=fact><dt><code
+class=fact-name>align</code><dd>the u8 value for <code>align</code></div><div
+class=fact><dt><code
+class=fact-name>sizeBits</code><dd>the u64 value for <code>size_bits</code></div><div
+class=fact><dt><code
+class=fact-name>parent</code><dd>the provisional node id for <code>parent</code>, or -1 when absent</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the provisional node id</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>paragraph</b>(<small>
+    </small><i>int</i><small> <var>style</var></small>,
+    <a>List</a>&lt;? <i>extends</i> <a>DocWriter.Span</a>><small> <var>spans</var></small>,
+    <a>List</a>&lt;<a>DocWriter.Attr</a>><small> <var>attrs</var>
+</small>)</code></h3><span
+data-lead=22></span></summary><div
+><header
+id="paragraph(int,java.util.List,java.util.List)"><a aria-label="Link to paragraph" href="DocWriter.html#paragraph(int,java.util.List,java.util.List)">#</a></header><div
+class=prose><p
+>Adds a <code>Paragraph</code> node.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>style</code><dd>the provisional node id for <code>style</code></div><div
+class=fact><dt><code
+class=fact-name>spans</code><dd>the ordered inline elements for <code>spans</code></div><div
+class=fact><dt><code
+class=fact-name>attrs</code><dd>the ordered inline elements for <code>attrs</code></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the provisional node id</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>rawText</b>(<i>short</i>[]<small> <var>units</var></small>)</code></h3><span
+data-lead=20></span></summary><div
+><header
+id="rawText(short[])"><a aria-label="Link to rawText" href="DocWriter.html#rawText(short[])">#</a></header><div
+class=prose><p
+>Adds a <code>RawText</code> node.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>units</code><dd>the ordered scalar values for <code>units</code></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the provisional node id</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>section</b>(<i>int</i><small> <var>title</var></small>, <i>int</i>[]<small> <var>blocks</var></small>)</code></h3><span
+data-lead=20></span></summary><div
+><header
+id="section(int,int[])"><a aria-label="Link to section" href="DocWriter.html#section(int,int[])">#</a></header><div
+class=prose><p
+>Adds a <code>Section</code> node.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>title</code><dd>the interned string id for <code>title</code></div><div
+class=fact><dt><code
+class=fact-name>blocks</code><dd>the ordered node ids for <code>blocks</code></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the provisional node id</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>document</b>(<i>int</i>[]<small> <var>sections</var></small>, <i>byte</i>[]<small> <var>source</var></small>, <i>int</i><small> <var>meta</var></small>)</code></h3><span
+data-lead=21></span></summary><div
+><header
+id="document(int[],byte[],int)"><a aria-label="Link to document" href="DocWriter.html#document(int[],byte[],int)">#</a></header><div
+class=prose><p
+>Adds a <code>Document</code> node.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>sections</code><dd>the ordered node ids for <code>sections</code></div><div
+class=fact><dt><code
+class=fact-name>source</code><dd>the bytes of <code>source</code></div><div
+class=fact><dt><code
+class=fact-name>meta</code><dd>the provisional node id for <code>meta</code>, or -1 when absent</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the provisional node id</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>meta</b>(<small>
+    </small><i>byte</i><small> <var>a</var></small>,
+    <i>short</i><small> <var>b</var></small>,
+    <i>short</i><small> <var>c</var></small>,
+    <i>int</i><small> <var>d</var></small>,
+    <i>long</i><small> <var>e</var></small>,
+    <i>double</i><small> <var>f</var></small>,
+    <i>boolean</i><small> <var>g</var></small>,
+    <i>long</i>[]<small> <var>samples</var></small>,
+    <i>byte</i>[]<small> <var>blob</var></small>,
+    <i>int</i><small> <var>marker</var>
+</small>)</code></h3><span
+data-lead=57></span></summary><div
+><header
+id="meta(byte,short,short,int,long,double,boolean,long[],byte[],int)"><a aria-label="Link to meta" href="DocWriter.html#meta(byte,short,short,int,long,double,boolean,long[],byte[],int)">#</a></header><div
+class=prose><p
+>Adds a <code>Meta</code> node, or returns the equal one already added.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>a</code><dd>the i8 value for <code>a</code></div><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the u16 value for <code>b</code></div><div
+class=fact><dt><code
+class=fact-name>c</code><dd>the i16 value for <code>c</code></div><div
+class=fact><dt><code
+class=fact-name>d</code><dd>the i32 value for <code>d</code></div><div
+class=fact><dt><code
+class=fact-name>e</code><dd>the i64 value for <code>e</code></div><div
+class=fact><dt><code
+class=fact-name>f</code><dd>the f64 value for <code>f</code></div><div
+class=fact><dt><code
+class=fact-name>g</code><dd>the bool value for <code>g</code></div><div
+class=fact><dt><code
+class=fact-name>samples</code><dd>the ordered scalar values for <code>samples</code></div><div
+class=fact><dt><code
+class=fact-name>blob</code><dd>the ordered scalar values for <code>blob</code></div><div
+class=fact><dt><code
+class=fact-name>marker</code><dd>the provisional node id for <code>marker</code>, or -1 when absent</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the provisional node id</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>marker</b>()</code></h3><span
+data-lead=59></span></summary><div
+><header
+id="marker()"><a aria-label="Link to marker" href="DocWriter.html#marker()">#</a></header><div
+class=prose><p
+>Adds a <code>Marker</code> node, or returns the equal one already added.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the provisional node id</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>byte</i>[] <b>finishDocFile</b>(<i>int</i><small> <var>root</var></small>, <i>int</i><small> <var>capability</var></small>)</code></h3><span
+data-lead=36></span></summary><div
+><header
+id="finishDocFile(int,int)"><a aria-label="Link to finishDocFile" href="DocWriter.html#finishDocFile(int,int)">#</a></header><div
+class=prose><p
+>Writes <code>DocFile</code> bytes rooted at <code>root</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>root</code><dd>the provisional root node id</div><div
+class=fact><dt><code
+class=fact-name>capability</code><dd>the format-specific header word</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the canonical encoded file</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>byte</i>[] <b>finishDocFragment</b>(<i>int</i><small> <var>root</var></small>)</code></h3><span
+data-lead=40></span></summary><div
+><header
+id="finishDocFragment(int)"><a aria-label="Link to finishDocFragment" href="DocWriter.html#finishDocFragment(int)">#</a></header><div
+class=prose><p
+>Writes <code>DocFragment</code> bytes rooted at <code>root</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>root</code><dd>the provisional root node id</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the canonical encoded file</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>byte</i>[] <b>finishDocTiny</b>(<i>int</i><small> <var>root</var></small>, <i>int</i><small> <var>mode</var></small>)</code></h3><span
+data-lead=36></span></summary><div
+><header
+id="finishDocTiny(int,int)"><a aria-label="Link to finishDocTiny" href="DocWriter.html#finishDocTiny(int,int)">#</a></header><div
+class=prose><p
+>Writes <code>DocTiny</code> bytes rooted at <code>root</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>root</code><dd>the provisional root node id</div><div
+class=fact><dt><code
+class=fact-name>mode</code><dd>the format-specific header word</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the canonical encoded file</div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

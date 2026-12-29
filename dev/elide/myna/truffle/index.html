@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>dev.elide.myna.truffle (Myna)</title><meta
+name=description content="The dev.elide.myna.truffle package."><meta
+name=apidocs:kind content=package><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.truffle><meta
+name=apidocs:name content=dev.elide.myna.truffle><meta
+name=apidocs:package content=dev.elide.myna.truffle><link
+rel=alternate type=text/markdown href="index.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="index.html#content" blocking=render></head><body
+><a class=skip href="index.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: index.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a></ol></nav><api-formats md=index></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+><code>dev.elide.myna.truffle</code></h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>package</span><span class="badge badge-annotation-null-marked" title=@NullMarked data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class=sig><pre><code><span class=sig-annotation><a class=tk-a title=null-marked>@NullMarked</a>
+</span></code></pre></div><section
+id="classes" class=section><h2
+>Classes</h2><ul
+class=decls><li
+class=decl-item><a class=decl href="AlignedBytesCoercion.html" title="public final class AlignedBytesCoercion extends Coercion"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>AlignedBytesCoercion</b></code></a><p
+class=decl-summary><a href="BytesCoercion.html"><code>BytesCoercion</code></a> for a byte-pointer parameter with an <code>align=N@explicit_contract</code> fact of at most 16 (see <a href="OverAlignedBytesCoercion.html"><code>OverAlignedBytesCoercion</code></a> for more): no address that native code receives is lent at a lesser alignment.</p><li
+class=decl-item><a class=decl href="Batch.html" title="public final class Batch implements AutoCloseable"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>Batch</b></code></a><p
+class=decl-summary>A batch of buffers lent to one call (<code>borrow F SOURCES lengths=… count=…</code>): the pointer array at <a href="Batch.html#address()"><code>address()</code></a>, followed by the length array, for <a href="Batch.html#length()"><code>length()</code></a> elements, and whatever must be undone once the call returns.</p><li
+class=decl-item><a class=decl href="BatchCoercion.html" title="public final class BatchCoercion extends Coercion"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>BatchCoercion</b></code></a><p
+class=decl-summary>Coerces a guest array of byte buffers or strings to a batch: the pointer and length arrays of a <code>borrow F SOURCES lengths=LENGTHS count=COUNT</code> declaration.</p><li
+class=decl-item><a class=decl href="BooleanCoercion.html" title="public final class BooleanCoercion extends Coercion"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>BooleanCoercion</b></code></a><p
+class=decl-summary>Coerces an interop boolean to the C <code>bool</code> carrier.</p><li
+class=decl-item><a class=decl href="Borrow.html" title="public final class Borrow implements AutoCloseable"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>Borrow</b></code></a><p
+class=decl-summary>Native bytes lent to one call: the address and byte length a cell passes, plus whatever must be undone when the call returns.</p><li
+class=decl-item><a class=decl href="BufferArray.html" title="public final class BufferArray implements TruffleObject"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>BufferArray</b></code></a><p
+class=decl-summary>A read-only interop array of guest values, for host code that calls a cell with a batch of buffers (<code>borrow F SOURCES lengths=… count=…</code>): any value a single buffer accepts, a <a href="HeapBytes.html"><code>HeapBytes</code></a>, <a href="NativeBytes.html"><code>NativeBytes</code></a> or string, or <code>null</code> where elements may be absent.</p><li
+class=decl-item><a class=decl href="BytesCoercion.html" title="public final class BytesCoercion extends Coercion"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>BytesCoercion</b></code></a><p
+class=decl-summary>Coerces a guest value to borrowed bytes for a byte-pointer parameter: a <code>ptr&lt;u8></code>, <code>
+ptr&lt;i8></code> or <code>ptr&lt;char></code> import parameter, or the buffer of a <code>borrow</code> declaration.</p><li
+class=decl-item><a class=decl href="CStrings.html" title="public final class CStrings"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>CStrings</b></code></a><p
+class=decl-summary>What an <code>access=cstring</code> parameter's cell does around its borrow.</p><li
+class=decl-item><a class=decl href="Carriers.html" title="public final class Carriers"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>Carriers</b></code></a><p
+class=decl-summary>Result and length conversions used by generated cells.</p><li
+class=decl-item><a class=decl href="Coercion.html" title="public abstract class Coercion extends Node"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>abstract</i> <i>class</i> <b>Coercion</b></code></a><p
+class=decl-summary>Converts one guest argument to one Myna carrier.</p><li
+class=decl-item><a class=decl href="FloatingCoercion.html" title="public final class FloatingCoercion extends Coercion"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>FloatingCoercion</b></code></a><p
+class=decl-summary>Coerces any interop number to <code>double</code>; generated cells cast to <code>float</code> for <code>
+f32</code>.</p><li
+class=decl-item><a class=decl href="HeapBytes.html" title="public final class HeapBytes implements TruffleObject"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>HeapBytes</b></code></a><p
+class=decl-summary>A guest buffer over a Java <code>byte[]</code>, for languages without native memory.</p><li
+class=decl-item><a class=decl href="HeldBytesCoercion.html" title="public final class HeldBytesCoercion extends Coercion"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>HeldBytesCoercion</b></code></a><p
+class=decl-summary>Coerces a guest value to the read-only buffer of a <code>lifetime=resource:NAME</code> borrow, which a create keeps until the resource it makes is destroyed.</p><li
+class=decl-item><a class=decl href="IntegerCoercion.html" title="public final class IntegerCoercion extends Coercion"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>IntegerCoercion</b></code></a><p
+class=decl-summary>Coerces a guest number to an 8-, 16-, 32- or 64-bit integer carrier.</p><li
+class=decl-item><a class=decl href="NativeBytes.html" title="public final class NativeBytes implements TruffleObject"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeBytes</b></code></a><p
+class=decl-summary>A zero-copy guest buffer over native memory: an interop buffer and an interop pointer at once.</p><li
+class=decl-item><a class=decl href="NativeCell.html" title="public abstract class NativeCell extends Node"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>abstract</i> <i>class</i> <b>NativeCell</b></code></a><p
+class=decl-summary>One native function, callable from guest code.</p><li
+class=decl-item><a class=decl href="NativeCellRootNode.html" title="public final class NativeCellRootNode extends RootNode"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeCellRootNode</b></code></a><p
+class=decl-summary>A language-independent root around one cell, so any Truffle language can call it through a call target.</p><li
+class=decl-item><a class=decl href="NativeConstants.html" title="public final class NativeConstants implements TruffleObject"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeConstants</b></code></a><p
+class=decl-summary>A seam's named constants as a guest-visible object: one member per <code>const</code> (its number) and one per enum or flag set (a nested <code>NativeConstants</code> whose members are the values, or the masks of the bits).</p><li
+class=decl-item><a class=decl href="NativeFunction.html" title="public final class NativeFunction implements TruffleObject"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeFunction</b></code></a><p
+class=decl-summary>An interop-executable native function: a cell behind a call target, callable from any Truffle language through <code>InteropLibrary.execute</code>.</p><li
+class=decl-item><a class=decl href="NativePointer.html" title="public final class NativePointer implements TruffleObject"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>NativePointer</b></code></a><p
+class=decl-summary>A native address as an interop pointer.</p><li
+class=decl-item><a class=decl href="NativeResource.html" title="public final class NativeResource implements TruffleObject, AutoCloseable"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeResource</b></code></a><p
+class=decl-summary>A guest-visible owner of one unique native allocation declared with Myna's <code>resource</code> contract.<ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="NativeResource.Destructor.html" title="public interface NativeResource.Destructor"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.Destructor</b></code></a><p
+class=decl-summary>Frees one allocation; called at most once per resource, never with the null address.</p></ul><li
+class=decl-item><a class=decl href="NativeStruct.html" title="public final class NativeStruct"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeStruct</b></code></a><p
+class=decl-summary>The struct a resource create writes through, in memory the runtime owns.</p><li
+class=decl-item><a class=decl href="NativeVoid.html" title="public final class NativeVoid implements TruffleObject"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeVoid</b></code></a><p
+class=decl-summary>The result of a <code>void</code> call, and the null result of a failed resource creation.</p><li
+class=decl-item><a class=decl href="OverAlignedBytesCoercion.html" title="public final class OverAlignedBytesCoercion extends Coercion"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>OverAlignedBytesCoercion</b></code></a><p
+class=decl-summary><a href="AlignedBytesCoercion.html"><code>AlignedBytesCoercion</code></a> for an <code>align=N@explicit_contract</code> fact above 16, which no scratch copy satisfies: native memory at an address divisible by <code>N</code> is lent in place, memory that is not is copied through its own buffer messages (and written back by them when the parameter is writable), a bare pointer that is not aligned is refused, and every other value is copied into an arena of its own at that alignment, text through its UTF-8 array.</p><li
+class=decl-item><a class=decl href="PointerCoercion.html" title="public final class PointerCoercion extends Coercion"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>PointerCoercion</b></code></a><p
+class=decl-summary>Coerces an interop pointer (<a href="NativePointer.html"><code>NativePointer</code></a>, <a href="NativeBytes.html"><code>NativeBytes</code></a>, or any other object answering <code>isPointer</code>) to a raw address.</p><li
+class=decl-item><a class=decl href="UpcallBytes.html" title="public final class UpcallBytes implements TruffleObject"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>UpcallBytes</b></code></a><p
+class=decl-summary>Read-only guest bytes valid only on the calling thread while the callback is running.</p><li
+class=decl-item><a class=decl href="UpcallTarget.html" title="public final class UpcallTarget"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>UpcallTarget</b></code></a><p
+class=decl-summary>A guest callback bound to one registration and one language calling convention.</p><li
+class=decl-item><a class=decl href="UpcallValues.html" title="public final class UpcallValues"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>UpcallValues</b></code></a><p
+class=decl-summary>Host adapters for explicitly declared callback pointers.</p></ul></section><section
+id="enums" class=section><h2
+>Enums</h2><ul
+class=decls><li
+class=decl-item><a class=decl href="CoercionPolicy.html" title="public enum CoercionPolicy"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>CoercionPolicy</b></code></a><p
+class=decl-summary>How integer arguments outside a carrier's range are treated.</p></ul></section><section
+id="exceptions" class=section><h2
+>Exceptions</h2><ul
+class=decls><li
+class=decl-item><a class=decl href="NativeCellException.html" title="public sealed class NativeCellException extends AbstractTruffleException permits NativeStatusException"><i data-tone=exception></i><code
+class=decl-sig><i class=v>public</i> <i>sealed</i> <i>class</i> <b>NativeCellException</b></code></a><p
+class=decl-summary>A guest-visible error raised by a native cell: wrong arity, an argument that does not coerce to the declared carrier, or misuse of a borrowed buffer or owned resource.</p><li
+class=decl-item><a class=decl href="NativeStatusException.html" title="public final class NativeStatusException extends NativeCellException"><i data-tone=exception></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeStatusException</b></code></a><p
+class=decl-summary>A resource create reported, through a result its seam does not list as success, that no resource exists.</p></ul></section></main></div></body></html>

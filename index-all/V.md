@@ -1,0 +1,134 @@
+---
+title: "Index: V"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: V
+
+Declarations of Myna named with V, each with the address to cite.
+
+- `ValueTape.validate()` — dev/elide/myna/values/ValueTape.html#validate()
+- `Validator.validate(Seam.Module, boolean)` — dev/elide/myna/validate/Validator.html#validate(dev.elide.myna.model.Seam.Module,boolean)
+- `Validator.validate(Seam.Module, boolean, Fingerprint)` — validate(Module, boolean) given the generation's fingerprint of exactly module,… — dev/elide/myna/validate/Validator.html#validate(dev.elide.myna.model.Seam.Module,boolean,dev.elide.myna.serialize.Fingerprint)
+- `Validator` — Rejects unsupported ABI shapes before any output is written. — dev/elide/myna/validate/Validator.html
+- `Consts.BinaryOp.value` — The literal value: a constant enum folds to an immediate, a variable one is one… — fixture/constants/Consts.BinaryOp.html#value
+- `Consts.Kind.value` — The literal value: a constant enum folds to an immediate, a variable one is one… — fixture/constants/Consts.Kind.html#value
+- `Consts.Level.value` — The literal value: a constant enum folds to an immediate, a variable one is one… — fixture/constants/Consts.Level.html#value
+- `Consts.NodeTag.value` — The literal value: a constant enum folds to an immediate, a variable one is one… — fixture/constants/Consts.NodeTag.html#value
+- `Consts.Status.value` — The literal value: a constant enum folds to an immediate, a variable one is one… — fixture/constants/Consts.Status.html#value
+- `Consts.UnaryOp.value` — The literal value: a constant enum folds to an immediate, a variable one is one… — fixture/constants/Consts.UnaryOp.html#value
+- `Owned.Status.value` — The literal value: a constant enum folds to an immediate, a variable one is one… — fixture/constants/owned/Owned.Status.html#value
+- `DocWriter.Attr.value()` — the provisional node id for value, or -1 when absent — fixture/formats/DocWriter.Attr.html#value()
+- `Fingerprint.value()` — The SHA-256 of json(), in lowercase hex. — dev/elide/myna/serialize/Fingerprint.html#value()
+- `Seam.Constant.value()` — dev/elide/myna/model/Seam.Constant.html#value()
+- `Seam.EnumValue.value()` — dev/elide/myna/model/Seam.EnumValue.html#value()
+- `Seam.Fact.value()` — dev/elide/myna/model/Seam.Fact.html#value()
+- `Seam.FieldCase.value()` — dev/elide/myna/model/Seam.FieldCase.html#value()
+- `UpcallValues.value(long, Arena)` — One {tag, bits, data, length} record. — dev/elide/myna/truffle/UpcallValues.html#value(long,java.lang.foreign.Arena)
+- `Fingerprint.valueFor(Seam.Module)` — value(), after checking that it describes m. — dev/elide/myna/serialize/Fingerprint.html#valueFor(dev.elide.myna.model.Seam.Module)
+- `Seam.FlagRange.valueMask()` — The range's bits shifted down to bit 0: (1 \<\< width) - 1. — dev/elide/myna/model/Seam.FlagRange.html#valueMask()
+- `CoercionPolicy.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/truffle/CoercionPolicy.html#valueOf(java.lang.String)
+- `Consts.BinaryOp.valueOf(String)` — Returns the enum constant with the given name. — fixture/constants/Consts.BinaryOp.html#valueOf(java.lang.String)
+- `Consts.Kind.valueOf(String)` — Returns the enum constant with the given name. — fixture/constants/Consts.Kind.html#valueOf(java.lang.String)
+- `Consts.Level.valueOf(String)` — Returns the enum constant with the given name. — fixture/constants/Consts.Level.html#valueOf(java.lang.String)
+- `Consts.NodeTag.valueOf(String)` — Returns the enum constant with the given name. — fixture/constants/Consts.NodeTag.html#valueOf(java.lang.String)
+- `Consts.Status.valueOf(String)` — Returns the enum constant with the given name. — fixture/constants/Consts.Status.html#valueOf(java.lang.String)
+- `Consts.UnaryOp.valueOf(String)` — Returns the enum constant with the given name. — fixture/constants/Consts.UnaryOp.html#valueOf(java.lang.String)
+- `HirSnapshot.ExprTag.valueOf(String)` — Returns the enum constant with the given name. — fixture/snapshots/HirSnapshot.ExprTag.html#valueOf(java.lang.String)
+- `Owned.Status.valueOf(String)` — Returns the enum constant with the given name. — fixture/constants/owned/Owned.Status.html#valueOf(java.lang.String)
+- `Persisted.MemberKind.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Persisted.MemberKind.html#valueOf(java.lang.String)
+- `Persisted.Sharing.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Persisted.Sharing.html#valueOf(java.lang.String)
+- `Seam.Access.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Seam.Access.html#valueOf(java.lang.String)
+- `Seam.Direction.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Seam.Direction.html#valueOf(java.lang.String)
+- `Seam.ErrorConvention.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Seam.ErrorConvention.html#valueOf(java.lang.String)
+- `Seam.GroupKind.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Seam.GroupKind.html#valueOf(java.lang.String)
+- `Seam.Isolate.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Seam.Isolate.html#valueOf(java.lang.String)
+- `Seam.Isolation.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Seam.Isolation.html#valueOf(java.lang.String)
+- `Seam.NativeStackValues.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Seam.NativeStackValues.html#valueOf(java.lang.String)
+- `Seam.Ownership.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Seam.Ownership.html#valueOf(java.lang.String)
+- `Seam.Provenance.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Seam.Provenance.html#valueOf(java.lang.String)
+- `Seam.RustBinding.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Seam.RustBinding.html#valueOf(java.lang.String)
+- `Seam.Scalar.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Seam.Scalar.html#valueOf(java.lang.String)
+- `Seam.TruffleBackend.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Seam.TruffleBackend.html#valueOf(java.lang.String)
+- `Seam.TruffleCoercion.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Seam.TruffleCoercion.html#valueOf(java.lang.String)
+- `Seam.TruffleTransitions.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Seam.TruffleTransitions.html#valueOf(java.lang.String)
+- `Snapshots.ColumnKind.valueOf(String)` — Returns the enum constant with the given name. — dev/elide/myna/model/Snapshots.ColumnKind.html#valueOf(java.lang.String)
+- `CoercionPolicy.values()` — Returns the enum constants in declaration order. — dev/elide/myna/truffle/CoercionPolicy.html#values()
+- `Consts.BinaryOp.values()` — Returns the enum constants in declaration order. — fixture/constants/Consts.BinaryOp.html#values()
+- `Consts.Kind.values()` — Returns the enum constants in declaration order. — fixture/constants/Consts.Kind.html#values()
+- `Consts.Level.values()` — Returns the enum constants in declaration order. — fixture/constants/Consts.Level.html#values()
+- `Consts.NodeTag.values()` — Returns the enum constants in declaration order. — fixture/constants/Consts.NodeTag.html#values()
+- `Consts.Status.values()` — Returns the enum constants in declaration order. — fixture/constants/Consts.Status.html#values()
+- `Consts.UnaryOp.values()` — Returns the enum constants in declaration order. — fixture/constants/Consts.UnaryOp.html#values()
+- `HirSnapshot.ExprTag.values()` — Returns the enum constants in declaration order. — fixture/snapshots/HirSnapshot.ExprTag.html#values()
+- `Owned.Status.values()` — Returns the enum constants in declaration order. — fixture/constants/owned/Owned.Status.html#values()
+- `Persisted.MemberKind.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Persisted.MemberKind.html#values()
+- `Persisted.Sharing.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Persisted.Sharing.html#values()
+- `Seam.Access.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Seam.Access.html#values()
+- `Seam.Direction.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Seam.Direction.html#values()
+- `Seam.EnumGroup.values()` — dev/elide/myna/model/Seam.EnumGroup.html#values()
+- `Seam.ErrorConvention.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Seam.ErrorConvention.html#values()
+- `Seam.GroupKind.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Seam.GroupKind.html#values()
+- `Seam.Isolate.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Seam.Isolate.html#values()
+- `Seam.Isolation.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Seam.Isolation.html#values()
+- `Seam.NativeStackValues.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Seam.NativeStackValues.html#values()
+- `Seam.Ownership.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Seam.Ownership.html#values()
+- `Seam.Provenance.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Seam.Provenance.html#values()
+- `Seam.RustBinding.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Seam.RustBinding.html#values()
+- `Seam.Scalar.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Seam.Scalar.html#values()
+- `Seam.TruffleBackend.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Seam.TruffleBackend.html#values()
+- `Seam.TruffleCoercion.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Seam.TruffleCoercion.html#values()
+- `Seam.TruffleTransitions.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Seam.TruffleTransitions.html#values()
+- `Snapshots.ColumnKind.values()` — Returns the enum constants in declaration order. — dev/elide/myna/model/Snapshots.ColumnKind.html#values()
+- `UpcallValues.values(long, long, Arena)` — dev/elide/myna/truffle/UpcallValues.html#values(long,long,java.lang.foreign.Arena)
+- `ValueTape` — Read-only access to Myna value ABI v2, v3, and v4. — dev/elide/myna/values/ValueTape.html
+- `ValueTape(long, long)` — dev/elide/myna/values/ValueTape.html#%3Cinit%3E(long,long)
+- `ValueTape(long, long, int)` — dev/elide/myna/values/ValueTape.html#%3Cinit%3E(long,long,int)
+- `ValueTape(long, long, int, int)` — dev/elide/myna/values/ValueTape.html#%3Cinit%3E(long,long,int,int)
+- `Persisted.MemberKind.variable()` — Whether the member has a variable payload after the fixed part. — dev/elide/myna/model/Persisted.MemberKind.html#variable()
+- `Seam.Function.variadicAfter()` — dev/elide/myna/model/Seam.Function.html#variadicAfter()
+- `Snapshots.Variant` — One discriminated variant of a sum-table. — dev/elide/myna/model/Snapshots.Variant.html
+- `SnapshotLayout.VariantLayout.variant()` — dev/elide/myna/model/SnapshotLayout.VariantLayout.html#variant()
+- `SnapshotLayout.TableLayout.variant(String)` — Finds a variant layout by its declared name, or null. — dev/elide/myna/model/SnapshotLayout.TableLayout.html#variant(java.lang.String)
+- `Snapshots.Variant(String, int, List)` — Creates a new Variant instance. — dev/elide/myna/model/Snapshots.Variant.html#%3Cinit%3E(java.lang.String,int,java.util.List)
+- `SnapshotLayout.VariantLayout` — Resolved layout of one variant inside a sum-table. — dev/elide/myna/model/SnapshotLayout.VariantLayout.html
+- `SnapshotLayout.VariantLayout(Snapshots.Variant, int[], int)` — Creates a new VariantLayout instance. — dev/elide/myna/model/SnapshotLayout.VariantLayout.html#%3Cinit%3E(dev.elide.myna.model.Snapshots.Variant,int[],int)
+- `SnapshotLayout.TableLayout.variants()` — dev/elide/myna/model/SnapshotLayout.TableLayout.html#variants()
+- `Snapshots.Table.variants()` — dev/elide/myna/model/Snapshots.Table.html#variants()
+- `DocFileReader.VERSION` — Format version accepted by this reader. — fixture/formats/DocFileReader.html#VERSION
+- `DocFragmentReader.VERSION` — Format version accepted by this reader. — fixture/formats/DocFragmentReader.html#VERSION
+- `DocTinyReader.VERSION` — Format version accepted by this reader. — fixture/formats/DocTinyReader.html#VERSION
+- `HirSnapshot.VERSION` — Declared format version of Hir. — fixture/snapshots/HirSnapshot.html#VERSION
+- `HirTinySnapshot.VERSION` — Declared format version of HirTiny. — fixture/snapshots/HirTinySnapshot.html#VERSION
+- `Seam.VERSION` — dev/elide/myna/model/Seam.html#VERSION
+- `HirSnapshot.Peek.version()` — the format version — fixture/snapshots/HirSnapshot.Peek.html#version()
+- `HirTinySnapshot.Peek.version()` — the format version — fixture/snapshots/HirTinySnapshot.Peek.html#version()
+- `Persisted.Format.version()` — dev/elide/myna/model/Persisted.Format.html#version()
+- `Snapshots.Snapshot.version()` — dev/elide/myna/model/Snapshots.Snapshot.html#version()
+- `ValueTape.version()` — dev/elide/myna/values/ValueTape.html#version()
+- `Views.Program.version()` — Reads field version. — fixture/views/Views.Program.html#version()
+- `Views.Program.version(int)` — Writes field version. — fixture/views/Views.Program.html#version(int)
+- `Views` — Native Image C-interface bindings for seam views. — fixture/views/Views.html
+- `ViewsDirectives` — The C context of Views: the seam.h these bindings were generated with, which… — fixture/views/ViewsDirectives.html
+- `ViewsDirectives()` — Creates the C directives for Views. — fixture/views/ViewsDirectives.html#%3Cinit%3E()
+- `ViewsFFM` — Java 25 FFM bindings for seam views. — fixture/views/ViewsFFM.html
+- `ViewsForeignFeature` — Registers FFM descriptors and upcall targets of ViewsFFM with Native Image. — fixture/views/ViewsForeignFeature.html
+- `ViewsForeignFeature()` — Creates the Native Image feature. — fixture/views/ViewsForeignFeature.html#%3Cinit%3E()
+- `MynaNative.Literals.visit` — Entry-point literal for callback export visit. — dev/elide/myna/generated/MynaNative.Literals.html#visit
+- `MynaFFM.LoaderHandles.visit()` — Returns the typed loader entry for visit. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html#visit()
+- `MynaNative.visit(IsolateThread, long)` — Exported C entry point seam\_visit. — dev/elide/myna/generated/MynaNative.html#visit(org.graalvm.nativeimage.IsolateThread,long)
+- `MynaFFM.visit(MemorySegment, long)` — Invokes visit through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#visit(java.lang.foreign.MemorySegment,long)
+- `MynaFFM.LibraryBinding.visit(MemorySegment, long)` — Invokes visit against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#visit(java.lang.foreign.MemorySegment,long)
+- `MynaFFM.visit(SymbolLookup)` — Links a downcall handle for visit. — dev/elide/myna/generated/MynaFFM.html#visit(java.lang.foreign.SymbolLookup)
+- `MynaFFM.visit(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#visit(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.LibraryBinding.visit_address()` — The resolved address of seam\_visit, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#visit_address()
+- `MynaFFM.visit_DESCRIPTOR` — FFM function descriptor of visit. — dev/elide/myna/generated/MynaFFM.html#visit_DESCRIPTOR
+- `MynaNative.Visitor` — Function-pointer type for callback Visitor. — dev/elide/myna/generated/MynaNative.Visitor.html
+- `MynaFFM.Visitor_CALLBACK_DESCRIPTOR` — FFM function descriptor of callback Visitor. — dev/elide/myna/generated/MynaFFM.html#Visitor_CALLBACK_DESCRIPTOR
+- `MynaFFM.VisitorCallback` — Functional target for callback Visitor. — dev/elide/myna/generated/MynaFFM.VisitorCallback.html
+- `MynaFFM.VisitorUpcalls` — Upcall stub factories for callback Visitor. — dev/elide/myna/generated/MynaFFM.VisitorUpcalls.html
+- `Seam.Scalar.VOID` — dev/elide/myna/model/Seam.Scalar.html#VOID
+- `ConstsConstants.WriteFlags.VOLATILE_STORE` — Bit mask for flag volatile\_store (bit 0). — fixture/constants/ConstsConstants.WriteFlags.html#VOLATILE_STORE
+- `ConstsConstants.WriteFlags.volatileStore(long)` — True when flag volatile\_store is set in flags. — fixture/constants/ConstsConstants.WriteFlags.html#volatileStore(long)

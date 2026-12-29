@@ -1,0 +1,1617 @@
+<!doctype html>
+<html lang=en data-root=../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>HirSnapshot (Myna)</title><meta
+name=description content="Borrowed read-only view and cursors for arena snapshot Hir."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=fixture.snapshots.HirSnapshot><meta
+name=apidocs:name content=fixture.snapshots.HirSnapshot><meta
+name=apidocs:package content=fixture.snapshots><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="HirSnapshot.md"><link
+rel=index type=text/markdown href="../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../llms.txt"><link
+rel=describedby type=text/plain href="../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../contracts.ndjson"><link
+rel=stylesheet href="../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../assets/favicon.svg"><script
+src=../../assets/boot.js></script><script
+defer src=../../assets/apidocs.js></script><link
+rel=expect href="HirSnapshot.html#content" blocking=render></head><body
+><a class=skip href="HirSnapshot.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../index.html">All packages and types</a></section><script
+src=../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: HirSnapshot.md . Find a declaration by its name's first letter, with the address to cite: ../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../index.html">Myna</a><li
+><a href="index.html">fixture.snapshots</a></ol></nav><api-formats md=HirSnapshot></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>HirSnapshot</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>abstract class</span><span class=in-package>in <a href="index.html"><code>fixture.snapshots</code></a></span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>abstract</i> <i>class</i> <b>HirSnapshot</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>HirSnapshot</code></ol></div><div
+><dt>Known subtypes<dd><ul
+class=inline-list><li
+><a href="HirNativeSnapshot.html"><code>HirNativeSnapshot</code></a><li
+><a href="HirSnapshot.Bytes.html"><code>HirSnapshot.Bytes</code></a><li
+><a href="HirSnapshot.Segment.html"><code>HirSnapshot.Segment</code></a></ul></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Borrowed read-only view and cursors for arena snapshot <code>Hir</code>.</div></div></div></section><section
+id="nested-types" class=section><h2
+>Nested types</h2><ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="HirSnapshot.Bytes.html" title="public static final class HirSnapshot.Bytes extends HirSnapshot"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Bytes</b></code></a><p
+class=decl-summary>Zero-copy <code>byte[]</code> slice reader for <a href="HirSnapshot.html"><code>HirSnapshot</code></a>.</p><li
+class=decl-item><a class=decl href="HirSnapshot.ExprCursor.html" title="public final class HirSnapshot.ExprCursor"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>.ExprCursor</b></code></a><p
+class=decl-summary>Flyweight row cursor over table <code>Expr</code>.</p><li
+class=decl-item><a class=decl href="HirSnapshot.ExprTag.html" title="public enum HirSnapshot.ExprTag"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.ExprTag</b></code></a><p
+class=decl-summary>Discriminated variant tags of sum-table <code>Expr</code>.</p><li
+class=decl-item><a class=decl href="HirSnapshot.ModuleUnitCursor.html" title="public final class HirSnapshot.ModuleUnitCursor"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>.ModuleUnitCursor</b></code></a><p
+class=decl-summary>Flyweight row cursor over table <code>ModuleUnit</code>.</p><li
+class=decl-item><a class=decl href="HirSnapshot.Peek.html" title="public record HirSnapshot.Peek(int magic, int version, long fingerprint, int headerWord, int totalRows)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Peek</b>(…)</code></a><p
+class=decl-summary>Header summary inspected before full frame validation.</p><li
+class=decl-item><a class=decl href="HirSnapshot.Segment.html" title="public static final class HirSnapshot.Segment extends HirSnapshot"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Segment</b></code></a><p
+class=decl-summary>Zero-copy <code>MemorySegment</code> reader for <a href="HirSnapshot.html"><code>HirSnapshot</code></a>.</p><li
+class=decl-item><a class=decl href="HirSnapshot.SymbolCursor.html" title="public final class HirSnapshot.SymbolCursor"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>.SymbolCursor</b></code></a><p
+class=decl-summary>Flyweight row cursor over table <code>Symbol</code>.</p></ul></section><section
+id="field-details" class="section members"><h2
+class=members-heading data-expandable><span>Fields</span><span class=members-count>38</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WIRE_RULES</b></code></h3><span
+data-lead=40></span></summary><div
+><header
+id="WIRE_RULES"><a aria-label="Link to WIRE_RULES" href="HirSnapshot.html#WIRE_RULES">#</a></header><div
+class=prose><p
+>Wire-rule version of the snapshot codec.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>NO_REF</b></code></h3><span
+data-lead=49></span></summary><div
+><header
+id="NO_REF"><a aria-label="Link to NO_REF" href="HirSnapshot.html#NO_REF">#</a></header><div
+class=prose><p
+>Absent optional string or row reference sentinel.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>-1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>MAGIC</b></code></h3><span
+data-lead=34></span></summary><div
+><header
+id="MAGIC"><a aria-label="Link to MAGIC" href="HirSnapshot.html#MAGIC">#</a></header><div
+class=prose><p
+>Declared 32-bit magic word of <code>Hir</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>827476296</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>VERSION</b></code></h3><span
+data-lead=31></span></summary><div
+><header
+id="VERSION"><a aria-label="Link to VERSION" href="HirSnapshot.html#VERSION">#</a></header><div
+class=prose><p
+>Declared format version of <code>Hir</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>long</i> <b>FINGERPRINT</b></code></h3><span
+data-lead=40></span></summary><div
+><header
+id="FINGERPRINT"><a aria-label="Link to FINGERPRINT" href="HirSnapshot.html#FINGERPRINT">#</a></header><div
+class=prose><p
+>Pinned 64-bit layout fingerprint of <code>Hir</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>-5141342384748656690L</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>MAX_BYTES</b></code></h3><span
+data-lead=36></span></summary><div
+><header
+id="MAX_BYTES"><a aria-label="Link to MAX_BYTES" href="HirSnapshot.html#MAX_BYTES">#</a></header><div
+class=prose><p
+>Maximum encoded frame size in bytes.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>65536</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>MAX_ROWS</b></code></h3><span
+data-lead=37></span></summary><div
+><header
+id="MAX_ROWS"><a aria-label="Link to MAX_ROWS" href="HirSnapshot.html#MAX_ROWS">#</a></header><div
+class=prose><p
+>Maximum total rows across all tables.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>256</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>MAX_STRINGS</b></code></h3><span
+data-lead=49></span></summary><div
+><header
+id="MAX_STRINGS"><a aria-label="Link to MAX_STRINGS" href="HirSnapshot.html#MAX_STRINGS">#</a></header><div
+class=prose><p
+>Maximum deduplicated strings in the string table.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>64</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TABLE_EXPR</b></code></h3><span
+data-lead=46></span></summary><div
+><header
+id="TABLE_EXPR"><a aria-label="Link to TABLE_EXPR" href="HirSnapshot.html#TABLE_EXPR">#</a></header><div
+class=prose><p
+>Table index of <code>Expr</code> in the snapshot directory.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>0</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TAG_EXPR_INT_LIT</b></code></h3><span
+data-lead=27></span></summary><div
+><header
+id="TAG_EXPR_INT_LIT"><a aria-label="Link to TAG_EXPR_INT_LIT" href="HirSnapshot.html#TAG_EXPR_INT_LIT">#</a></header><div
+class=prose><p
+>Variant tag of <code>Expr.IntLit</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>0</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TAG_EXPR_STR_LIT</b></code></h3><span
+data-lead=27></span></summary><div
+><header
+id="TAG_EXPR_STR_LIT"><a aria-label="Link to TAG_EXPR_STR_LIT" href="HirSnapshot.html#TAG_EXPR_STR_LIT">#</a></header><div
+class=prose><p
+>Variant tag of <code>Expr.StrLit</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TAG_EXPR_BINARY</b></code></h3><span
+data-lead=27></span></summary><div
+><header
+id="TAG_EXPR_BINARY"><a aria-label="Link to TAG_EXPR_BINARY" href="HirSnapshot.html#TAG_EXPR_BINARY">#</a></header><div
+class=prose><p
+>Variant tag of <code>Expr.Binary</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TAG_EXPR_CALL</b></code></h3><span
+data-lead=25></span></summary><div
+><header
+id="TAG_EXPR_CALL"><a aria-label="Link to TAG_EXPR_CALL" href="HirSnapshot.html#TAG_EXPR_CALL">#</a></header><div
+class=prose><p
+>Variant tag of <code>Expr.Call</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>3</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TABLE_MODULE_UNIT</b></code></h3><span
+data-lead=52></span></summary><div
+><header
+id="TABLE_MODULE_UNIT"><a aria-label="Link to TABLE_MODULE_UNIT" href="HirSnapshot.html#TABLE_MODULE_UNIT">#</a></header><div
+class=prose><p
+>Table index of <code>ModuleUnit</code> in the snapshot directory.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TABLE_SYMBOL</b></code></h3><span
+data-lead=48></span></summary><div
+><header
+id="TABLE_SYMBOL"><a aria-label="Link to TABLE_SYMBOL" href="HirSnapshot.html#TABLE_SYMBOL">#</a></header><div
+class=prose><p
+>Table index of <code>Symbol</code> in the snapshot directory.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>CLASS_INCOMPATIBLE</b></code></h3><span
+data-lead=73></span></summary><div
+><header
+id="CLASS_INCOMPATIBLE"><a aria-label="Link to CLASS_INCOMPATIBLE" href="HirSnapshot.html#CLASS_INCOMPATIBLE">#</a></header><div
+class=prose><p
+>Error class for incompatible magic, version, fingerprint, or header word.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>0</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>CLASS_LIMIT</b></code></h3><span
+data-lead=41></span></summary><div
+><header
+id="CLASS_LIMIT"><a aria-label="Link to CLASS_LIMIT" href="HirSnapshot.html#CLASS_LIMIT">#</a></header><div
+class=prose><p
+>Error class for exceeded resource limits.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>CLASS_CORRUPT</b></code></h3><span
+data-lead=52></span></summary><div
+><header
+id="CLASS_CORRUPT"><a aria-label="Link to CLASS_CORRUPT" href="HirSnapshot.html#CLASS_CORRUPT">#</a></header><div
+class=prose><p
+>Error class for malformed or corrupt snapshot bytes.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_TRUNCATED</b></code></h3><span
+data-lead=62></span></summary><div
+><header
+id="ERR_TRUNCATED"><a aria-label="Link to ERR_TRUNCATED" href="HirSnapshot.html#ERR_TRUNCATED">#</a></header><div
+class=prose><p
+>Error kind: frame is shorter than the 48-byte snapshot header.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>0</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_TOO_LARGE</b></code></h3><span
+data-lead=36></span></summary><div
+><header
+id="ERR_TOO_LARGE"><a aria-label="Link to ERR_TOO_LARGE" href="HirSnapshot.html#ERR_TOO_LARGE">#</a></header><div
+class=prose><p
+>Error kind: frame exceeds <a href="HirSnapshot.html#MAX_BYTES"><code>MAX_BYTES</code></a>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_MAGIC</b></code></h3><span
+data-lead=46></span></summary><div
+><header
+id="ERR_BAD_MAGIC"><a aria-label="Link to ERR_BAD_MAGIC" href="HirSnapshot.html#ERR_BAD_MAGIC">#</a></header><div
+class=prose><p
+>Error kind: header magic does not match <a href="HirSnapshot.html#MAGIC"><code>MAGIC</code></a>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_VERSION</b></code></h3><span
+data-lead=50></span></summary><div
+><header
+id="ERR_BAD_VERSION"><a aria-label="Link to ERR_BAD_VERSION" href="HirSnapshot.html#ERR_BAD_VERSION">#</a></header><div
+class=prose><p
+>Error kind: header version does not match <a href="HirSnapshot.html#VERSION"><code>VERSION</code></a>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>3</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_FINGERPRINT</b></code></h3><span
+data-lead=65></span></summary><div
+><header
+id="ERR_BAD_FINGERPRINT"><a aria-label="Link to ERR_BAD_FINGERPRINT" href="HirSnapshot.html#ERR_BAD_FINGERPRINT">#</a></header><div
+class=prose><p
+>Error kind: header layout fingerprint does not match <a href="HirSnapshot.html#FINGERPRINT"><code>FINGERPRINT</code></a>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>4</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_HEADER</b></code></h3><span
+data-lead=65></span></summary><div
+><header
+id="ERR_BAD_HEADER"><a aria-label="Link to ERR_BAD_HEADER" href="HirSnapshot.html#ERR_BAD_HEADER">#</a></header><div
+class=prose><p
+>Error kind: malformed header or non-zero reserved directory word.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>5</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_HEADER_REJECTED</b></code></h3><span
+data-lead=54></span></summary><div
+><header
+id="ERR_HEADER_REJECTED"><a aria-label="Link to ERR_HEADER_REJECTED" href="HirSnapshot.html#ERR_HEADER_REJECTED">#</a></header><div
+class=prose><p
+>Error kind: caller predicate rejected the header word.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>6</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_TOO_MANY_STRINGS</b></code></h3><span
+data-lead=45></span></summary><div
+><header
+id="ERR_TOO_MANY_STRINGS"><a aria-label="Link to ERR_TOO_MANY_STRINGS" href="HirSnapshot.html#ERR_TOO_MANY_STRINGS">#</a></header><div
+class=prose><p
+>Error kind: string count exceeds <a href="HirSnapshot.html#MAX_STRINGS"><code>MAX_STRINGS</code></a>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>7</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_TOO_MANY_ROWS</b></code></h3><span
+data-lead=45></span></summary><div
+><header
+id="ERR_TOO_MANY_ROWS"><a aria-label="Link to ERR_TOO_MANY_ROWS" href="HirSnapshot.html#ERR_TOO_MANY_ROWS">#</a></header><div
+class=prose><p
+>Error kind: total row count exceeds <a href="HirSnapshot.html#MAX_ROWS"><code>MAX_ROWS</code></a>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>8</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_LENGTH</b></code></h3><span
+data-lead=59></span></summary><div
+><header
+id="ERR_BAD_LENGTH"><a aria-label="Link to ERR_BAD_LENGTH" href="HirSnapshot.html#ERR_BAD_LENGTH">#</a></header><div
+class=prose><p
+>Error kind: frame byte length does not match section sizes.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>9</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_ROOT</b></code></h3><span
+data-lead=46></span></summary><div
+><header
+id="ERR_BAD_ROOT"><a aria-label="Link to ERR_BAD_ROOT" href="HirSnapshot.html#ERR_BAD_ROOT">#</a></header><div
+class=prose><p
+>Error kind: root table or root row is invalid.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>10</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_STRING_TABLE</b></code></h3><span
+data-lead=66></span></summary><div
+><header
+id="ERR_BAD_STRING_TABLE"><a aria-label="Link to ERR_BAD_STRING_TABLE" href="HirSnapshot.html#ERR_BAD_STRING_TABLE">#</a></header><div
+class=prose><p
+>Error kind: malformed string-end table or non-zero string padding.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>11</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_UTF8</b></code></h3><span
+data-lead=51></span></summary><div
+><header
+id="ERR_BAD_UTF8"><a aria-label="Link to ERR_BAD_UTF8" href="HirSnapshot.html#ERR_BAD_UTF8">#</a></header><div
+class=prose><p
+>Error kind: invalid UTF-8 sequence in string table.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>12</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_POOL</b></code></h3><span
+data-lead=70></span></summary><div
+><header
+id="ERR_BAD_POOL"><a aria-label="Link to ERR_BAD_POOL" href="HirSnapshot.html#ERR_BAD_POOL">#</a></header><div
+class=prose><p
+>Error kind: out-of-bounds, misaligned, or non-zero-padded pool region.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>13</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_TAG</b></code></h3><span
+data-lead=66></span></summary><div
+><header
+id="ERR_BAD_TAG"><a aria-label="Link to ERR_BAD_TAG" href="HirSnapshot.html#ERR_BAD_TAG">#</a></header><div
+class=prose><p
+>Error kind: unknown variant wire tag in a discriminated sum-table.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>14</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_ROW</b></code></h3><span
+data-lead=72></span></summary><div
+><header
+id="ERR_BAD_ROW"><a aria-label="Link to ERR_BAD_ROW" href="HirSnapshot.html#ERR_BAD_ROW">#</a></header><div
+class=prose><p
+>Error kind: non-zero reserved, alignment-gap, or trailing byte in a row.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>15</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_VALUE</b></code></h3><span
+data-lead=70></span></summary><div
+><header
+id="ERR_BAD_VALUE"><a aria-label="Link to ERR_BAD_VALUE" href="HirSnapshot.html#ERR_BAD_VALUE">#</a></header><div
+class=prose><p
+>Error kind: invalid boolean, unlisted enum value, or unknown flag bit.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>16</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_STRING</b></code></h3><span
+data-lead=39></span></summary><div
+><header
+id="ERR_BAD_STRING"><a aria-label="Link to ERR_BAD_STRING" href="HirSnapshot.html#ERR_BAD_STRING">#</a></header><div
+class=prose><p
+>Error kind: string ID is out of bounds.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>17</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_REF</b></code></h3><span
+data-lead=43></span></summary><div
+><header
+id="ERR_BAD_REF"><a aria-label="Link to ERR_BAD_REF" href="HirSnapshot.html#ERR_BAD_REF">#</a></header><div
+class=prose><p
+>Error kind: row reference is out of bounds.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>18</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_FIELD_TOO_LONG</b></code></h3><span
+data-lead=60></span></summary><div
+><header
+id="ERR_FIELD_TOO_LONG"><a aria-label="Link to ERR_FIELD_TOO_LONG" href="HirSnapshot.html#ERR_FIELD_TOO_LONG">#</a></header><div
+class=prose><p
+>Error kind: variable column exceeds its declared <code>max=</code> limit.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>19</code></div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>61</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>errorClass</b>(<i>int</i><small> <var>kind</var></small>)</code></h3><span
+data-lead=42></span></summary><div
+><header
+id="errorClass(int)"><a aria-label="Link to errorClass" href="HirSnapshot.html#errorClass(int)">#</a></header><div
+class=prose><p
+>Returns the error class (<code>CLASS_*</code>) of <code>kind</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>kind</code><dd>the <code>ERR_*</code> error code</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the error class constant</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>String</a> <b>errorName</b>(<i>int</i><small> <var>kind</var></small>)</code></h3><span
+data-lead=41></span></summary><div
+><header
+id="errorName(int)"><a aria-label="Link to errorName" href="HirSnapshot.html#errorName(int)">#</a></header><div
+class=prose><p
+>Returns the canonical error name of <code>kind</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>kind</code><dd>the <code>ERR_*</code> error code</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the canonical error name</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>HirSnapshot.Peek</a> <b>peekBytes</b>(<i>byte</i>[]<small> <var>bytes</var></small>)</code></h3><span
+data-lead=33></span></summary><div
+><header
+id="peekBytes(byte[])"><a aria-label="Link to peekBytes" href="HirSnapshot.html#peekBytes(byte[])">#</a></header><div
+class=prose><p
+>Peeks header metadata from <code>bytes</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><dd>the encoded snapshot bytes</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the header summary</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="HirException.html">HirException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if truncated or magic mismatches</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>HirSnapshot.Peek</a> <b>peekBytes</b>(<i>byte</i>[]<small> <var>bytes</var></small>, <i>int</i><small> <var>offset</var></small>, <i>int</i><small> <var>length</var></small>)</code></h3><span
+data-lead=44></span></summary><div
+><header
+id="peekBytes(byte[],int,int)"><a aria-label="Link to peekBytes" href="HirSnapshot.html#peekBytes(byte[],int,int)">#</a></header><div
+class=prose><p
+>Peeks header metadata from a slice of <code>bytes</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><dd>the backing byte array</div><div
+class=fact><dt><code
+class=fact-name>offset</code><dd>the slice start offset</div><div
+class=fact><dt><code
+class=fact-name>length</code><dd>the slice byte length</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the header summary</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="HirException.html">HirException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if truncated or magic mismatches</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>HirSnapshot.Peek</a> <b>peekSegment</b>(<a>MemorySegment</a><small> <var>segment</var></small>)</code></h3><span
+data-lead=35></span></summary><div
+><header
+id="peekSegment(java.lang.foreign.MemorySegment)"><a aria-label="Link to peekSegment" href="HirSnapshot.html#peekSegment(java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Peeks header metadata from <code>segment</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>segment</code><dd>the backing memory segment</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the header summary</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="HirException.html">HirException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if truncated or magic mismatches</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>byteLength</b>()</code></h3><span
+data-lead=57></span></summary><div
+><header
+id="byteLength()"><a aria-label="Link to byteLength" href="HirSnapshot.html#byteLength()">#</a></header><div
+class=prose><p
+>Returns the validated byte length of this snapshot frame.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the byte length</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>rootTable</b>()</code></h3><span
+data-lead=39></span></summary><div
+><header
+id="rootTable()"><a aria-label="Link to rootTable" href="HirSnapshot.html#rootTable()">#</a></header><div
+class=prose><p
+>Returns the root table index (<code>TABLE_*</code>).</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the root table index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>rootRow</b>()</code></h3><span
+data-lead=53></span></summary><div
+><header
+id="rootRow()"><a aria-label="Link to rootRow" href="HirSnapshot.html#rootRow()">#</a></header><div
+class=prose><p
+>Returns the zero-based root row index in <a href="HirSnapshot.html#rootTable()"><code>rootTable()</code></a>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the root row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>stringCount</b>()</code></h3><span
+data-lead=59></span></summary><div
+><header
+id="stringCount()"><a aria-label="Link to stringCount" href="HirSnapshot.html#stringCount()">#</a></header><div
+class=prose><p
+>Returns the number of interned strings in the string table.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the string count</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>string</b>(<i>int</i><small> <var>id</var></small>)</code></h3><span
+data-lead=49></span></summary><div
+><header
+id="string(int)"><a aria-label="Link to string" href="HirSnapshot.html#string(int)">#</a></header><div
+class=prose><p
+>Decodes interned string <code>id</code> from the string table.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>id</code><dd>the zero-based string ID</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>HirSnapshot.Bytes</a> <b>fromBytes</b>(<i>byte</i>[]<small> <var>bytes</var></small>, <a>IntPredicate</a><small> <var>acceptHeader</var></small>)</code></h3><span
+data-lead=67></span></summary><div
+><header
+id="fromBytes(byte[],java.util.function.IntPredicate)"><a aria-label="Link to fromBytes" href="HirSnapshot.html#fromBytes(byte[],java.util.function.IntPredicate)">#</a></header><div
+class=prose><p
+>Validates a byte array and returns a zero-copy <a href="HirSnapshot.Bytes.html"><code>Bytes</code></a> snapshot view.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><dd>the encoded snapshot bytes</div><div
+class=fact><dt><code
+class=fact-name>acceptHeader</code><dd>predicate validating the declared header word</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the validated snapshot view</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="HirException.html">HirException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if validation fails</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>HirSnapshot.Bytes</a> <b>fromBytes</b>(<small>
+    </small><i>byte</i>[]<small> <var>bytes</var></small>,
+    <i>int</i><small> <var>offset</var></small>,
+    <i>int</i><small> <var>length</var></small>,
+    <a>IntPredicate</a><small> <var>acceptHeader</var>
+</small>)</code></h3><span
+data-lead=73></span></summary><div
+><header
+id="fromBytes(byte[],int,int,java.util.function.IntPredicate)"><a aria-label="Link to fromBytes" href="HirSnapshot.html#fromBytes(byte[],int,int,java.util.function.IntPredicate)">#</a></header><div
+class=prose><p
+>Validates a byte-array slice and returns a zero-copy <a href="HirSnapshot.Bytes.html"><code>Bytes</code></a> snapshot view.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><dd>the backing byte array</div><div
+class=fact><dt><code
+class=fact-name>offset</code><dd>the slice start offset in <code>bytes</code></div><div
+class=fact><dt><code
+class=fact-name>length</code><dd>the slice byte length</div><div
+class=fact><dt><code
+class=fact-name>acceptHeader</code><dd>predicate validating the declared header word</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the validated snapshot view</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="HirException.html">HirException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if validation fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i>[] <b>checkBytes</b>(<small>
+    </small><i>byte</i>[]<small> <var>bytes</var></small>,
+    <i>int</i><small> <var>offset</var></small>,
+    <i>int</i><small> <var>length</var></small>,
+    <a>IntPredicate</a><small> <var>acceptHeader</var>
+</small>)</code></h3><span
+data-lead=60></span></summary><div
+><header
+id="checkBytes(byte[],int,int,java.util.function.IntPredicate)"><a aria-label="Link to checkBytes" href="HirSnapshot.html#checkBytes(byte[],int,int,java.util.function.IntPredicate)">#</a></header><div
+class=prose><p
+>Checks a byte-array slice without throwing on format errors.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><dd>the backing byte array</div><div
+class=fact><dt><code
+class=fact-name>offset</code><dd>the slice start offset</div><div
+class=fact><dt><code
+class=fact-name>length</code><dd>the slice byte length</div><div
+class=fact><dt><code
+class=fact-name>acceptHeader</code><dd>predicate validating the declared header word</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd><code>null</code> when valid, or <code>int[] {kind, offset, row}</code> on error</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>HirSnapshot.Segment</a> <b>fromSegment</b>(<small>
+    </small><a>MemorySegment</a><small> <var>segment</var></small>,
+    <a>IntPredicate</a><small> <var>acceptHeader</var>
+</small>)</code></h3><span
+data-lead=72></span></summary><div
+><header
+id="fromSegment(java.lang.foreign.MemorySegment,java.util.function.IntPredicate)"><a aria-label="Link to fromSegment" href="HirSnapshot.html#fromSegment(java.lang.foreign.MemorySegment,java.util.function.IntPredicate)">#</a></header><div
+class=prose><p
+>Validates a <code>MemorySegment</code> and returns a read-only <a href="HirSnapshot.Segment.html"><code>Segment</code></a> snapshot view.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>segment</code><dd>the backing memory segment</div><div
+class=fact><dt><code
+class=fact-name>acceptHeader</code><dd>predicate validating the declared header word</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the validated snapshot view</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="HirException.html">HirException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if validation fails</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>HirSnapshot.Segment</a> <b>fromSegment</b>(<small>
+    </small><a>MemorySegment</a><small> <var>pointer</var></small>,
+    <i>long</i><small> <var>byteLength</var></small>,
+    <a>Arena</a><small> <var>scope</var></small>,
+    <a>IntPredicate</a><small> <var>acceptHeader</var>
+</small>)</code></h3><span
+data-lead=55></span></summary><div
+><header
+id="fromSegment(java.lang.foreign.MemorySegment,long,java.lang.foreign.Arena,java.util.function.IntPredicate)"><a aria-label="Link to fromSegment" href="HirSnapshot.html#fromSegment(java.lang.foreign.MemorySegment,long,java.lang.foreign.Arena,java.util.function.IntPredicate)">#</a></header><div
+class=prose><p
+>Scopes <code>pointer</code> to <code>byteLength</code> in <code>scope</code> and validates it.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>pointer</code><dd>the native address segment</div><div
+class=fact><dt><code
+class=fact-name>byteLength</code><dd>the snapshot byte length</div><div
+class=fact><dt><code
+class=fact-name>scope</code><dd>the arena governing the returned view lifetime</div><div
+class=fact><dt><code
+class=fact-name>acceptHeader</code><dd>predicate validating the declared header word</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the validated read-only segment view</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="HirException.html">HirException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if validation fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i>[] <b>checkSegment</b>(<a>MemorySegment</a><small> <var>segment</var></small>, <a>IntPredicate</a><small> <var>acceptHeader</var></small>)</code></h3><span
+data-lead=57></span></summary><div
+><header
+id="checkSegment(java.lang.foreign.MemorySegment,java.util.function.IntPredicate)"><a aria-label="Link to checkSegment" href="HirSnapshot.html#checkSegment(java.lang.foreign.MemorySegment,java.util.function.IntPredicate)">#</a></header><div
+class=prose><p
+>Checks a <code>MemorySegment</code> without throwing on format errors.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>segment</code><dd>the backing memory segment</div><div
+class=fact><dt><code
+class=fact-name>acceptHeader</code><dd>predicate validating the declared header word</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd><code>null</code> when valid, or <code>int[] {kind, offset, row}</code> on error</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>apiLevel</b>()</code></h3><span
+data-lead=30></span></summary><div
+><header
+id="apiLevel()"><a aria-label="Link to apiLevel" href="HirSnapshot.html#apiLevel()">#</a></header><div
+class=prose><p
+>Returns header word <code>api_level</code>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the 32-bit header word</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>exprCount</b>()</code></h3><span
+data-lead=36></span></summary><div
+><header
+id="exprCount()"><a aria-label="Link to exprCount" href="HirSnapshot.html#exprCount()">#</a></header><div
+class=prose><p
+>Returns the row count of table <code>Expr</code>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the number of rows</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>exprTag</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=50></span></summary><div
+><header
+id="exprTag(int)"><a aria-label="Link to exprTag" href="HirSnapshot.html#exprTag(int)">#</a></header><div
+class=prose><p
+>Returns the raw 16-bit variant tag of <code>Expr</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the variant wire tag</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>HirSnapshot.ExprTag</a> <b>exprTagEnum</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=45></span></summary><div
+><header
+id="exprTagEnum(int)"><a aria-label="Link to exprTagEnum" href="HirSnapshot.html#exprTagEnum(int)">#</a></header><div
+class=prose><p
+>Returns the typed variant tag of <code>Expr</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the variant tag constant</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>expr_spanStart</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=39></span></summary><div
+><header
+id="expr_spanStart(int)"><a aria-label="Link to expr_spanStart" href="HirSnapshot.html#expr_spanStart(int)">#</a></header><div
+class=prose><p
+>Reads column <code>span_start</code> of <code>Expr</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>expr_spanEnd</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=37></span></summary><div
+><header
+id="expr_spanEnd(int)"><a aria-label="Link to expr_spanEnd" href="HirSnapshot.html#expr_spanEnd(int)">#</a></header><div
+class=prose><p
+>Reads column <code>span_end</code> of <code>Expr</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>expr_IntLit_value</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=34></span></summary><div
+><header
+id="expr_IntLit_value(int)"><a aria-label="Link to expr_IntLit_value" href="HirSnapshot.html#expr_IntLit_value(int)">#</a></header><div
+class=prose><p
+>Reads column <code>value</code> of <code>Expr</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>boolean</i> <b>expr_IntLit_hexLiteral</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=40></span></summary><div
+><header
+id="expr_IntLit_hexLiteral(int)"><a aria-label="Link to expr_IntLit_hexLiteral" href="HirSnapshot.html#expr_IntLit_hexLiteral(int)">#</a></header><div
+class=prose><p
+>Reads column <code>hex_literal</code> of <code>Expr</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>expr_StrLit_textId</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=43></span></summary><div
+><header
+id="expr_StrLit_textId(int)"><a aria-label="Link to expr_StrLit_textId" href="HirSnapshot.html#expr_StrLit_textId(int)">#</a></header><div
+class=prose><p
+>Returns the string-table ID of <code>text</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the string ID, or <a href="HirSnapshot.html#NO_REF"><code>NO_REF</code></a> when absent</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>expr_StrLit_text</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=32></span></summary><div
+><header
+id="expr_StrLit_text(int)"><a aria-label="Link to expr_StrLit_text" href="HirSnapshot.html#expr_StrLit_text(int)">#</a></header><div
+class=prose><p
+>Reads string column <code>text</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>byte</i> <b>expr_Binary_op</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=31></span></summary><div
+><header
+id="expr_Binary_op(int)"><a aria-label="Link to expr_Binary_op" href="HirSnapshot.html#expr_Binary_op(int)">#</a></header><div
+class=prose><p
+>Reads column <code>op</code> of <code>Expr</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>expr_Binary_lhs</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=53></span></summary><div
+><header
+id="expr_Binary_lhs(int)"><a aria-label="Link to expr_Binary_lhs" href="HirSnapshot.html#expr_Binary_lhs(int)">#</a></header><div
+class=prose><p
+>Returns the referenced <code>Expr</code> row index for <code>lhs</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the target row index, or <a href="HirSnapshot.html#NO_REF"><code>NO_REF</code></a> when absent</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>expr_Binary_rhs</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=53></span></summary><div
+><header
+id="expr_Binary_rhs(int)"><a aria-label="Link to expr_Binary_rhs" href="HirSnapshot.html#expr_Binary_rhs(int)">#</a></header><div
+class=prose><p
+>Returns the referenced <code>Expr</code> row index for <code>rhs</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the target row index, or <a href="HirSnapshot.html#NO_REF"><code>NO_REF</code></a> when absent</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>expr_Call_callee</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=58></span></summary><div
+><header
+id="expr_Call_callee(int)"><a aria-label="Link to expr_Call_callee" href="HirSnapshot.html#expr_Call_callee(int)">#</a></header><div
+class=prose><p
+>Returns the referenced <code>Symbol</code> row index for <code>callee</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the target row index, or <a href="HirSnapshot.html#NO_REF"><code>NO_REF</code></a> when absent</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>expr_Call_argsCount</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=50></span></summary><div
+><header
+id="expr_Call_argsCount(int)"><a aria-label="Link to expr_Call_argsCount" href="HirSnapshot.html#expr_Call_argsCount(int)">#</a></header><div
+class=prose><p
+>Returns the element count of row-list <code>args</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the element count</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>expr_Call_argsAt</b>(<i>int</i><small> <var>row</var></small>, <i>int</i><small> <var>index</var></small>)</code></h3><span
+data-lead=46></span></summary><div
+><header
+id="expr_Call_argsAt(int,int)"><a aria-label="Link to expr_Call_argsAt" href="HirSnapshot.html#expr_Call_argsAt(int,int)">#</a></header><div
+class=prose><p
+>Returns element <code>index</code> of row-list <code>args</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div><div
+class=fact><dt><code
+class=fact-name>index</code><dd>the zero-based element index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the referenced row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>expr_Call_weightsCount</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=56></span></summary><div
+><header
+id="expr_Call_weightsCount(int)"><a aria-label="Link to expr_Call_weightsCount" href="HirSnapshot.html#expr_Call_weightsCount(int)">#</a></header><div
+class=prose><p
+>Returns the element count of scalar-list <code>weights</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the element count</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>double</i> <b>expr_Call_weightsAt</b>(<i>int</i><small> <var>row</var></small>, <i>int</i><small> <var>index</var></small>)</code></h3><span
+data-lead=52></span></summary><div
+><header
+id="expr_Call_weightsAt(int,int)"><a aria-label="Link to expr_Call_weightsAt" href="HirSnapshot.html#expr_Call_weightsAt(int,int)">#</a></header><div
+class=prose><p
+>Returns element <code>index</code> of scalar-list <code>weights</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div><div
+class=fact><dt><code
+class=fact-name>index</code><dd>the zero-based element index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the scalar element</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>HirSnapshot.ExprCursor</a> <b>exprCursor</b>()</code></h3><span
+data-lead=49></span></summary><div
+><header
+id="exprCursor()"><a aria-label="Link to exprCursor" href="HirSnapshot.html#exprCursor()">#</a></header><div
+class=prose><p
+>Creates a cursor positioned before row <code>0</code> of <code>Expr</code>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>a new flyweight cursor</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>HirSnapshot.ExprCursor</a> <b>exprCursor</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=43></span></summary><div
+><header
+id="exprCursor(int)"><a aria-label="Link to exprCursor" href="HirSnapshot.html#exprCursor(int)">#</a></header><div
+class=prose><p
+>Creates a cursor positioned at <code>row</code> of <code>Expr</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>a new flyweight cursor</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>moduleUnitCount</b>()</code></h3><span
+data-lead=42></span></summary><div
+><header
+id="moduleUnitCount()"><a aria-label="Link to moduleUnitCount" href="HirSnapshot.html#moduleUnitCount()">#</a></header><div
+class=prose><p
+>Returns the row count of table <code>ModuleUnit</code>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the number of rows</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>moduleUnit_nameId</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=43></span></summary><div
+><header
+id="moduleUnit_nameId(int)"><a aria-label="Link to moduleUnit_nameId" href="HirSnapshot.html#moduleUnit_nameId(int)">#</a></header><div
+class=prose><p
+>Returns the string-table ID of <code>name</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the string ID, or <a href="HirSnapshot.html#NO_REF"><code>NO_REF</code></a> when absent</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>moduleUnit_name</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=32></span></summary><div
+><header
+id="moduleUnit_name(int)"><a aria-label="Link to moduleUnit_name" href="HirSnapshot.html#moduleUnit_name(int)">#</a></header><div
+class=prose><p
+>Reads string column <code>name</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>moduleUnit_symbolsCount</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=53></span></summary><div
+><header
+id="moduleUnit_symbolsCount(int)"><a aria-label="Link to moduleUnit_symbolsCount" href="HirSnapshot.html#moduleUnit_symbolsCount(int)">#</a></header><div
+class=prose><p
+>Returns the element count of row-list <code>symbols</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the element count</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>moduleUnit_symbolsAt</b>(<i>int</i><small> <var>row</var></small>, <i>int</i><small> <var>index</var></small>)</code></h3><span
+data-lead=49></span></summary><div
+><header
+id="moduleUnit_symbolsAt(int,int)"><a aria-label="Link to moduleUnit_symbolsAt" href="HirSnapshot.html#moduleUnit_symbolsAt(int,int)">#</a></header><div
+class=prose><p
+>Returns element <code>index</code> of row-list <code>symbols</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div><div
+class=fact><dt><code
+class=fact-name>index</code><dd>the zero-based element index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the referenced row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>HirSnapshot.ModuleUnitCursor</a> <b>moduleUnitCursor</b>()</code></h3><span
+data-lead=55></span></summary><div
+><header
+id="moduleUnitCursor()"><a aria-label="Link to moduleUnitCursor" href="HirSnapshot.html#moduleUnitCursor()">#</a></header><div
+class=prose><p
+>Creates a cursor positioned before row <code>0</code> of <code>ModuleUnit</code>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>a new flyweight cursor</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>HirSnapshot.ModuleUnitCursor</a> <b>moduleUnitCursor</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=49></span></summary><div
+><header
+id="moduleUnitCursor(int)"><a aria-label="Link to moduleUnitCursor" href="HirSnapshot.html#moduleUnitCursor(int)">#</a></header><div
+class=prose><p
+>Creates a cursor positioned at <code>row</code> of <code>ModuleUnit</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>a new flyweight cursor</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>symbolCount</b>()</code></h3><span
+data-lead=38></span></summary><div
+><header
+id="symbolCount()"><a aria-label="Link to symbolCount" href="HirSnapshot.html#symbolCount()">#</a></header><div
+class=prose><p
+>Returns the row count of table <code>Symbol</code>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the number of rows</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>symbol_nameId</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=43></span></summary><div
+><header
+id="symbol_nameId(int)"><a aria-label="Link to symbol_nameId" href="HirSnapshot.html#symbol_nameId(int)">#</a></header><div
+class=prose><p
+>Returns the string-table ID of <code>name</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the string ID, or <a href="HirSnapshot.html#NO_REF"><code>NO_REF</code></a> when absent</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>symbol_name</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=32></span></summary><div
+><header
+id="symbol_name(int)"><a aria-label="Link to symbol_name" href="HirSnapshot.html#symbol_name(int)">#</a></header><div
+class=prose><p
+>Reads string column <code>name</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>symbol_docId</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=42></span></summary><div
+><header
+id="symbol_docId(int)"><a aria-label="Link to symbol_docId" href="HirSnapshot.html#symbol_docId(int)">#</a></header><div
+class=prose><p
+>Returns the string-table ID of <code>doc</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the string ID, or <a href="HirSnapshot.html#NO_REF"><code>NO_REF</code></a> when absent</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>symbol_doc</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=31></span></summary><div
+><header
+id="symbol_doc(int)"><a aria-label="Link to symbol_doc" href="HirSnapshot.html#symbol_doc(int)">#</a></header><div
+class=prose><p
+>Reads string column <code>doc</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string, or <code>null</code> when absent</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>short</i> <b>symbol_modifiers</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=40></span></summary><div
+><header
+id="symbol_modifiers(int)"><a aria-label="Link to symbol_modifiers" href="HirSnapshot.html#symbol_modifiers(int)">#</a></header><div
+class=prose><p
+>Reads column <code>modifiers</code> of <code>Symbol</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>symbol_body</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=54></span></summary><div
+><header
+id="symbol_body(int)"><a aria-label="Link to symbol_body" href="HirSnapshot.html#symbol_body(int)">#</a></header><div
+class=prose><p
+>Returns the referenced <code>Expr</code> row index for <code>body</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the target row index, or <a href="HirSnapshot.html#NO_REF"><code>NO_REF</code></a> when absent</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>symbol_overloadsCount</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=55></span></summary><div
+><header
+id="symbol_overloadsCount(int)"><a aria-label="Link to symbol_overloadsCount" href="HirSnapshot.html#symbol_overloadsCount(int)">#</a></header><div
+class=prose><p
+>Returns the element count of row-list <code>overloads</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the element count</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>symbol_overloadsAt</b>(<i>int</i><small> <var>row</var></small>, <i>int</i><small> <var>index</var></small>)</code></h3><span
+data-lead=51></span></summary><div
+><header
+id="symbol_overloadsAt(int,int)"><a aria-label="Link to symbol_overloadsAt" href="HirSnapshot.html#symbol_overloadsAt(int,int)">#</a></header><div
+class=prose><p
+>Returns element <code>index</code> of row-list <code>overloads</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div><div
+class=fact><dt><code
+class=fact-name>index</code><dd>the zero-based element index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the referenced row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>symbol_lineTableCount</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=59></span></summary><div
+><header
+id="symbol_lineTableCount(int)"><a aria-label="Link to symbol_lineTableCount" href="HirSnapshot.html#symbol_lineTableCount(int)">#</a></header><div
+class=prose><p
+>Returns the element count of scalar-list <code>line_table</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the element count</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>symbol_lineTableAt</b>(<i>int</i><small> <var>row</var></small>, <i>int</i><small> <var>index</var></small>)</code></h3><span
+data-lead=55></span></summary><div
+><header
+id="symbol_lineTableAt(int,int)"><a aria-label="Link to symbol_lineTableAt" href="HirSnapshot.html#symbol_lineTableAt(int,int)">#</a></header><div
+class=prose><p
+>Returns element <code>index</code> of scalar-list <code>line_table</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div><div
+class=fact><dt><code
+class=fact-name>index</code><dd>the zero-based element index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the scalar element</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>byte</i>[] <b>symbol_metadata</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=51></span></summary><div
+><header
+id="symbol_metadata(int)"><a aria-label="Link to symbol_metadata" href="HirSnapshot.html#symbol_metadata(int)">#</a></header><div
+class=prose><p
+>Copies byte-slice column <code>metadata</code> of <code>Symbol</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>a copy of the byte slice</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>symbol_metadataOffset</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=53></span></summary><div
+><header
+id="symbol_metadataOffset(int)"><a aria-label="Link to symbol_metadataOffset" href="HirSnapshot.html#symbol_metadataOffset(int)">#</a></header><div
+class=prose><p
+>Returns the blob-pool byte offset of <code>metadata</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the absolute byte offset in the snapshot frame</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>symbol_metadataLength</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=43></span></summary><div
+><header
+id="symbol_metadataLength(int)"><a aria-label="Link to symbol_metadataLength" href="HirSnapshot.html#symbol_metadataLength(int)">#</a></header><div
+class=prose><p
+>Returns the byte length of <code>metadata</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the byte length</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>byte</i> <b>symbol_polarity</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=39></span></summary><div
+><header
+id="symbol_polarity(int)"><a aria-label="Link to symbol_polarity" href="HirSnapshot.html#symbol_polarity(int)">#</a></header><div
+class=prose><p
+>Reads column <code>polarity</code> of <code>Symbol</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>symbol_sentinel</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=39></span></summary><div
+><header
+id="symbol_sentinel(int)"><a aria-label="Link to symbol_sentinel" href="HirSnapshot.html#symbol_sentinel(int)">#</a></header><div
+class=prose><p
+>Reads column <code>sentinel</code> of <code>Symbol</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>HirSnapshot.SymbolCursor</a> <b>symbolCursor</b>()</code></h3><span
+data-lead=51></span></summary><div
+><header
+id="symbolCursor()"><a aria-label="Link to symbolCursor" href="HirSnapshot.html#symbolCursor()">#</a></header><div
+class=prose><p
+>Creates a cursor positioned before row <code>0</code> of <code>Symbol</code>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>a new flyweight cursor</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>HirSnapshot.SymbolCursor</a> <b>symbolCursor</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=45></span></summary><div
+><header
+id="symbolCursor(int)"><a aria-label="Link to symbolCursor" href="HirSnapshot.html#symbolCursor(int)">#</a></header><div
+class=prose><p
+>Creates a cursor positioned at <code>row</code> of <code>Symbol</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>a new flyweight cursor</div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

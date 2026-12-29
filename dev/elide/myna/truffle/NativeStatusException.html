@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>NativeStatusException (Myna)</title><meta
+name=description content="A resource create reported, through a result its seam does not list as success, that no resource exists."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.truffle.NativeStatusException><meta
+name=apidocs:name content=dev.elide.myna.truffle.NativeStatusException><meta
+name=apidocs:package content=dev.elide.myna.truffle><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="NativeStatusException.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="NativeStatusException.html#content" blocking=render></head><body
+><a class=skip href="NativeStatusException.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: NativeStatusException.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.truffle</a></ol></nav><api-formats md=NativeStatusException></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=exception></i>NativeStatusException</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>exception</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.truffle</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeStatusException</b> <i>extends</i> <a href="NativeCellException.html">NativeCellException</a></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+><code>Throwable</code><li
+><code>Exception</code><li
+><code>RuntimeException</code><li
+><code>AbstractTruffleException</code><li
+><a href="NativeCellException.html"><code>NativeCellException</code></a><li
+aria-current=true><code>NativeStatusException</code></ol></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>A resource create reported, through a result its seam does not list as success, that no resource exists. Host code reads the result with <a href="NativeStatusException.html#status()"><code>status()</code></a>; guest code catches an ordinary runtime error whose <code>status</code> member is that number.<p
+>Exporting the member means exporting the exception messages too: an explicit export replaces the defaults every other <a href="NativeCellException.html"><code>NativeCellException</code></a> keeps.</div></div></div></section><fieldset
+class=members-filter><legend class=visually-hidden>Members shown</legend><label
+><input type=radio name=apidocs-members value=declared data-members-filter checked> Declared</label><label
+><input type=radio name=apidocs-members value=all data-members-filter> With 6 inherited</label></fieldset><script>(function(){var v=new URLSearchParams(location.search).get("members");if(v!=="all"&&v!=="declared")try{v=localStorage.getItem("apidocs-members")}catch(e){}if(v==="all"){var r=document.querySelector('input[data-members-filter][value="all"]');if(r)r.checked=true}})()</script><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>1<span class=members-inherited-count> + 6 inherited</span></span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>status</b>()</code></h3><span
+data-lead=39></span></summary><div
+><header
+id="status()"><a aria-label="Link to status" href="NativeStatusException.html#status()">#</a></header><div
+class=prose><p
+>The native result of the failed create.</div></div></details><div
+class="member member-linked member-inherited"><a class=member-row href="NativeCellException.html#arity(java.lang.String,int,int,com.oracle.truffle.api.nodes.Node)"><span class=member-sig><code
+class=summary-sig><i>static </i><a>NativeCellException</a> <b>arity</b>(<span><a>String</a></span><span>, <i>int</i></span><span>, <i>int</i></span><span>, <a>Node</a></span>)</code></span><span
+class=member-brief></span><span class=member-marks><span class=member-from>from NativeCellException</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="NativeCellException.html#create(java.lang.String,com.oracle.truffle.api.nodes.Node)"><span class=member-sig><code
+class=summary-sig><i>static </i><a>NativeCellException</a> <b>create</b>(<span><a>String</a></span><span>, <a>Node</a></span>)</code></span><span
+class=member-brief data-brief="Callers leave compiled code before reaching the boundary factories here, since a directive inside a boundary is a no-op: see Coercion.mismatch and NativeCell.checkArity."></span><span class=member-marks><span class=member-from>from NativeCellException</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="NativeCellException.html#noResource(java.lang.String,com.oracle.truffle.api.nodes.Node)"><span class=member-sig><code
+class=summary-sig><i>static </i><a>NativeCellException</a> <b>noResource</b>(<span><a>String</a></span><span>, <a>Node</a></span>)</code></span><span
+class=member-brief data-brief="A resource create reported success and wrote no resource."></span><span class=member-marks><span class=member-from>from NativeCellException</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="NativeCellException.html#of(com.oracle.truffle.api.nodes.Node,java.lang.Object...)"><span class=member-sig><code
+class=summary-sig><i>static </i><a>NativeCellException</a> <b>of</b>(<span><a>Node</a></span><span>, <a>Object</a>...</span>)</code></span><span
+class=member-brief data-brief="Builds the message behind a boundary, so no string work reaches compiled code."></span><span class=member-marks><span class=member-from>from NativeCellException</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="NativeCellException.html#status(java.lang.String,long,com.oracle.truffle.api.nodes.Node)"><span class=member-sig><code
+class=summary-sig><i>static </i><a>NativeStatusException</a> <b>status</b>(<span><a>String</a></span><span>, <i>long</i></span><span>, <a>Node</a></span>)</code></span><span
+class=member-brief data-brief="A resource create returned a result that its seam does not list as success."></span><span class=member-marks><span class=member-from>from NativeCellException</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="NativeCellException.html#type(java.lang.String,java.lang.String,java.lang.String,java.lang.Object,com.oracle.truffle.api.nodes.Node)"><span class=member-sig><code
+class=summary-sig><i>static </i><a>NativeCellException</a> <b>type</b>(<span><a>String</a></span><span>, <a>String</a></span><span>, <a>String</a></span><span>, <a>Object</a></span><span>, <a>Node</a></span>)</code></span><span
+class=member-brief></span><span class=member-marks><span class=member-from>from NativeCellException</span></span></a></div></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>AbstractTruffleException</code></h3><p
+class=inherited-list><span><code>UNLIMITED_STACK_TRACE</code></span><span>, <code>createGuestStackTrace</code></span><span>, <code>fillInStackTrace</code></span><span>, <code>getBytecodeIndex</code></span><span>, <code>getCause</code></span><span>, <code>getEncapsulatingSourceSection</code></span><span>, <code>getLocation</code></span><span>, <code>getStackTraceElementLimit</code></span></div><div
+class=inherited><h3
+>From class <code>Throwable</code></h3><p
+class=inherited-list><span><code>addSuppressed</code></span><span>, <code>getLocalizedMessage</code></span><span>, <code>getMessage</code></span><span>, <code>getStackTrace</code></span><span>, <code>getSuppressed</code></span><span>, <code>initCause</code></span><span>, <code>printStackTrace</code></span><span>, <code>printStackTrace</code></span><span>, <code>printStackTrace</code></span><span>, <code>setStackTrace</code></span><span>, <code>toString</code></span></div><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

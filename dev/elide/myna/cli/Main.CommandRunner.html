@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>Main.CommandRunner (Myna)</title><meta
+name=description content="The Main.CommandRunner interface."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.cli.Main$CommandRunner><meta
+name=apidocs:name content=dev.elide.myna.cli.Main.CommandRunner><meta
+name=apidocs:package content=dev.elide.myna.cli><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="Main.CommandRunner.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="Main.CommandRunner.html#content" blocking=render></head><body
+><a class=skip href="Main.CommandRunner.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: Main.CommandRunner.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.cli</a><li
+><a href="Main.html">Main</a><li
+><span aria-current=page>CommandRunner</span></ol></nav><api-formats md=Main.CommandRunner></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=interface><i class=glyph-large data-tone=interface></i>Main.CommandRunner</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>interface</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.cli</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><span class=sig-annotation><a class=tk-a>@FunctionalInterface</a>
+</span><i class=v>public</i> <i>interface</i> <b>Main.CommandRunner</b></code></pre></div><dl
+class=lineage><div
+><dt>Enclosing type<dd><a href="Main.html"><code>Main</code></a></div></dl><section
+id="doc-description"><p
+class=undocumented></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>1</span></h2><details
+class=member><summary
+><h3
+><code><i>int</i> <b>run</b>(<a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.cli">String</a>><small> <var>command</var></small>, <a>PrintStream</a><small> <var>out</var></small>, <a>PrintStream</a><small> <var>err</var></small>)<small>
+        <i>throws</i> <a>IOException</a>, <a>InterruptedException</a></small></code></h3><span
+data-lead=71></span></summary><div
+><header
+id="run(java.util.List,java.io.PrintStream,java.io.PrintStream)"><a aria-label="Link to run" href="Main.CommandRunner.html#run(java.util.List,java.io.PrintStream,java.io.PrintStream)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.cli.Main$CommandRunner#run(java.util.List,java.io.PrintStream,java.io.PrintStream)</code><div
+>command · @NullMarked on package dev.elide.myna.cli</div><div
+>out · @NullMarked on package dev.elide.myna.cli</div><div
+>err · @NullMarked on package dev.elide.myna.cli</div></div><div
+class=prose><p
+>Runs <code>command</code>; its stderr goes to <code>err</code>, merged into stdout when the same.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>command</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.cli">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.cli</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>out</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.cli">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.cli</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>err</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.cli">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.cli</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>IOException</a></code><dd></div><div
+class=fact><dt><code
+class=fact-type><a>InterruptedException</a></code><dd></div></dl></div></div></details></section></main></div></body></html>

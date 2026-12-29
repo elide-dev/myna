@@ -1,0 +1,165 @@
+---
+title: "Index: A"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: A
+
+Declarations of Myna named with A, each with the address to cite.
+
+- `MynaNative.Triple.a()` — Reads field a. — dev/elide/myna/generated/MynaNative.Triple.html#a()
+- `MynaNative.Triple.a(long)` — Writes field a. — dev/elide/myna/generated/MynaNative.Triple.html#a(long)
+- `Seam.Provenance.ABI_DERIVED` — dev/elide/myna/model/Seam.Provenance.html#ABI_DERIVED
+- `CellApi.ABI_FINGERPRINT` — Canonical ABI fingerprint of the seam descriptor. — fixture/cells/CellApi.html#ABI_FINGERPRINT
+- `CellApiFFM.ABI_FINGERPRINT` — Canonical ABI fingerprint of the seam descriptor. — fixture/cells/CellApiFFM.html#ABI_FINGERPRINT
+- `CellApiTruffle.ABI_FINGERPRINT` — Canonical ABI fingerprint of the seam descriptor. — fixture/cells/CellApiTruffle.html#ABI_FINGERPRINT
+- `Consts.ABI_FINGERPRINT` — Canonical ABI fingerprint of the seam descriptor. — fixture/constants/Consts.html#ABI_FINGERPRINT
+- `ConstsFFM.ABI_FINGERPRINT` — Canonical ABI fingerprint of the seam descriptor. — fixture/constants/ConstsFFM.html#ABI_FINGERPRINT
+- `ConstsTruffle.ABI_FINGERPRINT` — Canonical ABI fingerprint of the seam descriptor. — fixture/constants/ConstsTruffle.html#ABI_FINGERPRINT
+- `MynaFFM.ABI_FINGERPRINT` — Canonical ABI fingerprint of the seam descriptor. — dev/elide/myna/generated/MynaFFM.html#ABI_FINGERPRINT
+- `MynaNative.ABI_FINGERPRINT` — Canonical ABI fingerprint of the seam descriptor. — dev/elide/myna/generated/MynaNative.html#ABI_FINGERPRINT
+- `Owned.ABI_FINGERPRINT` — Canonical ABI fingerprint of the seam descriptor. — fixture/constants/owned/Owned.html#ABI_FINGERPRINT
+- `OwnedFFM.ABI_FINGERPRINT` — Canonical ABI fingerprint of the seam descriptor. — fixture/constants/owned/OwnedFFM.html#ABI_FINGERPRINT
+- `Views.ABI_FINGERPRINT` — Canonical ABI fingerprint of the seam descriptor. — fixture/views/Views.html#ABI_FINGERPRINT
+- `ViewsFFM.ABI_FINGERPRINT` — Canonical ABI fingerprint of the seam descriptor. — fixture/views/ViewsFFM.html#ABI_FINGERPRINT
+- `ConstsConstants.ABI_VERSION` — module abi=3: i32. — fixture/constants/ConstsConstants.html#ABI_VERSION
+- `MynaNativeConstants.ABI_VERSION` — module abi=1: i32. — dev/elide/myna/generated/MynaNativeConstants.html#ABI_VERSION
+- `ValueTape.ABI_VERSION` — dev/elide/myna/values/ValueTape.html#ABI_VERSION
+- `ValueTape.ABI_VERSION_V4` — dev/elide/myna/values/ValueTape.html#ABI_VERSION_V4
+- `Seam.Module.abiDeclared()` — dev/elide/myna/model/Seam.Module.html#abiDeclared()
+- `Seam.Function.abiParameters()` — Only an explicit thread argument appears in the public ABI. — dev/elide/myna/model/Seam.Function.html#abiParameters()
+- `Seam.Module.abiVersion()` — dev/elide/myna/model/Seam.Module.html#abiVersion()
+- `Names.abiVersionMacro(Seam.Module)` — The C macro of the module's declared abi= version: KOMODO\_ABI\_VERSION. — dev/elide/myna/model/Names.html#abiVersionMacro(dev.elide.myna.model.Seam.Module)
+- `Seam.ErrorConvention.ABORT` — dev/elide/myna/model/Seam.ErrorConvention.html#ABORT
+- `PersistedLayout.accepted(Persisted.Format)` — The node tags a format accepts: everything reachable from its roots through… — dev/elide/myna/model/PersistedLayout.html#accepted(dev.elide.myna.model.Persisted.Format)
+- `Seam.Access` — dev/elide/myna/model/Seam.Access.html
+- `Seam.Parameter.access()` — dev/elide/myna/model/Seam.Parameter.html#access()
+- `CellApiOwnership.NativeBuffer.acquire(boolean)` — Acquires stable access to the buffer for a native call. — fixture/cells/CellApiOwnership.NativeBuffer.html#acquire(boolean)
+- `OwnedOwnership.NativeBuffer.acquire(boolean)` — Acquires stable access to the buffer for a native call. — fixture/constants/owned/OwnedOwnership.NativeBuffer.html#acquire(boolean)
+- `Consts.BinaryOp.ADD` — Enum constant add. — fixture/constants/Consts.BinaryOp.html#ADD
+- `ConstsConstants.BinaryOp.ADD` — Value add of enum BinaryOp. — fixture/constants/ConstsConstants.BinaryOp.html#ADD
+- `MynaNativeConstants.BinOp.ADD` — Value add of enum BinOp. — fixture/snapshots/MynaNativeConstants.BinOp.html#ADD
+- `CellApiFFM.LoaderHandles.add()` — Returns the typed loader entry for add. — fixture/cells/CellApiFFM.LoaderHandles.html#add()
+- `CellApiTruffle.add()` — Creates a fresh guest executable for add. — fixture/cells/CellApiTruffle.html#add()
+- `CellApi.add(int, int)` — Invokes native leaf cells\_add. — fixture/cells/CellApi.html#add(int,int)
+- `CellApiFFM.add(int, int)` — Invokes add through the loader symbol lookup. — fixture/cells/CellApiFFM.html#add(int,int)
+- `CellApiFFM.CriticalLibraryBinding.add(int, int)` — Invokes add against this library binding. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#add(int,int)
+- `CellApiFFM.LibraryBinding.add(int, int)` — Invokes add against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#add(int,int)
+- `CellApiFFM.add(SymbolLookup)` — Links a downcall handle for add. — fixture/cells/CellApiFFM.html#add(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.add(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#add(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.add_address()` — The linked address of cells\_add, for a symbol handed to native code rather than… — fixture/cells/CellApi.html#add_address()
+- `CellApiFFM.CriticalLibraryBinding.add_address()` — The resolved address of cells\_add, valid while the library arena is open. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#add_address()
+- `CellApiFFM.LibraryBinding.add_address()` — The resolved address of cells\_add, valid while the library arena is open. — fixture/cells/CellApiFFM.LibraryBinding.html#add_address()
+- `CellApiTruffle.add_Cell` — Leaf import cells\_add through the Native Image binding. — fixture/cells/CellApiTruffle.add_Cell.html
+- `CellApiTruffle.add_Cell()` — Initializes coercion child nodes for add. — fixture/cells/CellApiTruffle.add_Cell.html#%3Cinit%3E()
+- `CellApiFFM.add_DESCRIPTOR` — FFM function descriptor of add. — fixture/cells/CellApiFFM.html#add_DESCRIPTOR
+- `ConstsConstants.BinaryOp.ADD_KEY` — Switch key for add of enum BinaryOp. — fixture/constants/ConstsConstants.BinaryOp.html#ADD_KEY
+- `CellApi.add_Leaf` — Direct function-pointer type for native leaf cells\_add. — fixture/cells/CellApi.add_Leaf.html
+- `HirWriter.addExpr_Binary(int, int, byte, int, int)` — Appends a Expr.Binary row. — fixture/snapshots/HirWriter.html#addExpr_Binary(int,int,byte,int,int)
+- `HirWriter.addExpr_Call(int, int, int, int[], double[])` — Appends a Expr.Call row. — fixture/snapshots/HirWriter.html#addExpr_Call(int,int,int,int[],double[])
+- `HirWriter.addExpr_IntLit(int, int, long, boolean)` — Appends a Expr.IntLit row. — fixture/snapshots/HirWriter.html#addExpr_IntLit(int,int,long,boolean)
+- `HirWriter.addExpr_StrLit(int, int, int)` — Appends a Expr.StrLit row. — fixture/snapshots/HirWriter.html#addExpr_StrLit(int,int,int)
+- `CellApi.addLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/cells/CellApi.html#addLeafPointer()
+- `HirWriter.addModuleUnit(int, int[])` — Appends a ModuleUnit row. — fixture/snapshots/HirWriter.html#addModuleUnit(int,int[])
+- `Batch.address()` — The address of the pointer array; 0 for the empty batch. — dev/elide/myna/truffle/Batch.html#address()
+- `Borrow.address()` — dev/elide/myna/truffle/Borrow.html#address()
+- `CellApiOwnership.NativeBuffer.address()` — Returns the native base address of the buffer. — fixture/cells/CellApiOwnership.NativeBuffer.html#address()
+- `NativeBytes.address()` — dev/elide/myna/truffle/NativeBytes.html#address()
+- `NativePointer.address()` — dev/elide/myna/truffle/NativePointer.html#address()
+- `NativeResource.address()` — The live address; fails after close or from a foreign thread. — dev/elide/myna/truffle/NativeResource.html#address()
+- `NativeStruct.address()` — Where the native side writes the struct. — dev/elide/myna/truffle/NativeStruct.html#address()
+- `OwnedOwnership.NativeBuffer.address()` — Returns the native base address of the buffer. — fixture/constants/owned/OwnedOwnership.NativeBuffer.html#address()
+- `Views.Function.addressOf(long)` — Element index of the C array this record starts. — fixture/views/Views.Function.html#addressOf(long)
+- `MynaNative.Triple.addressOfA()` — Address of field a. — dev/elide/myna/generated/MynaNative.Triple.html#addressOfA()
+- `Views.Function.addressOfArity()` — Address of field arity. — fixture/views/Views.Function.html#addressOfArity()
+- `MynaNative.Triple.addressOfB()` — Address of field b. — dev/elide/myna/generated/MynaNative.Triple.html#addressOfB()
+- `MynaNative.Triple.addressOfC()` — Address of field c. — dev/elide/myna/generated/MynaNative.Triple.html#addressOfC()
+- `MynaNative.BufferView.addressOfData()` — Address of field data. — dev/elide/myna/generated/MynaNative.BufferView.html#addressOfData()
+- `Views.Function.addressOfEntry()` — Address of field entry. — fixture/views/Views.Function.html#addressOfEntry()
+- `MynaNative.BufferView.addressOfFlags()` — Address of field flags. — dev/elide/myna/generated/MynaNative.BufferView.html#addressOfFlags()
+- `Views.Program.addressOfFunctionCount()` — Address of field functionCount. — fixture/views/Views.Program.html#addressOfFunctionCount()
+- `Views.Program.addressOfFunctions()` — Address of field functions. — fixture/views/Views.Program.html#addressOfFunctions()
+- `Views.Function.addressOfId()` — Address of field id. — fixture/views/Views.Function.html#addressOfId()
+- `CellApi.Pair.addressOfLeft()` — Address of field left. — fixture/cells/CellApi.Pair.html#addressOfLeft()
+- `MynaNative.Pair.addressOfLeft()` — Address of field left. — dev/elide/myna/generated/MynaNative.Pair.html#addressOfLeft()
+- `MynaNative.BufferView.addressOfLength()` — Address of field length. — dev/elide/myna/generated/MynaNative.BufferView.html#addressOfLength()
+- `Consts.Unary.addressOfOp()` — Address of field op. — fixture/constants/Consts.Unary.html#addressOfOp()
+- `Consts.Node.addressOfOperand()` — Address of field operand. — fixture/constants/Consts.Node.html#addressOfOperand()
+- `Consts.Node.addressOfPacked()` — Address of field packed. — fixture/constants/Consts.Node.html#addressOfPacked()
+- `Consts.Record.addressOfPerms()` — Address of field perms. — fixture/constants/Consts.Record.html#addressOfPerms()
+- `Consts.Record.addressOfRaw()` — Address of field raw. — fixture/constants/Consts.Record.html#addressOfRaw()
+- `CellApi.Pair.addressOfRight()` — Address of field right. — fixture/cells/CellApi.Pair.html#addressOfRight()
+- `MynaNative.Pair.addressOfRight()` — Address of field right. — dev/elide/myna/generated/MynaNative.Pair.html#addressOfRight()
+- `Views.Program.addressOfRootCount()` — Address of field rootCount. — fixture/views/Views.Program.html#addressOfRootCount()
+- `Views.Program.addressOfRoots()` — Address of field roots. — fixture/views/Views.Program.html#addressOfRoots()
+- `Consts.Record.addressOfStatus()` — Address of field status. — fixture/constants/Consts.Record.html#addressOfStatus()
+- `Consts.Node.addressOfTag()` — Address of field tag. — fixture/constants/Consts.Node.html#addressOfTag()
+- `Views.Program.addressOfText()` — Address of field text. — fixture/views/Views.Program.html#addressOfText()
+- `Views.Program.addressOfTextLength()` — Address of field textLength. — fixture/views/Views.Program.html#addressOfTextLength()
+- `Views.Program.addressOfVersion()` — Address of field version. — fixture/views/Views.Program.html#addressOfVersion()
+- `Consts.Record.addressOfWide()` — Address of field wide. — fixture/constants/Consts.Record.html#addressOfWide()
+- `HirWriter.addSymbol(int, int, short, int, int[], int[], byte[], byte, long)` — Appends a Symbol row. — fixture/snapshots/HirWriter.html#addSymbol(int,int,short,int,int[],int[],byte[],byte,long)
+- `HirTinyWriter.addTinyItem(int, byte[], int[], int[])` — Appends a TinyItem row. — fixture/snapshots/HirTinyWriter.html#addTinyItem(int,byte[],int[],int[])
+- `CellApiOwnership.ResourceFactory.adopt(long, CellApiOwnership.NativeDestructor, Thread)` — Adopts ownership of address. — fixture/cells/CellApiOwnership.ResourceFactory.html#adopt(long,fixture.cells.CellApiOwnership.NativeDestructor,java.lang.Thread)
+- `OwnedOwnership.ResourceFactory.adopt(long, OwnedOwnership.NativeDestructor, Thread)` — Adopts ownership of address. — fixture/constants/owned/OwnedOwnership.ResourceFactory.html#adopt(long,fixture.constants.owned.OwnedOwnership.NativeDestructor,java.lang.Thread)
+- `CellApiFFM.ResourceFactory.adopt(MemorySegment, CellApiFFM.NativeDestructor, Thread)` — Adopts ownership of address. — fixture/cells/CellApiFFM.ResourceFactory.html#adopt(java.lang.foreign.MemorySegment,fixture.cells.CellApiFFM.NativeDestructor,java.lang.Thread)
+- `OwnedFFM.ResourceFactory.adopt(MemorySegment, OwnedFFM.NativeDestructor, Thread)` — Adopts ownership of address. — fixture/constants/owned/OwnedFFM.ResourceFactory.html#adopt(java.lang.foreign.MemorySegment,fixture.constants.owned.OwnedFFM.NativeDestructor,java.lang.Thread)
+- `CellApiOwnership.Counter.adoptUnsafe(long, CellApiOwnership.ResourceFactory)` — Transfer sole ownership of a live allocation with no outstanding borrows. — fixture/cells/CellApiOwnership.Counter.html#adoptUnsafe(long,fixture.cells.CellApiOwnership.ResourceFactory)
+- `OwnedOwnership.Ticket.adoptUnsafe(long, OwnedOwnership.ResourceFactory)` — Transfer sole ownership of a live allocation with no outstanding borrows. — fixture/constants/owned/OwnedOwnership.Ticket.html#adoptUnsafe(long,fixture.constants.owned.OwnedOwnership.ResourceFactory)
+- `MynaNativeConstants.Align` — enum Align: u8. — fixture/formats/MynaNativeConstants.Align.html
+- `AlignedBytesCoercion` — BytesCoercion for a byte-pointer parameter with an align=N@explicit\_contract… — dev/elide/myna/truffle/AlignedBytesCoercion.html
+- `AlignedBytesCoercion(String, String, boolean, boolean, boolean, boolean, long)` — dev/elide/myna/truffle/AlignedBytesCoercion.html#%3Cinit%3E(java.lang.String,java.lang.String,boolean,boolean,boolean,boolean,long)
+- `CellApi.Pair.ALIGNMENT` — Byte alignment of Pair. — fixture/cells/CellApi.Pair.html#ALIGNMENT
+- `Consts.Node.ALIGNMENT` — Byte alignment of Node. — fixture/constants/Consts.Node.html#ALIGNMENT
+- `Consts.Record.ALIGNMENT` — Byte alignment of Record. — fixture/constants/Consts.Record.html#ALIGNMENT
+- `Consts.Unary.ALIGNMENT` — Byte alignment of Unary. — fixture/constants/Consts.Unary.html#ALIGNMENT
+- `MynaNative.BufferView.ALIGNMENT` — Byte alignment of BufferView. — dev/elide/myna/generated/MynaNative.BufferView.html#ALIGNMENT
+- `MynaNative.Pair.ALIGNMENT` — Byte alignment of Pair. — dev/elide/myna/generated/MynaNative.Pair.html#ALIGNMENT
+- `MynaNative.Triple.ALIGNMENT` — Byte alignment of Triple. — dev/elide/myna/generated/MynaNative.Triple.html#ALIGNMENT
+- `Views.Function.ALIGNMENT` — Byte alignment of Function. — fixture/views/Views.Function.html#ALIGNMENT
+- `Views.Program.ALIGNMENT` — Byte alignment of Program. — fixture/views/Views.Program.html#ALIGNMENT
+- `Seam.Struct.alignment()` — dev/elide/myna/model/Seam.Struct.html#alignment()
+- `SnapshotLayout.alignment(Snapshots.Column)` — Natural byte alignment of a column's fixed slot inside a row. — dev/elide/myna/model/SnapshotLayout.html#alignment(dev.elide.myna.model.Snapshots.Column)
+- `SnapshotLayout.alignUp(int, int)` — dev/elide/myna/model/SnapshotLayout.html#alignUp(int,int)
+- `ConstsConstants.Octet.ALL` — Mask of all declared bits and ranges of Octet. — fixture/constants/ConstsConstants.Octet.html#ALL
+- `ConstsConstants.Packed.ALL` — Mask of all declared bits and ranges of Packed. — fixture/constants/ConstsConstants.Packed.html#ALL
+- `ConstsConstants.Perms.ALL` — Mask of all declared bits and ranges of Perms. — fixture/constants/ConstsConstants.Perms.html#ALL
+- `ConstsConstants.Wide.ALL` — Mask of all declared bits and ranges of Wide. — fixture/constants/ConstsConstants.Wide.html#ALL
+- `ConstsConstants.WriteFlags.ALL` — Mask of all declared bits and ranges of WriteFlags. — fixture/constants/ConstsConstants.WriteFlags.html#ALL
+- `MynaNativeConstants.Modifiers.ALL` — Mask of all declared bits and ranges of Modifiers. — fixture/snapshots/MynaNativeConstants.Modifiers.html#ALL
+- `MynaNativeConstants.StyleFlags.ALL` — Mask of all declared bits and ranges of StyleFlags. — fixture/formats/MynaNativeConstants.StyleFlags.html#ALL
+- `OwnedConstants.Perms.ALL` — Mask of all declared bits and ranges of Perms. — fixture/constants/owned/OwnedConstants.Perms.html#ALL
+- `Seam.FlagSet.all()` — Every declared bit: the bits' masks and the ranges' masks. — dev/elide/myna/model/Seam.FlagSet.html#all()
+- `NativeStruct.allocate(long, Object, String, String, Node)` — Allocates size zeroed bytes for a struct the cell frees with free() once the… — dev/elide/myna/truffle/NativeStruct.html#allocate(long,java.lang.Object,java.lang.String,java.lang.String,com.oracle.truffle.api.nodes.Node)
+- `NativeStruct.allocateInPlace(long, Object, String, String, Node)` — Allocates a struct that a resource is initialized in place in: the resource… — dev/elide/myna/truffle/NativeStruct.html#allocateInPlace(long,java.lang.Object,java.lang.String,java.lang.String,com.oracle.truffle.api.nodes.Node)
+- `ValueTape.ALLOW_NON_FINITE` — Descriptor flag permitting non-finite binary F64 values, not decimal tokens. — dev/elide/myna/values/ValueTape.html#ALLOW_NON_FINITE
+- `HirSnapshot.apiLevel()` — Returns header word api\_level. — fixture/snapshots/HirSnapshot.html#apiLevel()
+- `ByValue.applies(Seam.Function)` — dev/elide/myna/backend/ByValue.html#applies(dev.elide.myna.model.Seam.Function)
+- `JavaConstants.applies(Seam.Module)` — True when the module declares anything this class would carry. — dev/elide/myna/backend/JavaConstants.html#applies(dev.elide.myna.model.Seam.Module)
+- `JavaFormats.applies(Seam.Module)` — dev/elide/myna/backend/JavaFormats.html#applies(dev.elide.myna.model.Seam.Module)
+- `JavaSnapshots.applies(Seam.Module)` — dev/elide/myna/backend/JavaSnapshots.html#applies(dev.elide.myna.model.Seam.Module)
+- `RustFormats.applies(Seam.Module)` — dev/elide/myna/backend/RustFormats.html#applies(dev.elide.myna.model.Seam.Module)
+- `RustSnapshots.applies(Seam.Module)` — dev/elide/myna/backend/RustSnapshots.html#applies(dev.elide.myna.model.Seam.Module)
+- `Seam.Fact.approved()` — dev/elide/myna/model/Seam.Fact.html#approved()
+- `JniAbi.Argument` — dev/elide/myna/backend/JniAbi.Argument.html
+- `JniAbi.Argument(String, JniAbi.Carrier)` — Creates a new Argument instance. — dev/elide/myna/backend/JniAbi.Argument.html#%3Cinit%3E(java.lang.String,dev.elide.myna.backend.JniAbi.Carrier)
+- `JniAbi.Method.arguments()` — dev/elide/myna/backend/JniAbi.Method.html#arguments()
+- `NativeCell.arity()` — The number of guest arguments: the seam's parameters, less lengths derived from… — dev/elide/myna/truffle/NativeCell.html#arity()
+- `NativeFunction.arity()` — dev/elide/myna/truffle/NativeFunction.html#arity()
+- `Views.Function.arity()` — Reads field arity. — fixture/views/Views.Function.html#arity()
+- `Views.Function.arity(short)` — Writes field arity. — fixture/views/Views.Function.html#arity(short)
+- `NativeCellException.arity(String, int, int, Node)` — dev/elide/myna/truffle/NativeCellException.html#arity(java.lang.String,int,int,com.oracle.truffle.api.nodes.Node)
+- `ValueTape.ARRAY` — dev/elide/myna/values/ValueTape.html#ARRAY
+- `HeapBytes.array()` — dev/elide/myna/truffle/HeapBytes.html#array()
+- `Seam.Isolation.ATTACH` — dev/elide/myna/model/Seam.Isolation.html#ATTACH
+- `Seam.Function.attaches()` — dev/elide/myna/model/Seam.Function.html#attaches()
+- `AttachExports` — Typed C entry shims for callers without a Graal isolate thread argument. — dev/elide/myna/backend/AttachExports.html
+- `DocWriter.Attr` — An inline Attr element. — fixture/formats/DocWriter.Attr.html
+- `DocWriter.Attr(int, int, boolean)` — Creates a new Attr instance. — fixture/formats/DocWriter.Attr.html#%3Cinit%3E(int,int,boolean)
+- `DocNodes.Attr_important(byte[], int, int)` — Reads the value of Attr.important. — fixture/formats/DocNodes.html#Attr_important(byte[],int,int)
+- `DocNodes.Attr_key(byte[], int, int)` — Reads the decoded string for Attr.key. — fixture/formats/DocNodes.html#Attr_key(byte[],int,int)
+- `DocNodes.Attr_key_id(byte[], int, int)` — Reads the string-table id of Attr.key. — fixture/formats/DocNodes.html#Attr_key_id(byte[],int,int)
+- `DocNodes.Attr_next(int)` — The Attr element after the one at at. — fixture/formats/DocNodes.html#Attr_next(int)
+- `DocNodes.Attr_value(byte[], int, int)` — Reads the index of a Style for Attr.value, or NO\_REF. — fixture/formats/DocNodes.html#Attr_value(byte[],int,int)

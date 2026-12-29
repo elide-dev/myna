@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>Fingerprint (Myna)</title><meta
+name=description content="One generation's canonical seam.json and ABI fingerprint, each computed at most once and only when first asked for."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.serialize.Fingerprint><meta
+name=apidocs:name content=dev.elide.myna.serialize.Fingerprint><meta
+name=apidocs:package content=dev.elide.myna.serialize><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="Fingerprint.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="Fingerprint.html#content" blocking=render></head><body
+><a class=skip href="Fingerprint.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: Fingerprint.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.serialize</a></ol></nav><api-formats md=Fingerprint></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>Fingerprint</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.serialize</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>Fingerprint</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>Fingerprint</code></ol></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>One generation's canonical <code>seam.json</code> and ABI fingerprint, each computed at most once and only when first asked for. A generation creates one, lends it to validation and hands it to every backend, so the canonical JSON is serialized and hashed once per generation.<p
+>It records the exact <a href="../model/Seam.Module.html"><code>Module</code></a> instance it was computed for, and everything that accepts one checks that instance with <a href="Fingerprint.html#valueFor(dev.elide.myna.model.Seam.Module)"><code>valueFor</code></a> or <a href="Fingerprint.html#requireFor(dev.elide.myna.model.Seam.Module)"><code>requireFor</code></a>: a fingerprint is never applied to another module, including the same module <a href="../model/Seam.Module.html#withTarget(java.lang.String)"><code>retargeted</code></a>. It belongs to one generation: it is not thread-safe and must not be shared between modules.</div></div></div></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>1</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><b>Fingerprint</b>(<a>Seam.Module</a><small> <var>module</var></small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(dev.elide.myna.model.Seam.Module)"><a aria-label="Link to Fingerprint" href="Fingerprint.html#%3Cinit%3E(dev.elide.myna.model.Seam.Module)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.serialize.Fingerprint#&lt;init>(dev.elide.myna.model.Seam.Module)</code><div
+>module · @NullMarked on package dev.elide.myna.serialize</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>module</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.serialize">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.serialize</span></span><dd></div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>5</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Seam.Module</a> <b>module</b>()</code></h3><span
+data-lead=47></span></summary><div
+><header
+id="module()"><a aria-label="Link to module" href="Fingerprint.html#module()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.serialize.Fingerprint#module()</code><div
+>Returns · @NullMarked on package dev.elide.myna.serialize</div></div><div
+class=prose><p
+>The module instance this fingerprint describes.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.serialize">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.serialize</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>String</a> <b>json</b>()</code></h3><span
+data-lead=33></span></summary><div
+><header
+id="json()"><a aria-label="Link to json" href="Fingerprint.html#json()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.serialize.Fingerprint#json()</code><div
+>Returns · @NullMarked on package dev.elide.myna.serialize</div></div><div
+class=prose><p
+>The module's canonical <code>seam.json</code>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.serialize">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.serialize</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>String</a> <b>value</b>()</code></h3><span
+data-lead=40></span></summary><div
+><header
+id="value()"><a aria-label="Link to value" href="Fingerprint.html#value()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.serialize.Fingerprint#value()</code><div
+>Returns · @NullMarked on package dev.elide.myna.serialize</div></div><div
+class=prose><p
+>The SHA-256 of <a href="Fingerprint.html#json()"><code>json()</code></a>, in lowercase hex.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.serialize">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.serialize</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>String</a> <b>valueFor</b>(<a>Seam.Module</a><small> <var>m</var></small>)</code></h3><span
+data-lead=44></span></summary><div
+><header
+id="valueFor(dev.elide.myna.model.Seam.Module)"><a aria-label="Link to valueFor" href="Fingerprint.html#valueFor(dev.elide.myna.model.Seam.Module)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.serialize.Fingerprint#valueFor(dev.elide.myna.model.Seam.Module)</code><div
+>m · @NullMarked on package dev.elide.myna.serialize</div><div
+>Returns · @NullMarked on package dev.elide.myna.serialize</div></div><div
+class=prose><p
+><a href="Fingerprint.html#value()"><code>value()</code></a>, after <a href="Fingerprint.html#requireFor(dev.elide.myna.model.Seam.Module)"><code>checking</code></a> that it describes <code>m</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>m</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.serialize">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.serialize</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.serialize">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.serialize</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>requireFor</b>(<a>Seam.Module</a><small> <var>m</var></small>)</code></h3><span
+data-lead=58></span></summary><div
+><header
+id="requireFor(dev.elide.myna.model.Seam.Module)"><a aria-label="Link to requireFor" href="Fingerprint.html#requireFor(dev.elide.myna.model.Seam.Module)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.serialize.Fingerprint#requireFor(dev.elide.myna.model.Seam.Module)</code><div
+>m · @NullMarked on package dev.elide.myna.serialize</div></div><div
+class=prose><p
+>Throws unless this fingerprint was computed for exactly <code>m</code>. The check compares references, so it costs nothing; any other instance needs a fingerprint of its own.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>m</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.serialize">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.serialize</span></span><dd></div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

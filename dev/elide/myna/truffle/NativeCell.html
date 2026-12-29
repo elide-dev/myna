@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>NativeCell (Myna)</title><meta
+name=description content="One native function, callable from guest code."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.truffle.NativeCell><meta
+name=apidocs:name content=dev.elide.myna.truffle.NativeCell><meta
+name=apidocs:package content=dev.elide.myna.truffle><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="NativeCell.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="NativeCell.html#content" blocking=render></head><body
+><a class=skip href="NativeCell.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: NativeCell.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.truffle</a></ol></nav><api-formats md=NativeCell></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>NativeCell</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>abstract class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.truffle</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>abstract</i> <i>class</i> <b>NativeCell</b> <i>extends</i> <a>Node</a></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+><code>Node</code><li
+aria-current=true><code>NativeCell</code></ol></div><div
+><dt>Known subtypes<dd><ul
+class=inline-list><li
+><a href="../../../../fixture/cells/CellApiTruffle.add_Cell.html"><code>CellApiTruffle.add_Cell</code></a><li
+><a href="../../../../fixture/cells/CellApiTruffle.checksum_Cell.html"><code>CellApiTruffle.checksum_Cell</code></a><li
+><a href="../../../../fixture/cells/CellApiTruffle.counterCreate_Cell.html"><code>CellApiTruffle.counterCreate_Cell</code></a><li
+><a href="../../../../fixture/cells/CellApiTruffle.counterDestroy_Cell.html"><code>CellApiTruffle.counterDestroy_Cell</code></a><li
+><a href="../../../../fixture/cells/CellApiTruffle.counterNext_Cell.html"><code>CellApiTruffle.counterNext_Cell</code></a><li
+><a href="../../../../fixture/cells/CellApiTruffle.fill_Cell.html"><code>CellApiTruffle.fill_Cell</code></a><li
+><a href="../../../../fixture/cells/CellApiTruffle.lowByte_Cell.html"><code>CellApiTruffle.lowByte_Cell</code></a><li
+><a href="../../../../fixture/cells/CellApiTruffle.peek_Cell.html"><code>CellApiTruffle.peek_Cell</code></a><li
+><a href="../../../../fixture/cells/CellApiTruffle.poke_Cell.html"><code>CellApiTruffle.poke_Cell</code></a><li
+><a href="../../../../fixture/cells/CellApiTruffle.rawLength_Cell.html"><code>CellApiTruffle.rawLength_Cell</code></a><li
+><a href="../../../../fixture/cells/CellApiTruffle.scale_Cell.html"><code>CellApiTruffle.scale_Cell</code></a><li
+><a href="../../../../fixture/cells/CellApiTruffle.sleepyAdd_Cell.html"><code>CellApiTruffle.sleepyAdd_Cell</code></a><li
+><a href="../../../../fixture/cells/CellApiTruffle.strlen_Cell.html"><code>CellApiTruffle.strlen_Cell</code></a><li
+><a href="../../../../fixture/cells/CellApiTruffle.widen_Cell.html"><code>CellApiTruffle.widen_Cell</code></a><li
+><a href="../../../../fixture/constants/ConstsTruffle.blockingStatus_Cell.html"><code>ConstsTruffle.blockingStatus_Cell</code></a><li
+><a href="../../../../fixture/constants/ConstsTruffle.setLevel_Cell.html"><code>ConstsTruffle.setLevel_Cell</code></a><li
+><a href="../../../../fixture/constants/ConstsTruffle.status_Cell.html"><code>ConstsTruffle.status_Cell</code></a></ul></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>One native function, callable from guest code. Myna generates a subclass per binding: it owns the coercions for the declared signature as child nodes, calls the module's existing generated binding (a Native Image leaf, a transitioning <code>@CFunction</code> stub, or an FFM handle) and converts the result. The cell adds no native-call machinery of its own, and it never changes a binding's leaf status: how the call compiles is decided by the binding and the compiler.<p
+>A cell is a Truffle node: adopt it once, either in a language's own function object or through <a href="NativeCell.html#function()"><code>function()</code></a>. Each adoption needs a fresh instance, because the coercions hold call-site profiles.</div></div></div></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>1</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> </small><b>NativeCell</b>(<a>String</a><small> <var>name</var></small>, <i>int</i><small> <var>arity</var></small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(java.lang.String,int)"><a aria-label="Link to NativeCell" href="NativeCell.html#%3Cinit%3E(java.lang.String,int)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeCell#&lt;init>(java.lang.String,int)</code><div
+>name · @NullMarked on package dev.elide.myna.truffle</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>9</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>name</b>()</code></h3><span
+data-lead=33></span></summary><div
+><header
+id="name()"><a aria-label="Link to name" href="NativeCell.html#name()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeCell#name()</code><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>The seam's logical function name.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>arity</b>()</code></h3><span
+data-lead=88></span></summary><div
+><header
+id="arity()"><a aria-label="Link to arity" href="NativeCell.html#arity()">#</a></header><div
+class=prose><p
+>The number of guest arguments: the seam's parameters, less lengths derived from borrows.</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>abstract</i> </small><a>Object</a> <b>execute</b>(<small><a class=tk-a>@Nullable</a> </small><a>Object</a>[]<small> <var>arguments</var></small>)</code></h3><span
+data-lead=83></span></summary><div
+><header
+id="execute(java.lang.Object[])"><a aria-label="Link to execute" href="NativeCell.html#execute(java.lang.Object[])">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeCell#execute(java.lang.Object[])</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>arguments · @NullMarked on package dev.elide.myna.truffle</div><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Coerces guest values per the signature, calls the binding, and converts the result.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>arguments</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="NativeCellException.html">NativeCellException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>for wrong arity or an argument outside the declared carrier</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>executeLong</b>(<small><a class=tk-a>@Nullable</a> </small><a>Object</a>[]<small> <var>arguments</var></small>)<small> <i>throws</i> <a>UnexpectedResultException</a></small></code></h3><span
+data-lead=80></span></summary><div
+><header
+id="executeLong(java.lang.Object[])"><a aria-label="Link to executeLong" href="NativeCell.html#executeLong(java.lang.Object[])">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeCell#executeLong(java.lang.Object[])</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>arguments · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+><a href="NativeCell.html#execute(java.lang.Object[])"><code>execute</code></a> for a cell whose guest result is a <code>long</code>: <code>i64</code>, <code>u64</code>, <code>isize</code>, <code>usize</code> and <code>u32</code>. Generated cells with such a result override it without the checked exception, and their <a href="NativeCell.html#execute(java.lang.Object[])"><code>execute</code></a> boxes its value, so a language node holding the concrete cell type gets the primitive with no box on any path. This default unboxes <a href="NativeCell.html#execute(java.lang.Object[])"><code>execute</code></a>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>arguments</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>UnexpectedResultException</a></code><dd>carrying the result when it is not a <code>Long</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>executeInt</b>(<small><a class=tk-a>@Nullable</a> </small><a>Object</a>[]<small> <var>arguments</var></small>)<small> <i>throws</i> <a>UnexpectedResultException</a></small></code></h3><span
+data-lead=64></span></summary><div
+><header
+id="executeInt(java.lang.Object[])"><a aria-label="Link to executeInt" href="NativeCell.html#executeInt(java.lang.Object[])">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeCell#executeInt(java.lang.Object[])</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>arguments · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+><a href="NativeCell.html#execute(java.lang.Object[])"><code>execute</code></a> for an <code>int</code> guest result: <code>i8</code>, <code>i16</code>, <code>i32</code>, <code>
+u8</code>, <code>u16</code> and <code>char</code>. See <a href="NativeCell.html#executeLong(java.lang.Object[])"><code>executeLong</code></a>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>arguments</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>UnexpectedResultException</a></code><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>double</i> <b>executeDouble</b>(<small><a class=tk-a>@Nullable</a> </small><a>Object</a>[]<small> <var>arguments</var></small>)<small> <i>throws</i> <a>UnexpectedResultException</a></small></code></h3><span
+data-lead=47></span></summary><div
+><header
+id="executeDouble(java.lang.Object[])"><a aria-label="Link to executeDouble" href="NativeCell.html#executeDouble(java.lang.Object[])">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeCell#executeDouble(java.lang.Object[])</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>arguments · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+><a href="NativeCell.html#execute(java.lang.Object[])"><code>execute</code></a> for a <code>double</code> guest result: <code>f32</code> and <code>f64</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>arguments</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>UnexpectedResultException</a></code><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>boolean</i> <b>executeBoolean</b>(<small><a class=tk-a>@Nullable</a> </small><a>Object</a>[]<small> <var>arguments</var></small>)<small> <i>throws</i> <a>UnexpectedResultException</a></small></code></h3><span
+data-lead=32></span></summary><div
+><header
+id="executeBoolean(java.lang.Object[])"><a aria-label="Link to executeBoolean" href="NativeCell.html#executeBoolean(java.lang.Object[])">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeCell#executeBoolean(java.lang.Object[])</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>arguments · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+><a href="NativeCell.html#execute(java.lang.Object[])"><code>execute</code></a> for a <code>bool</code> guest result.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>arguments</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>UnexpectedResultException</a></code><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> <i>final</i> </small><i>void</i> <b>checkArity</b>(<small><a class=tk-a>@Nullable</a> </small><a>Object</a>[]<small> <var>arguments</var></small>)</code></h3><span></span></summary><div
+><header
+id="checkArity(java.lang.Object[])"><a aria-label="Link to checkArity" href="NativeCell.html#checkArity(java.lang.Object[])">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeCell#checkArity(java.lang.Object[])</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>arguments · @NullMarked on package dev.elide.myna.truffle</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>arguments</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>NativeFunction</a> <b>function</b>()</code></h3><span
+data-lead=73></span></summary><div
+><header
+id="function()"><a aria-label="Link to function" href="NativeCell.html#function()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeCell#function()</code><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Wraps this cell as an interop-executable object with its own call target.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Node</code></h3><p
+class=inherited-list><span><code>accept</code></span><span>, <code>adoptChildren</code></span><span>, <code>atomic</code></span><span>, <code>atomic</code></span><span>, <code>copy</code></span><span>, <code>deepCopy</code></span><span>, <code>getChildren</code></span><span>, <code>getCost</code></span><span>, <code>getDebugProperties</code></span><span>, <code>getDescription</code></span><span>, <code>getEncapsulatingSourceSection</code></span><span>, <code>getLock</code></span><span>, <code>getParent</code></span><span>, <code>getRootNode</code></span><span>, <code>getSourceSection</code></span><span>, <code>insert</code></span><span>, <code>insert</code></span><span>, <code>isAdoptable</code></span><span>, <code>isSafelyReplaceableBy</code></span><span>, <code>notifyInserted</code></span><span>, <code>onReplace</code></span><span>, <code>replace</code></span><span>, <code>replace</code></span><span>, <code>reportPolymorphicSpecialize</code></span><span>, <code>reportReplace</code></span><span>, <code>toString</code></span></div><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

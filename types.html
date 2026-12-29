@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang=en data-root=./><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>All types (Myna)</title><meta
+name=description content="Every type of Myna, nested ones too, by name."><meta
+name=apidocs:kind content=index><meta
+name=apidocs:module content=Myna><link
+rel=alternate type=text/markdown href="types.md"><link
+rel=index type=text/markdown href="index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="llms.txt"><link
+rel=describedby type=text/plain href="llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="contracts.ndjson"><link
+rel=stylesheet href="assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="assets/favicon.svg"><script
+src=assets/boot.js></script><script
+defer src=assets/apidocs.js></script><link
+rel=expect href="types.html#content" blocking=render></head><body
+><a class=skip href="types.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="index.html">All packages and types</a></section><script
+src=assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: types.md . Find a declaration by its name's first letter, with the address to cite: index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="index.html">Myna</a></ol></nav><api-formats md=types></api-formats></div><header
+class=page-head><h1
+>All types</h1></header><section
+id="all-types-list" class=section><ul
+class="index-list index-entries"><li
+><a href="dev/elide/myna/model/Seam.Access.html"><i data-tone=enum></i><code>Access</code></a> <small>enum class in dev.elide.myna.model</small><li
+><a href="fixture/cells/CellApiTruffle.add_Cell.html"><i data-tone=class></i><code>add_Cell</code></a> <small>class in fixture.cells</small><p
+> Leaf import cells_add through the Native Image binding.</p><li
+><a href="fixture/cells/CellApi.add_Leaf.html"><i data-tone=interface></i><code>add_Leaf</code></a> <small>interface in fixture.cells</small><p
+> Direct function-pointer type for native leaf <code>cells_add</code>.</p><li
+><a href="fixture/formats/MynaNativeConstants.Align.html"><i data-tone=class></i><code>Align</code></a> <small>class in fixture.formats</small><p
+> enum Align: u8.</p><li
+><a href="dev/elide/myna/truffle/AlignedBytesCoercion.html"><i data-tone=class></i><code>AlignedBytesCoercion</code></a> <small>class in dev.elide.myna.truffle</small><p
+> <a href="dev/elide/myna/truffle/BytesCoercion.html"><code>BytesCoercion</code></a> for a byte-pointer parameter with an <code>align=N@explicit_contract</code> fact of at most 16 (see <a href="dev/elide/myna/truffle/OverAlignedBytesCoercion.html"><code>OverAlignedBytesCoercion</code></a> for more): no address that native code receives is lent at a lesser alignment.</p><li
+><a href="dev/elide/myna/backend/JniAbi.Argument.html"><i data-tone=record></i><code>Argument</code></a> <small>record in dev.elide.myna.backend</small><li
+><a href="dev/elide/myna/backend/AttachExports.html"><i data-tone=class></i><code>AttachExports</code></a> <small>class in dev.elide.myna.backend</small><p
+> Typed C entry shims for callers without a Graal isolate thread argument.</p><li
+><a href="fixture/formats/DocWriter.Attr.html"><i data-tone=record></i><code>Attr</code></a> <small>record in fixture.formats</small><p
+> An inline <code>Attr</code> element.</p><li
+><a href="dev/elide/myna/backend/Backend.html"><i data-tone=interface></i><code>Backend</code></a> <small>interface in dev.elide.myna.backend</small><p
+> A pure projection of validated, normalized IR.</p><li
+><a href="dev/elide/myna/truffle/Batch.html"><i data-tone=class></i><code>Batch</code></a> <small>class in dev.elide.myna.truffle</small><p
+> A batch of buffers lent to one call (<code>borrow F SOURCES lengths=… count=…</code>): the pointer array at <a href="dev/elide/myna/truffle/Batch.html#address()"><code>address()</code></a>, followed by the length array, for <a href="dev/elide/myna/truffle/Batch.html#length()"><code>length()</code></a> elements, and whatever must be undone once the call returns.</p><li
+><a href="dev/elide/myna/truffle/BatchCoercion.html"><i data-tone=class></i><code>BatchCoercion</code></a> <small>class in dev.elide.myna.truffle</small><p
+> Coerces a guest array of byte buffers or strings to a batch: the pointer and length arrays of a <code>borrow F SOURCES lengths=LENGTHS count=COUNT</code> declaration.</p><li
+><a href="fixture/constants/ConstsConstants.BinaryOp.html"><i data-tone=class></i><code>BinaryOp</code></a> <small>class in fixture.constants</small><p
+> enum BinaryOp: u64.</p><li
+><a href="fixture/constants/Consts.BinaryOp.html"><i data-tone=enum></i><code>BinaryOp</code></a> <small>enum class in fixture.constants</small><p
+> enum BinaryOp: u64.</p><li
+><a href="fixture/constants/ConstsTruffle.BinaryOpNames.html"><i data-tone=class></i><code>BinaryOpNames</code></a> <small>class in fixture.constants</small><p
+> Names of enum BinaryOp: u64.</p><li
+><a href="fixture/snapshots/MynaNativeConstants.BinOp.html"><i data-tone=class></i><code>BinOp</code></a> <small>class in fixture.snapshots</small><p
+> enum BinOp: u8.</p><li
+><a href="fixture/constants/ConstsTruffle.blockingStatus_Cell.html"><i data-tone=class></i><code>blockingStatus_Cell</code></a> <small>class in fixture.constants</small><p
+> Transitioning import consts_blocking_status through the Native Image binding.</p><li
+><a href="dev/elide/myna/truffle/BooleanCoercion.html"><i data-tone=class></i><code>BooleanCoercion</code></a> <small>class in dev.elide.myna.truffle</small><p
+> Coerces an interop boolean to the C <code>bool</code> carrier.</p><li
+><a href="dev/elide/myna/truffle/Borrow.html"><i data-tone=class></i><code>Borrow</code></a> <small>class in dev.elide.myna.truffle</small><p
+> Native bytes lent to one call: the address and byte length a cell passes, plus whatever must be undone when the call returns.</p><li
+><a href="dev/elide/myna/generated/MynaNative.Buffer.html"><i data-tone=interface></i><code>Buffer</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Opaque pointer handle for <code>Buffer</code>.</p><li
+><a href="dev/elide/myna/truffle/BufferArray.html"><i data-tone=class></i><code>BufferArray</code></a> <small>class in dev.elide.myna.truffle</small><p
+> A read-only interop array of guest values, for host code that calls a cell with a batch of buffers (<code>borrow F SOURCES lengths=… count=…</code>): any value a single buffer accepts, a <a href="dev/elide/myna/truffle/HeapBytes.html"><code>HeapBytes</code></a>, <a href="dev/elide/myna/truffle/NativeBytes.html"><code>NativeBytes</code></a> or string, or <code>null</code> where elements may be absent.</p><li
+><a href="dev/elide/myna/model/Seam.BufferBorrow.html"><i data-tone=record></i><code>BufferBorrow</code></a> <small>record in dev.elide.myna.model</small><p
+> A byte-buffer borrow.</p><li
+><a href="dev/elide/myna/generated/MynaNative.BufferView.html"><i data-tone=interface></i><code>BufferView</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Native C struct interface for <code>BufferView</code>.</p><li
+><a href="fixture/snapshots/HirSnapshot.Bytes.html"><i data-tone=class></i><code>Bytes</code></a> <small>class in fixture.snapshots</small><p
+> Zero-copy <code>byte[]</code> slice reader for <a href="fixture/snapshots/HirSnapshot.html"><code>HirSnapshot</code></a>.</p><li
+><a href="fixture/snapshots/HirTinySnapshot.Bytes.html"><i data-tone=class></i><code>Bytes</code></a> <small>class in fixture.snapshots</small><p
+> Zero-copy <code>byte[]</code> slice reader for <a href="fixture/snapshots/HirTinySnapshot.html"><code>HirTinySnapshot</code></a>.</p><li
+><a href="dev/elide/myna/truffle/BytesCoercion.html"><i data-tone=class></i><code>BytesCoercion</code></a> <small>class in dev.elide.myna.truffle</small><p
+> Coerces a guest value to borrowed bytes for a byte-pointer parameter: a <code>ptr&lt;u8></code>, <code>
+ptr&lt;i8></code> or <code>ptr&lt;char></code> import parameter, or the buffer of a <code>borrow</code> declaration.</p><li
+><a href="dev/elide/myna/backend/ByValue.html"><i data-tone=class></i><code>ByValue</code></a> <small>class in dev.elide.myna.backend</small><p
+> Native Image's C interface carries only primitives and words, so a by-value record crosses it in reference form: <code>&lt;symbol>_myna_ref</code>, with records as <code>const T *</code> and a record return through a trailing <code>T *result</code>.</p><li
+><a href="dev/elide/myna/backend/CapturedImports.html"><i data-tone=class></i><code>CapturedImports</code></a> <small>class in dev.elide.myna.backend</small><p
+> Preserve the native result and read thread-local error state before returning to Java.</p><li
+><a href="dev/elide/myna/backend/JniAbi.Carrier.html"><i data-tone=record></i><code>Carrier</code></a> <small>record in dev.elide.myna.backend</small><li
+><a href="dev/elide/myna/truffle/Carriers.html"><i data-tone=class></i><code>Carriers</code></a> <small>class in dev.elide.myna.truffle</small><p
+> Result and length conversions used by generated cells.</p><li
+><a href="fixture/cells/CellApi.html"><i data-tone=class></i><code>CellApi</code></a> <small>class in fixture.cells</small><p
+> Native Image C-interface bindings for seam <code>truffle_demo</code>.</p><li
+><a href="fixture/cells/CellApiDirectives.html"><i data-tone=class></i><code>CellApiDirectives</code></a> <small>class in fixture.cells</small><p
+> The C context of <a href="fixture/cells/CellApi.html"><code>CellApi</code></a>: the seam.h these bindings were generated with, which the image build's C query checks against the fingerprinted macro the bindings read.</p><li
+><a href="fixture/cells/CellApiFFM.html"><i data-tone=class></i><code>CellApiFFM</code></a> <small>class in fixture.cells</small><p
+> Java 25 FFM bindings for seam <code>truffle_demo</code>.</p><li
+><a href="fixture/cells/CellApiForeignFeature.html"><i data-tone=class></i><code>CellApiForeignFeature</code></a> <small>class in fixture.cells</small><p
+> Registers FFM descriptors and upcall targets of <a href="fixture/cells/CellApiFFM.html"><code>CellApiFFM</code></a> with Native Image.</p><li
+><a href="fixture/cells/CellApiOwnership.html"><i data-tone=class></i><code>CellApiOwnership</code></a> <small>class in fixture.cells</small><p
+> Consumer-owned Native Image lifecycle and buffer wrappers for seam <code>truffle_demo</code>.</p><li
+><a href="fixture/cells/CellApiTruffle.html"><i data-tone=class></i><code>CellApiTruffle</code></a> <small>class in fixture.cells</small><p
+> Truffle cells for seam <code>truffle_demo</code>.</p><li
+><a href="dev/elide/myna/backend/CHeader.html"><i data-tone=class></i><code>CHeader</code></a> <small>class in dev.elide.myna.backend</small><li
+><a href="fixture/cells/CellApiTruffle.checksum_Cell.html"><i data-tone=class></i><code>checksum_Cell</code></a> <small>class in fixture.cells</small><p
+> Leaf import cells_checksum through the Native Image binding.</p><li
+><a href="fixture/cells/CellApi.checksum_Leaf.html"><i data-tone=interface></i><code>checksum_Leaf</code></a> <small>interface in fixture.cells</small><p
+> Direct function-pointer type for native leaf <code>cells_checksum</code>.</p><li
+><a href="dev/elide/myna/truffle/Coercion.html"><i data-tone=class></i><code>Coercion</code></a> <small>abstract class in dev.elide.myna.truffle</small><p
+> Converts one guest argument to one Myna carrier.</p><li
+><a href="dev/elide/myna/truffle/CoercionPolicy.html"><i data-tone=enum></i><code>CoercionPolicy</code></a> <small>enum class in dev.elide.myna.truffle</small><p
+> How integer arguments outside a carrier's range are treated.</p><li
+><a href="dev/elide/myna/model/Snapshots.Column.html"><i data-tone=record></i><code>Column</code></a> <small>record in dev.elide.myna.model</small><p
+> One column of a table's common header or of a discriminated variant.</p><li
+><a href="dev/elide/myna/model/Snapshots.ColumnKind.html"><i data-tone=enum></i><code>ColumnKind</code></a> <small>enum class in dev.elide.myna.model</small><p
+> Kinds of columns carried in a plain record table or discriminated sum-table.</p><li
+><a href="dev/elide/myna/cli/Main.CommandRunner.html"><i data-tone=interface></i><code>CommandRunner</code></a> <small>interface in dev.elide.myna.cli</small><li
+><a href="dev/elide/myna/model/Seam.Constant.html"><i data-tone=record></i><code>Constant</code></a> <small>record in dev.elide.myna.model</small><p
+> A named integer constant: <code>const NAME type=u32 value=0x10</code>.</p><li
+><a href="fixture/constants/Consts.html"><i data-tone=class></i><code>Consts</code></a> <small>class in fixture.constants</small><p
+> Native Image C-interface bindings for seam <code>constants</code>.</p><li
+><a href="fixture/constants/ConstsConstants.html"><i data-tone=class></i><code>ConstsConstants</code></a> <small>class in fixture.constants</small><p
+> Named constants of seam constants: literal primitives, no imports, no static initializer.</p><li
+><a href="fixture/constants/ConstsDirectives.html"><i data-tone=class></i><code>ConstsDirectives</code></a> <small>class in fixture.constants</small><p
+> The C context of <a href="fixture/constants/Consts.html"><code>Consts</code></a>: the seam.h these bindings were generated with, which the image build's C query checks against the fingerprinted macro the bindings read.</p><li
+><a href="fixture/constants/ConstsFFM.html"><i data-tone=class></i><code>ConstsFFM</code></a> <small>class in fixture.constants</small><p
+> Java 25 FFM bindings for seam <code>constants</code>.</p><li
+><a href="fixture/constants/ConstsForeignFeature.html"><i data-tone=class></i><code>ConstsForeignFeature</code></a> <small>class in fixture.constants</small><p
+> Registers FFM descriptors and upcall targets of <a href="fixture/constants/ConstsFFM.html"><code>ConstsFFM</code></a> with Native Image.</p><li
+><a href="fixture/constants/ConstsTruffle.html"><i data-tone=class></i><code>ConstsTruffle</code></a> <small>class in fixture.constants</small><p
+> Truffle cells for seam <code>constants</code>.</p><li
+><a href="fixture/cells/CellApiFFM.Counter.html"><i data-tone=class></i><code>Counter</code></a> <small>class in fixture.cells</small><p
+> Lifecycle factories for owned resource <code>Counter</code>.</p><li
+><a href="fixture/cells/CellApiOwnership.Counter.html"><i data-tone=class></i><code>Counter</code></a> <small>class in fixture.cells</small><p
+> Lifecycle factories for owned resource <code>Counter</code>.</p><li
+><a href="fixture/cells/CellApi.Counter.html"><i data-tone=interface></i><code>Counter</code></a> <small>interface in fixture.cells</small><p
+> Opaque pointer handle for <code>Counter</code>.</p><li
+><a href="fixture/cells/CellApiTruffle.counterCreate_Cell.html"><i data-tone=class></i><code>counterCreate_Cell</code></a> <small>class in fixture.cells</small><p
+> Transitioning import cells_counter_create through the Native Image binding.</p><li
+><a href="fixture/cells/CellApiTruffle.counterDestroy_Cell.html"><i data-tone=class></i><code>counterDestroy_Cell</code></a> <small>class in fixture.cells</small><p
+> Transitioning import cells_counter_destroy through the Native Image binding.</p><li
+><a href="fixture/cells/CellApiTruffle.counterNext_Cell.html"><i data-tone=class></i><code>counterNext_Cell</code></a> <small>class in fixture.cells</small><p
+> Leaf import cells_counter_next through the Native Image binding.</p><li
+><a href="fixture/cells/CellApi.counterNext_Leaf.html"><i data-tone=interface></i><code>counterNext_Leaf</code></a> <small>interface in fixture.cells</small><p
+> Direct function-pointer type for native leaf <code>cells_counter_next</code>.</p><li
+><a href="dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html"><i data-tone=class></i><code>CriticalLibraryBinding</code></a> <small>class in dev.elide.myna.generated</small><p
+> Explicit library binding.</p><li
+><a href="fixture/cells/CellApiFFM.CriticalLibraryBinding.html"><i data-tone=class></i><code>CriticalLibraryBinding</code></a> <small>class in fixture.cells</small><p
+> Explicit library binding.</p><li
+><a href="fixture/constants/ConstsFFM.CriticalLibraryBinding.html"><i data-tone=class></i><code>CriticalLibraryBinding</code></a> <small>class in fixture.constants</small><p
+> Explicit library binding.</p><li
+><a href="fixture/constants/owned/OwnedFFM.CriticalLibraryBinding.html"><i data-tone=class></i><code>CriticalLibraryBinding</code></a> <small>class in fixture.constants.owned</small><p
+> Explicit library binding.</p><li
+><a href="fixture/views/ViewsFFM.CriticalLibraryBinding.html"><i data-tone=class></i><code>CriticalLibraryBinding</code></a> <small>class in fixture.views</small><p
+> Explicit library binding.</p><li
+><a href="dev/elide/myna/truffle/CStrings.html"><i data-tone=class></i><code>CStrings</code></a> <small>class in dev.elide.myna.truffle</small><p
+> What an <code>access=cstring</code> parameter's cell does around its borrow.</p><li
+><a href="dev/elide/myna/model/Persisted.Declarations.html"><i data-tone=record></i><code>Declarations</code></a> <small>record in dev.elide.myna.model</small><p
+> Every persisted-format declaration of a module, each list sorted by name.</p><li
+><a href="dev/elide/myna/model/Snapshots.Declarations.html"><i data-tone=record></i><code>Declarations</code></a> <small>record in dev.elide.myna.model</small><p
+> All snapshot declarations of a module, sorted canonically by name.</p><li
+><a href="dev/elide/myna/truffle/NativeResource.Destructor.html"><i data-tone=interface></i><code>Destructor</code></a> <small>interface in dev.elide.myna.truffle</small><p
+> Frees one allocation; called at most once per resource, never with the null address.</p><li
+><a href="dev/elide/myna/model/Seam.Direction.html"><i data-tone=enum></i><code>Direction</code></a> <small>enum class in dev.elide.myna.model</small><li
+><a href="fixture/formats/DocException.html"><i data-tone=exception></i><code>DocException</code></a> <small>exception in fixture.formats</small><p
+> A rejected input or an unencodable value: the error kind, byte offset and node index.</p><li
+><a href="fixture/formats/DocFileReader.html"><i data-tone=class></i><code>DocFileReader</code></a> <small>class in fixture.formats</small><p
+> Format <code>DocFile</code> (version 1) of family <code>Doc</code>.</p><li
+><a href="fixture/formats/DocFragmentReader.html"><i data-tone=class></i><code>DocFragmentReader</code></a> <small>class in fixture.formats</small><p
+> Format <code>DocFragment</code> (version 1) of family <code>Doc</code>.</p><li
+><a href="fixture/formats/DocNodes.html"><i data-tone=class></i><code>DocNodes</code></a> <small>class in fixture.formats</small><p
+> Family <code>Doc</code>: tags, error codes, the validating core and static accessors over validated bytes.</p><li
+><a href="fixture/formats/DocTinyReader.html"><i data-tone=class></i><code>DocTinyReader</code></a> <small>class in fixture.formats</small><p
+> Format <code>DocTiny</code> (version 2) of family <code>Doc</code>.</p><li
+><a href="fixture/formats/DocWriter.html"><i data-tone=class></i><code>DocWriter</code></a> <small>class in fixture.formats</small><p
+> Builds <code>Doc</code> nodes in any order that puts children first; <code>finish*</code> writes canonical bytes.</p><li
+><a href="dev/elide/myna/frontend/Dsl.html"><i data-tone=class></i><code>Dsl</code></a> <small>class in dev.elide.myna.frontend</small><p
+> Strict line-oriented frontend.</p><li
+><a href="dev/elide/myna/backend/DynamicCalls.html"><i data-tone=class></i><code>DynamicCalls</code></a> <small>class in dev.elide.myna.backend</small><p
+> Build-time call sites for MDC1 and MDA1 plans.</p><li
+><a href="dev/elide/myna/model/Persisted.Element.html"><i data-tone=record></i><code>Element</code></a> <small>record in dev.elide.myna.model</small><p
+> An inline element; <code>tag</code> is null for an element used untagged through <code>element=</code>.</p><li
+><a href="fixture/views/Views.empty_Leaf.html"><i data-tone=interface></i><code>empty_Leaf</code></a> <small>interface in fixture.views</small><p
+> Direct function-pointer type for native leaf <code>views_empty</code>.</p><li
+><a href="dev/elide/myna/model/Seam.EnumGroup.html"><i data-tone=record></i><code>EnumGroup</code></a> <small>record in dev.elide.myna.model</small><p
+> A closed list of named values over an integer carrier; values are sorted by number.</p><li
+><a href="dev/elide/myna/model/Seam.EnumValue.html"><i data-tone=record></i><code>EnumValue</code></a> <small>record in dev.elide.myna.model</small><li
+><a href="dev/elide/myna/model/Seam.ErrorConvention.html"><i data-tone=enum></i><code>ErrorConvention</code></a> <small>enum class in dev.elide.myna.model</small><li
+><a href="fixture/snapshots/HirSnapshot.ExprCursor.html"><i data-tone=class></i><code>ExprCursor</code></a> <small>class in fixture.snapshots</small><p
+> Flyweight row cursor over table <code>Expr</code>.</p><li
+><a href="fixture/snapshots/HirSnapshot.ExprTag.html"><i data-tone=enum></i><code>ExprTag</code></a> <small>enum class in fixture.snapshots</small><p
+> Discriminated variant tags of sum-table <code>Expr</code>.</p><li
+><a href="dev/elide/myna/model/Seam.Fact.html"><i data-tone=record></i><code>Fact</code></a> <small>record in dev.elide.myna.model</small><li
+><a href="dev/elide/myna/model/Persisted.Family.html"><i data-tone=record></i><code>Family</code></a> <small>record in dev.elide.myna.model</small><li
+><a href="dev/elide/myna/model/Seam.Field.html"><i data-tone=record></i><code>Field</code></a> <small>record in dev.elide.myna.model</small><p
+> A struct field; <code>group</code> names the enum or flag set annotating it, or is null.</p><li
+><a href="dev/elide/myna/model/Seam.FieldCase.html"><i data-tone=record></i><code>FieldCase</code></a> <small>record in dev.elide.myna.model</small><p
+> <code>when TAG=VALUE enum=E</code>: while field <code>tagField</code> holds <code>value</code>, read as E.</p><li
+><a href="fixture/cells/CellApiTruffle.fill_Cell.html"><i data-tone=class></i><code>fill_Cell</code></a> <small>class in fixture.cells</small><p
+> Leaf import cells_fill through the Native Image binding.</p><li
+><a href="fixture/cells/CellApi.fill_Leaf.html"><i data-tone=interface></i><code>fill_Leaf</code></a> <small>interface in fixture.cells</small><p
+> Direct function-pointer type for native leaf <code>cells_fill</code>.</p><li
+><a href="dev/elide/myna/serialize/Fingerprint.html"><i data-tone=class></i><code>Fingerprint</code></a> <small>class in dev.elide.myna.serialize</small><p
+> One generation's canonical <code>seam.json</code> and ABI fingerprint, each computed at most once and only when first asked for.</p><li
+><a href="dev/elide/myna/model/Seam.FlagBit.html"><i data-tone=record></i><code>FlagBit</code></a> <small>record in dev.elide.myna.model</small><li
+><a href="dev/elide/myna/model/Seam.FlagRange.html"><i data-tone=record></i><code>FlagRange</code></a> <small>record in dev.elide.myna.model</small><p
+> A multi-bit field of a flag word, bits <code>low..high</code> inclusive: <code>range kind = 8..15</code>.</p><li
+><a href="dev/elide/myna/model/Seam.FlagSet.html"><i data-tone=record></i><code>FlagSet</code></a> <small>record in dev.elide.myna.model</small><p
+> A set of named bit indices over an integer carrier; bits are sorted by index and ranges by their low bit.</p><li
+><a href="dev/elide/myna/truffle/FloatingCoercion.html"><i data-tone=class></i><code>FloatingCoercion</code></a> <small>class in dev.elide.myna.truffle</small><p
+> Coerces any interop number to <code>double</code>; generated cells cast to <code>float</code> for <code>
+f32</code>.</p><li
+><a href="dev/elide/myna/model/Persisted.Format.html"><i data-tone=record></i><code>Format</code></a> <small>record in dev.elide.myna.model</small><li
+><a href="fixture/views/Views.Function.html"><i data-tone=interface></i><code>Function</code></a> <small>interface in fixture.views</small><p
+> Native C struct interface for <code>Function</code>.</p><li
+><a href="dev/elide/myna/model/Seam.Function.html"><i data-tone=record></i><code>Function</code></a> <small>record in dev.elide.myna.model</small><li
+><a href="dev/elide/myna/model/Seam.FunctionPointer.html"><i data-tone=record></i><code>FunctionPointer</code></a> <small>record in dev.elide.myna.model</small><p
+> A C function pointer whose signature is a declared <a href="dev/elide/myna/model/Seam.Signature.html"><code>Signature</code></a>.</p><li
+><a href="dev/elide/myna/backend/CHeader.Generated.html"><i data-tone=class></i><code>Generated</code></a> <small>class in dev.elide.myna.backend</small><p
+> A generated <code>seam.h</code> and the module instance it was generated for.</p><li
+><a href="dev/elide/myna/Generator.html"><i data-tone=class></i><code>Generator</code></a> <small>class in dev.elide.myna</small><li
+><a href="dev/elide/myna/model/Seam.GroupKind.html"><i data-tone=enum></i><code>GroupKind</code></a> <small>enum class in dev.elide.myna.model</small><li
+><a href="dev/elide/myna/model/Seam.GroupRef.html"><i data-tone=record></i><code>GroupRef</code></a> <small>record in dev.elide.myna.model</small><p
+> A reference from a field, parameter or return to a declared enum or flag set.</p><li
+><a href="dev/elide/myna/truffle/HeapBytes.html"><i data-tone=class></i><code>HeapBytes</code></a> <small>class in dev.elide.myna.truffle</small><p
+> A guest buffer over a Java <code>byte[]</code>, for languages without native memory.</p><li
+><a href="dev/elide/myna/truffle/HeldBytesCoercion.html"><i data-tone=class></i><code>HeldBytesCoercion</code></a> <small>class in dev.elide.myna.truffle</small><p
+> Coerces a guest value to the read-only buffer of a <code>lifetime=resource:NAME</code> borrow, which a create keeps until the resource it makes is destroyed.</p><li
+><a href="fixture/snapshots/HirException.html"><i data-tone=exception></i><code>HirException</code></a> <small>exception in fixture.snapshots</small><p
+> Validation or encoding failure for arena snapshot <code>Hir</code>.</p><li
+><a href="fixture/snapshots/HirNativeSnapshot.html"><i data-tone=class></i><code>HirNativeSnapshot</code></a> <small>class in fixture.snapshots</small><p
+> Zero-copy SubstrateVM <code>Pointer</code> view over arena snapshot <code>Hir</code>.</p><li
+><a href="fixture/snapshots/HirSnapshot.html"><i data-tone=class></i><code>HirSnapshot</code></a> <small>abstract class in fixture.snapshots</small><p
+> Borrowed read-only view and cursors for arena snapshot <code>Hir</code>.</p><li
+><a href="fixture/snapshots/HirTinyException.html"><i data-tone=exception></i><code>HirTinyException</code></a> <small>exception in fixture.snapshots</small><p
+> Validation or encoding failure for arena snapshot <code>HirTiny</code>.</p><li
+><a href="fixture/snapshots/HirTinySnapshot.html"><i data-tone=class></i><code>HirTinySnapshot</code></a> <small>abstract class in fixture.snapshots</small><p
+> Borrowed read-only view and cursors for arena snapshot <code>HirTiny</code>.</p><li
+><a href="fixture/snapshots/HirTinyWriter.html"><i data-tone=class></i><code>HirTinyWriter</code></a> <small>class in fixture.snapshots</small><p
+> Canonical arena writer and worker-shard merger for snapshot <code>HirTiny</code>.</p><li
+><a href="fixture/snapshots/HirWriter.html"><i data-tone=class></i><code>HirWriter</code></a> <small>class in fixture.snapshots</small><p
+> Canonical arena writer and worker-shard merger for snapshot <code>Hir</code>.</p><li
+><a href="dev/elide/myna/generated/MynaNative.inspect_Leaf.html"><i data-tone=interface></i><code>inspect_Leaf</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Direct function-pointer type for native leaf <code>seam_inspect</code>.</p><li
+><a href="dev/elide/myna/truffle/IntegerCoercion.html"><i data-tone=class></i><code>IntegerCoercion</code></a> <small>class in dev.elide.myna.truffle</small><p
+> Coerces a guest number to an 8-, 16-, 32- or 64-bit integer carrier.</p><li
+><a href="dev/elide/myna/model/Seam.Isolate.html"><i data-tone=enum></i><code>Isolate</code></a> <small>enum class in dev.elide.myna.model</small><p
+> The Native Image isolate thread, carried through native code as an opaque pointer.</p><li
+><a href="dev/elide/myna/model/Seam.Isolation.html"><i data-tone=enum></i><code>Isolation</code></a> <small>enum class in dev.elide.myna.model</small><li
+><a href="dev/elide/myna/backend/JavaConstants.html"><i data-tone=class></i><code>JavaConstants</code></a> <small>class in dev.elide.myna.backend</small><p
+> <code>&lt;Class>Constants.java</code>: the descriptor's consts, enum values and flag masks as literal <code>static final</code> primitives, with flag predicates and name functions.</p><li
+><a href="dev/elide/myna/backend/JavaFfm.html"><i data-tone=class></i><code>JavaFfm</code></a> <small>class in dev.elide.myna.backend</small><li
+><a href="dev/elide/myna/backend/JavaFormats.html"><i data-tone=class></i><code>JavaFormats</code></a> <small>class in dev.elide.myna.backend</small><p
+> Java for persisted formats (myna#167): per family <code>&lt;Family>Nodes</code> (constants, tables, the validating core and static accessors over <code>byte[]</code>), <code>&lt;Family>Writer</code> and <code>
+&lt;Family>Exception</code>; per format <code>&lt;Format>Reader</code>.</p><li
+><a href="dev/elide/myna/backend/JavaSnapshots.html"><i data-tone=class></i><code>JavaSnapshots</code></a> <small>class in dev.elide.myna.backend</small><p
+> Java backend for arena snapshots and discriminated sum-tables: per snapshot <code>
+&lt;Name>Snapshot</code> (pure JDK 25 <code>byte[]</code> slice and <code>MemorySegment</code> readers, direct O(1) accessors, exhaustive variant tags and flyweight cursors), <code>&lt;Name>Writer</code>, <code>
+&lt;Name>Exception</code>, and optional <code>&lt;Name>NativeSnapshot</code> (SubstrateVM <code>Pointer</code> reader).</p><li
+><a href="dev/elide/myna/backend/JniAbi.html"><i data-tone=class></i><code>JniAbi</code></a> <small>class in dev.elide.myna.backend</small><p
+> Concrete JNI signatures, separate from the producer-neutral C ABI and its optimizer facts.</p><li
+><a href="fixture/constants/ConstsConstants.Kind.html"><i data-tone=class></i><code>Kind</code></a> <small>class in fixture.constants</small><p
+> enum Kind: u8.</p><li
+><a href="fixture/constants/Consts.Kind.html"><i data-tone=enum></i><code>Kind</code></a> <small>enum class in fixture.constants</small><p
+> enum Kind: u8.</p><li
+><a href="dev/elide/myna/model/Persisted.Kind.html"><i data-tone=record></i><code>Kind</code></a> <small>record in dev.elide.myna.model</small><li
+><a href="fixture/constants/ConstsTruffle.KindNames.html"><i data-tone=class></i><code>KindNames</code></a> <small>class in fixture.constants</small><p
+> Names of enum Kind: u8.</p><li
+><a href="fixture/constants/ConstsConstants.Level.html"><i data-tone=class></i><code>Level</code></a> <small>class in fixture.constants</small><p
+> enum Level: u8.</p><li
+><a href="fixture/constants/Consts.Level.html"><i data-tone=enum></i><code>Level</code></a> <small>enum class in fixture.constants</small><p
+> enum Level: u8.</p><li
+><a href="fixture/constants/ConstsTruffle.LevelNames.html"><i data-tone=class></i><code>LevelNames</code></a> <small>class in fixture.constants</small><p
+> Names of enum Level: u8.</p><li
+><a href="dev/elide/myna/generated/MynaFFM.LibraryBinding.html"><i data-tone=class></i><code>LibraryBinding</code></a> <small>class in dev.elide.myna.generated</small><p
+> Explicit library binding.</p><li
+><a href="fixture/cells/CellApiFFM.LibraryBinding.html"><i data-tone=class></i><code>LibraryBinding</code></a> <small>class in fixture.cells</small><p
+> Explicit library binding.</p><li
+><a href="fixture/constants/ConstsFFM.LibraryBinding.html"><i data-tone=class></i><code>LibraryBinding</code></a> <small>class in fixture.constants</small><p
+> Explicit library binding.</p><li
+><a href="fixture/constants/owned/OwnedFFM.LibraryBinding.html"><i data-tone=class></i><code>LibraryBinding</code></a> <small>class in fixture.constants.owned</small><p
+> Explicit library binding.</p><li
+><a href="fixture/views/ViewsFFM.LibraryBinding.html"><i data-tone=class></i><code>LibraryBinding</code></a> <small>class in fixture.views</small><p
+> Explicit library binding.</p><li
+><a href="dev/elide/myna/model/Persisted.Limits.html"><i data-tone=record></i><code>Limits</code></a> <small>record in dev.elide.myna.model</small><p
+> The five required format limits.</p><li
+><a href="dev/elide/myna/model/Snapshots.Limits.html"><i data-tone=record></i><code>Limits</code></a> <small>record in dev.elide.myna.model</small><p
+> Required snapshot resource limits.</p><li
+><a href="fixture/constants/Consts.Listener.html"><i data-tone=interface></i><code>Listener</code></a> <small>interface in fixture.constants</small><p
+> Function-pointer type for callback <code>Listener</code>.</p><li
+><a href="fixture/constants/ConstsFFM.ListenerCallback.html"><i data-tone=interface></i><code>ListenerCallback</code></a> <small>interface in fixture.constants</small><p
+> Functional target for callback <code>Listener</code>.</p><li
+><a href="fixture/constants/ConstsFFM.ListenerUpcalls.html"><i data-tone=class></i><code>ListenerUpcalls</code></a> <small>class in fixture.constants</small><p
+> Upcall stub factories for callback <code>Listener</code>.</p><li
+><a href="dev/elide/myna/generated/MynaNative.Literals.html"><i data-tone=class></i><code>Literals</code></a> <small>class in dev.elide.myna.generated</small><p
+> Entry-point addresses; CEntryPointLiteral.create is hosted-only, so initialize this class at image build time.</p><li
+><a href="dev/elide/myna/backend/Llvm.html"><i data-tone=class></i><code>Llvm</code></a> <small>class in dev.elide.myna.backend</small><p
+> LLVM 23 declaration contracts.</p><li
+><a href="dev/elide/myna/generated/MynaFFM.LoaderHandles.html"><i data-tone=class></i><code>LoaderHandles</code></a> <small>class in dev.elide.myna.generated</small><p
+> Constant handles to typed loader entries.</p><li
+><a href="fixture/cells/CellApiFFM.LoaderHandles.html"><i data-tone=class></i><code>LoaderHandles</code></a> <small>class in fixture.cells</small><p
+> Constant handles to typed loader entries.</p><li
+><a href="fixture/constants/ConstsFFM.LoaderHandles.html"><i data-tone=class></i><code>LoaderHandles</code></a> <small>class in fixture.constants</small><p
+> Constant handles to typed loader entries.</p><li
+><a href="fixture/constants/owned/OwnedFFM.LoaderHandles.html"><i data-tone=class></i><code>LoaderHandles</code></a> <small>class in fixture.constants.owned</small><p
+> Constant handles to typed loader entries.</p><li
+><a href="fixture/views/ViewsFFM.LoaderHandles.html"><i data-tone=class></i><code>LoaderHandles</code></a> <small>class in fixture.views</small><p
+> Constant handles to typed loader entries.</p><li
+><a href="fixture/cells/CellApiTruffle.lowByte_Cell.html"><i data-tone=class></i><code>lowByte_Cell</code></a> <small>class in fixture.cells</small><p
+> Leaf import cells_low_byte through the Native Image binding.</p><li
+><a href="fixture/cells/CellApi.lowByte_Leaf.html"><i data-tone=interface></i><code>lowByte_Leaf</code></a> <small>interface in fixture.cells</small><p
+> Direct function-pointer type for native leaf <code>cells_low_byte</code>.</p><li
+><a href="dev/elide/myna/generated/MynaNative.lowSigned_Leaf.html"><i data-tone=interface></i><code>lowSigned_Leaf</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Direct function-pointer type for native leaf <code>seam_low_signed</code>.</p><li
+><a href="dev/elide/myna/generated/MynaNative.lowUnsigned_Leaf.html"><i data-tone=interface></i><code>lowUnsigned_Leaf</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Direct function-pointer type for native leaf <code>seam_low_unsigned</code>.</p><li
+><a href="dev/elide/myna/cli/Main.html"><i data-tone=class></i><code>Main</code></a> <small>class in dev.elide.myna.cli</small><li
+><a href="dev/elide/myna/model/Persisted.Member.html"><i data-tone=record></i><code>Member</code></a> <small>record in dev.elide.myna.model</small><p
+> One member of a node or element, in wire order.</p><li
+><a href="dev/elide/myna/model/Persisted.MemberKind.html"><i data-tone=enum></i><code>MemberKind</code></a> <small>enum class in dev.elide.myna.model</small><li
+><a href="dev/elide/myna/backend/JniAbi.Method.html"><i data-tone=record></i><code>Method</code></a> <small>record in dev.elide.myna.backend</small><li
+><a href="fixture/snapshots/MynaNativeConstants.Modifiers.html"><i data-tone=class></i><code>Modifiers</code></a> <small>class in fixture.snapshots</small><p
+> flags Modifiers: u16.</p><li
+><a href="dev/elide/myna/model/Seam.Module.html"><i data-tone=record></i><code>Module</code></a> <small>record in dev.elide.myna.model</small><p
+> <code>javaPackage</code>/<code>javaClass</code> are null unless the descriptor names them.</p><li
+><a href="fixture/snapshots/HirSnapshot.ModuleUnitCursor.html"><i data-tone=class></i><code>ModuleUnitCursor</code></a> <small>class in fixture.snapshots</small><p
+> Flyweight row cursor over table <code>ModuleUnit</code>.</p><li
+><a href="dev/elide/myna/nativeimage/MynaFeature.html"><i data-tone=class></i><code>MynaFeature</code></a> <small>class in dev.elide.myna.nativeimage</small><p
+> Explicit descriptor export during image building; no inferred compiler facts in v1.</p><li
+><a href="dev/elide/myna/generated/MynaFFM.html"><i data-tone=class></i><code>MynaFFM</code></a> <small>class in dev.elide.myna.generated</small><p
+> Java 25 FFM bindings for seam <code>buffer</code>.</p><li
+><a href="dev/elide/myna/generated/MynaForeignFeature.html"><i data-tone=class></i><code>MynaForeignFeature</code></a> <small>class in dev.elide.myna.generated</small><p
+> Registers FFM descriptors and upcall targets of <a href="dev/elide/myna/generated/MynaFFM.html"><code>MynaFFM</code></a> with Native Image.</p><li
+><a href="dev/elide/myna/generated/MynaNative.html"><i data-tone=class></i><code>MynaNative</code></a> <small>class in dev.elide.myna.generated</small><p
+> Native Image C-interface bindings for seam <code>buffer</code>.</p><li
+><a href="dev/elide/myna/generated/MynaNativeConstants.html"><i data-tone=class></i><code>MynaNativeConstants</code></a> <small>class in dev.elide.myna.generated</small><p
+> Named constants of seam buffer: literal primitives, no imports, no static initializer.</p><li
+><a href="fixture/formats/MynaNativeConstants.html"><i data-tone=class></i><code>MynaNativeConstants</code></a> <small>class in fixture.formats</small><p
+> Named constants of seam formats_fixture: literal primitives, no imports, no static initializer.</p><li
+><a href="fixture/snapshots/MynaNativeConstants.html"><i data-tone=class></i><code>MynaNativeConstants</code></a> <small>class in fixture.snapshots</small><p
+> Named constants of seam hir_fixture: literal primitives, no imports, no static initializer.</p><li
+><a href="dev/elide/myna/generated/MynaNativeDirectives.html"><i data-tone=class></i><code>MynaNativeDirectives</code></a> <small>class in dev.elide.myna.generated</small><p
+> The C context of <a href="dev/elide/myna/generated/MynaNative.html"><code>MynaNative</code></a>: the seam.h these bindings were generated with, which the image build's C query checks against the fingerprinted macro the bindings read.</p><li
+><a href="dev/elide/myna/model/Seam.Named.html"><i data-tone=record></i><code>Named</code></a> <small>record in dev.elide.myna.model</small><li
+><a href="dev/elide/myna/model/Names.html"><i data-tone=class></i><code>Names</code></a> <small>class in dev.elide.myna.model</small><p
+> Generated names for constants, enums and flag sets, shared by every backend.</p><li
+><a href="fixture/cells/CellApiOwnership.NativeBuffer.html"><i data-tone=interface></i><code>NativeBuffer</code></a> <small>interface in fixture.cells</small><p
+> Consumer-owned off-heap bytes.</p><li
+><a href="fixture/constants/owned/OwnedOwnership.NativeBuffer.html"><i data-tone=interface></i><code>NativeBuffer</code></a> <small>interface in fixture.constants.owned</small><p
+> Consumer-owned off-heap bytes.</p><li
+><a href="dev/elide/myna/truffle/NativeBytes.html"><i data-tone=class></i><code>NativeBytes</code></a> <small>class in dev.elide.myna.truffle</small><p
+> A zero-copy guest buffer over native memory: an interop buffer and an interop pointer at once.</p><li
+><a href="dev/elide/myna/truffle/NativeCell.html"><i data-tone=class></i><code>NativeCell</code></a> <small>abstract class in dev.elide.myna.truffle</small><p
+> One native function, callable from guest code.</p><li
+><a href="dev/elide/myna/truffle/NativeCellException.html"><i data-tone=exception></i><code>NativeCellException</code></a> <small>exception in dev.elide.myna.truffle</small><p
+> A guest-visible error raised by a native cell: wrong arity, an argument that does not coerce to the declared carrier, or misuse of a borrowed buffer or owned resource.</p><li
+><a href="dev/elide/myna/truffle/NativeCellRootNode.html"><i data-tone=class></i><code>NativeCellRootNode</code></a> <small>class in dev.elide.myna.truffle</small><p
+> A language-independent root around one cell, so any Truffle language can call it through a call target.</p><li
+><a href="dev/elide/myna/model/Seam.NativeConfig.html"><i data-tone=record></i><code>NativeConfig</code></a> <small>record in dev.elide.myna.model</small><p
+> Optional Native Image build integration, without dependencies on hosted SDK classes.</p><li
+><a href="dev/elide/myna/truffle/NativeConstants.html"><i data-tone=class></i><code>NativeConstants</code></a> <small>class in dev.elide.myna.truffle</small><p
+> A seam's named constants as a guest-visible object: one member per <code>const</code> (its number) and one per enum or flag set (a nested <code>NativeConstants</code> whose members are the values, or the masks of the bits).</p><li
+><a href="fixture/cells/CellApiFFM.NativeDestructor.html"><i data-tone=interface></i><code>NativeDestructor</code></a> <small>interface in fixture.cells</small><p
+> Releases a native resource allocation at <code>address</code>.</p><li
+><a href="fixture/cells/CellApiOwnership.NativeDestructor.html"><i data-tone=interface></i><code>NativeDestructor</code></a> <small>interface in fixture.cells</small><p
+> Called exactly once by the consumer when its resource is no longer accessible.</p><li
+><a href="fixture/constants/owned/OwnedFFM.NativeDestructor.html"><i data-tone=interface></i><code>NativeDestructor</code></a> <small>interface in fixture.constants.owned</small><p
+> Releases a native resource allocation at <code>address</code>.</p><li
+><a href="fixture/constants/owned/OwnedOwnership.NativeDestructor.html"><i data-tone=interface></i><code>NativeDestructor</code></a> <small>interface in fixture.constants.owned</small><p
+> Called exactly once by the consumer when its resource is no longer accessible.</p><li
+><a href="dev/elide/myna/truffle/NativeFunction.html"><i data-tone=class></i><code>NativeFunction</code></a> <small>class in dev.elide.myna.truffle</small><p
+> An interop-executable native function: a cell behind a call target, callable from any Truffle language through <code>InteropLibrary.execute</code>.</p><li
+><a href="dev/elide/myna/backend/NativeImage.html"><i data-tone=class></i><code>NativeImage</code></a> <small>class in dev.elide.myna.backend</small><li
+><a href="dev/elide/myna/backend/NativeImageDirectives.html"><i data-tone=class></i><code>NativeImageDirectives</code></a> <small>class in dev.elide.myna.backend</small><p
+> The C context of the Native Image class, <code>&lt;Class>Directives</code>.</p><li
+><a href="dev/elide/myna/backend/NativeImageForeign.html"><i data-tone=class></i><code>NativeImageForeign</code></a> <small>class in dev.elide.myna.backend</small><p
+> Registers known FFM ABI shapes with Native Image before analysis; addresses stay runtime-bound.</p><li
+><a href="dev/elide/myna/backend/NativeImageProperties.html"><i data-tone=class></i><code>NativeImageProperties</code></a> <small>class in dev.elide.myna.backend</small><p
+> Automatically consumed when the generated META-INF tree accompanies compiled bindings.</p><li
+><a href="dev/elide/myna/backend/NativeOwnership.html"><i data-tone=class></i><code>NativeOwnership</code></a> <small>class in dev.elide.myna.backend</small><p
+> Consumer-owned SVM lifecycle integration; no prescribed GC registration or disposal mechanism.</p><li
+><a href="dev/elide/myna/truffle/NativePointer.html"><i data-tone=class></i><code>NativePointer</code></a> <small>class in dev.elide.myna.truffle</small><p
+> A native address as an interop pointer.</p><li
+><a href="dev/elide/myna/truffle/NativeResource.html"><i data-tone=class></i><code>NativeResource</code></a> <small>class in dev.elide.myna.truffle</small><p
+> A guest-visible owner of one unique native allocation declared with Myna's <code>resource</code> contract.</p><li
+><a href="dev/elide/myna/model/Seam.NativeStackValues.html"><i data-tone=enum></i><code>NativeStackValues</code></a> <small>enum class in dev.elide.myna.model</small><p
+> How the Native Image ownership wrappers (<code>native_stack_values</code>) allocate the out slots, empty-buffer dummies and batch arrays they lend to a native call.</p><li
+><a href="dev/elide/myna/truffle/NativeStatusException.html"><i data-tone=exception></i><code>NativeStatusException</code></a> <small>exception in dev.elide.myna.truffle</small><p
+> A resource create reported, through a result its seam does not list as success, that no resource exists.</p><li
+><a href="dev/elide/myna/truffle/NativeStruct.html"><i data-tone=class></i><code>NativeStruct</code></a> <small>class in dev.elide.myna.truffle</small><p
+> The struct a resource create writes through, in memory the runtime owns.</p><li
+><a href="dev/elide/myna/values/NativeValueTape.html"><i data-tone=class></i><code>NativeValueTape</code></a> <small>class in dev.elide.myna.values</small><p
+> Direct SVM loads from a native-owned value tape, with no per-node native calls.</p><li
+><a href="dev/elide/myna/truffle/NativeVoid.html"><i data-tone=class></i><code>NativeVoid</code></a> <small>class in dev.elide.myna.truffle</small><p
+> The result of a <code>void</code> call, and the null result of a failed resource creation.</p><li
+><a href="fixture/constants/Consts.Node.html"><i data-tone=interface></i><code>Node</code></a> <small>interface in fixture.constants</small><p
+> Native C struct interface for <code>Node</code>.</p><li
+><a href="dev/elide/myna/model/Persisted.Node.html"><i data-tone=record></i><code>Node</code></a> <small>record in dev.elide.myna.model</small><li
+><a href="fixture/constants/ConstsConstants.NodeTag.html"><i data-tone=class></i><code>NodeTag</code></a> <small>class in fixture.constants</small><p
+> enum NodeTag: u32.</p><li
+><a href="fixture/constants/Consts.NodeTag.html"><i data-tone=enum></i><code>NodeTag</code></a> <small>enum class in fixture.constants</small><p
+> enum NodeTag: u32.</p><li
+><a href="fixture/constants/ConstsTruffle.NodeTagNames.html"><i data-tone=class></i><code>NodeTagNames</code></a> <small>class in fixture.constants</small><p
+> Names of enum NodeTag: u32.</p><li
+><a href="fixture/constants/ConstsConstants.Octet.html"><i data-tone=class></i><code>Octet</code></a> <small>class in fixture.constants</small><p
+> flags Octet: u8.</p><li
+><a href="dev/elide/myna/truffle/OverAlignedBytesCoercion.html"><i data-tone=class></i><code>OverAlignedBytesCoercion</code></a> <small>class in dev.elide.myna.truffle</small><p
+> <a href="dev/elide/myna/truffle/AlignedBytesCoercion.html"><code>AlignedBytesCoercion</code></a> for an <code>align=N@explicit_contract</code> fact above 16, which no scratch copy satisfies: native memory at an address divisible by <code>N</code> is lent in place, memory that is not is copied through its own buffer messages (and written back by them when the parameter is writable), a bare pointer that is not aligned is refused, and every other value is copied into an arena of its own at that alignment, text through its UTF-8 array.</p><li
+><a href="fixture/constants/owned/Owned.html"><i data-tone=class></i><code>Owned</code></a> <small>class in fixture.constants.owned</small><p
+> Native Image C-interface bindings for seam <code>constants_owned</code>.</p><li
+><a href="fixture/constants/owned/OwnedConstants.html"><i data-tone=class></i><code>OwnedConstants</code></a> <small>class in fixture.constants.owned</small><p
+> Named constants of seam constants_owned: literal primitives, no imports, no static initializer.</p><li
+><a href="fixture/constants/owned/OwnedDirectives.html"><i data-tone=class></i><code>OwnedDirectives</code></a> <small>class in fixture.constants.owned</small><p
+> The C context of <a href="fixture/constants/owned/Owned.html"><code>Owned</code></a>: the seam.h these bindings were generated with, which the image build's C query checks against the fingerprinted macro the bindings read.</p><li
+><a href="fixture/constants/owned/OwnedFFM.html"><i data-tone=class></i><code>OwnedFFM</code></a> <small>class in fixture.constants.owned</small><p
+> Java 25 FFM bindings for seam <code>constants_owned</code>.</p><li
+><a href="fixture/constants/owned/OwnedForeignFeature.html"><i data-tone=class></i><code>OwnedForeignFeature</code></a> <small>class in fixture.constants.owned</small><p
+> Registers FFM descriptors and upcall targets of <a href="fixture/constants/owned/OwnedFFM.html"><code>OwnedFFM</code></a> with Native Image.</p><li
+><a href="fixture/constants/owned/OwnedOwnership.html"><i data-tone=class></i><code>OwnedOwnership</code></a> <small>class in fixture.constants.owned</small><p
+> Consumer-owned Native Image lifecycle and buffer wrappers for seam <code>constants_owned</code>.</p><li
+><a href="dev/elide/myna/model/Seam.Ownership.html"><i data-tone=enum></i><code>Ownership</code></a> <small>enum class in dev.elide.myna.model</small><li
+><a href="fixture/constants/ConstsConstants.Packed.html"><i data-tone=class></i><code>Packed</code></a> <small>class in fixture.constants</small><p
+> flags Packed: u32.</p><li
+><a href="dev/elide/myna/generated/MynaNative.Pair.html"><i data-tone=interface></i><code>Pair</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Native C struct interface for <code>Pair</code>.</p><li
+><a href="fixture/cells/CellApi.Pair.html"><i data-tone=interface></i><code>Pair</code></a> <small>interface in fixture.cells</small><p
+> Native C struct interface for <code>Pair</code>.</p><li
+><a href="dev/elide/myna/model/Seam.Parameter.html"><i data-tone=record></i><code>Parameter</code></a> <small>record in dev.elide.myna.model</small><li
+><a href="dev/elide/myna/backend/RustFfi.Parts.html"><i data-tone=record></i><code>Parts</code></a> <small>record in dev.elide.myna.backend</small><p
+> <code>seam.rs</code> in two parts.</p><li
+><a href="fixture/snapshots/HirSnapshot.Peek.html"><i data-tone=record></i><code>Peek</code></a> <small>record in fixture.snapshots</small><p
+> Header summary inspected before full frame validation.</p><li
+><a href="fixture/snapshots/HirTinySnapshot.Peek.html"><i data-tone=record></i><code>Peek</code></a> <small>record in fixture.snapshots</small><p
+> Header summary inspected before full frame validation.</p><li
+><a href="fixture/cells/CellApiTruffle.peek_Cell.html"><i data-tone=class></i><code>peek_Cell</code></a> <small>class in fixture.cells</small><p
+> Leaf import cells_peek through the Native Image binding.</p><li
+><a href="fixture/cells/CellApi.peek_Leaf.html"><i data-tone=interface></i><code>peek_Leaf</code></a> <small>interface in fixture.cells</small><p
+> Direct function-pointer type for native leaf <code>cells_peek</code>.</p><li
+><a href="fixture/constants/ConstsConstants.Perms.html"><i data-tone=class></i><code>Perms</code></a> <small>class in fixture.constants</small><p
+> flags Perms: u32.</p><li
+><a href="fixture/constants/owned/OwnedConstants.Perms.html"><i data-tone=class></i><code>Perms</code></a> <small>class in fixture.constants.owned</small><p
+> flags Perms: u32.</p><li
+><a href="dev/elide/myna/model/Persisted.html"><i data-tone=class></i><code>Persisted</code></a> <small>class in dev.elide.myna.model</small><p
+> Persisted formats (myna#167): versioned byte layouts of tagged nodes with backward references, declared as families of nodes and the formats over them.</p><li
+><a href="dev/elide/myna/model/PersistedLayout.html"><i data-tone=class></i><code>PersistedLayout</code></a> <small>class in dev.elide.myna.model</small><p
+> The resolved byte layout of one family of a validated module: tags, offsets, sizes, reference targets and the per-format layout fingerprint.</p><li
+><a href="dev/elide/myna/model/Seam.Pointer.html"><i data-tone=record></i><code>Pointer</code></a> <small>record in dev.elide.myna.model</small><li
+><a href="dev/elide/myna/truffle/PointerCoercion.html"><i data-tone=class></i><code>PointerCoercion</code></a> <small>class in dev.elide.myna.truffle</small><p
+> Coerces an interop pointer (<a href="dev/elide/myna/truffle/NativePointer.html"><code>NativePointer</code></a>, <a href="dev/elide/myna/truffle/NativeBytes.html"><code>NativeBytes</code></a>, or any other object answering <code>isPointer</code>) to a raw address.</p><li
+><a href="fixture/cells/CellApiTruffle.poke_Cell.html"><i data-tone=class></i><code>poke_Cell</code></a> <small>class in fixture.cells</small><p
+> Leaf import cells_poke through the Native Image binding.</p><li
+><a href="fixture/cells/CellApi.poke_Leaf.html"><i data-tone=interface></i><code>poke_Leaf</code></a> <small>interface in fixture.cells</small><p
+> Direct function-pointer type for native leaf <code>cells_poke</code>.</p><li
+><a href="fixture/snapshots/MynaNativeConstants.Polarity.html"><i data-tone=class></i><code>Polarity</code></a> <small>class in fixture.snapshots</small><p
+> enum Polarity: i8.</p><li
+><a href="fixture/views/Views.Program.html"><i data-tone=interface></i><code>Program</code></a> <small>interface in fixture.views</small><p
+> Native C struct interface for <code>Program</code>.</p><li
+><a href="fixture/views/Views.program_Leaf.html"><i data-tone=interface></i><code>program_Leaf</code></a> <small>interface in fixture.views</small><p
+> Direct function-pointer type for native leaf <code>views_program</code>.</p><li
+><a href="dev/elide/myna/model/Seam.Provenance.html"><i data-tone=enum></i><code>Provenance</code></a> <small>enum class in dev.elide.myna.model</small><li
+><a href="dev/elide/myna/validate/Ranges.html"><i data-tone=class></i><code>Ranges</code></a> <small>class in dev.elide.myna.validate</small><p
+> The value range of every integer carrier, shared by each rule that places a literal in a scalar.</p><li
+><a href="fixture/cells/CellApiTruffle.rawLength_Cell.html"><i data-tone=class></i><code>rawLength_Cell</code></a> <small>class in fixture.cells</small><p
+> Leaf import cells_raw_length through the Native Image binding.</p><li
+><a href="fixture/cells/CellApi.rawLength_Leaf.html"><i data-tone=interface></i><code>rawLength_Leaf</code></a> <small>interface in fixture.cells</small><p
+> Direct function-pointer type for native leaf <code>cells_raw_length</code>.</p><li
+><a href="fixture/constants/Consts.Record.html"><i data-tone=interface></i><code>Record</code></a> <small>interface in fixture.constants</small><p
+> Native C struct interface for <code>Record</code>.</p><li
+><a href="dev/elide/myna/generated/MynaNative.Reducer.html"><i data-tone=interface></i><code>Reducer</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Function-pointer type for callback <code>Reducer</code>.</p><li
+><a href="dev/elide/myna/generated/MynaNative.reducer_Leaf.html"><i data-tone=interface></i><code>reducer_Leaf</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Direct function-pointer type for native leaf <code>seam_reducer</code>.</p><li
+><a href="dev/elide/myna/generated/MynaFFM.ReducerCallback.html"><i data-tone=interface></i><code>ReducerCallback</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Functional target for callback <code>Reducer</code>.</p><li
+><a href="dev/elide/myna/generated/MynaFFM.ReducerUpcalls.html"><i data-tone=class></i><code>ReducerUpcalls</code></a> <small>class in dev.elide.myna.generated</small><p
+> Upcall stub factories for callback <code>Reducer</code>.</p><li
+><a href="fixture/snapshots/HirTinyWriter.Remap.html"><i data-tone=class></i><code>Remap</code></a> <small>class in fixture.snapshots</small><p
+> Relocated string and table row IDs returned by <a href="fixture/snapshots/HirTinyWriter.html#merge(fixture.snapshots.HirTinyWriter)"><code>merge(HirTinyWriter)</code></a>.</p><li
+><a href="fixture/snapshots/HirWriter.Remap.html"><i data-tone=class></i><code>Remap</code></a> <small>class in fixture.snapshots</small><p
+> Relocated string and table row IDs returned by <a href="fixture/snapshots/HirWriter.html#merge(fixture.snapshots.HirWriter)"><code>merge(HirWriter)</code></a>.</p><li
+><a href="dev/elide/myna/model/Seam.Resource.html"><i data-tone=record></i><code>Resource</code></a> <small>record in dev.elide.myna.model</small><p
+> Explicit lifecycle contract for a unique native allocation.</p><li
+><a href="fixture/cells/CellApiFFM.ResourceFactory.html"><i data-tone=interface></i><code>ResourceFactory</code></a> <small>interface in fixture.cells</small><p
+> On successful return, takes sole ownership and returns a non-null consumer owner.</p><li
+><a href="fixture/cells/CellApiOwnership.ResourceFactory.html"><i data-tone=interface></i><code>ResourceFactory</code></a> <small>interface in fixture.cells</small><p
+> Takes sole ownership on successful return.</p><li
+><a href="fixture/constants/owned/OwnedFFM.ResourceFactory.html"><i data-tone=interface></i><code>ResourceFactory</code></a> <small>interface in fixture.constants.owned</small><p
+> On successful return, takes sole ownership and returns a non-null consumer owner.</p><li
+><a href="fixture/constants/owned/OwnedOwnership.ResourceFactory.html"><i data-tone=interface></i><code>ResourceFactory</code></a> <small>interface in fixture.constants.owned</small><p
+> Takes sole ownership on successful return.</p><li
+><a href="dev/elide/myna/generated/MynaNative.rotate_Leaf.html"><i data-tone=interface></i><code>rotate_Leaf</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Direct function-pointer type for native leaf <code>seam_rotate_myna_ref</code>.</p><li
+><a href="dev/elide/myna/model/Seam.RustBinding.html"><i data-tone=enum></i><code>RustBinding</code></a> <small>enum class in dev.elide.myna.model</small><p
+> How Rust code that implements a module's imports is bound to them.</p><li
+><a href="dev/elide/myna/backend/RustFfi.html"><i data-tone=class></i><code>RustFfi</code></a> <small>class in dev.elide.myna.backend</small><li
+><a href="dev/elide/myna/backend/RustFormats.html"><i data-tone=class></i><code>RustFormats</code></a> <small>class in dev.elide.myna.backend</small><p
+> <code>formats.rs</code>: one <code>no_std</code> + <code>alloc</code> module per persisted-format family with a validating reader, typed views and a canonical writer (myna#167, <code>docs/formats.md</code>).</p><li
+><a href="dev/elide/myna/backend/RustSnapshots.html"><i data-tone=class></i><code>RustSnapshots</code></a> <small>class in dev.elide.myna.backend</small><p
+> <code>snapshots.rs</code>: one <code>no_std</code> + <code>alloc</code> module per declared <a href="dev/elide/myna/model/Snapshots.Snapshot.html"><code>Snapshot</code></a> with 8-byte-aligned frozen buffers, O(1) borrowed arena cursors, exhaustive discriminated sum-table variant views, and worker-parallel shard merging (<code>docs/snapshots.md</code>).</p><li
+><a href="dev/elide/myna/model/Seam.Scalar.html"><i data-tone=enum></i><code>Scalar</code></a> <small>enum class in dev.elide.myna.model</small><li
+><a href="fixture/cells/CellApiTruffle.scale_Cell.html"><i data-tone=class></i><code>scale_Cell</code></a> <small>class in fixture.cells</small><p
+> Leaf import cells_scale through the Native Image binding.</p><li
+><a href="fixture/cells/CellApi.scale_Leaf.html"><i data-tone=interface></i><code>scale_Leaf</code></a> <small>interface in fixture.cells</small><p
+> Direct function-pointer type for native leaf <code>cells_scale</code>.</p><li
+><a href="dev/elide/myna/model/Seam.html"><i data-tone=class></i><code>Seam</code></a> <small>class in dev.elide.myna.model</small><p
+> Language-neutral, immutable ABI model.</p><li
+><a href="dev/elide/myna/serialize/SeamJson.html"><i data-tone=class></i><code>SeamJson</code></a> <small>class in dev.elide.myna.serialize</small><p
+> Canonical serialization with explicit provenance; no reflection or host-dependent values.</p><li
+><a href="fixture/snapshots/HirSnapshot.Segment.html"><i data-tone=class></i><code>Segment</code></a> <small>class in fixture.snapshots</small><p
+> Zero-copy <code>MemorySegment</code> reader for <a href="fixture/snapshots/HirSnapshot.html"><code>HirSnapshot</code></a>.</p><li
+><a href="fixture/snapshots/HirTinySnapshot.Segment.html"><i data-tone=class></i><code>Segment</code></a> <small>class in fixture.snapshots</small><p
+> Zero-copy <code>MemorySegment</code> reader for <a href="fixture/snapshots/HirTinySnapshot.html"><code>HirTinySnapshot</code></a>.</p><li
+><a href="fixture/constants/Consts.Session.html"><i data-tone=interface></i><code>Session</code></a> <small>interface in fixture.constants</small><p
+> Opaque pointer handle for <code>Session</code>.</p><li
+><a href="fixture/constants/ConstsTruffle.setLevel_Cell.html"><i data-tone=class></i><code>setLevel_Cell</code></a> <small>class in fixture.constants</small><p
+> Leaf import consts_set_level through the Native Image binding.</p><li
+><a href="fixture/constants/Consts.setLevel_Leaf.html"><i data-tone=interface></i><code>setLevel_Leaf</code></a> <small>interface in fixture.constants</small><p
+> Direct function-pointer type for native leaf <code>consts_set_level</code>.</p><li
+><a href="dev/elide/myna/model/Persisted.Sharing.html"><i data-tone=enum></i><code>Sharing</code></a> <small>enum class in dev.elide.myna.model</small><li
+><a href="dev/elide/myna/model/Seam.Signature.html"><i data-tone=record></i><code>Signature</code></a> <small>record in dev.elide.myna.model</small><p
+> A callback signature, referenced as <code>fn&lt;name></code>.</p><li
+><a href="fixture/snapshots/MynaNativeConstants.SignedSentinel.html"><i data-tone=class></i><code>SignedSentinel</code></a> <small>class in fixture.snapshots</small><p
+> enum SignedSentinel: i64.</p><li
+><a href="dev/elide/myna/values/SimdNativeValueTape.html"><i data-tone=class></i><code>SimdNativeValueTape</code></a> <small>class in dev.elide.myna.values</small><p
+> Optional simdutf transcoding for bulk string materialization.</p><li
+><a href="fixture/cells/CellApiTruffle.sleepyAdd_Cell.html"><i data-tone=class></i><code>sleepyAdd_Cell</code></a> <small>class in fixture.cells</small><p
+> Transitioning import cells_sleepy_add through the Native Image binding.</p><li
+><a href="dev/elide/myna/model/Snapshots.Snapshot.html"><i data-tone=record></i><code>Snapshot</code></a> <small>record in dev.elide.myna.model</small><p
+> One declared arena snapshot format.</p><li
+><a href="dev/elide/myna/model/SnapshotLayout.html"><i data-tone=class></i><code>SnapshotLayout</code></a> <small>class in dev.elide.myna.model</small><p
+> Resolved byte layout of one <a href="dev/elide/myna/model/Snapshots.Snapshot.html"><code>Snapshot</code></a> in a validated module: table indices, natural member offsets, fixed 8-byte-aligned row strides, variant layouts, and the deterministic 64-bit layout fingerprint shared by Rust and Java readers and writers.</p><li
+><a href="dev/elide/myna/model/Snapshots.html"><i data-tone=class></i><code>Snapshots</code></a> <small>class in dev.elide.myna.model</small><p
+> Arena snapshots and discriminated sum-tables: 8-byte-aligned columnar/row-arena byte layouts with O(1) indexed row access, exhaustive variant tags, zero-copy borrowed views and worker-parallel shard merging.</p><li
+><a href="fixture/formats/DocWriter.Span.html"><i data-tone=interface></i><code>Span</code></a> <small>sealed interface in fixture.formats</small><p
+> An element of union <code>Span</code>.</p><li
+><a href="fixture/formats/DocWriter.Span.SpanBreak.html"><i data-tone=record></i><code>SpanBreak</code></a> <small>record in fixture.formats</small><p
+> Writes the inline <code>SpanBreak</code> element with tag 1 in a list of <code>Span</code>.</p><li
+><a href="fixture/formats/DocWriter.Span.SpanStyled.html"><i data-tone=record></i><code>SpanStyled</code></a> <small>record in fixture.formats</small><p
+> Writes the inline <code>SpanStyled</code> element with tag 2 in a list of <code>Span</code>.</p><li
+><a href="fixture/formats/DocWriter.Span.SpanText.html"><i data-tone=record></i><code>SpanText</code></a> <small>record in fixture.formats</small><p
+> Writes the inline <code>SpanText</code> element with tag 0 in a list of <code>Span</code>.</p><li
+><a href="dev/elide/myna/backend/StaticJni.html"><i data-tone=class></i><code>StaticJni</code></a> <small>class in dev.elide.myna.backend</small><p
+> Optional SVM JNI adapter: a real JNIEnv/jclass wrapper delegates to the raw C seam.</p><li
+><a href="fixture/constants/ConstsConstants.Status.html"><i data-tone=class></i><code>Status</code></a> <small>class in fixture.constants</small><p
+> enum Status: i32.</p><li
+><a href="fixture/constants/owned/OwnedConstants.Status.html"><i data-tone=class></i><code>Status</code></a> <small>class in fixture.constants.owned</small><p
+> enum Status: i32.</p><li
+><a href="fixture/constants/Consts.Status.html"><i data-tone=enum></i><code>Status</code></a> <small>enum class in fixture.constants</small><p
+> enum Status: i32.</p><li
+><a href="fixture/constants/owned/Owned.Status.html"><i data-tone=enum></i><code>Status</code></a> <small>enum class in fixture.constants.owned</small><p
+> enum Status: i32.</p><li
+><a href="fixture/constants/ConstsTruffle.status_Cell.html"><i data-tone=class></i><code>status_Cell</code></a> <small>class in fixture.constants</small><p
+> Leaf import consts_status through the Native Image binding.</p><li
+><a href="fixture/constants/Consts.status_Leaf.html"><i data-tone=interface></i><code>status_Leaf</code></a> <small>interface in fixture.constants</small><p
+> Direct function-pointer type for native leaf <code>consts_status</code>.</p><li
+><a href="fixture/constants/ConstsTruffle.StatusNames.html"><i data-tone=class></i><code>StatusNames</code></a> <small>class in fixture.constants</small><p
+> Names of enum Status: i32.</p><li
+><a href="fixture/cells/CellApiTruffle.strlen_Cell.html"><i data-tone=class></i><code>strlen_Cell</code></a> <small>class in fixture.cells</small><p
+> Leaf import cells_strlen through the Native Image binding.</p><li
+><a href="fixture/cells/CellApi.strlen_Leaf.html"><i data-tone=interface></i><code>strlen_Leaf</code></a> <small>interface in fixture.cells</small><p
+> Direct function-pointer type for native leaf <code>cells_strlen</code>.</p><li
+><a href="dev/elide/myna/model/Seam.Struct.html"><i data-tone=record></i><code>Struct</code></a> <small>record in dev.elide.myna.model</small><li
+><a href="fixture/formats/MynaNativeConstants.StyleFlags.html"><i data-tone=class></i><code>StyleFlags</code></a> <small>class in fixture.formats</small><p
+> flags StyleFlags: u32.</p><li
+><a href="fixture/cells/CellApi.swap_Leaf.html"><i data-tone=interface></i><code>swap_Leaf</code></a> <small>interface in fixture.cells</small><p
+> Direct function-pointer type for native leaf <code>cells_swap_myna_ref</code>.</p><li
+><a href="dev/elide/myna/generated/MynaNative.swapPair_Leaf.html"><i data-tone=interface></i><code>swapPair_Leaf</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Direct function-pointer type for native leaf <code>seam_swap_pair_myna_ref</code>.</p><li
+><a href="fixture/snapshots/HirSnapshot.SymbolCursor.html"><i data-tone=class></i><code>SymbolCursor</code></a> <small>class in fixture.snapshots</small><p
+> Flyweight row cursor over table <code>Symbol</code>.</p><li
+><a href="dev/elide/myna/model/Snapshots.Table.html"><i data-tone=record></i><code>Table</code></a> <small>record in dev.elide.myna.model</small><p
+> A table of fixed-stride rows within a snapshot: a plain record table when <code>variants</code> is empty, or a discriminated sum-table with shared <code>common</code> columns and tagged <code>
+variants</code>.</p><li
+><a href="dev/elide/myna/model/SnapshotLayout.TableLayout.html"><i data-tone=record></i><code>TableLayout</code></a> <small>record in dev.elide.myna.model</small><p
+> Resolved layout of one plain table or sum-table.</p><li
+><a href="dev/elide/myna/model/Seam.TargetAbi.html"><i data-tone=record></i><code>TargetAbi</code></a> <small>record in dev.elide.myna.model</small><p
+> The target properties a seam's layouts and platform-neutral outputs depend on.</p><li
+><a href="fixture/constants/owned/OwnedFFM.Ticket.html"><i data-tone=class></i><code>Ticket</code></a> <small>class in fixture.constants.owned</small><p
+> Lifecycle factories for owned resource <code>Ticket</code>.</p><li
+><a href="fixture/constants/owned/OwnedOwnership.Ticket.html"><i data-tone=class></i><code>Ticket</code></a> <small>class in fixture.constants.owned</small><p
+> Lifecycle factories for owned resource <code>Ticket</code>.</p><li
+><a href="fixture/constants/owned/Owned.Ticket.html"><i data-tone=interface></i><code>Ticket</code></a> <small>interface in fixture.constants.owned</small><p
+> Opaque pointer handle for <code>Ticket</code>.</p><li
+><a href="fixture/snapshots/HirTinySnapshot.TinyItemCursor.html"><i data-tone=class></i><code>TinyItemCursor</code></a> <small>class in fixture.snapshots</small><p
+> Flyweight row cursor over table <code>TinyItem</code>.</p><li
+><a href="dev/elide/myna/generated/MynaNative.Triple.html"><i data-tone=interface></i><code>Triple</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Native C struct interface for <code>Triple</code>.</p><li
+><a href="dev/elide/myna/model/Seam.TruffleBackend.html"><i data-tone=enum></i><code>TruffleBackend</code></a> <small>enum class in dev.elide.myna.model</small><p
+> Which generated binding a Truffle cell calls.</p><li
+><a href="dev/elide/myna/backend/TruffleCells.html"><i data-tone=class></i><code>TruffleCells</code></a> <small>class in dev.elide.myna.backend</small><p
+> Typed Truffle cells over the module's existing bindings: one <code>NativeCell</code> per import, with language-neutral coercions from <code>myna-truffle</code>.</p><li
+><a href="dev/elide/myna/model/Seam.TruffleCoercion.html"><i data-tone=enum></i><code>TruffleCoercion</code></a> <small>enum class in dev.elide.myna.model</small><p
+> How cells treat integer arguments outside a carrier's range.</p><li
+><a href="dev/elide/myna/model/Seam.TruffleConfig.html"><i data-tone=record></i><code>TruffleConfig</code></a> <small>record in dev.elide.myna.model</small><p
+> Opt-in Truffle cell generation for a module's imports.</p><li
+><a href="dev/elide/myna/model/Seam.TruffleTransitions.html"><i data-tone=enum></i><code>TruffleTransitions</code></a> <small>enum class in dev.elide.myna.model</small><p
+> How a cell over a transitioning Native Image binding reaches its AOT stub.</p><li
+><a href="dev/elide/myna/model/Seam.Type.html"><i data-tone=interface></i><code>Type</code></a> <small>sealed interface in dev.elide.myna.model</small><li
+><a href="fixture/constants/Consts.Unary.html"><i data-tone=interface></i><code>Unary</code></a> <small>interface in fixture.constants</small><p
+> Native C struct interface for <code>Unary</code>.</p><li
+><a href="fixture/constants/ConstsConstants.UnaryOp.html"><i data-tone=class></i><code>UnaryOp</code></a> <small>class in fixture.constants</small><p
+> enum UnaryOp: u32.</p><li
+><a href="fixture/constants/Consts.UnaryOp.html"><i data-tone=enum></i><code>UnaryOp</code></a> <small>enum class in fixture.constants</small><p
+> enum UnaryOp: u32.</p><li
+><a href="fixture/constants/ConstsTruffle.UnaryOpNames.html"><i data-tone=class></i><code>UnaryOpNames</code></a> <small>class in fixture.constants</small><p
+> Names of enum UnaryOp: u32.</p><li
+><a href="dev/elide/myna/model/Persisted.Union.html"><i data-tone=record></i><code>Union</code></a> <small>record in dev.elide.myna.model</small><li
+><a href="dev/elide/myna/truffle/UpcallBytes.html"><i data-tone=class></i><code>UpcallBytes</code></a> <small>class in dev.elide.myna.truffle</small><p
+> Read-only guest bytes valid only on the calling thread while the callback is running.</p><li
+><a href="dev/elide/myna/truffle/UpcallTarget.html"><i data-tone=class></i><code>UpcallTarget</code></a> <small>class in dev.elide.myna.truffle</small><p
+> A guest callback bound to one registration and one language calling convention.</p><li
+><a href="dev/elide/myna/truffle/UpcallValues.html"><i data-tone=class></i><code>UpcallValues</code></a> <small>class in dev.elide.myna.truffle</small><p
+> Host adapters for explicitly declared callback pointers.</p><li
+><a href="dev/elide/myna/values/ValueTape.Utf8Key.html"><i data-tone=class></i><code>Utf8Key</code></a> <small>class in dev.elide.myna.values</small><p
+> A prepared key avoids repacking short field names on every lookup.</p><li
+><a href="dev/elide/myna/validate/Validator.html"><i data-tone=class></i><code>Validator</code></a> <small>class in dev.elide.myna.validate</small><p
+> Rejects unsupported ABI shapes before any output is written.</p><li
+><a href="dev/elide/myna/values/ValueTape.html"><i data-tone=class></i><code>ValueTape</code></a> <small>abstract class in dev.elide.myna.values</small><p
+> Read-only access to Myna value ABI v2, v3, and v4.</p><li
+><a href="dev/elide/myna/model/Snapshots.Variant.html"><i data-tone=record></i><code>Variant</code></a> <small>record in dev.elide.myna.model</small><p
+> One discriminated variant of a sum-table.</p><li
+><a href="dev/elide/myna/model/SnapshotLayout.VariantLayout.html"><i data-tone=record></i><code>VariantLayout</code></a> <small>record in dev.elide.myna.model</small><p
+> Resolved layout of one variant inside a sum-table.</p><li
+><a href="fixture/views/Views.html"><i data-tone=class></i><code>Views</code></a> <small>class in fixture.views</small><p
+> Native Image C-interface bindings for seam <code>views</code>.</p><li
+><a href="fixture/views/ViewsDirectives.html"><i data-tone=class></i><code>ViewsDirectives</code></a> <small>class in fixture.views</small><p
+> The C context of <a href="fixture/views/Views.html"><code>Views</code></a>: the seam.h these bindings were generated with, which the image build's C query checks against the fingerprinted macro the bindings read.</p><li
+><a href="fixture/views/ViewsFFM.html"><i data-tone=class></i><code>ViewsFFM</code></a> <small>class in fixture.views</small><p
+> Java 25 FFM bindings for seam <code>views</code>.</p><li
+><a href="fixture/views/ViewsForeignFeature.html"><i data-tone=class></i><code>ViewsForeignFeature</code></a> <small>class in fixture.views</small><p
+> Registers FFM descriptors and upcall targets of <a href="fixture/views/ViewsFFM.html"><code>ViewsFFM</code></a> with Native Image.</p><li
+><a href="dev/elide/myna/generated/MynaNative.Visitor.html"><i data-tone=interface></i><code>Visitor</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Function-pointer type for callback <code>Visitor</code>.</p><li
+><a href="dev/elide/myna/generated/MynaFFM.VisitorCallback.html"><i data-tone=interface></i><code>VisitorCallback</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Functional target for callback <code>Visitor</code>.</p><li
+><a href="dev/elide/myna/generated/MynaFFM.VisitorUpcalls.html"><i data-tone=class></i><code>VisitorUpcalls</code></a> <small>class in dev.elide.myna.generated</small><p
+> Upcall stub factories for callback <code>Visitor</code>.</p><li
+><a href="fixture/constants/ConstsConstants.Wide.html"><i data-tone=class></i><code>Wide</code></a> <small>class in fixture.constants</small><p
+> flags Wide: u64.</p><li
+><a href="fixture/cells/CellApiTruffle.widen_Cell.html"><i data-tone=class></i><code>widen_Cell</code></a> <small>class in fixture.cells</small><p
+> Leaf import cells_widen through the Native Image binding.</p><li
+><a href="dev/elide/myna/generated/MynaNative.widen_Leaf.html"><i data-tone=interface></i><code>widen_Leaf</code></a> <small>interface in dev.elide.myna.generated</small><p
+> Direct function-pointer type for native leaf <code>seam_widen</code>.</p><li
+><a href="fixture/cells/CellApi.widen_Leaf.html"><i data-tone=interface></i><code>widen_Leaf</code></a> <small>interface in fixture.cells</small><p
+> Direct function-pointer type for native leaf <code>cells_widen</code>.</p><li
+><a href="fixture/constants/ConstsConstants.WriteFlags.html"><i data-tone=class></i><code>WriteFlags</code></a> <small>class in fixture.constants</small><p
+> flags WriteFlags: u64.</p></ul></section></main></div></body></html>

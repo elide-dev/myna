@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>NativeConstants (Myna)</title><meta
+name=description content="A seam's named constants as a guest-visible object: one member per const (its number) and one per enum or flag set (a nested NativeConstants whose members are the values, or the masks of the bits)."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.truffle.NativeConstants><meta
+name=apidocs:name content=dev.elide.myna.truffle.NativeConstants><meta
+name=apidocs:package content=dev.elide.myna.truffle><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="NativeConstants.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="NativeConstants.html#content" blocking=render></head><body
+><a class=skip href="NativeConstants.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: NativeConstants.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.truffle</a></ol></nav><api-formats md=NativeConstants></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>NativeConstants</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.truffle</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeConstants</b> <i>implements</i> <a>TruffleObject</a></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>NativeConstants</code></ol></div><div
+><dt>Implements<dd><ul
+class=inline-list><li
+><code><a>TruffleObject</a></code></ul></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>A seam's named constants as a guest-visible object: one member per <code>const</code> (its number) and one per enum or flag set (a nested <code>NativeConstants</code> whose members are the values, or the masks of the bits). A generated <code>&lt;Class>Truffle.constants()</code> returns one, built when its class initializes (at image build time in a Native Image).<p
+>Numbers are what a cell returning the carrier gives a guest, boxed once when the object is built: an <code>Integer</code> up to <code>i32</code>/<code>u16</code>, a <code>Long</code> holding the number for <code>u32</code> and the signed 64-bit carriers, and raw <code>long</code> bits for <code>u64</code>, so <code>
+u64</code> values above <code>Long.MAX_VALUE</code> are negative exactly as cell results are. Names and values sit in <code>CompilationFinal</code> arrays, and <code>readMember</code> caches on the receiver's identity and the member string's equality (identity first, so a constant name skips the compare), so a compiled guest read of <code>constants.Status.ok</code> with a constant member name folds to the number; past the cache limit a <code>TruffleBoundary</code> lookup answers.</div></div></div></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>1</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><b>NativeConstants</b>(<a title="Non-null by default through @NullMarked on package dev.elide.myna.truffle">String</a>[]<small> <var>names</var></small>, <a title="Non-null by default through @NullMarked on package dev.elide.myna.truffle">Object</a>[]<small> <var>values</var></small>)</code></h3><span
+data-lead=103></span></summary><div
+><header
+id="&lt;init>(java.lang.String[],java.lang.Object[])"><a aria-label="Link to NativeConstants" href="NativeConstants.html#%3Cinit%3E(java.lang.String[],java.lang.Object[])">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeConstants#&lt;init>(java.lang.String[],java.lang.Object[])</code><div
+>names · @NullMarked on package dev.elide.myna.truffle</div><div
+>values · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>MemberNames in the given order; each value is a <code>Byte</code>, <code>Short</code>, <code>Integer</code>, <code>Long</code> or a nested <code>NativeConstants</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>names</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>values</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

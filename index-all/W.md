@@ -1,0 +1,101 @@
+---
+title: "Index: W"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: W
+
+Declarations of Myna named with W, each with the address to cite.
+
+- `MynaNativeConstants.StyleFlags.weight(int)` — Range weight (bits 4..7) of flags. — fixture/formats/MynaNativeConstants.StyleFlags.html#weight(int)
+- `MynaNativeConstants.StyleFlags.WEIGHT_MASK` — In-place bit mask of range weight. — fixture/formats/MynaNativeConstants.StyleFlags.html#WEIGHT_MASK
+- `MynaNativeConstants.StyleFlags.WEIGHT_SHIFT` — Low bit shift of range weight. — fixture/formats/MynaNativeConstants.StyleFlags.html#WEIGHT_SHIFT
+- `MynaNativeConstants.StyleFlags.WEIGHT_WIDTH` — Bit width of range weight. — fixture/formats/MynaNativeConstants.StyleFlags.html#WEIGHT_WIDTH
+- `ConstsConstants.Wide` — flags Wide: u64. — fixture/constants/ConstsConstants.Wide.html
+- `Consts.Record.wide()` — flags Wide: test with ConstsConstants.Wide.first(wide()). — fixture/constants/Consts.Record.html#wide()
+- `Seam.EnumGroup.wide()` — Whether the carrier is 64 bits wide, too wide for a Java switch. — dev/elide/myna/model/Seam.EnumGroup.html#wide()
+- `Consts.Record.wide(long)` — Writes field wide. — fixture/constants/Consts.Record.html#wide(long)
+- `MynaNativeConstants.Polarity.WIDE_COVARIANT` — Value wide\_covariant of enum Polarity. — fixture/snapshots/MynaNativeConstants.Polarity.html#WIDE_COVARIANT
+- `Consts.Record.wideFirst()` — Reads bitfield wide.first. — fixture/constants/Consts.Record.html#wideFirst()
+- `Consts.Record.wideFirst(boolean)` — Writes bitfield wide.first. — fixture/constants/Consts.Record.html#wideFirst(boolean)
+- `Consts.Record.wideLast()` — Reads bitfield wide.last. — fixture/constants/Consts.Record.html#wideLast()
+- `Consts.Record.wideLast(boolean)` — Writes bitfield wide.last. — fixture/constants/Consts.Record.html#wideLast(boolean)
+- `CellApiTruffle.widen()` — Creates a fresh guest executable for widen. — fixture/cells/CellApiTruffle.html#widen()
+- `MynaFFM.widen(byte, byte, short, short, boolean)` — Invokes widen through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#widen(byte,byte,short,short,boolean)
+- `MynaFFM.CriticalLibraryBinding.widen(byte, byte, short, short, boolean)` — Invokes widen against this library binding. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#widen(byte,byte,short,short,boolean)
+- `MynaFFM.LibraryBinding.widen(byte, byte, short, short, boolean)` — Invokes widen against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#widen(byte,byte,short,short,boolean)
+- `MynaNative.widen(byte, byte, short, short, boolean)` — Invokes native leaf seam\_widen. — dev/elide/myna/generated/MynaNative.html#widen(byte,byte,short,short,boolean)
+- `CellApi.widen(byte, short, int, boolean)` — Invokes native leaf cells\_widen. — fixture/cells/CellApi.html#widen(byte,short,int,boolean)
+- `CellApiFFM.widen(byte, short, int, boolean)` — Invokes widen through the loader symbol lookup. — fixture/cells/CellApiFFM.html#widen(byte,short,int,boolean)
+- `CellApiFFM.CriticalLibraryBinding.widen(byte, short, int, boolean)` — Invokes widen against this library binding. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#widen(byte,short,int,boolean)
+- `CellApiFFM.LibraryBinding.widen(byte, short, int, boolean)` — Invokes widen against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#widen(byte,short,int,boolean)
+- `CellApiFFM.widen(SymbolLookup)` — Links a downcall handle for widen. — fixture/cells/CellApiFFM.html#widen(java.lang.foreign.SymbolLookup)
+- `MynaFFM.widen(SymbolLookup)` — Links a downcall handle for widen. — dev/elide/myna/generated/MynaFFM.html#widen(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.widen(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#widen(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.widen(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#widen(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.widen_address()` — The linked address of cells\_widen, for a symbol handed to native code rather… — fixture/cells/CellApi.html#widen_address()
+- `CellApiFFM.CriticalLibraryBinding.widen_address()` — The resolved address of cells\_widen, valid while the library arena is open. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#widen_address()
+- `CellApiFFM.LibraryBinding.widen_address()` — The resolved address of cells\_widen, valid while the library arena is open. — fixture/cells/CellApiFFM.LibraryBinding.html#widen_address()
+- `MynaFFM.CriticalLibraryBinding.widen_address()` — The resolved address of seam\_widen, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#widen_address()
+- `MynaFFM.LibraryBinding.widen_address()` — The resolved address of seam\_widen, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#widen_address()
+- `MynaNative.widen_address()` — The linked address of seam\_widen, for a symbol handed to native code rather… — dev/elide/myna/generated/MynaNative.html#widen_address()
+- `CellApiTruffle.widen_Cell` — Leaf import cells\_widen through the Native Image binding. — fixture/cells/CellApiTruffle.widen_Cell.html
+- `CellApiTruffle.widen_Cell()` — Initializes coercion child nodes for widen. — fixture/cells/CellApiTruffle.widen_Cell.html#%3Cinit%3E()
+- `CellApiFFM.widen_DESCRIPTOR` — FFM function descriptor of widen. — fixture/cells/CellApiFFM.html#widen_DESCRIPTOR
+- `MynaFFM.widen_DESCRIPTOR` — FFM function descriptor of widen. — dev/elide/myna/generated/MynaFFM.html#widen_DESCRIPTOR
+- `MynaNative.widen_Leaf` — Direct function-pointer type for native leaf seam\_widen. — dev/elide/myna/generated/MynaNative.widen_Leaf.html
+- `CellApi.widen_Leaf` — Direct function-pointer type for native leaf cells\_widen. — fixture/cells/CellApi.widen_Leaf.html
+- `CellApi.widenLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/cells/CellApi.html#widenLeafPointer()
+- `MynaNative.widenLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — dev/elide/myna/generated/MynaNative.html#widenLeafPointer()
+- `Seam.FlagRange.width()` — dev/elide/myna/model/Seam.FlagRange.html#width()
+- `PersistedLayout.width(Persisted.Member)` — The bytes a member occupies in the fixed part. — dev/elide/myna/model/PersistedLayout.html#width(dev.elide.myna.model.Persisted.Member)
+- `SnapshotLayout.width(Snapshots.Column)` — Fixed-slot byte width of a column inside a row. — dev/elide/myna/model/SnapshotLayout.html#width(dev.elide.myna.model.Snapshots.Column)
+- `DocNodes.WIRE_RULES` — The wire-rule version used by the generated codec. — fixture/formats/DocNodes.html#WIRE_RULES
+- `HirSnapshot.WIRE_RULES` — Wire-rule version of the snapshot codec. — fixture/snapshots/HirSnapshot.html#WIRE_RULES
+- `HirTinySnapshot.WIRE_RULES` — Wire-rule version of the snapshot codec. — fixture/snapshots/HirTinySnapshot.html#WIRE_RULES
+- `Persisted.WIRE_RULES` — Bumped only when Myna changes how a descriptor maps to bytes; part of every… — dev/elide/myna/model/Persisted.html#WIRE_RULES
+- `Snapshots.WIRE_RULES` — Bumped only when Myna changes how a snapshot descriptor maps to bytes; part of… — dev/elide/myna/model/Snapshots.html#WIRE_RULES
+- `Seam.Field.withCase(Seam.FieldCase)` — This field with c appended to its cases. — dev/elide/myna/model/Seam.Field.html#withCase(dev.elide.myna.model.Seam.FieldCase)
+- `Seam.Field.withCases(List)` — This field with cases in place of its own. — dev/elide/myna/model/Seam.Field.html#withCases(java.util.List)
+- `ConstsConstants.Octet.withCode(byte, byte)` — flags with range code set to the low 8 bits of value. — fixture/constants/ConstsConstants.Octet.html#withCode(byte,byte)
+- `ConstsConstants.Packed.withDepth(int, int)` — flags with range depth set to the low 4 bits of value. — fixture/constants/ConstsConstants.Packed.html#withDepth(int,int)
+- `NativeImageDirectives.withHeader(Seam.Module, CHeader.Generated)` — The directives class embedding header, the seam.h that CHeader generated for… — dev/elide/myna/backend/NativeImageDirectives.html#withHeader(dev.elide.myna.model.Seam.Module,dev.elide.myna.backend.CHeader.Generated)
+- `ConstsConstants.Packed.withKind(int, byte)` — flags with range kind set to the low 8 bits of value. — fixture/constants/ConstsConstants.Packed.html#withKind(int,byte)
+- `Seam.Module.withTarget(String)` — dev/elide/myna/model/Seam.Module.html#withTarget(java.lang.String)
+- `MynaNativeConstants.StyleFlags.withWeight(int, int)` — flags with range weight set to the low 4 bits of value. — fixture/formats/MynaNativeConstants.StyleFlags.html#withWeight(int,int)
+- `CoercionPolicy.WRAP` — dev/elide/myna/truffle/CoercionPolicy.html#WRAP
+- `Seam.TruffleCoercion.WRAP` — dev/elide/myna/model/Seam.TruffleCoercion.html#WRAP
+- `Seam.Resource.wrapperName(String)` — The name of the ownership wrapper of constructor create: create for a… — dev/elide/myna/model/Seam.Resource.html#wrapperName(java.lang.String)
+- `Consts.NodeTag.WRITE` — Enum constant write. — fixture/constants/Consts.NodeTag.html#WRITE
+- `Seam.Access.WRITE` — dev/elide/myna/model/Seam.Access.html#WRITE
+- `ConstsConstants.NodeTag.WRITE` — Value write of enum NodeTag. — fixture/constants/ConstsConstants.NodeTag.html#WRITE
+- `ConstsConstants.Perms.WRITE` — Bit mask for flag write (bit 1). — fixture/constants/ConstsConstants.Perms.html#WRITE
+- `OwnedConstants.Perms.WRITE` — Bit mask for flag write (bit 1). — fixture/constants/owned/OwnedConstants.Perms.html#WRITE
+- `ConstsConstants.Perms.write(int)` — True when flag write is set in flags. — fixture/constants/ConstsConstants.Perms.html#write(int)
+- `OwnedConstants.Perms.write(int)` — True when flag write is set in flags. — fixture/constants/owned/OwnedConstants.Perms.html#write(int)
+- `UpcallValues.write(long, Object, Arena)` — Copy the payload before publishing a result. — dev/elide/myna/truffle/UpcallValues.html#write(long,java.lang.Object,java.lang.foreign.Arena)
+- `Main.write(Map, Path)` — dev/elide/myna/cli/Main.html#write(java.util.Map,java.nio.file.Path)
+- `HirTinyWriter.WRITE_ERR_ALREADY_POPULATED` — Writer error code: reserved row slot was already populated. — fixture/snapshots/HirTinyWriter.html#WRITE_ERR_ALREADY_POPULATED
+- `HirWriter.WRITE_ERR_ALREADY_POPULATED` — Writer error code: reserved row slot was already populated. — fixture/snapshots/HirWriter.html#WRITE_ERR_ALREADY_POPULATED
+- `HirTinyWriter.WRITE_ERR_BAD_REF` — Writer error code: out-of-bounds row ID. — fixture/snapshots/HirTinyWriter.html#WRITE_ERR_BAD_REF
+- `HirWriter.WRITE_ERR_BAD_REF` — Writer error code: out-of-bounds row ID. — fixture/snapshots/HirWriter.html#WRITE_ERR_BAD_REF
+- `HirTinyWriter.WRITE_ERR_BAD_STRING` — Writer error code: out-of-bounds string ID. — fixture/snapshots/HirTinyWriter.html#WRITE_ERR_BAD_STRING
+- `HirWriter.WRITE_ERR_BAD_STRING` — Writer error code: out-of-bounds string ID. — fixture/snapshots/HirWriter.html#WRITE_ERR_BAD_STRING
+- `HirTinyWriter.WRITE_ERR_BAD_VALUE` — Writer error code: unlisted enum value or unknown flag bit. — fixture/snapshots/HirTinyWriter.html#WRITE_ERR_BAD_VALUE
+- `HirWriter.WRITE_ERR_BAD_VALUE` — Writer error code: unlisted enum value or unknown flag bit. — fixture/snapshots/HirWriter.html#WRITE_ERR_BAD_VALUE
+- `HirTinyWriter.WRITE_ERR_FIELD_TOO_LONG` — Writer error code: variable column exceeds max=. — fixture/snapshots/HirTinyWriter.html#WRITE_ERR_FIELD_TOO_LONG
+- `HirWriter.WRITE_ERR_FIELD_TOO_LONG` — Writer error code: variable column exceeds max=. — fixture/snapshots/HirWriter.html#WRITE_ERR_FIELD_TOO_LONG
+- `HirTinyWriter.WRITE_ERR_TOO_LARGE` — Writer error code: encoded frame exceeds MAX\_BYTES. — fixture/snapshots/HirTinyWriter.html#WRITE_ERR_TOO_LARGE
+- `HirWriter.WRITE_ERR_TOO_LARGE` — Writer error code: encoded frame exceeds MAX\_BYTES. — fixture/snapshots/HirWriter.html#WRITE_ERR_TOO_LARGE
+- `HirTinyWriter.WRITE_ERR_TOO_MANY_ROWS` — Writer error code: total row count exceeds MAX\_ROWS. — fixture/snapshots/HirTinyWriter.html#WRITE_ERR_TOO_MANY_ROWS
+- `HirWriter.WRITE_ERR_TOO_MANY_ROWS` — Writer error code: total row count exceeds MAX\_ROWS. — fixture/snapshots/HirWriter.html#WRITE_ERR_TOO_MANY_ROWS
+- `HirTinyWriter.WRITE_ERR_TOO_MANY_STRINGS` — Writer error code: string count exceeds MAX\_STRINGS. — fixture/snapshots/HirTinyWriter.html#WRITE_ERR_TOO_MANY_STRINGS
+- `HirWriter.WRITE_ERR_TOO_MANY_STRINGS` — Writer error code: string count exceeds MAX\_STRINGS. — fixture/snapshots/HirWriter.html#WRITE_ERR_TOO_MANY_STRINGS
+- `HirTinyWriter.WRITE_ERR_UNFILLED_RESERVATION` — Writer error code: reserved row slot was never populated before finish or merge. — fixture/snapshots/HirTinyWriter.html#WRITE_ERR_UNFILLED_RESERVATION
+- `HirWriter.WRITE_ERR_UNFILLED_RESERVATION` — Writer error code: reserved row slot was never populated before finish or merge. — fixture/snapshots/HirWriter.html#WRITE_ERR_UNFILLED_RESERVATION
+- `NativeValueTape.writeDescriptor(Pointer)` — Write a temporary descriptor from the current binding; no owner descriptor is… — dev/elide/myna/values/NativeValueTape.html#writeDescriptor(org.graalvm.word.Pointer)
+- `HirTinyWriter.writeErrorName(int)` — Returns the canonical writer error name for kind. — fixture/snapshots/HirTinyWriter.html#writeErrorName(int)
+- `HirWriter.writeErrorName(int)` — Returns the canonical writer error name for kind. — fixture/snapshots/HirWriter.html#writeErrorName(int)
+- `ConstsConstants.WriteFlags` — flags WriteFlags: u64. — fixture/constants/ConstsConstants.WriteFlags.html

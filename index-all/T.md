@@ -1,0 +1,208 @@
+---
+title: "Index: T"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: T
+
+Declarations of Myna named with T, each with the address to cite.
+
+- `Snapshots.Table` — A table of fixed-stride rows within a snapshot: a plain record table when… — dev/elide/myna/model/Snapshots.Table.html
+- `SnapshotLayout.TableLayout.table()` — dev/elide/myna/model/SnapshotLayout.TableLayout.html#table()
+- `SnapshotLayout.table(String)` — dev/elide/myna/model/SnapshotLayout.html#table(java.lang.String)
+- `Snapshots.Table(String, String, List, List)` — Creates a new Table instance. — dev/elide/myna/model/Snapshots.Table.html#%3Cinit%3E(java.lang.String,java.lang.String,java.util.List,java.util.List)
+- `HirSnapshot.TABLE_EXPR` — Table index of Expr in the snapshot directory. — fixture/snapshots/HirSnapshot.html#TABLE_EXPR
+- `HirSnapshot.TABLE_MODULE_UNIT` — Table index of ModuleUnit in the snapshot directory. — fixture/snapshots/HirSnapshot.html#TABLE_MODULE_UNIT
+- `HirSnapshot.TABLE_SYMBOL` — Table index of Symbol in the snapshot directory. — fixture/snapshots/HirSnapshot.html#TABLE_SYMBOL
+- `HirTinySnapshot.TABLE_TINY_ITEM` — Table index of TinyItem in the snapshot directory. — fixture/snapshots/HirTinySnapshot.html#TABLE_TINY_ITEM
+- `SnapshotLayout.tableIndex(String)` — dev/elide/myna/model/SnapshotLayout.html#tableIndex(java.lang.String)
+- `SnapshotLayout.TableLayout` — Resolved layout of one plain table or sum-table. — dev/elide/myna/model/SnapshotLayout.TableLayout.html
+- `SnapshotLayout.TableLayout(Snapshots.Table, int, int[], int, List, int)` — Creates a new TableLayout instance. — dev/elide/myna/model/SnapshotLayout.TableLayout.html#%3Cinit%3E(dev.elide.myna.model.Snapshots.Table,int,int[],int,java.util.List,int)
+- `SnapshotLayout.tables` — Tables of this snapshot, sorted canonically by table name. — dev/elide/myna/model/SnapshotLayout.html#tables
+- `Snapshots.Declarations.tables()` — dev/elide/myna/model/Snapshots.Declarations.html#tables()
+- `Consts.Node.tag()` — Reads field tag. — fixture/constants/Consts.Node.html#tag()
+- `HirSnapshot.ExprCursor.tag()` — Returns the raw 16-bit variant tag of the current row. — fixture/snapshots/HirSnapshot.ExprCursor.html#tag()
+- `HirSnapshot.ExprTag.tag()` — Returns the numeric 16-bit wire tag. — fixture/snapshots/HirSnapshot.ExprTag.html#tag()
+- `Persisted.Element.tag()` — dev/elide/myna/model/Persisted.Element.html#tag()
+- `Persisted.Node.tag()` — dev/elide/myna/model/Persisted.Node.html#tag()
+- `Snapshots.Variant.tag()` — dev/elide/myna/model/Snapshots.Variant.html#tag()
+- `DocNodes.tag(byte[], int, int)` — The tag of node node. — fixture/formats/DocNodes.html#tag(byte[],int,int)
+- `Consts.Node.tag(int)` — Writes field tag. — fixture/constants/Consts.Node.html#tag(int)
+- `ValueTape.tag(long)` — dev/elide/myna/values/ValueTape.html#tag(long)
+- `DocNodes.TAG_DOCUMENT` — Wire tag for a Document node. — fixture/formats/DocNodes.html#TAG_DOCUMENT
+- `HirSnapshot.TAG_EXPR_BINARY` — Variant tag of Expr.Binary. — fixture/snapshots/HirSnapshot.html#TAG_EXPR_BINARY
+- `HirSnapshot.TAG_EXPR_CALL` — Variant tag of Expr.Call. — fixture/snapshots/HirSnapshot.html#TAG_EXPR_CALL
+- `HirSnapshot.TAG_EXPR_INT_LIT` — Variant tag of Expr.IntLit. — fixture/snapshots/HirSnapshot.html#TAG_EXPR_INT_LIT
+- `HirSnapshot.TAG_EXPR_STR_LIT` — Variant tag of Expr.StrLit. — fixture/snapshots/HirSnapshot.html#TAG_EXPR_STR_LIT
+- `DocNodes.TAG_MARKER` — Wire tag for a Marker node. — fixture/formats/DocNodes.html#TAG_MARKER
+- `DocNodes.TAG_META` — Wire tag for a Meta node. — fixture/formats/DocNodes.html#TAG_META
+- `DocNodes.TAG_PARAGRAPH` — Wire tag for a Paragraph node. — fixture/formats/DocNodes.html#TAG_PARAGRAPH
+- `DocNodes.TAG_RAW_TEXT` — Wire tag for a RawText node. — fixture/formats/DocNodes.html#TAG_RAW_TEXT
+- `DocNodes.TAG_SECTION` — Wire tag for a Section node. — fixture/formats/DocNodes.html#TAG_SECTION
+- `DocNodes.TAG_STYLE` — Wire tag for a Style node. — fixture/formats/DocNodes.html#TAG_STYLE
+- `HirSnapshot.ExprCursor.tagEnum()` — Returns the typed variant tag of the current row. — fixture/snapshots/HirSnapshot.ExprCursor.html#tagEnum()
+- `Seam.FieldCase.tagField()` — dev/elide/myna/model/Seam.FieldCase.html#tagField()
+- `Persisted.Member.target()` — dev/elide/myna/model/Persisted.Member.html#target()
+- `Snapshots.Column.target()` — dev/elide/myna/model/Snapshots.Column.html#target()
+- `Seam.TargetAbi` — The target properties a seam's layouts and platform-neutral outputs depend on. — dev/elide/myna/model/Seam.TargetAbi.html
+- `Seam.targetAbi(String)` — dev/elide/myna/model/Seam.html#targetAbi(java.lang.String)
+- `Seam.TargetAbi(String, String)` — dev/elide/myna/model/Seam.TargetAbi.html#%3Cinit%3E(java.lang.String,java.lang.String)
+- `Seam.TargetAbi(String, String, boolean)` — Creates a new TargetAbi instance. — dev/elide/myna/model/Seam.TargetAbi.html#%3Cinit%3E(java.lang.String,java.lang.String,boolean)
+- `Seam.TARGETS` — Supported triples and their resolved ABI class. — dev/elide/myna/model/Seam.html#TARGETS
+- `Validator.TARGETS` — dev/elide/myna/validate/Validator.html#TARGETS
+- `PersistedLayout.targets(String)` — The node tags a node= target admits, sorted. — dev/elide/myna/model/PersistedLayout.html#targets(java.lang.String)
+- `Seam.Module.targetTriple()` — dev/elide/myna/model/Seam.Module.html#targetTriple()
+- `CHeader.Generated.text()` — dev/elide/myna/backend/CHeader.Generated.html#text()
+- `DocWriter.Span.SpanStyled.text()` — the interned string id for text — fixture/formats/DocWriter.Span.SpanStyled.html#text()
+- `DocWriter.Span.SpanText.text()` — the interned string id for text — fixture/formats/DocWriter.Span.SpanText.html#text()
+- `Persisted.MemberKind.text()` — dev/elide/myna/model/Persisted.MemberKind.html#text()
+- `Persisted.Sharing.text()` — dev/elide/myna/model/Persisted.Sharing.html#text()
+- `Seam.FunctionPointer.text()` — dev/elide/myna/model/Seam.FunctionPointer.html#text()
+- `Seam.Isolate.text()` — dev/elide/myna/model/Seam.Isolate.html#text()
+- `Seam.Named.text()` — dev/elide/myna/model/Seam.Named.html#text()
+- `Seam.Pointer.text()` — dev/elide/myna/model/Seam.Pointer.html#text()
+- `Seam.RustBinding.text()` — The option's value, as the DSL and seam.json spell it. — dev/elide/myna/model/Seam.RustBinding.html#text()
+- `Seam.Scalar.text()` — dev/elide/myna/model/Seam.Scalar.html#text()
+- `Seam.Type.text()` — dev/elide/myna/model/Seam.Type.html#text()
+- `Snapshots.ColumnKind.text()` — dev/elide/myna/model/Snapshots.ColumnKind.html#text()
+- `Views.Program.text()` — Reads field text. — fixture/views/Views.Program.html#text()
+- `Views.Program.text(CShortPointer)` — Writes field text. — fixture/views/Views.Program.html#text(org.graalvm.nativeimage.c.type.CShortPointer)
+- `UpcallValues.text(long, long)` — Text must be valid UTF-8. — dev/elide/myna/truffle/UpcallValues.html#text(long,long)
+- `Views.Program.textLength()` — Reads field textLength. — fixture/views/Views.Program.html#textLength()
+- `Views.Program.textLength(int)` — Writes field textLength. — fixture/views/Views.Program.html#textLength(int)
+- `Seam.Isolate.THREAD` — dev/elide/myna/model/Seam.Isolate.html#THREAD
+- `Seam.Isolation.THREAD` — dev/elide/myna/model/Seam.Isolation.html#THREAD
+- `OwnedFFM.Ticket` — Lifecycle factories for owned resource Ticket. — fixture/constants/owned/OwnedFFM.Ticket.html
+- `OwnedOwnership.Ticket` — Lifecycle factories for owned resource Ticket. — fixture/constants/owned/OwnedOwnership.Ticket.html
+- `Owned.Ticket` — Opaque pointer handle for Ticket. — fixture/constants/owned/Owned.Ticket.html
+- `Owned.ticketCreate()` — Invokes native import owned\_ticket\_create. — fixture/constants/owned/Owned.html#ticketCreate()
+- `OwnedFFM.ticketCreate()` — Invokes ticketCreate through the loader symbol lookup. — fixture/constants/owned/OwnedFFM.html#ticketCreate()
+- `OwnedFFM.LibraryBinding.ticketCreate()` — Invokes ticketCreate against this library binding. — fixture/constants/owned/OwnedFFM.LibraryBinding.html#ticketCreate()
+- `OwnedFFM.LoaderHandles.ticketCreate()` — Returns the typed loader entry for ticketCreate. — fixture/constants/owned/OwnedFFM.LoaderHandles.html#ticketCreate()
+- `OwnedFFM.ticketCreate(SymbolLookup)` — Links a downcall handle for ticketCreate. — fixture/constants/owned/OwnedFFM.html#ticketCreate(java.lang.foreign.SymbolLookup)
+- `OwnedFFM.ticketCreate(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/constants/owned/OwnedFFM.html#ticketCreate(java.lang.foreign.SymbolLookup,boolean)
+- `Owned.ticketCreate_address()` — The linked address of owned\_ticket\_create, for a symbol handed to native code… — fixture/constants/owned/Owned.html#ticketCreate_address()
+- `OwnedFFM.LibraryBinding.ticketCreate_address()` — The resolved address of owned\_ticket\_create, valid while the library arena is… — fixture/constants/owned/OwnedFFM.LibraryBinding.html#ticketCreate_address()
+- `OwnedFFM.ticketCreate_DESCRIPTOR` — FFM function descriptor of ticketCreate. — fixture/constants/owned/OwnedFFM.html#ticketCreate_DESCRIPTOR
+- `OwnedFFM.LoaderHandles.ticketDestroy()` — Returns the typed loader entry for ticketDestroy. — fixture/constants/owned/OwnedFFM.LoaderHandles.html#ticketDestroy()
+- `OwnedFFM.ticketDestroy(MemorySegment)` — Invokes ticketDestroy through the loader symbol lookup. — fixture/constants/owned/OwnedFFM.html#ticketDestroy(java.lang.foreign.MemorySegment)
+- `OwnedFFM.LibraryBinding.ticketDestroy(MemorySegment)` — Invokes ticketDestroy against this library binding. — fixture/constants/owned/OwnedFFM.LibraryBinding.html#ticketDestroy(java.lang.foreign.MemorySegment)
+- `Owned.ticketDestroy(Owned.Ticket)` — Invokes native import owned\_ticket\_destroy. — fixture/constants/owned/Owned.html#ticketDestroy(fixture.constants.owned.Owned.Ticket)
+- `OwnedFFM.ticketDestroy(SymbolLookup)` — Links a downcall handle for ticketDestroy. — fixture/constants/owned/OwnedFFM.html#ticketDestroy(java.lang.foreign.SymbolLookup)
+- `OwnedFFM.ticketDestroy(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/constants/owned/OwnedFFM.html#ticketDestroy(java.lang.foreign.SymbolLookup,boolean)
+- `Owned.ticketDestroy_address()` — The linked address of owned\_ticket\_destroy, for a symbol handed to native code… — fixture/constants/owned/Owned.html#ticketDestroy_address()
+- `OwnedFFM.LibraryBinding.ticketDestroy_address()` — The resolved address of owned\_ticket\_destroy, valid while the library arena is… — fixture/constants/owned/OwnedFFM.LibraryBinding.html#ticketDestroy_address()
+- `OwnedFFM.ticketDestroy_DESCRIPTOR` — FFM function descriptor of ticketDestroy. — fixture/constants/owned/OwnedFFM.html#ticketDestroy_DESCRIPTOR
+- `HirTinyWriter.Remap.tinyItem(int)` — Maps a TinyItem row index from the merged shard. — fixture/snapshots/HirTinyWriter.Remap.html#tinyItem(int)
+- `HirTinySnapshot.tinyItem_label(int)` — Reads string column label at row. — fixture/snapshots/HirTinySnapshot.html#tinyItem_label(int)
+- `HirTinySnapshot.tinyItem_labelId(int)` — Returns the string-table ID of label at row. — fixture/snapshots/HirTinySnapshot.html#tinyItem_labelId(int)
+- `HirTinySnapshot.tinyItem_numsAt(int, int)` — Returns element index of scalar-list nums at row. — fixture/snapshots/HirTinySnapshot.html#tinyItem_numsAt(int,int)
+- `HirTinySnapshot.tinyItem_numsCount(int)` — Returns the element count of scalar-list nums at row. — fixture/snapshots/HirTinySnapshot.html#tinyItem_numsCount(int)
+- `HirTinySnapshot.tinyItem_payload(int)` — Copies byte-slice column payload of TinyItem at row. — fixture/snapshots/HirTinySnapshot.html#tinyItem_payload(int)
+- `HirTinySnapshot.tinyItem_payloadLength(int)` — Returns the byte length of payload at row. — fixture/snapshots/HirTinySnapshot.html#tinyItem_payloadLength(int)
+- `HirTinySnapshot.tinyItem_payloadOffset(int)` — Returns the blob-pool byte offset of payload at row. — fixture/snapshots/HirTinySnapshot.html#tinyItem_payloadOffset(int)
+- `HirTinySnapshot.tinyItem_peersAt(int, int)` — Returns element index of row-list peers at row. — fixture/snapshots/HirTinySnapshot.html#tinyItem_peersAt(int,int)
+- `HirTinySnapshot.tinyItem_peersCount(int)` — Returns the element count of row-list peers at row. — fixture/snapshots/HirTinySnapshot.html#tinyItem_peersCount(int)
+- `HirTinySnapshot.tinyItemCount()` — Returns the row count of table TinyItem. — fixture/snapshots/HirTinySnapshot.html#tinyItemCount()
+- `HirTinySnapshot.TinyItemCursor` — Flyweight row cursor over table TinyItem. — fixture/snapshots/HirTinySnapshot.TinyItemCursor.html
+- `HirTinySnapshot.tinyItemCursor()` — Creates a cursor positioned before row 0 of TinyItem. — fixture/snapshots/HirTinySnapshot.html#tinyItemCursor()
+- `HirTinySnapshot.tinyItemCursor(int)` — Creates a cursor positioned at row of TinyItem. — fixture/snapshots/HirTinySnapshot.html#tinyItemCursor(int)
+- `HirSnapshot.Bytes.toByteArray()` — Copies the snapshot slice into a standalone byte array. — fixture/snapshots/HirSnapshot.Bytes.html#toByteArray()
+- `HirTinySnapshot.Bytes.toByteArray()` — Copies the snapshot slice into a standalone byte array. — fixture/snapshots/HirTinySnapshot.Bytes.html#toByteArray()
+- `DocNodes.TOO_DEEP` — Nesting exceeds the depth limit. — fixture/formats/DocNodes.html#TOO_DEEP
+- `DocNodes.TOO_LARGE` — The file exceeds its byte limit. — fixture/formats/DocNodes.html#TOO_LARGE
+- `DocNodes.TOO_MANY_NODES` — The node count exceeds its limit. — fixture/formats/DocNodes.html#TOO_MANY_NODES
+- `DocNodes.TOO_MANY_STRINGS` — The string table exceeds its entry limit. — fixture/formats/DocNodes.html#TOO_MANY_STRINGS
+- `DocNodes.TOO_MUCH_WORK` — Validation exhausted its work budget. — fixture/formats/DocNodes.html#TOO_MUCH_WORK
+- `BufferArray.toString()` — dev/elide/myna/truffle/BufferArray.html#toString()
+- `DocWriter.Attr.toString()` — Returns a string containing the record class name and its component names and… — fixture/formats/DocWriter.Attr.html#toString()
+- `DocWriter.Span.SpanBreak.toString()` — Returns a string containing the record class name and its component names and… — fixture/formats/DocWriter.Span.SpanBreak.html#toString()
+- `DocWriter.Span.SpanStyled.toString()` — Returns a string containing the record class name and its component names and… — fixture/formats/DocWriter.Span.SpanStyled.html#toString()
+- `DocWriter.Span.SpanText.toString()` — Returns a string containing the record class name and its component names and… — fixture/formats/DocWriter.Span.SpanText.html#toString()
+- `HeapBytes.toString()` — dev/elide/myna/truffle/HeapBytes.html#toString()
+- `HirSnapshot.Peek.toString()` — Returns a string containing the record class name and its component names and… — fixture/snapshots/HirSnapshot.Peek.html#toString()
+- `HirTinySnapshot.Peek.toString()` — Returns a string containing the record class name and its component names and… — fixture/snapshots/HirTinySnapshot.Peek.html#toString()
+- `JniAbi.Argument.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/backend/JniAbi.Argument.html#toString()
+- `JniAbi.Carrier.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/backend/JniAbi.Carrier.html#toString()
+- `JniAbi.Method.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/backend/JniAbi.Method.html#toString()
+- `NativeBytes.toString()` — dev/elide/myna/truffle/NativeBytes.html#toString()
+- `NativeCellRootNode.toString()` — dev/elide/myna/truffle/NativeCellRootNode.html#toString()
+- `NativeFunction.toString()` — dev/elide/myna/truffle/NativeFunction.html#toString()
+- `NativePointer.toString()` — dev/elide/myna/truffle/NativePointer.html#toString()
+- `NativeResource.toString()` — dev/elide/myna/truffle/NativeResource.html#toString()
+- `NativeVoid.toString()` — dev/elide/myna/truffle/NativeVoid.html#toString()
+- `Persisted.Declarations.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Persisted.Declarations.html#toString()
+- `Persisted.Element.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Persisted.Element.html#toString()
+- `Persisted.Family.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Persisted.Family.html#toString()
+- `Persisted.Format.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Persisted.Format.html#toString()
+- `Persisted.Kind.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Persisted.Kind.html#toString()
+- `Persisted.Limits.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Persisted.Limits.html#toString()
+- `Persisted.Member.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Persisted.Member.html#toString()
+- `Persisted.Node.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Persisted.Node.html#toString()
+- `Persisted.Union.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Persisted.Union.html#toString()
+- `RustFfi.Parts.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/backend/RustFfi.Parts.html#toString()
+- `Seam.BufferBorrow.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.BufferBorrow.html#toString()
+- `Seam.Constant.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.Constant.html#toString()
+- `Seam.EnumGroup.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.EnumGroup.html#toString()
+- `Seam.EnumValue.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.EnumValue.html#toString()
+- `Seam.Fact.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.Fact.html#toString()
+- `Seam.Field.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.Field.html#toString()
+- `Seam.FieldCase.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.FieldCase.html#toString()
+- `Seam.FlagBit.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.FlagBit.html#toString()
+- `Seam.FlagRange.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.FlagRange.html#toString()
+- `Seam.FlagSet.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.FlagSet.html#toString()
+- `Seam.Function.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.Function.html#toString()
+- `Seam.FunctionPointer.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.FunctionPointer.html#toString()
+- `Seam.GroupRef.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.GroupRef.html#toString()
+- `Seam.Module.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.Module.html#toString()
+- `Seam.Named.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.Named.html#toString()
+- `Seam.NativeConfig.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.NativeConfig.html#toString()
+- `Seam.Parameter.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.Parameter.html#toString()
+- `Seam.Pointer.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.Pointer.html#toString()
+- `Seam.Resource.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.Resource.html#toString()
+- `Seam.Signature.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.Signature.html#toString()
+- `Seam.Struct.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.Struct.html#toString()
+- `Seam.TargetAbi.toString()` — dev/elide/myna/model/Seam.TargetAbi.html#toString()
+- `Seam.TruffleConfig.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Seam.TruffleConfig.html#toString()
+- `SnapshotLayout.TableLayout.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/SnapshotLayout.TableLayout.html#toString()
+- `SnapshotLayout.VariantLayout.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/SnapshotLayout.VariantLayout.html#toString()
+- `Snapshots.Column.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Snapshots.Column.html#toString()
+- `Snapshots.Declarations.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Snapshots.Declarations.html#toString()
+- `Snapshots.Limits.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Snapshots.Limits.html#toString()
+- `Snapshots.Snapshot.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Snapshots.Snapshot.html#toString()
+- `Snapshots.Table.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Snapshots.Table.html#toString()
+- `Snapshots.Variant.toString()` — Returns a string containing the record class name and its component names and… — dev/elide/myna/model/Snapshots.Variant.html#toString()
+- `HirSnapshot.Peek.totalRows()` — the clamped total row count across tables — fixture/snapshots/HirSnapshot.Peek.html#totalRows()
+- `HirTinySnapshot.Peek.totalRows()` — the clamped total row count across tables — fixture/snapshots/HirTinySnapshot.Peek.html#totalRows()
+- `Seam.RustBinding.TRAIT` — rust\_implementation=trait: a safe trait, and a macro that defines the entry… — dev/elide/myna/model/Seam.RustBinding.html#TRAIT
+- `Seam.Ownership.TRANSFERRED_TO_CALLEE` — dev/elide/myna/model/Seam.Ownership.html#TRANSFERRED_TO_CALLEE
+- `Seam.Ownership.TRANSFERRED_TO_CALLER` — dev/elide/myna/model/Seam.Ownership.html#TRANSFERRED_TO_CALLER
+- `Seam.TruffleConfig.transitions()` — dev/elide/myna/model/Seam.TruffleConfig.html#transitions()
+- `MynaNative.Triple` — Native C struct interface for Triple. — dev/elide/myna/generated/MynaNative.Triple.html
+- `MynaFFM.Triple_a_OFFSET` — Byte offset of Triple.a. — dev/elide/myna/generated/MynaFFM.html#Triple_a_OFFSET
+- `MynaFFM.Triple_b_OFFSET` — Byte offset of Triple.b. — dev/elide/myna/generated/MynaFFM.html#Triple_b_OFFSET
+- `MynaFFM.Triple_c_OFFSET` — Byte offset of Triple.c. — dev/elide/myna/generated/MynaFFM.html#Triple_c_OFFSET
+- `MynaFFM.Triple_LAYOUT` — Memory layout of struct Triple. — dev/elide/myna/generated/MynaFFM.html#Triple_LAYOUT
+- `Seam.TruffleBackend` — Which generated binding a Truffle cell calls. — dev/elide/myna/model/Seam.TruffleBackend.html
+- `Seam.truffleCell(Seam.Module, Seam.Function)` — Whether a module import gets a Truffle cell: every import does unless it opts… — dev/elide/myna/model/Seam.html#truffleCell(dev.elide.myna.model.Seam.Module,dev.elide.myna.model.Seam.Function)
+- `TruffleCells` — Typed Truffle cells over the module's existing bindings: one NativeCell per… — dev/elide/myna/backend/TruffleCells.html
+- `TruffleCells()` — Creates a new TruffleCells instance. — dev/elide/myna/backend/TruffleCells.html#%3Cinit%3E()
+- `Seam.Module.truffleClass()` — dev/elide/myna/model/Seam.Module.html#truffleClass()
+- `Seam.TruffleCoercion` — How cells treat integer arguments outside a carrier's range. — dev/elide/myna/model/Seam.TruffleCoercion.html
+- `Seam.TruffleConfig` — Opt-in Truffle cell generation for a module's imports. — dev/elide/myna/model/Seam.TruffleConfig.html
+- `Seam.Module.truffleConfig()` — dev/elide/myna/model/Seam.Module.html#truffleConfig()
+- `Seam.TruffleConfig(Seam.TruffleBackend, Seam.TruffleCoercion, Seam.TruffleTransitions)` — Creates a new TruffleConfig instance. — dev/elide/myna/model/Seam.TruffleConfig.html#%3Cinit%3E(dev.elide.myna.model.Seam.TruffleBackend,dev.elide.myna.model.Seam.TruffleCoercion,dev.elide.myna.model.Seam.TruffleTransitions)
+- `Seam.TruffleTransitions` — How a cell over a transitioning Native Image binding reaches its AOT stub. — dev/elide/myna/model/Seam.TruffleTransitions.html
+- `Seam.Signature.truffleUpcall()` — dev/elide/myna/model/Seam.Signature.html#truffleUpcall()
+- `DocNodes.TRUNCATED` — The input ends before a required field. — fixture/formats/DocNodes.html#TRUNCATED
+- `Seam.Type` — dev/elide/myna/model/Seam.Type.html
+- `NativeResource.type()` — dev/elide/myna/truffle/NativeResource.html#type()
+- `Seam.Constant.type()` — dev/elide/myna/model/Seam.Constant.html#type()
+- `Seam.EnumGroup.type()` — dev/elide/myna/model/Seam.EnumGroup.html#type()
+- `Seam.Field.type()` — dev/elide/myna/model/Seam.Field.html#type()
+- `Seam.FlagSet.type()` — dev/elide/myna/model/Seam.FlagSet.html#type()
+- `Seam.Parameter.type()` — dev/elide/myna/model/Seam.Parameter.html#type()
+- `Seam.type(String)` — dev/elide/myna/model/Seam.html#type(java.lang.String)
+- `NativeCellException.type(String, String, String, Object, Node)` — dev/elide/myna/truffle/NativeCellException.html#type(java.lang.String,java.lang.String,java.lang.String,java.lang.Object,com.oracle.truffle.api.nodes.Node)

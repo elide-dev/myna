@@ -1,0 +1,178 @@
+---
+title: "Index: F"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: F
+
+Declarations of Myna named with F, each with the address to cite.
+
+- `Seam.Scalar.F32` — dev/elide/myna/model/Seam.Scalar.html#F32
+- `Seam.Scalar.F64` — dev/elide/myna/model/Seam.Scalar.html#F64
+- `ValueTape.F64` — dev/elide/myna/values/ValueTape.html#F64
+- `Seam.Fact` — dev/elide/myna/model/Seam.Fact.html
+- `Seam.Fact(String, Seam.Provenance, String)` — Creates a new Fact instance. — dev/elide/myna/model/Seam.Fact.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Provenance,java.lang.String)
+- `Seam.Function.facts()` — dev/elide/myna/model/Seam.Function.html#facts()
+- `Seam.Parameter.facts()` — dev/elide/myna/model/Seam.Parameter.html#facts()
+- `Persisted.Declarations.families()` — dev/elide/myna/model/Persisted.Declarations.html#families()
+- `Persisted.Family` — dev/elide/myna/model/Persisted.Family.html
+- `PersistedLayout.family` — dev/elide/myna/model/PersistedLayout.html#family
+- `Persisted.Element.family()` — dev/elide/myna/model/Persisted.Element.html#family()
+- `Persisted.Format.family()` — dev/elide/myna/model/Persisted.Format.html#family()
+- `Persisted.Kind.family()` — dev/elide/myna/model/Persisted.Kind.html#family()
+- `Persisted.Node.family()` — dev/elide/myna/model/Persisted.Node.html#family()
+- `Persisted.Union.family()` — dev/elide/myna/model/Persisted.Union.html#family()
+- `Persisted.Family(String)` — Creates a new Family instance. — dev/elide/myna/model/Persisted.Family.html#%3Cinit%3E(java.lang.String)
+- `Seam.TruffleBackend.FFM` — The FFM bindings, for consumers that also run on HotSpot. — dev/elide/myna/model/Seam.TruffleBackend.html#FFM
+- `Seam.Module.ffmClass()` — dev/elide/myna/model/Seam.Module.html#ffmClass()
+- `Seam.Signature.ffmSentinel()` — dev/elide/myna/model/Seam.Signature.html#ffmSentinel()
+- `Seam.Signature.ffmTarget()` — dev/elide/myna/model/Seam.Signature.html#ffmTarget()
+- `Persisted.MemberKind.FIELD` — A scalar in the fixed part. — dev/elide/myna/model/Persisted.MemberKind.html#FIELD
+- `Snapshots.ColumnKind.FIELD` — Fixed-width scalar column. — dev/elide/myna/model/Snapshots.ColumnKind.html#FIELD
+- `Seam.Field` — A struct field; group names the enum or flag set annotating it, or is null. — dev/elide/myna/model/Seam.Field.html
+- `Seam.Field(String, Seam.Type, long)` — dev/elide/myna/model/Seam.Field.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,long)
+- `Seam.Field(String, Seam.Type, long, Seam.GroupRef)` — dev/elide/myna/model/Seam.Field.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,long,dev.elide.myna.model.Seam.GroupRef)
+- `Seam.Field(String, Seam.Type, long, Seam.GroupRef, String)` — dev/elide/myna/model/Seam.Field.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,long,dev.elide.myna.model.Seam.GroupRef,java.lang.String)
+- `Seam.Field(String, Seam.Type, long, Seam.GroupRef, String, List)` — Creates a new Field instance. — dev/elide/myna/model/Seam.Field.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,long,dev.elide.myna.model.Seam.GroupRef,java.lang.String,java.util.List)
+- `DocNodes.FIELD_TOO_LONG` — A variable-length field exceeds its schema limit. — fixture/formats/DocNodes.html#FIELD_TOO_LONG
+- `Seam.FieldCase` — when TAG=VALUE enum=E: while field tagField holds value, read as E. — dev/elide/myna/model/Seam.FieldCase.html
+- `Seam.FieldCase(String, String, Seam.GroupRef)` — Creates a new FieldCase instance. — dev/elide/myna/model/Seam.FieldCase.html#%3Cinit%3E(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.GroupRef)
+- `Seam.Struct.fields()` — dev/elide/myna/model/Seam.Struct.html#fields()
+- `Seam.Module.fieldTypeGroup(Seam.Field)` — The group a field's own type spells: its reference unless that reference… — dev/elide/myna/model/Seam.Module.html#fieldTypeGroup(dev.elide.myna.model.Seam.Field)
+- `RustFormats.FILENAME` — dev/elide/myna/backend/RustFormats.html#FILENAME
+- `RustSnapshots.FILENAME` — dev/elide/myna/backend/RustSnapshots.html#FILENAME
+- `Backend.filename(Seam.Module)` — dev/elide/myna/backend/Backend.html#filename(dev.elide.myna.model.Seam.Module)
+- `CHeader.filename(Seam.Module)` — dev/elide/myna/backend/CHeader.html#filename(dev.elide.myna.model.Seam.Module)
+- `JavaConstants.filename(Seam.Module)` — dev/elide/myna/backend/JavaConstants.html#filename(dev.elide.myna.model.Seam.Module)
+- `JavaFfm.filename(Seam.Module)` — dev/elide/myna/backend/JavaFfm.html#filename(dev.elide.myna.model.Seam.Module)
+- `Llvm.filename(Seam.Module)` — dev/elide/myna/backend/Llvm.html#filename(dev.elide.myna.model.Seam.Module)
+- `NativeImage.filename(Seam.Module)` — dev/elide/myna/backend/NativeImage.html#filename(dev.elide.myna.model.Seam.Module)
+- `NativeImageDirectives.filename(Seam.Module)` — dev/elide/myna/backend/NativeImageDirectives.html#filename(dev.elide.myna.model.Seam.Module)
+- `NativeImageForeign.filename(Seam.Module)` — dev/elide/myna/backend/NativeImageForeign.html#filename(dev.elide.myna.model.Seam.Module)
+- `NativeImageProperties.filename(Seam.Module)` — dev/elide/myna/backend/NativeImageProperties.html#filename(dev.elide.myna.model.Seam.Module)
+- `NativeOwnership.filename(Seam.Module)` — dev/elide/myna/backend/NativeOwnership.html#filename(dev.elide.myna.model.Seam.Module)
+- `RustFfi.filename(Seam.Module)` — dev/elide/myna/backend/RustFfi.html#filename(dev.elide.myna.model.Seam.Module)
+- `TruffleCells.filename(Seam.Module)` — dev/elide/myna/backend/TruffleCells.html#filename(dev.elide.myna.model.Seam.Module)
+- `RustFfi.Parts.files()` — seam\_types.rs and seam\_impl.rs, or nothing for a module without imports. — dev/elide/myna/backend/RustFfi.Parts.html#files()
+- `CellApiTruffle.fill()` — Creates a fresh guest executable for fill. — fixture/cells/CellApiTruffle.html#fill()
+- `CellApiOwnership.fill(byte[], byte)` — Array convenience path; caller prevents conflicting concurrent array access. — fixture/cells/CellApiOwnership.html#fill(byte[],byte)
+- `CellApi.fill(CCharPointer, int, byte)` — Invokes native leaf cells\_fill. — fixture/cells/CellApi.html#fill(org.graalvm.nativeimage.c.type.CCharPointer,int,byte)
+- `CellApiOwnership.fill(CellApiOwnership.NativeBuffer, byte)` — Lends off-heap buffers and strings for fill. — fixture/cells/CellApiOwnership.html#fill(fixture.cells.CellApiOwnership.NativeBuffer,byte)
+- `CellApiFFM.CriticalLibraryBinding.fill(MemorySegment, byte)` — Borrows the entire native segment for this call; length is in bytes. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#fill(java.lang.foreign.MemorySegment,byte)
+- `CellApiFFM.LibraryBinding.fill(MemorySegment, byte)` — Borrows the entire native segment for this call; length is in bytes. — fixture/cells/CellApiFFM.LibraryBinding.html#fill(java.lang.foreign.MemorySegment,byte)
+- `CellApiFFM.fill(MemorySegment, int, byte)` — Invokes fill through the loader symbol lookup. — fixture/cells/CellApiFFM.html#fill(java.lang.foreign.MemorySegment,int,byte)
+- `CellApiFFM.CriticalLibraryBinding.fill(MemorySegment, int, byte)` — Invokes fill against this library binding. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#fill(java.lang.foreign.MemorySegment,int,byte)
+- `CellApiFFM.LibraryBinding.fill(MemorySegment, int, byte)` — Invokes fill against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#fill(java.lang.foreign.MemorySegment,int,byte)
+- `CellApiFFM.fill(SymbolLookup)` — Links a downcall handle for fill. — fixture/cells/CellApiFFM.html#fill(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.fill(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#fill(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.fill_address()` — The linked address of cells\_fill, for a symbol handed to native code rather… — fixture/cells/CellApi.html#fill_address()
+- `CellApiFFM.CriticalLibraryBinding.fill_address()` — The resolved address of cells\_fill, valid while the library arena is open. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#fill_address()
+- `CellApiFFM.LibraryBinding.fill_address()` — The resolved address of cells\_fill, valid while the library arena is open. — fixture/cells/CellApiFFM.LibraryBinding.html#fill_address()
+- `CellApiTruffle.fill_Cell` — Leaf import cells\_fill through the Native Image binding. — fixture/cells/CellApiTruffle.fill_Cell.html
+- `CellApiTruffle.fill_Cell()` — Initializes coercion child nodes for fill. — fixture/cells/CellApiTruffle.fill_Cell.html#%3Cinit%3E()
+- `CellApiFFM.fill_DESCRIPTOR` — FFM function descriptor of fill. — fixture/cells/CellApiFFM.html#fill_DESCRIPTOR
+- `CellApi.fill_Leaf` — Direct function-pointer type for native leaf cells\_fill. — fixture/cells/CellApi.fill_Leaf.html
+- `CellApi.fillLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/cells/CellApi.html#fillLeafPointer()
+- `ValueTape.find(long, byte[])` — Linear lookup, preserving first-match semantics for duplicate keys. — dev/elide/myna/values/ValueTape.html#find(long,byte[])
+- `ValueTape.find(long, ValueTape.Utf8Key)` — dev/elide/myna/values/ValueTape.html#find(long,dev.elide.myna.values.ValueTape.Utf8Key)
+- `DocFileReader.FINGERPRINT` — Fingerprint of the expected wire layout. — fixture/formats/DocFileReader.html#FINGERPRINT
+- `DocFragmentReader.FINGERPRINT` — Fingerprint of the expected wire layout. — fixture/formats/DocFragmentReader.html#FINGERPRINT
+- `DocTinyReader.FINGERPRINT` — Fingerprint of the expected wire layout. — fixture/formats/DocTinyReader.html#FINGERPRINT
+- `HirSnapshot.FINGERPRINT` — Pinned 64-bit layout fingerprint of Hir. — fixture/snapshots/HirSnapshot.html#FINGERPRINT
+- `HirTinySnapshot.FINGERPRINT` — Pinned 64-bit layout fingerprint of HirTiny. — fixture/snapshots/HirTinySnapshot.html#FINGERPRINT
+- `Fingerprint` — One generation's canonical seam.json and ABI fingerprint, each computed at most… — dev/elide/myna/serialize/Fingerprint.html
+- `DynamicCalls.fingerprint()` — dev/elide/myna/backend/DynamicCalls.html#fingerprint()
+- `HirSnapshot.Peek.fingerprint()` — the 64-bit layout fingerprint — fixture/snapshots/HirSnapshot.Peek.html#fingerprint()
+- `HirTinySnapshot.Peek.fingerprint()` — the 64-bit layout fingerprint — fixture/snapshots/HirTinySnapshot.Peek.html#fingerprint()
+- `SnapshotLayout.fingerprint()` — First 8 bytes of the SHA-256 of layoutJson, as 16 lowercase hex digits. — dev/elide/myna/model/SnapshotLayout.html#fingerprint()
+- `PersistedLayout.fingerprint(Persisted.Format)` — The first 8 bytes of the SHA-256 of layoutJson, as 16 lowercase hex digits. — dev/elide/myna/model/PersistedLayout.html#fingerprint(dev.elide.myna.model.Persisted.Format)
+- `Fingerprint(Seam.Module)` — dev/elide/myna/serialize/Fingerprint.html#%3Cinit%3E(dev.elide.myna.model.Seam.Module)
+- `SeamJson.fingerprint(Seam.Module)` — dev/elide/myna/serialize/SeamJson.html#fingerprint(dev.elide.myna.model.Seam.Module)
+- `SeamJson.fingerprintOf(String)` — The fingerprint of an already serialized canonical descriptor. — dev/elide/myna/serialize/SeamJson.html#fingerprintOf(java.lang.String)
+- `SnapshotLayout.fingerprintWord()` — fingerprint as the little-endian u64 carried in the snapshot header. — dev/elide/myna/model/SnapshotLayout.html#fingerprintWord()
+- `PersistedLayout.fingerprintWord(Persisted.Format)` — fingerprint as the little-endian u64 the file header carries. — dev/elide/myna/model/PersistedLayout.html#fingerprintWord(dev.elide.myna.model.Persisted.Format)
+- `HirTinyWriter.finish(int)` — Encodes the canonical 8-byte-aligned snapshot frame rooted at TinyItem. — fixture/snapshots/HirTinyWriter.html#finish(int)
+- `DocWriter.finishDocFile(int, int)` — Writes DocFile bytes rooted at root. — fixture/formats/DocWriter.html#finishDocFile(int,int)
+- `DocWriter.finishDocFragment(int)` — Writes DocFragment bytes rooted at root. — fixture/formats/DocWriter.html#finishDocFragment(int)
+- `DocWriter.finishDocTiny(int, int)` — Writes DocTiny bytes rooted at root. — fixture/formats/DocWriter.html#finishDocTiny(int,int)
+- `HirWriter.finishExpr(int, int)` — Encodes the canonical 8-byte-aligned snapshot frame rooted at Expr. — fixture/snapshots/HirWriter.html#finishExpr(int,int)
+- `HirWriter.finishExprSegment(Arena, int, int)` — Encodes the snapshot into an 8-byte-aligned read-only segment in arena. — fixture/snapshots/HirWriter.html#finishExprSegment(java.lang.foreign.Arena,int,int)
+- `HirWriter.finishModuleUnit(int, int)` — Encodes the canonical 8-byte-aligned snapshot frame rooted at ModuleUnit. — fixture/snapshots/HirWriter.html#finishModuleUnit(int,int)
+- `HirWriter.finishModuleUnitSegment(Arena, int, int)` — Encodes the snapshot into an 8-byte-aligned read-only segment in arena. — fixture/snapshots/HirWriter.html#finishModuleUnitSegment(java.lang.foreign.Arena,int,int)
+- `HirTinyWriter.finishSegment(Arena, int)` — Encodes the snapshot into an 8-byte-aligned read-only segment in arena. — fixture/snapshots/HirTinyWriter.html#finishSegment(java.lang.foreign.Arena,int)
+- `ConstsConstants.Wide.FIRST` — Bit mask for flag first (bit 0). — fixture/constants/ConstsConstants.Wide.html#FIRST
+- `ConstsConstants.Wide.first(long)` — True when flag first is set in flags. — fixture/constants/ConstsConstants.Wide.html#first(long)
+- `ValueTape.first(long)` — First child/key, or the container's end index if empty. — dev/elide/myna/values/ValueTape.html#first(long)
+- `Ranges.fits(Seam.Scalar, BigInteger, Seam.TargetAbi)` — dev/elide/myna/validate/Ranges.html#fits(dev.elide.myna.model.Seam.Scalar,java.math.BigInteger,dev.elide.myna.model.Seam.TargetAbi)
+- `PersistedLayout.fixedEnd(Persisted.Node)` — The node's tag word plus its fixed part, before the padding to 4. — dev/elide/myna/model/PersistedLayout.html#fixedEnd(dev.elide.myna.model.Persisted.Node)
+- `Seam.Function.fixedParameters()` — dev/elide/myna/model/Seam.Function.html#fixedParameters()
+- `Seam.FlagBit` — dev/elide/myna/model/Seam.FlagBit.html
+- `Seam.FlagBit(String, int)` — Creates a new FlagBit instance. — dev/elide/myna/model/Seam.FlagBit.html#%3Cinit%3E(java.lang.String,int)
+- `Seam.FlagRange` — A multi-bit field of a flag word, bits low..high inclusive: range kind = 8..15. — dev/elide/myna/model/Seam.FlagRange.html
+- `Seam.FlagRange(String, int, int, String)` — Creates a new FlagRange instance. — dev/elide/myna/model/Seam.FlagRange.html#%3Cinit%3E(java.lang.String,int,int,java.lang.String)
+- `Seam.GroupKind.FLAGS` — dev/elide/myna/model/Seam.GroupKind.html#FLAGS
+- `MynaNative.BufferView.flags()` — Reads field flags. — dev/elide/myna/generated/MynaNative.BufferView.html#flags()
+- `ValueTape.flags()` — dev/elide/myna/values/ValueTape.html#flags()
+- `MynaNative.BufferView.flags(int)` — Writes field flags. — dev/elide/myna/generated/MynaNative.BufferView.html#flags(int)
+- `Seam.FlagSet` — A set of named bit indices over an integer carrier; bits are sorted by index… — dev/elide/myna/model/Seam.FlagSet.html
+- `PersistedLayout.flagSet(String)` — dev/elide/myna/model/PersistedLayout.html#flagSet(java.lang.String)
+- `SnapshotLayout.flagSet(String)` — dev/elide/myna/model/SnapshotLayout.html#flagSet(java.lang.String)
+- `Seam.FlagSet(String, Seam.Scalar, List)` — dev/elide/myna/model/Seam.FlagSet.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Scalar,java.util.List)
+- `Seam.FlagSet(String, Seam.Scalar, List, boolean)` — dev/elide/myna/model/Seam.FlagSet.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Scalar,java.util.List,boolean)
+- `Seam.FlagSet(String, Seam.Scalar, List, boolean, List)` — Creates a new FlagSet instance. — dev/elide/myna/model/Seam.FlagSet.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Scalar,java.util.List,boolean,java.util.List)
+- `Seam.Module.flagSets()` — dev/elide/myna/model/Seam.Module.html#flagSets()
+- `FloatingCoercion` — Coerces any interop number to double; generated cells cast to float for f32. — dev/elide/myna/truffle/FloatingCoercion.html
+- `FloatingCoercion(String, String)` — dev/elide/myna/truffle/FloatingCoercion.html#%3Cinit%3E(java.lang.String,java.lang.String)
+- `ConstsConstants.FLOOR` — const FLOOR: i64. — fixture/constants/ConstsConstants.html#FLOOR
+- `Consts.floor()` — const FLOOR: i64, from seam.h. — fixture/constants/Consts.html#floor()
+- `MynaFFM.LoaderHandles.forEach()` — Returns the typed loader entry for forEach. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html#forEach()
+- `MynaFFM.forEach(MemorySegment, MemorySegment, long)` — Invokes forEach through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#forEach(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,long)
+- `MynaFFM.LibraryBinding.forEach(MemorySegment, MemorySegment, long)` — Invokes forEach against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#forEach(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,long)
+- `MynaNative.forEach(MynaNative.Visitor, IsolateThread, long)` — Invokes native import seam\_for\_each. — dev/elide/myna/generated/MynaNative.html#forEach(dev.elide.myna.generated.MynaNative.Visitor,org.graalvm.nativeimage.IsolateThread,long)
+- `MynaFFM.forEach(SymbolLookup)` — Links a downcall handle for forEach. — dev/elide/myna/generated/MynaFFM.html#forEach(java.lang.foreign.SymbolLookup)
+- `MynaFFM.forEach(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#forEach(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.LibraryBinding.forEach_address()` — The resolved address of seam\_for\_each, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#forEach_address()
+- `MynaNative.forEach_address()` — The linked address of seam\_for\_each, for a symbol handed to native code rather… — dev/elide/myna/generated/MynaNative.html#forEach_address()
+- `MynaFFM.forEach_DESCRIPTOR` — FFM function descriptor of forEach. — dev/elide/myna/generated/MynaFFM.html#forEach_DESCRIPTOR
+- `Seam.Module.foreignFeatureClass()` — dev/elide/myna/model/Seam.Module.html#foreignFeatureClass()
+- `Persisted.Format` — dev/elide/myna/model/Persisted.Format.html
+- `Persisted.Format(String, String, long, long, String, boolean, Persisted.Limits, String, List)` — Creates a new Format instance. — dev/elide/myna/model/Persisted.Format.html#%3Cinit%3E(java.lang.String,java.lang.String,long,long,java.lang.String,boolean,dev.elide.myna.model.Persisted.Limits,java.lang.String,java.util.List)
+- `PersistedLayout.formats` — The family's formats, sorted by name. — dev/elide/myna/model/PersistedLayout.html#formats
+- `Persisted.Declarations.formats()` — dev/elide/myna/model/Persisted.Declarations.html#formats()
+- `Seam.Module.formatsOnly()` — Whether the module declares persisted formats and no call boundary: no opaque,… — dev/elide/myna/model/Seam.Module.html#formatsOnly()
+- `NativeStruct.free()` — Frees the struct; a second call does nothing. — dev/elide/myna/truffle/NativeStruct.html#free()
+- `HirTinySnapshot.fromBytes(byte[])` — Validates a byte array and returns a zero-copy Bytes snapshot view. — fixture/snapshots/HirTinySnapshot.html#fromBytes(byte[])
+- `HirTinySnapshot.fromBytes(byte[], int, int)` — Validates a byte-array slice and returns a zero-copy Bytes snapshot view. — fixture/snapshots/HirTinySnapshot.html#fromBytes(byte[],int,int)
+- `HirSnapshot.fromBytes(byte[], int, int, IntPredicate)` — Validates a byte-array slice and returns a zero-copy Bytes snapshot view. — fixture/snapshots/HirSnapshot.html#fromBytes(byte[],int,int,java.util.function.IntPredicate)
+- `HirSnapshot.fromBytes(byte[], IntPredicate)` — Validates a byte array and returns a zero-copy Bytes snapshot view. — fixture/snapshots/HirSnapshot.html#fromBytes(byte[],java.util.function.IntPredicate)
+- `HirNativeSnapshot.fromPointer(Pointer, long, IntPredicate)` — Validates native memory at pointer and returns a zero-copy SVM view. — fixture/snapshots/HirNativeSnapshot.html#fromPointer(org.graalvm.word.Pointer,long,java.util.function.IntPredicate)
+- `HirTinySnapshot.fromSegment(MemorySegment)` — Validates a MemorySegment and returns a read-only Segment snapshot view. — fixture/snapshots/HirTinySnapshot.html#fromSegment(java.lang.foreign.MemorySegment)
+- `HirSnapshot.fromSegment(MemorySegment, IntPredicate)` — Validates a MemorySegment and returns a read-only Segment snapshot view. — fixture/snapshots/HirSnapshot.html#fromSegment(java.lang.foreign.MemorySegment,java.util.function.IntPredicate)
+- `HirTinySnapshot.fromSegment(MemorySegment, long, Arena)` — Scopes pointer to byteLength in scope and validates it. — fixture/snapshots/HirTinySnapshot.html#fromSegment(java.lang.foreign.MemorySegment,long,java.lang.foreign.Arena)
+- `HirSnapshot.fromSegment(MemorySegment, long, Arena, IntPredicate)` — Scopes pointer to byteLength in scope and validates it. — fixture/snapshots/HirSnapshot.html#fromSegment(java.lang.foreign.MemorySegment,long,java.lang.foreign.Arena,java.util.function.IntPredicate)
+- `HirSnapshot.ExprTag.fromTag(int)` — Resolves a wire tag to its enum constant, or null. — fixture/snapshots/HirSnapshot.ExprTag.html#fromTag(int)
+- `Views.Function` — Native C struct interface for Function. — fixture/views/Views.Function.html
+- `Seam.Function` — dev/elide/myna/model/Seam.Function.html
+- `Coercion.function` — dev/elide/myna/truffle/Coercion.html#function
+- `NativeCell.function()` — Wraps this cell as an interop-executable object with its own call target. — dev/elide/myna/truffle/NativeCell.html#function()
+- `Seam.BufferBorrow.function()` — dev/elide/myna/model/Seam.BufferBorrow.html#function()
+- `CellApiTruffle.function(String)` — A fresh executable per call: a cell holds call-site profiles and is adopted… — fixture/cells/CellApiTruffle.html#function(java.lang.String)
+- `ConstsTruffle.function(String)` — A fresh executable per call: a cell holds call-site profiles and is adopted… — fixture/constants/ConstsTruffle.html#function(java.lang.String)
+- `Seam.Function(String, String, Seam.Direction, Seam.Type, List, Seam.ErrorConvention, String, String, String, String, boolean, SortedMap)` — dev/elide/myna/model/Seam.Function.html#%3Cinit%3E(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.util.SortedMap)
+- `Seam.Function(String, String, Seam.Direction, Seam.Type, List, Seam.ErrorConvention, String, String, String, String, boolean, SortedMap, Seam.GroupRef)` — dev/elide/myna/model/Seam.Function.html#%3Cinit%3E(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef)
+- `Seam.Function(String, String, Seam.Direction, Seam.Type, List, Seam.ErrorConvention, String, String, String, String, boolean, SortedMap, Seam.GroupRef, String)` — dev/elide/myna/model/Seam.Function.html#%3Cinit%3E(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef,java.lang.String)
+- `Seam.Function(String, String, Seam.Direction, Seam.Type, List, Seam.ErrorConvention, String, String, String, String, Seam.Isolation, SortedMap, Seam.GroupRef, String)` — dev/elide/myna/model/Seam.Function.html#%3Cinit%3E(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Isolation,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef,java.lang.String)
+- `Seam.Function(String, String, Seam.Direction, Seam.Type, List, Seam.ErrorConvention, String, String, String, String, Seam.Isolation, SortedMap, Seam.GroupRef, String, String)` — Creates a new Function instance. — dev/elide/myna/model/Seam.Function.html#%3Cinit%3E(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Isolation,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef,java.lang.String,java.lang.String)
+- `ViewsFFM.Function_arity_OFFSET` — Byte offset of Function.arity. — fixture/views/ViewsFFM.html#Function_arity_OFFSET
+- `ViewsFFM.Function_entry_OFFSET` — Byte offset of Function.entry. — fixture/views/ViewsFFM.html#Function_entry_OFFSET
+- `ViewsFFM.Function_id_OFFSET` — Byte offset of Function.id. — fixture/views/ViewsFFM.html#Function_id_OFFSET
+- `ViewsFFM.Function_LAYOUT` — Memory layout of struct Function. — fixture/views/ViewsFFM.html#Function_LAYOUT
+- `Views.Program.functionCount()` — Reads field functionCount. — fixture/views/Views.Program.html#functionCount()
+- `Views.Program.functionCount(long)` — Writes field functionCount. — fixture/views/Views.Program.html#functionCount(long)
+- `Seam.FunctionPointer` — A C function pointer whose signature is a declared Signature. — dev/elide/myna/model/Seam.FunctionPointer.html
+- `Seam.FunctionPointer(String)` — Creates a new FunctionPointer instance. — dev/elide/myna/model/Seam.FunctionPointer.html#%3Cinit%3E(java.lang.String)
+- `Seam.Module.functions()` — dev/elide/myna/model/Seam.Module.html#functions()
+- `Views.Program.functions()` — Reads field functions. — fixture/views/Views.Program.html#functions()
+- `Views.Program.functions(Views.Function)` — Writes field functions. — fixture/views/Views.Program.html#functions(fixture.views.Views.Function)

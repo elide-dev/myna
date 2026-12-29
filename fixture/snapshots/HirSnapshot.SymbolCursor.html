@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang=en data-root=../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>HirSnapshot.SymbolCursor (Myna)</title><meta
+name=description content="Flyweight row cursor over table Symbol."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=fixture.snapshots.HirSnapshot$SymbolCursor><meta
+name=apidocs:name content=fixture.snapshots.HirSnapshot.SymbolCursor><meta
+name=apidocs:package content=fixture.snapshots><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="HirSnapshot.SymbolCursor.md"><link
+rel=index type=text/markdown href="../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../llms.txt"><link
+rel=describedby type=text/plain href="../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../contracts.ndjson"><link
+rel=stylesheet href="../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../assets/favicon.svg"><script
+src=../../assets/boot.js></script><script
+defer src=../../assets/apidocs.js></script><link
+rel=expect href="HirSnapshot.SymbolCursor.html#content" blocking=render></head><body
+><a class=skip href="HirSnapshot.SymbolCursor.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../index.html">All packages and types</a></section><script
+src=../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: HirSnapshot.SymbolCursor.md . Find a declaration by its name's first letter, with the address to cite: ../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../index.html">Myna</a><li
+><a href="index.html">fixture.snapshots</a><li
+><a href="HirSnapshot.html">HirSnapshot</a><li
+><span aria-current=page>SymbolCursor</span></ol></nav><api-formats md=HirSnapshot.SymbolCursor></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>HirSnapshot.SymbolCursor</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>fixture.snapshots</code></a></span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>HirSnapshot.SymbolCursor</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>SymbolCursor</code></ol></div><div
+><dt>Enclosing type<dd><a href="HirSnapshot.html"><code>HirSnapshot</code></a></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Flyweight row cursor over table <code>Symbol</code>.</div></div></div></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>17</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>count</b>()</code></h3><span
+data-lead=43></span></summary><div
+><header
+id="count()"><a aria-label="Link to count" href="HirSnapshot.SymbolCursor.html#count()">#</a></header><div
+class=prose><p
+>Returns the total number of rows in <code>Symbol</code>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the row count</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>row</b>()</code></h3><span
+data-lead=41></span></summary><div
+><header
+id="row()"><a aria-label="Link to row" href="HirSnapshot.SymbolCursor.html#row()">#</a></header><div
+class=prose><p
+>Returns the current zero-based row index.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the current row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>boolean</i> <b>next</b>()</code></h3><span
+data-lead=39></span></summary><div
+><header
+id="next()"><a aria-label="Link to next" href="HirSnapshot.SymbolCursor.html#next()">#</a></header><div
+class=prose><p
+>Advances to the next row if one exists.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd><code>true</code> when positioned on a valid row</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>HirSnapshot.SymbolCursor</a> <b>seek</b>(<i>int</i><small> <var>targetRow</var></small>)</code></h3><span
+data-lead=35></span></summary><div
+><header
+id="seek(int)"><a aria-label="Link to seek" href="HirSnapshot.SymbolCursor.html#seek(int)">#</a></header><div
+class=prose><p
+>Positions this cursor at <code>targetRow</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>targetRow</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>this cursor</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>nameId</b>()</code></h3><span
+data-lead=49></span></summary><div
+><header
+id="nameId()"><a aria-label="Link to nameId" href="HirSnapshot.SymbolCursor.html#nameId()">#</a></header><div
+class=prose><p
+>Returns the string ID of <code>name</code> on the current row.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the string ID, or <a href="HirSnapshot.html#NO_REF"><code>NO_REF</code></a></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>String</a> <b>name</b>()</code></h3><span
+data-lead=44></span></summary><div
+><header
+id="name()"><a aria-label="Link to name" href="HirSnapshot.SymbolCursor.html#name()">#</a></header><div
+class=prose><p
+>Reads string column <code>name</code> of the current row.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>docId</b>()</code></h3><span
+data-lead=48></span></summary><div
+><header
+id="docId()"><a aria-label="Link to docId" href="HirSnapshot.SymbolCursor.html#docId()">#</a></header><div
+class=prose><p
+>Returns the string ID of <code>doc</code> on the current row.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the string ID, or <a href="HirSnapshot.html#NO_REF"><code>NO_REF</code></a></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>String</a> <b>doc</b>()</code></h3><span
+data-lead=43></span></summary><div
+><header
+id="doc()"><a aria-label="Link to doc" href="HirSnapshot.SymbolCursor.html#doc()">#</a></header><div
+class=prose><p
+>Reads string column <code>doc</code> of the current row.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string, or <code>null</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>short</i> <b>modifiers</b>()</code></h3><span
+data-lead=42></span></summary><div
+><header
+id="modifiers()"><a aria-label="Link to modifiers" href="HirSnapshot.SymbolCursor.html#modifiers()">#</a></header><div
+class=prose><p
+>Reads column <code>modifiers</code> of the current row.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>body</b>()</code></h3><span
+data-lead=46></span></summary><div
+><header
+id="body()"><a aria-label="Link to body" href="HirSnapshot.SymbolCursor.html#body()">#</a></header><div
+class=prose><p
+>Returns the referenced <code>Expr</code> row index of <code>body</code>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the target row index, or <a href="HirSnapshot.html#NO_REF"><code>NO_REF</code></a></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>overloadsCount</b>()</code></h3><span
+data-lead=58></span></summary><div
+><header
+id="overloadsCount()"><a aria-label="Link to overloadsCount" href="HirSnapshot.SymbolCursor.html#overloadsCount()">#</a></header><div
+class=prose><p
+>Returns the element count of <code>overloads</code> on the current row.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the element count</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>overloadsAt</b>(<i>int</i><small> <var>index</var></small>)</code></h3><span
+data-lead=54></span></summary><div
+><header
+id="overloadsAt(int)"><a aria-label="Link to overloadsAt" href="HirSnapshot.SymbolCursor.html#overloadsAt(int)">#</a></header><div
+class=prose><p
+>Returns element <code>index</code> of <code>overloads</code> on the current row.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>index</code><dd>the zero-based element index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the referenced row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>lineTableCount</b>()</code></h3><span
+data-lead=59></span></summary><div
+><header
+id="lineTableCount()"><a aria-label="Link to lineTableCount" href="HirSnapshot.SymbolCursor.html#lineTableCount()">#</a></header><div
+class=prose><p
+>Returns the element count of <code>line_table</code> on the current row.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the element count</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>lineTableAt</b>(<i>int</i><small> <var>index</var></small>)</code></h3><span
+data-lead=55></span></summary><div
+><header
+id="lineTableAt(int)"><a aria-label="Link to lineTableAt" href="HirSnapshot.SymbolCursor.html#lineTableAt(int)">#</a></header><div
+class=prose><p
+>Returns element <code>index</code> of <code>line_table</code> on the current row.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>index</code><dd>the zero-based element index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the scalar element</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>byte</i>[] <b>metadata</b>()</code></h3><span
+data-lead=53></span></summary><div
+><header
+id="metadata()"><a aria-label="Link to metadata" href="HirSnapshot.SymbolCursor.html#metadata()">#</a></header><div
+class=prose><p
+>Copies byte-slice column <code>metadata</code> of the current row.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>a copy of the byte slice</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>byte</i> <b>polarity</b>()</code></h3><span
+data-lead=41></span></summary><div
+><header
+id="polarity()"><a aria-label="Link to polarity" href="HirSnapshot.SymbolCursor.html#polarity()">#</a></header><div
+class=prose><p
+>Reads column <code>polarity</code> of the current row.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>sentinel</b>()</code></h3><span
+data-lead=41></span></summary><div
+><header
+id="sentinel()"><a aria-label="Link to sentinel" href="HirSnapshot.SymbolCursor.html#sentinel()">#</a></header><div
+class=prose><p
+>Reads column <code>sentinel</code> of the current row.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the column value</div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

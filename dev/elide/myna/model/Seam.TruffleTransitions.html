@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>Seam.TruffleTransitions (Myna)</title><meta
+name=description content="How a cell over a transitioning Native Image binding reaches its AOT stub."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.model.Seam$TruffleTransitions><meta
+name=apidocs:name content=dev.elide.myna.model.Seam.TruffleTransitions><meta
+name=apidocs:package content=dev.elide.myna.model><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="Seam.TruffleTransitions.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="Seam.TruffleTransitions.html#content" blocking=render></head><body
+><a class=skip href="Seam.TruffleTransitions.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: Seam.TruffleTransitions.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.model</a><li
+><a href="Seam.html">Seam</a><li
+><span aria-current=page>TruffleTransitions</span></ol></nav><api-formats md=Seam.TruffleTransitions></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=enum><i class=glyph-large data-tone=enum></i>Seam.TruffleTransitions</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>enum class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.model</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>enum</i> <b>Seam.TruffleTransitions</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+><code>Enum</code><li
+aria-current=true><code>TruffleTransitions</code></ol></div><div
+><dt>Enclosing type<dd><a href="Seam.html"><code>Seam</code></a></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>How a cell over a transitioning Native Image binding reaches its AOT stub.</div></div></div></section><section
+id="enum-constants" class="section members"><h2
+class=members-heading data-expandable><span>Enum constants</span><span class=members-count>2</span></h2><details
+class=member><summary
+><h3
+><code><b>DIRECT</b></code></h3><span
+data-lead=89></span></summary><div
+><header
+id="DIRECT"><a aria-label="Link to DIRECT" href="Seam.TruffleTransitions.html#DIRECT">#</a></header><div
+class=prose><p
+>Compiled guest code calls the stub directly; needs elide-dev/graal#196 (25.5.5-elide.26).</div></div></details><details
+class=member><summary
+><h3
+><code><b>BOUNDARY</b></code></h3><span
+data-lead=87></span></summary><div
+><header
+id="BOUNDARY"><a aria-label="Link to BOUNDARY" href="Seam.TruffleTransitions.html#BOUNDARY">#</a></header><div
+class=prose><p
+>The call sits behind a Truffle boundary, which any fork compiles, at a boundary's cost.</div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>2</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.TruffleTransitions</a>[] <b>values</b>()</code></h3><span
+data-lead=48></span></summary><div
+><header
+id="values()"><a aria-label="Link to values" href="Seam.TruffleTransitions.html#values()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$TruffleTransitions#values()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Returns the enum constants in declaration order.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>Seam.TruffleTransitions</a> <b>valueOf</b>(<a>String</a><small> <var>name</var></small>)</code></h3><span
+data-lead=46></span></summary><div
+><header
+id="valueOf(java.lang.String)"><a aria-label="Link to valueOf" href="Seam.TruffleTransitions.html#valueOf(java.lang.String)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$TruffleTransitions#valueOf(java.lang.String)</code><div
+>name · @NullMarked on package dev.elide.myna.model</div><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Returns the enum constant with the given name.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd>The exact name of the enum constant.</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Enum</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>compareTo</code></span><span>, <code>describeConstable</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getDeclaringClass</code></span><span>, <code>hashCode</code></span><span>, <code>name</code></span><span>, <code>ordinal</code></span><span>, <code>toString</code></span><span>, <code>valueOf</code></span></div><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>getClass</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

@@ -1,0 +1,166 @@
+---
+title: "Index: N"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: N
+
+Declarations of Myna named with N, each with the address to cite.
+
+- `DynamicCalls.name()` — dev/elide/myna/backend/DynamicCalls.html#name()
+- `HirSnapshot.ModuleUnitCursor.name()` — Reads string column name of the current row. — fixture/snapshots/HirSnapshot.ModuleUnitCursor.html#name()
+- `HirSnapshot.SymbolCursor.name()` — Reads string column name of the current row. — fixture/snapshots/HirSnapshot.SymbolCursor.html#name()
+- `JniAbi.Argument.name()` — dev/elide/myna/backend/JniAbi.Argument.html#name()
+- `JniAbi.Method.name()` — dev/elide/myna/backend/JniAbi.Method.html#name()
+- `NativeCell.name()` — The seam's logical function name. — dev/elide/myna/truffle/NativeCell.html#name()
+- `NativeFunction.name()` — dev/elide/myna/truffle/NativeFunction.html#name()
+- `Persisted.Element.name()` — dev/elide/myna/model/Persisted.Element.html#name()
+- `Persisted.Family.name()` — dev/elide/myna/model/Persisted.Family.html#name()
+- `Persisted.Format.name()` — dev/elide/myna/model/Persisted.Format.html#name()
+- `Persisted.Kind.name()` — dev/elide/myna/model/Persisted.Kind.html#name()
+- `Persisted.Member.name()` — dev/elide/myna/model/Persisted.Member.html#name()
+- `Persisted.Node.name()` — dev/elide/myna/model/Persisted.Node.html#name()
+- `Persisted.Union.name()` — dev/elide/myna/model/Persisted.Union.html#name()
+- `Seam.Constant.name()` — dev/elide/myna/model/Seam.Constant.html#name()
+- `Seam.EnumGroup.name()` — dev/elide/myna/model/Seam.EnumGroup.html#name()
+- `Seam.EnumValue.name()` — dev/elide/myna/model/Seam.EnumValue.html#name()
+- `Seam.Field.name()` — dev/elide/myna/model/Seam.Field.html#name()
+- `Seam.FlagBit.name()` — dev/elide/myna/model/Seam.FlagBit.html#name()
+- `Seam.FlagRange.name()` — dev/elide/myna/model/Seam.FlagRange.html#name()
+- `Seam.FlagSet.name()` — dev/elide/myna/model/Seam.FlagSet.html#name()
+- `Seam.Function.name()` — dev/elide/myna/model/Seam.Function.html#name()
+- `Seam.GroupRef.name()` — dev/elide/myna/model/Seam.GroupRef.html#name()
+- `Seam.Module.name()` — dev/elide/myna/model/Seam.Module.html#name()
+- `Seam.Named.name()` — dev/elide/myna/model/Seam.Named.html#name()
+- `Seam.Parameter.name()` — dev/elide/myna/model/Seam.Parameter.html#name()
+- `Seam.Resource.name()` — dev/elide/myna/model/Seam.Resource.html#name()
+- `Seam.Signature.name()` — dev/elide/myna/model/Seam.Signature.html#name()
+- `Seam.Struct.name()` — dev/elide/myna/model/Seam.Struct.html#name()
+- `Snapshots.Column.name()` — dev/elide/myna/model/Snapshots.Column.html#name()
+- `Snapshots.Snapshot.name()` — dev/elide/myna/model/Snapshots.Snapshot.html#name()
+- `Snapshots.Table.name()` — dev/elide/myna/model/Snapshots.Table.html#name()
+- `Snapshots.Variant.name()` — dev/elide/myna/model/Snapshots.Variant.html#name()
+- `ConstsConstants.Kind.name(byte)` — The declared name of value, or null for an unlisted value. — fixture/constants/ConstsConstants.Kind.html#name(byte)
+- `ConstsConstants.Level.name(byte)` — The declared name of value, or null for an unlisted value. — fixture/constants/ConstsConstants.Level.html#name(byte)
+- `ConstsTruffle.KindNames.name(byte)` — The declared name of a value, or null when the enum does not list it. — fixture/constants/ConstsTruffle.KindNames.html#name(byte)
+- `ConstsTruffle.LevelNames.name(byte)` — The declared name of a value, or null when the enum does not list it. — fixture/constants/ConstsTruffle.LevelNames.html#name(byte)
+- `MynaNativeConstants.Align.name(byte)` — The declared name of value, or null for an unlisted value. — fixture/formats/MynaNativeConstants.Align.html#name(byte)
+- `MynaNativeConstants.BinOp.name(byte)` — The declared name of value, or null for an unlisted value. — fixture/snapshots/MynaNativeConstants.BinOp.html#name(byte)
+- `MynaNativeConstants.Polarity.name(byte)` — The declared name of value, or null for an unlisted value. — fixture/snapshots/MynaNativeConstants.Polarity.html#name(byte)
+- `ConstsConstants.NodeTag.name(int)` — The declared name of value, or null for an unlisted value. — fixture/constants/ConstsConstants.NodeTag.html#name(int)
+- `ConstsConstants.Status.name(int)` — The declared name of value, or null for an unlisted value. — fixture/constants/ConstsConstants.Status.html#name(int)
+- `ConstsConstants.UnaryOp.name(int)` — The declared name of value, or null for an unlisted value. — fixture/constants/ConstsConstants.UnaryOp.html#name(int)
+- `ConstsTruffle.KindNames.name(int)` — The same, for the value as a cell returns it: no narrowing needed. — fixture/constants/ConstsTruffle.KindNames.html#name(int)
+- `ConstsTruffle.LevelNames.name(int)` — The same, for the value as a cell returns it: no narrowing needed. — fixture/constants/ConstsTruffle.LevelNames.html#name(int)
+- `ConstsTruffle.NodeTagNames.name(int)` — The declared name of a value, or null when the enum does not list it. — fixture/constants/ConstsTruffle.NodeTagNames.html#name(int)
+- `ConstsTruffle.StatusNames.name(int)` — The declared name of a value, or null when the enum does not list it. — fixture/constants/ConstsTruffle.StatusNames.html#name(int)
+- `ConstsTruffle.UnaryOpNames.name(int)` — The declared name of a value, or null when the enum does not list it. — fixture/constants/ConstsTruffle.UnaryOpNames.html#name(int)
+- `OwnedConstants.Status.name(int)` — The declared name of value, or null for an unlisted value. — fixture/constants/owned/OwnedConstants.Status.html#name(int)
+- `ConstsConstants.BinaryOp.name(long)` — The declared name of value, or null for an unlisted value. — fixture/constants/ConstsConstants.BinaryOp.html#name(long)
+- `ConstsTruffle.BinaryOpNames.name(long)` — The declared name of a value, or null when the enum does not list it. — fixture/constants/ConstsTruffle.BinaryOpNames.html#name(long)
+- `ConstsTruffle.NodeTagNames.name(long)` — The same, for the value as a cell returns it: no narrowing needed. — fixture/constants/ConstsTruffle.NodeTagNames.html#name(long)
+- `ConstsTruffle.UnaryOpNames.name(long)` — The same, for the value as a cell returns it: no narrowing needed. — fixture/constants/ConstsTruffle.UnaryOpNames.html#name(long)
+- `MynaNativeConstants.SignedSentinel.name(long)` — The declared name of value, or null for an unlisted value. — fixture/snapshots/MynaNativeConstants.SignedSentinel.html#name(long)
+- `Seam.Named` — dev/elide/myna/model/Seam.Named.html
+- `Seam.Named(String)` — Creates a new Named instance. — dev/elide/myna/model/Seam.Named.html#%3Cinit%3E(java.lang.String)
+- `HirSnapshot.ModuleUnitCursor.nameId()` — Returns the string ID of name on the current row. — fixture/snapshots/HirSnapshot.ModuleUnitCursor.html#nameId()
+- `HirSnapshot.SymbolCursor.nameId()` — Returns the string ID of name on the current row. — fixture/snapshots/HirSnapshot.SymbolCursor.html#nameId()
+- `Names` — Generated names for constants, enums and flag sets, shared by every backend. — dev/elide/myna/model/Names.html
+- `Seam.Module.narrowed(Seam.GroupRef, Seam.Type)` — The enum a struct field's enum= or when ... enum= names when its carrier is… — dev/elide/myna/model/Seam.Module.html#narrowed(dev.elide.myna.model.Seam.GroupRef,dev.elide.myna.model.Seam.Type)
+- `Seam.TruffleBackend.NATIVE` — The Native Image bindings: inlined leaves, or the transitioning stub. — dev/elide/myna/model/Seam.TruffleBackend.html#NATIVE
+- `CellApiOwnership.NativeBuffer` — Consumer-owned off-heap bytes. — fixture/cells/CellApiOwnership.NativeBuffer.html
+- `OwnedOwnership.NativeBuffer` — Consumer-owned off-heap bytes. — fixture/constants/owned/OwnedOwnership.NativeBuffer.html
+- `NativeBytes` — A zero-copy guest buffer over native memory: an interop buffer and an interop… — dev/elide/myna/truffle/NativeBytes.html
+- `NativeCell` — One native function, callable from guest code. — dev/elide/myna/truffle/NativeCell.html
+- `NativeCell(String, int)` — dev/elide/myna/truffle/NativeCell.html#%3Cinit%3E(java.lang.String,int)
+- `NativeCellException` — A guest-visible error raised by a native cell: wrong arity, an argument that… — dev/elide/myna/truffle/NativeCellException.html
+- `NativeCellRootNode` — A language-independent root around one cell, so any Truffle language can call… — dev/elide/myna/truffle/NativeCellRootNode.html
+- `NativeCellRootNode(NativeCell)` — dev/elide/myna/truffle/NativeCellRootNode.html#%3Cinit%3E(dev.elide.myna.truffle.NativeCell)
+- `Seam.Module.nativeClass()` — The Native Image class; FFM and Feature classes take it as a prefix when it is… — dev/elide/myna/model/Seam.Module.html#nativeClass()
+- `Seam.NativeConfig` — Optional Native Image build integration, without dependencies on hosted SDK… — dev/elide/myna/model/Seam.NativeConfig.html
+- `Seam.Module.nativeConfig()` — dev/elide/myna/model/Seam.Module.html#nativeConfig()
+- `Seam.NativeConfig(String, String, boolean, Seam.NativeStackValues)` — Creates a new NativeConfig instance. — dev/elide/myna/model/Seam.NativeConfig.html#%3Cinit%3E(java.lang.String,java.lang.String,boolean,dev.elide.myna.model.Seam.NativeStackValues)
+- `NativeConstants` — A seam's named constants as a guest-visible object: one member per const (its… — dev/elide/myna/truffle/NativeConstants.html
+- `NativeConstants(String[], Object[])` — MemberNames in the given order; each value is a Byte, Short, Integer, Long or a… — dev/elide/myna/truffle/NativeConstants.html#%3Cinit%3E(java.lang.String[],java.lang.Object[])
+- `CellApiFFM.NativeDestructor` — Releases a native resource allocation at address. — fixture/cells/CellApiFFM.NativeDestructor.html
+- `CellApiOwnership.NativeDestructor` — Called exactly once by the consumer when its resource is no longer accessible. — fixture/cells/CellApiOwnership.NativeDestructor.html
+- `OwnedFFM.NativeDestructor` — Releases a native resource allocation at address. — fixture/constants/owned/OwnedFFM.NativeDestructor.html
+- `OwnedOwnership.NativeDestructor` — Called exactly once by the consumer when its resource is no longer accessible. — fixture/constants/owned/OwnedOwnership.NativeDestructor.html
+- `NativeFunction` — An interop-executable native function: a cell behind a call target, callable… — dev/elide/myna/truffle/NativeFunction.html
+- `NativeImage` — dev/elide/myna/backend/NativeImage.html
+- `NativeImage()` — Creates a new NativeImage instance. — dev/elide/myna/backend/NativeImage.html#%3Cinit%3E()
+- `NativeImageDirectives` — The C context of the Native Image class, \<Class\>Directives. — dev/elide/myna/backend/NativeImageDirectives.html
+- `NativeImageDirectives()` — Creates a new NativeImageDirectives instance. — dev/elide/myna/backend/NativeImageDirectives.html#%3Cinit%3E()
+- `NativeImageForeign` — Registers known FFM ABI shapes with Native Image before analysis; addresses… — dev/elide/myna/backend/NativeImageForeign.html
+- `NativeImageForeign()` — Creates a new NativeImageForeign instance. — dev/elide/myna/backend/NativeImageForeign.html#%3Cinit%3E()
+- `NativeImageProperties` — Automatically consumed when the generated META-INF tree accompanies compiled… — dev/elide/myna/backend/NativeImageProperties.html
+- `NativeImageProperties()` — Creates a new NativeImageProperties instance. — dev/elide/myna/backend/NativeImageProperties.html#%3Cinit%3E()
+- `Seam.nativeLeaf(Seam.Function)` — Binding ABI 2 makes bounded, nonblocking, non-reentrant native imports the… — dev/elide/myna/model/Seam.html#nativeLeaf(dev.elide.myna.model.Seam.Function)
+- `NativeOwnership` — Consumer-owned SVM lifecycle integration; no prescribed GC registration or… — dev/elide/myna/backend/NativeOwnership.html
+- `NativeOwnership()` — Creates a new NativeOwnership instance. — dev/elide/myna/backend/NativeOwnership.html#%3Cinit%3E()
+- `NativePointer` — A native address as an interop pointer. — dev/elide/myna/truffle/NativePointer.html
+- `NativeResource` — A guest-visible owner of one unique native allocation declared with Myna's… — dev/elide/myna/truffle/NativeResource.html
+- `NativeResource(String, long, NativeResource.Destructor, Thread)` — dev/elide/myna/truffle/NativeResource.html#%3Cinit%3E(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread)
+- `NativeResource(String, long, NativeResource.Destructor, Thread, Object)` — A resource created from other resources, which it keeps open until it is closed… — dev/elide/myna/truffle/NativeResource.html#%3Cinit%3E(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread,java.lang.Object)
+- `NativeResource(String, long, NativeResource.Destructor, Thread, Object, Object)` — A resource that lives in memory the runtime owns: a struct initialized in place. — dev/elide/myna/truffle/NativeResource.html#%3Cinit%3E(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread,java.lang.Object,java.lang.Object)
+- `NativeResource(String, long, NativeResource.Destructor, Thread, Object, Object, Borrow ...)` — A resource whose create keeps buffers it was lent (lifetime=resource:NAME… — dev/elide/myna/truffle/NativeResource.html#%3Cinit%3E(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread,java.lang.Object,java.lang.Object,dev.elide.myna.truffle.Borrow...)
+- `Seam.NativeStackValues` — How the Native Image ownership wrappers (native\_stack\_values) allocate the out… — dev/elide/myna/model/Seam.NativeStackValues.html
+- `NativeStatusException` — A resource create reported, through a result its seam does not list as success,… — dev/elide/myna/truffle/NativeStatusException.html
+- `NativeStruct` — The struct a resource create writes through, in memory the runtime owns. — dev/elide/myna/truffle/NativeStruct.html
+- `NativeValueTape` — Direct SVM loads from a native-owned value tape, with no per-node native calls. — dev/elide/myna/values/NativeValueTape.html
+- `NativeValueTape(Pointer)` — dev/elide/myna/values/NativeValueTape.html#%3Cinit%3E(org.graalvm.word.Pointer)
+- `NativeVoid` — The result of a void call, and the null result of a failed resource creation. — dev/elide/myna/truffle/NativeVoid.html
+- `MynaNativeConstants.Polarity.NEG` — Value neg of enum Polarity. — fixture/snapshots/MynaNativeConstants.Polarity.html#NEG
+- `Consts.UnaryOp.NEGATE` — Enum constant negate. — fixture/constants/Consts.UnaryOp.html#NEGATE
+- `ConstsConstants.UnaryOp.NEGATE` — Value negate of enum UnaryOp. — fixture/constants/ConstsConstants.UnaryOp.html#NEGATE
+- `ConstsConstants.UnaryOp.NEGATE_KEY` — Switch key for negate of enum UnaryOp. — fixture/constants/ConstsConstants.UnaryOp.html#NEGATE_KEY
+- `HirSnapshot.ExprCursor.next()` — Advances to the next row if one exists. — fixture/snapshots/HirSnapshot.ExprCursor.html#next()
+- `HirSnapshot.ModuleUnitCursor.next()` — Advances to the next row if one exists. — fixture/snapshots/HirSnapshot.ModuleUnitCursor.html#next()
+- `HirSnapshot.SymbolCursor.next()` — Advances to the next row if one exists. — fixture/snapshots/HirSnapshot.SymbolCursor.html#next()
+- `HirTinySnapshot.TinyItemCursor.next()` — Advances to the next row if one exists. — fixture/snapshots/HirTinySnapshot.TinyItemCursor.html#next()
+- `ValueTape.next(long)` — dev/elide/myna/values/ValueTape.html#next(long)
+- `Seam.ErrorConvention.NO_FAILURE` — dev/elide/myna/model/Seam.ErrorConvention.html#NO_FAILURE
+- `DocNodes.NO_REF` — An absent optional reference. — fixture/formats/DocNodes.html#NO_REF
+- `HirSnapshot.NO_REF` — Absent optional string or row reference sentinel. — fixture/snapshots/HirSnapshot.html#NO_REF
+- `HirTinySnapshot.NO_REF` — Absent optional string or row reference sentinel. — fixture/snapshots/HirTinySnapshot.html#NO_REF
+- `HirTinyWriter.NO_REF` — Absent optional string or row reference sentinel. — fixture/snapshots/HirTinyWriter.html#NO_REF
+- `HirWriter.NO_REF` — Absent optional string or row reference sentinel. — fixture/snapshots/HirWriter.html#NO_REF
+- `Persisted.NO_REF` — The encoded absent optional reference. — dev/elide/myna/model/Persisted.html#NO_REF
+- `Snapshots.NO_REF` — Encoded sentinel for an absent optional string or row reference. — dev/elide/myna/model/Snapshots.html#NO_REF
+- `Consts.Node` — Native C struct interface for Node. — fixture/constants/Consts.Node.html
+- `Persisted.Node` — dev/elide/myna/model/Persisted.Node.html
+- `DocException.node` — The failing node index, or -1 when unavailable. — fixture/formats/DocException.html#node
+- `PersistedLayout.node(String)` — dev/elide/myna/model/PersistedLayout.html#node(java.lang.String)
+- `Persisted.Node(String, String, int, Persisted.Sharing, List)` — Creates a new Node instance. — dev/elide/myna/model/Persisted.Node.html#%3Cinit%3E(java.lang.String,java.lang.String,int,dev.elide.myna.model.Persisted.Sharing,java.util.List)
+- `ConstsFFM.Node_LAYOUT` — Memory layout of struct Node. — fixture/constants/ConstsFFM.html#Node_LAYOUT
+- `ConstsFFM.Node_operand_OFFSET` — Byte offset of Node.operand. — fixture/constants/ConstsFFM.html#Node_operand_OFFSET
+- `DocNodes.NODE_ORDER` — The nodes appear outside canonical order. — fixture/formats/DocNodes.html#NODE_ORDER
+- `ConstsFFM.Node_packed_OFFSET` — Byte offset of Node.packed. — fixture/constants/ConstsFFM.html#Node_packed_OFFSET
+- `ValueTape.NODE_SIZE` — dev/elide/myna/values/ValueTape.html#NODE_SIZE
+- `ConstsFFM.Node_tag_OFFSET` — Byte offset of Node.tag. — fixture/constants/ConstsFFM.html#Node_tag_OFFSET
+- `PersistedLayout.nodeByTag(int)` — dev/elide/myna/model/PersistedLayout.html#nodeByTag(int)
+- `ValueTape.nodeCount()` — dev/elide/myna/values/ValueTape.html#nodeCount()
+- `DocNodes.nodeCount(byte[], int)` — The number of nodes of the validated file at base; the root is the last. — fixture/formats/DocNodes.html#nodeCount(byte[],int)
+- `PersistedLayout.nodes` — The family's nodes, sorted by tag. — dev/elide/myna/model/PersistedLayout.html#nodes
+- `Persisted.Declarations.nodes()` — dev/elide/myna/model/Persisted.Declarations.html#nodes()
+- `Persisted.Kind.nodes()` — dev/elide/myna/model/Persisted.Kind.html#nodes()
+- `ConstsConstants.NodeTag` — enum NodeTag: u32. — fixture/constants/ConstsConstants.NodeTag.html
+- `Consts.NodeTag` — enum NodeTag: u32. — fixture/constants/Consts.NodeTag.html
+- `ConstsTruffle.NodeTagNames` — Names of enum NodeTag: u32. — fixture/constants/ConstsTruffle.NodeTagNames.html
+- `Seam.Access.NONE` — dev/elide/myna/model/Seam.Access.html#NONE
+- `Seam.Isolation.NONE` — dev/elide/myna/model/Seam.Isolation.html#NONE
+- `Seam.RustBinding.NONE` — No implementer items. — dev/elide/myna/model/Seam.RustBinding.html#NONE
+- `Borrow.none()` — The null borrow for a nullable parameter. — dev/elide/myna/truffle/Borrow.html#none()
+- `Carriers.none()` — dev/elide/myna/truffle/Carriers.html#none()
+- `NativeCellException.noResource(String, Node)` — A resource create reported success and wrote no resource. — dev/elide/myna/truffle/NativeCellException.html#noResource(java.lang.String,com.oracle.truffle.api.nodes.Node)
+- `NativePointer.NULL` — dev/elide/myna/truffle/NativePointer.html#NULL
+- `ValueTape.NULL` — dev/elide/myna/values/ValueTape.html#NULL
+- `Consts.Status.NULL_RESULT` — Enum constant null\_result. — fixture/constants/Consts.Status.html#NULL_RESULT
+- `ConstsConstants.Status.NULL_RESULT` — Value null\_result of enum Status. — fixture/constants/ConstsConstants.Status.html#NULL_RESULT
+- `Seam.ErrorConvention.NULL_SENTINEL` — dev/elide/myna/model/Seam.ErrorConvention.html#NULL_SENTINEL
+- `Seam.Parameter.nullable()` — dev/elide/myna/model/Seam.Parameter.html#nullable()
+- `ValueTape.numberText(long)` — Exact token text; huge exponents remain representable without decimal… — dev/elide/myna/values/ValueTape.html#numberText(long)
+- `HirTinySnapshot.TinyItemCursor.numsAt(int)` — Returns element index of nums on the current row. — fixture/snapshots/HirTinySnapshot.TinyItemCursor.html#numsAt(int)
+- `HirTinySnapshot.TinyItemCursor.numsCount()` — Returns the element count of nums on the current row. — fixture/snapshots/HirTinySnapshot.TinyItemCursor.html#numsCount()

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>Batch (Myna)</title><meta
+name=description content="A batch of buffers lent to one call (borrow F SOURCES lengths=… count=…): the pointer array at address(), followed by the length array, for length() elements, and whatever must be undone once the call returns."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.truffle.Batch><meta
+name=apidocs:name content=dev.elide.myna.truffle.Batch><meta
+name=apidocs:package content=dev.elide.myna.truffle><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="Batch.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="Batch.html#content" blocking=render></head><body
+><a class=skip href="Batch.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: Batch.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.truffle</a></ol></nav><api-formats md=Batch></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>Batch</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.truffle</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>Batch</b> <i>implements</i> <a>AutoCloseable</a></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>Batch</code></ol></div><div
+><dt>Implements<dd><ul
+class=inline-list><li
+><code><a>AutoCloseable</a></code></ul></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>A batch of buffers lent to one call (<code>borrow F SOURCES lengths=… count=…</code>): the pointer array at <a href="Batch.html#address()"><code>address()</code></a>, followed by the length array, for <a href="Batch.html#length()"><code>length()</code></a> elements, and whatever must be undone once the call returns. <a href="BatchCoercion.html"><code>BatchCoercion</code></a> fills it.<p
+>Both arrays take <code>16 * count</code> bytes of the current thread's scratch stack, and the elements' scratch copies stack above them, so <a href="Batch.html#release()"><code>release()</code></a> pops them all at once; arrays too large for the stack take a confined arena of their own, as a large copy does. Pins and arena copies of elements are kept in an array made only when the first such element arrives, the one allocation lending needs beyond the pins and copies themselves, and are undone in reverse.<p
+>Like a <a href="Borrow.html"><code>Borrow</code></a>, a batch that a compiled cell acquires and releases is not allocated: nothing on its paths passes it to code that partial evaluation does not inline.</div></div></div></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>6</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>address</b>()</code></h3><span
+data-lead=56></span></summary><div
+><header
+id="address()"><a aria-label="Link to address" href="Batch.html#address()">#</a></header><div
+class=prose><p
+>The address of the pointer array; <code>0</code> for the empty batch.</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>length</b>()</code></h3><span
+data-lead=23></span></summary><div
+><header
+id="length()"><a aria-label="Link to length" href="Batch.html#length()">#</a></header><div
+class=prose><p
+>The number of elements.</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>lengths</b>()</code></h3><span
+data-lead=69></span></summary><div
+><header
+id="lengths()"><a aria-label="Link to lengths" href="Batch.html#lengths()">#</a></header><div
+class=prose><p
+>The address of the length array: <a href="Batch.html#length()"><code>length()</code></a> lengths after the pointers.</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>recheck</b>(<small><a class=tk-a>@Nullable</a> </small><a>Node</a><small> <var>location</var></small>)</code></h3><span
+data-lead=149></span></summary><div
+><header
+id="recheck(com.oracle.truffle.api.nodes.Node)"><a aria-label="Link to recheck" href="Batch.html#recheck(com.oracle.truffle.api.nodes.Node)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Batch#recheck(com.oracle.truffle.api.nodes.Node)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div></div><div
+class=prose><p
+>Validates, right before the call and after every element has been coerced, that each segment lent in place is still open and confined to this thread. Coercing a later element can run guest code (an array's element reads, a string's or buffer's messages), which could close an earlier element's arena on this very thread; once this check passes, nothing can until the call returns, since the import is a native leaf, which cannot call back, and no other thread can close a confined arena. A batch with nothing lent in place costs one branch.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>location</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="NativeCellException.html">NativeCellException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if a segment was closed or is no longer confined to this thread; the cell's <code>finally</code> then releases the batch, and the call never happens</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>release</b>()</code></h3><span
+data-lead=123></span></summary><div
+><header
+id="release()"><a aria-label="Link to release" href="Batch.html#release()">#</a></header><div
+class=prose><p
+>Ends the batch: unpins and frees its elements in reverse, then pops its scratch region and frees any arena its arrays took. Idempotent.</div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>IllegalStateException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if the batch is released out of order or on another thread than the one that lent it; the batch and the stack are left as they were</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>close</b>()</code></h3><span
+data-lead=74></span></summary><div
+><header
+id="close()"><a aria-label="Link to close" href="Batch.html#close()">#</a></header><div
+class=prose><p
+>Ends this borrow, preserving any primary failure under try-with-resources.</div><p
+class=overrides>Overrides <code>close()</code>.</div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

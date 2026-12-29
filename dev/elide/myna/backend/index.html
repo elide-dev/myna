@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>dev.elide.myna.backend (Myna)</title><meta
+name=description content="The dev.elide.myna.backend package."><meta
+name=apidocs:kind content=package><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.backend><meta
+name=apidocs:name content=dev.elide.myna.backend><meta
+name=apidocs:package content=dev.elide.myna.backend><link
+rel=alternate type=text/markdown href="index.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="index.html#content" blocking=render></head><body
+><a class=skip href="index.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: index.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a></ol></nav><api-formats md=index></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+><code>dev.elide.myna.backend</code></h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>package</span><span class="badge badge-annotation-null-marked" title=@NullMarked data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class=sig><pre><code><span class=sig-annotation><a class=tk-a title=null-marked>@NullMarked</a>
+</span></code></pre></div><section
+id="interfaces" class=section><h2
+>Interfaces</h2><ul
+class=decls><li
+class=decl-item><a class=decl href="Backend.html" title="public interface Backend"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>Backend</b></code></a><p
+class=decl-summary>A pure projection of validated, normalized IR.</p></ul></section><section
+id="classes" class=section><h2
+>Classes</h2><ul
+class=decls><li
+class=decl-item><a class=decl href="AttachExports.html" title="public final class AttachExports"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>AttachExports</b></code></a><p
+class=decl-summary>Typed C entry shims for callers without a Graal isolate thread argument.</p><li
+class=decl-item><a class=decl href="ByValue.html" title="public final class ByValue"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>ByValue</b></code></a><p
+class=decl-summary>Native Image's C interface carries only primitives and words, so a by-value record crosses it in reference form: <code>&lt;symbol>_myna_ref</code>, with records as <code>const T *</code> and a record return through a trailing <code>T *result</code>.</p><li
+class=decl-item><a class=decl href="CHeader.html" title="public final class CHeader implements Backend"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>CHeader</b></code></a><p
+class=decl-summary><span class=undocumented></span><ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="CHeader.Generated.html" title="public static final class CHeader.Generated"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Generated</b></code></a><p
+class=decl-summary>A generated <code>seam.h</code> and the module instance it was generated for.</p></ul><li
+class=decl-item><a class=decl href="CapturedImports.html" title="public final class CapturedImports"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>CapturedImports</b></code></a><p
+class=decl-summary>Preserve the native result and read thread-local error state before returning to Java.</p><li
+class=decl-item><a class=decl href="DynamicCalls.html" title="public final class DynamicCalls"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>DynamicCalls</b></code></a><p
+class=decl-summary>Build-time call sites for MDC1 and MDA1 plans.</p><li
+class=decl-item><a class=decl href="JavaConstants.html" title="public final class JavaConstants implements Backend"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>JavaConstants</b></code></a><p
+class=decl-summary><code>&lt;Class>Constants.java</code>: the descriptor's consts, enum values and flag masks as literal <code>static final</code> primitives, with flag predicates and name functions.</p><li
+class=decl-item><a class=decl href="JavaFfm.html" title="public final class JavaFfm implements Backend"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>JavaFfm</b></code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="JavaFormats.html" title="public final class JavaFormats"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>JavaFormats</b></code></a><p
+class=decl-summary>Java for persisted formats (myna#167): per family <code>&lt;Family>Nodes</code> (constants, tables, the validating core and static accessors over <code>byte[]</code>), <code>&lt;Family>Writer</code> and <code>
+&lt;Family>Exception</code>; per format <code>&lt;Format>Reader</code>.</p><li
+class=decl-item><a class=decl href="JavaSnapshots.html" title="public final class JavaSnapshots"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>JavaSnapshots</b></code></a><p
+class=decl-summary>Java backend for arena snapshots and discriminated sum-tables: per snapshot <code>
+&lt;Name>Snapshot</code> (pure JDK 25 <code>byte[]</code> slice and <code>MemorySegment</code> readers, direct O(1) accessors, exhaustive variant tags and flyweight cursors), <code>&lt;Name>Writer</code>, <code>
+&lt;Name>Exception</code>, and optional <code>&lt;Name>NativeSnapshot</code> (SubstrateVM <code>Pointer</code> reader).</p><li
+class=decl-item><a class=decl href="JniAbi.html" title="public final class JniAbi"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>JniAbi</b></code></a><p
+class=decl-summary>Concrete JNI signatures, separate from the producer-neutral C ABI and its optimizer facts.<ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="JniAbi.Argument.html" title="public record JniAbi.Argument(String name, JniAbi.Carrier carrier)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Argument</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="JniAbi.Carrier.html" title="public record JniAbi.Carrier(String java, String c, String llvm, String descriptor)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Carrier</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="JniAbi.Method.html" title="public record JniAbi.Method(Seam.Function implementation, String name, String symbol, JniAbi.Carrier returns, List arguments, List borrows)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Method</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p></ul><li
+class=decl-item><a class=decl href="Llvm.html" title="public final class Llvm implements Backend"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>Llvm</b></code></a><p
+class=decl-summary>LLVM 23 declaration contracts.</p><li
+class=decl-item><a class=decl href="NativeImage.html" title="public final class NativeImage implements Backend"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeImage</b></code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="NativeImageDirectives.html" title="public final class NativeImageDirectives implements Backend"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeImageDirectives</b></code></a><p
+class=decl-summary>The C context of the Native Image class, <code>&lt;Class>Directives</code>.</p><li
+class=decl-item><a class=decl href="NativeImageForeign.html" title="public final class NativeImageForeign implements Backend"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeImageForeign</b></code></a><p
+class=decl-summary>Registers known FFM ABI shapes with Native Image before analysis; addresses stay runtime-bound.</p><li
+class=decl-item><a class=decl href="NativeImageProperties.html" title="public final class NativeImageProperties implements Backend"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeImageProperties</b></code></a><p
+class=decl-summary>Automatically consumed when the generated META-INF tree accompanies compiled bindings.</p><li
+class=decl-item><a class=decl href="NativeOwnership.html" title="public final class NativeOwnership implements Backend"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeOwnership</b></code></a><p
+class=decl-summary>Consumer-owned SVM lifecycle integration; no prescribed GC registration or disposal mechanism.</p><li
+class=decl-item><a class=decl href="RustFfi.html" title="public final class RustFfi implements Backend"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>RustFfi</b></code></a><p
+class=decl-summary><span class=undocumented></span><ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="RustFfi.Parts.html" title="public record RustFfi.Parts(String records, String checks)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Parts</b>(…)</code></a><p
+class=decl-summary><code>seam.rs</code> in two parts.</p></ul><li
+class=decl-item><a class=decl href="RustFormats.html" title="public final class RustFormats"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>RustFormats</b></code></a><p
+class=decl-summary><code>formats.rs</code>: one <code>no_std</code> + <code>alloc</code> module per persisted-format family with a validating reader, typed views and a canonical writer (myna#167, <code>docs/formats.md</code>).</p><li
+class=decl-item><a class=decl href="RustSnapshots.html" title="public final class RustSnapshots"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>RustSnapshots</b></code></a><p
+class=decl-summary><code>snapshots.rs</code>: one <code>no_std</code> + <code>alloc</code> module per declared <a href="../model/Snapshots.Snapshot.html"><code>Snapshot</code></a> with 8-byte-aligned frozen buffers, O(1) borrowed arena cursors, exhaustive discriminated sum-table variant views, and worker-parallel shard merging (<code>docs/snapshots.md</code>).</p><li
+class=decl-item><a class=decl href="StaticJni.html" title="public final class StaticJni"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>StaticJni</b></code></a><p
+class=decl-summary>Optional SVM JNI adapter: a real JNIEnv/jclass wrapper delegates to the raw C seam.</p><li
+class=decl-item><a class=decl href="TruffleCells.html" title="public final class TruffleCells implements Backend"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>TruffleCells</b></code></a><p
+class=decl-summary>Typed Truffle cells over the module's existing bindings: one <code>NativeCell</code> per import, with language-neutral coercions from <code>myna-truffle</code>.</p></ul></section></main></div></body></html>

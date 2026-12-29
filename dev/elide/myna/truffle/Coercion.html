@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>Coercion (Myna)</title><meta
+name=description content="Converts one guest argument to one Myna carrier."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.truffle.Coercion><meta
+name=apidocs:name content=dev.elide.myna.truffle.Coercion><meta
+name=apidocs:package content=dev.elide.myna.truffle><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="Coercion.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="Coercion.html#content" blocking=render></head><body
+><a class=skip href="Coercion.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: Coercion.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.truffle</a></ol></nav><api-formats md=Coercion></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>Coercion</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>abstract class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.truffle</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>abstract</i> <i>class</i> <b>Coercion</b> <i>extends</i> <a>Node</a></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+><code>Node</code><li
+aria-current=true><code>Coercion</code></ol></div><div
+><dt>Known subtypes<dd><ul
+class=inline-list><li
+><a href="AlignedBytesCoercion.html"><code>AlignedBytesCoercion</code></a><li
+><a href="BatchCoercion.html"><code>BatchCoercion</code></a><li
+><a href="BooleanCoercion.html"><code>BooleanCoercion</code></a><li
+><a href="BytesCoercion.html"><code>BytesCoercion</code></a><li
+><a href="FloatingCoercion.html"><code>FloatingCoercion</code></a><li
+><a href="HeldBytesCoercion.html"><code>HeldBytesCoercion</code></a><li
+><a href="IntegerCoercion.html"><code>IntegerCoercion</code></a><li
+><a href="OverAlignedBytesCoercion.html"><code>OverAlignedBytesCoercion</code></a><li
+><a href="PointerCoercion.html"><code>PointerCoercion</code></a></ul></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Converts one guest argument to one Myna carrier. Coercions use <code>InteropLibrary</code> only, so they are correct for every Truffle language; the interop library is inserted lazily, so a monomorphic call site that only ever passes Java boxed primitives never dispatches through it.</div></div></div></section><section
+id="field-details" class="section members"><h2
+class=members-heading data-expandable><span>Fields</span><span class=members-count>2</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> <i>final</i> </small><a>String</a> <b>function</b></code></h3><span></span></summary><div
+><header
+id="function"><a aria-label="Link to function" href="Coercion.html#function">#</a><span class=member-badges><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span></span></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Coercion#function</code><div
+>@NullMarked on package dev.elide.myna.truffle</div></div><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> <i>final</i> </small><a>String</a> <b>parameter</b></code></h3><span></span></summary><div
+><header
+id="parameter"><a aria-label="Link to parameter" href="Coercion.html#parameter">#</a><span class=member-badges><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span></span></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Coercion#parameter</code><div
+>@NullMarked on package dev.elide.myna.truffle</div></div><p
+class=undocumented></div></details></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>1</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> </small><b>Coercion</b>(<a>String</a><small> <var>function</var></small>, <a>String</a><small> <var>parameter</var></small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(java.lang.String,java.lang.String)"><a aria-label="Link to Coercion" href="Coercion.html#%3Cinit%3E(java.lang.String,java.lang.String)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Coercion#&lt;init>(java.lang.String,java.lang.String)</code><div
+>function · @NullMarked on package dev.elide.myna.truffle</div><div
+>parameter · @NullMarked on package dev.elide.myna.truffle</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>function</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>parameter</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>4</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> <i>final</i> </small><a>InteropLibrary</a> <b>interop</b>()</code></h3><span></span></summary><div
+><header
+id="interop()"><a aria-label="Link to interop" href="Coercion.html#interop()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Coercion#interop()</code><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> <i>final</i> </small><a>NativeCellException</a> <b>mismatch</b>(<a>String</a><small> <var>expected</var></small>, <small><a class=tk-a>@Nullable</a> </small><a>Object</a><small> <var>actual</var></small>)</code></h3><span
+data-lead=85></span></summary><div
+><header
+id="mismatch(java.lang.String,java.lang.Object)"><a aria-label="Link to mismatch" href="Coercion.html#mismatch(java.lang.String,java.lang.Object)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Coercion#mismatch(java.lang.String,java.lang.Object)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>expected · @NullMarked on package dev.elide.myna.truffle</div><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>A failing coercion is never a fast path: leave compiled code, then build the message.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>expected</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>actual</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>protected</i> <i>final</i> </small><a>NativeCellException</a> <b>unexpectedOwner</b>(<a>NativeResource</a><small> <var>owner</var></small>)</code></h3><span
+data-lead=46></span></summary><div
+><header
+id="unexpectedOwner(dev.elide.myna.truffle.NativeResource)"><a aria-label="Link to unexpectedOwner" href="Coercion.html#unexpectedOwner(dev.elide.myna.truffle.NativeResource)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Coercion#unexpectedOwner(dev.elide.myna.truffle.NativeResource)</code><div
+>owner · @NullMarked on package dev.elide.myna.truffle</div><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>An owner passed where no resource is declared. Its address is a live resource's internal state, which only a parameter typed as a pointer to that resource may receive.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>owner</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>parameterName</b>()</code></h3><span></span></summary><div
+><header
+id="parameterName()"><a aria-label="Link to parameterName" href="Coercion.html#parameterName()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Coercion#parameterName()</code><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Node</code></h3><p
+class=inherited-list><span><code>accept</code></span><span>, <code>adoptChildren</code></span><span>, <code>atomic</code></span><span>, <code>atomic</code></span><span>, <code>copy</code></span><span>, <code>deepCopy</code></span><span>, <code>getChildren</code></span><span>, <code>getCost</code></span><span>, <code>getDebugProperties</code></span><span>, <code>getDescription</code></span><span>, <code>getEncapsulatingSourceSection</code></span><span>, <code>getLock</code></span><span>, <code>getParent</code></span><span>, <code>getRootNode</code></span><span>, <code>getSourceSection</code></span><span>, <code>insert</code></span><span>, <code>insert</code></span><span>, <code>isAdoptable</code></span><span>, <code>isSafelyReplaceableBy</code></span><span>, <code>notifyInserted</code></span><span>, <code>onReplace</code></span><span>, <code>replace</code></span><span>, <code>replace</code></span><span>, <code>reportPolymorphicSpecialize</code></span><span>, <code>reportReplace</code></span><span>, <code>toString</code></span></div><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

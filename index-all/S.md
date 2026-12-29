@@ -1,0 +1,335 @@
+---
+title: "Index: S"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: S
+
+Declarations of Myna named with S, each with the address to cite.
+
+- `Seam.Scalar` — dev/elide/myna/model/Seam.Scalar.html
+- `Persisted.Member.scalar()` — dev/elide/myna/model/Persisted.Member.html#scalar()
+- `Snapshots.Column.scalar()` — dev/elide/myna/model/Snapshots.Column.html#scalar()
+- `Persisted.MemberKind.SCALAR_LIST` — A counted list of scalars. — dev/elide/myna/model/Persisted.MemberKind.html#SCALAR_LIST
+- `Snapshots.ColumnKind.SCALAR_LIST` — Naturally aligned slice of scalars in the blob pool. — dev/elide/myna/model/Snapshots.ColumnKind.html#SCALAR_LIST
+- `PersistedLayout.scalarWidth(Seam.Scalar)` — dev/elide/myna/model/PersistedLayout.html#scalarWidth(dev.elide.myna.model.Seam.Scalar)
+- `SnapshotLayout.scalarWidth(Seam.Scalar)` — dev/elide/myna/model/SnapshotLayout.html#scalarWidth(dev.elide.myna.model.Seam.Scalar)
+- `CellApiFFM.LoaderHandles.scale()` — Returns the typed loader entry for scale. — fixture/cells/CellApiFFM.LoaderHandles.html#scale()
+- `CellApiTruffle.scale()` — Creates a fresh guest executable for scale. — fixture/cells/CellApiTruffle.html#scale()
+- `DocWriter.Span.SpanStyled.scale()` — the f32 value for scale — fixture/formats/DocWriter.Span.SpanStyled.html#scale()
+- `MynaFFM.LoaderHandles.scale()` — Returns the typed loader entry for scale. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html#scale()
+- `CellApi.scale(float, double)` — Invokes native leaf cells\_scale. — fixture/cells/CellApi.html#scale(float,double)
+- `CellApiFFM.scale(float, double)` — Invokes scale through the loader symbol lookup. — fixture/cells/CellApiFFM.html#scale(float,double)
+- `CellApiFFM.CriticalLibraryBinding.scale(float, double)` — Invokes scale against this library binding. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#scale(float,double)
+- `CellApiFFM.LibraryBinding.scale(float, double)` — Invokes scale against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#scale(float,double)
+- `MynaNative.scale(IsolateThread, MynaNative.Pair, int, MynaNative.Pair)` — Exported C entry point seam\_scale\_myna\_ref. — dev/elide/myna/generated/MynaNative.html#scale(org.graalvm.nativeimage.IsolateThread,dev.elide.myna.generated.MynaNative.Pair,int,dev.elide.myna.generated.MynaNative.Pair)
+- `MynaFFM.scale(MemorySegment, MemorySegment, int, MemorySegment)` — Invokes scale through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#scale(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,int,java.lang.foreign.MemorySegment)
+- `MynaFFM.LibraryBinding.scale(MemorySegment, MemorySegment, int, MemorySegment)` — Invokes scale against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#scale(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,int,java.lang.foreign.MemorySegment)
+- `CellApiFFM.scale(SymbolLookup)` — Links a downcall handle for scale. — fixture/cells/CellApiFFM.html#scale(java.lang.foreign.SymbolLookup)
+- `MynaFFM.scale(SymbolLookup)` — Links a downcall handle for scale. — dev/elide/myna/generated/MynaFFM.html#scale(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.scale(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#scale(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.scale(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#scale(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.scale_address()` — The linked address of cells\_scale, for a symbol handed to native code rather… — fixture/cells/CellApi.html#scale_address()
+- `CellApiFFM.CriticalLibraryBinding.scale_address()` — The resolved address of cells\_scale, valid while the library arena is open. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#scale_address()
+- `CellApiFFM.LibraryBinding.scale_address()` — The resolved address of cells\_scale, valid while the library arena is open. — fixture/cells/CellApiFFM.LibraryBinding.html#scale_address()
+- `MynaFFM.LibraryBinding.scale_address()` — The resolved address of seam\_scale\_myna\_ref, valid while the library arena is… — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#scale_address()
+- `CellApiTruffle.scale_Cell` — Leaf import cells\_scale through the Native Image binding. — fixture/cells/CellApiTruffle.scale_Cell.html
+- `CellApiTruffle.scale_Cell()` — Initializes coercion child nodes for scale. — fixture/cells/CellApiTruffle.scale_Cell.html#%3Cinit%3E()
+- `CellApiFFM.scale_DESCRIPTOR` — FFM function descriptor of scale. — fixture/cells/CellApiFFM.html#scale_DESCRIPTOR
+- `MynaFFM.scale_DESCRIPTOR` — FFM function descriptor of scale. — dev/elide/myna/generated/MynaFFM.html#scale_DESCRIPTOR
+- `CellApi.scale_Leaf` — Direct function-pointer type for native leaf cells\_scale. — fixture/cells/CellApi.scale_Leaf.html
+- `CellApi.scaleLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/cells/CellApi.html#scaleLeafPointer()
+- `AlignedBytesCoercion.scoped(Object)` — The guest's buffer when a call can pass its own segment and so needs no borrow… — dev/elide/myna/truffle/AlignedBytesCoercion.html#scoped(java.lang.Object)
+- `BytesCoercion.scoped(Object)` — The guest's buffer when a call can pass its own segment and so needs no borrow… — dev/elide/myna/truffle/BytesCoercion.html#scoped(java.lang.Object)
+- `OverAlignedBytesCoercion.scoped(Object)` — As BytesCoercion.scoped. — dev/elide/myna/truffle/OverAlignedBytesCoercion.html#scoped(java.lang.Object)
+- `Seam` — Language-neutral, immutable ABI model. — dev/elide/myna/model/Seam.html
+- `Names.seamAbiCheck(Seam.Module, String)` — The header check macro, BUFFER\_SEAM\_ABI\_\<fingerprint\>: seam.h defines it as 1… — dev/elide/myna/model/Names.html#seamAbiCheck(dev.elide.myna.model.Seam.Module,java.lang.String)
+- `SeamJson` — Canonical serialization with explicit provenance; no reflection or… — dev/elide/myna/serialize/SeamJson.html
+- `DocWriter.section(int, int[])` — Adds a Section node. — fixture/formats/DocWriter.html#section(int,int[])
+- `DocNodes.Section_blocks_at(byte[], int, int, int)` — Reads the index of a Block at the selected position in Section.blocks. — fixture/formats/DocNodes.html#Section_blocks_at(byte[],int,int,int)
+- `DocNodes.Section_blocks_count(byte[], int, int)` — Reads the number of items in Section.blocks. — fixture/formats/DocNodes.html#Section_blocks_count(byte[],int,int)
+- `DocNodes.Section_title(byte[], int, int)` — Reads the decoded string for Section.title. — fixture/formats/DocNodes.html#Section_title(byte[],int,int)
+- `DocNodes.Section_title_id(byte[], int, int)` — Reads the string-table id of Section.title. — fixture/formats/DocNodes.html#Section_title_id(byte[],int,int)
+- `HirSnapshot.ExprCursor.seek(int)` — Positions this cursor at targetRow. — fixture/snapshots/HirSnapshot.ExprCursor.html#seek(int)
+- `HirSnapshot.ModuleUnitCursor.seek(int)` — Positions this cursor at targetRow. — fixture/snapshots/HirSnapshot.ModuleUnitCursor.html#seek(int)
+- `HirSnapshot.SymbolCursor.seek(int)` — Positions this cursor at targetRow. — fixture/snapshots/HirSnapshot.SymbolCursor.html#seek(int)
+- `HirTinySnapshot.TinyItemCursor.seek(int)` — Positions this cursor at targetRow. — fixture/snapshots/HirTinySnapshot.TinyItemCursor.html#seek(int)
+- `HirSnapshot.Segment` — Zero-copy MemorySegment reader for HirSnapshot. — fixture/snapshots/HirSnapshot.Segment.html
+- `HirTinySnapshot.Segment` — Zero-copy MemorySegment reader for HirTinySnapshot. — fixture/snapshots/HirTinySnapshot.Segment.html
+- `HirSnapshot.Segment.segment()` — Returns the read-only backing MemorySegment. — fixture/snapshots/HirSnapshot.Segment.html#segment()
+- `HirTinySnapshot.Segment.segment()` — Returns the read-only backing MemorySegment. — fixture/snapshots/HirTinySnapshot.Segment.html#segment()
+- `NativeBytes.segment()` — dev/elide/myna/truffle/NativeBytes.html#segment()
+- `AlignedBytesCoercion.segment(Object)` — The segment whose scope a call must check for the memory execute lent in place… — dev/elide/myna/truffle/AlignedBytesCoercion.html#segment(java.lang.Object)
+- `BytesCoercion.segment(Object)` — The segment whose scope a call must check for the memory execute lent in place… — dev/elide/myna/truffle/BytesCoercion.html#segment(java.lang.Object)
+- `HeldBytesCoercion.segment(Object)` — The segment whose scope the create call must check for the memory execute lent… — dev/elide/myna/truffle/HeldBytesCoercion.html#segment(java.lang.Object)
+- `OverAlignedBytesCoercion.segment(Object)` — The segment whose scope a call must check for the memory execute lent in place,… — dev/elide/myna/truffle/OverAlignedBytesCoercion.html#segment(java.lang.Object)
+- `HirSnapshot.SymbolCursor.sentinel()` — Reads column sentinel of the current row. — fixture/snapshots/HirSnapshot.SymbolCursor.html#sentinel()
+- `Seam.Function.sentinel()` — dev/elide/myna/model/Seam.Function.html#sentinel()
+- `Consts.Session` — Opaque pointer handle for Session. — fixture/constants/Consts.Session.html
+- `ConstsTruffle.setLevel()` — Creates a fresh guest executable for setLevel. — fixture/constants/ConstsTruffle.html#setLevel()
+- `Consts.setLevel(byte, Consts.Session)` — Invokes native leaf consts\_set\_level. — fixture/constants/Consts.html#setLevel(byte,fixture.constants.Consts.Session)
+- `ConstsFFM.setLevel(byte, MemorySegment)` — Invokes setLevel through the loader symbol lookup. — fixture/constants/ConstsFFM.html#setLevel(byte,java.lang.foreign.MemorySegment)
+- `ConstsFFM.CriticalLibraryBinding.setLevel(byte, MemorySegment)` — Invokes setLevel against this library binding. — fixture/constants/ConstsFFM.CriticalLibraryBinding.html#setLevel(byte,java.lang.foreign.MemorySegment)
+- `ConstsFFM.LibraryBinding.setLevel(byte, MemorySegment)` — Invokes setLevel against this library binding. — fixture/constants/ConstsFFM.LibraryBinding.html#setLevel(byte,java.lang.foreign.MemorySegment)
+- `Consts.setLevel(Consts.Level, Consts.Session)` — Invokes setLevel with typed enum arguments. — fixture/constants/Consts.html#setLevel(fixture.constants.Consts.Level,fixture.constants.Consts.Session)
+- `ConstsFFM.setLevel(SymbolLookup)` — Links a downcall handle for setLevel. — fixture/constants/ConstsFFM.html#setLevel(java.lang.foreign.SymbolLookup)
+- `ConstsFFM.setLevel(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/constants/ConstsFFM.html#setLevel(java.lang.foreign.SymbolLookup,boolean)
+- `Consts.setLevel_address()` — The linked address of consts\_set\_level, for a symbol handed to native code… — fixture/constants/Consts.html#setLevel_address()
+- `ConstsFFM.CriticalLibraryBinding.setLevel_address()` — The resolved address of consts\_set\_level, valid while the library arena is open. — fixture/constants/ConstsFFM.CriticalLibraryBinding.html#setLevel_address()
+- `ConstsFFM.LibraryBinding.setLevel_address()` — The resolved address of consts\_set\_level, valid while the library arena is open. — fixture/constants/ConstsFFM.LibraryBinding.html#setLevel_address()
+- `ConstsTruffle.setLevel_Cell` — Leaf import consts\_set\_level through the Native Image binding. — fixture/constants/ConstsTruffle.setLevel_Cell.html
+- `ConstsTruffle.setLevel_Cell()` — Initializes coercion child nodes for setLevel. — fixture/constants/ConstsTruffle.setLevel_Cell.html#%3Cinit%3E()
+- `ConstsFFM.setLevel_DESCRIPTOR` — FFM function descriptor of setLevel. — fixture/constants/ConstsFFM.html#setLevel_DESCRIPTOR
+- `Consts.setLevel_Leaf` — Direct function-pointer type for native leaf consts\_set\_level. — fixture/constants/Consts.setLevel_Leaf.html
+- `Consts.setLevelLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/constants/Consts.html#setLevelLeafPointer()
+- `Seam.Resource.shared()` — dev/elide/myna/model/Seam.Resource.html#shared()
+- `DocNodes.SHARED_UNIQUE` — A unique node has multiple references. — fixture/formats/DocNodes.html#SHARED_UNIQUE
+- `Main.sharedFingerprint(SortedMap)` — The one fingerprint of byFingerprint, or a diagnostic naming each group. — dev/elide/myna/cli/Main.html#sharedFingerprint(java.util.SortedMap)
+- `Persisted.Sharing` — dev/elide/myna/model/Persisted.Sharing.html
+- `Persisted.Node.sharing()` — dev/elide/myna/model/Persisted.Node.html#sharing()
+- `MynaNativeConstants.BinOp.SHL` — Value shl of enum BinOp. — fixture/snapshots/MynaNativeConstants.BinOp.html#SHL
+- `MynaNativeConstants.BinOp.SHR` — Value shr of enum BinOp. — fixture/snapshots/MynaNativeConstants.BinOp.html#SHR
+- `Seam.Signature` — A callback signature, referenced as fn\<name\>. — dev/elide/myna/model/Seam.Signature.html
+- `Seam.FunctionPointer.signature()` — dev/elide/myna/model/Seam.FunctionPointer.html#signature()
+- `Seam.Signature(String, Seam.Type, List)` — dev/elide/myna/model/Seam.Signature.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,java.util.List)
+- `Seam.Signature(String, Seam.Type, List, String)` — dev/elide/myna/model/Seam.Signature.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,java.util.List,java.lang.String)
+- `Seam.Signature(String, Seam.Type, List, String, String, String)` — dev/elide/myna/model/Seam.Signature.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,java.util.List,java.lang.String,java.lang.String,java.lang.String)
+- `Seam.Signature(String, Seam.Type, List, String, String, String, Seam.GroupRef)` — dev/elide/myna/model/Seam.Signature.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,java.util.List,java.lang.String,java.lang.String,java.lang.String,dev.elide.myna.model.Seam.GroupRef)
+- `Seam.Signature(String, Seam.Type, List, String, String, String, Seam.GroupRef, boolean)` — Creates a new Signature instance. — dev/elide/myna/model/Seam.Signature.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,java.util.List,java.lang.String,java.lang.String,java.lang.String,dev.elide.myna.model.Seam.GroupRef,boolean)
+- `MynaNativeConstants.SignedSentinel` — enum SignedSentinel: i64. — fixture/snapshots/MynaNativeConstants.SignedSentinel.html
+- `ValueTape.signedValue(long)` — dev/elide/myna/values/ValueTape.html#signedValue(long)
+- `SimdNativeValueTape.SIMD_THRESHOLD` — Conservative crossover; tune with the native fixture on deployment hardware. — dev/elide/myna/values/SimdNativeValueTape.html#SIMD_THRESHOLD
+- `SimdNativeValueTape` — Optional simdutf transcoding for bulk string materialization. — dev/elide/myna/values/SimdNativeValueTape.html
+- `SimdNativeValueTape(Pointer)` — dev/elide/myna/values/SimdNativeValueTape.html#%3Cinit%3E(org.graalvm.word.Pointer)
+- `SimdNativeValueTape(Pointer, int)` — Select a crossover in UTF-8 bytes; zero uses SIMD for every nonempty external… — dev/elide/myna/values/SimdNativeValueTape.html#%3Cinit%3E(org.graalvm.word.Pointer,int)
+- `SimdNativeValueTape.simdThreshold()` — dev/elide/myna/values/SimdNativeValueTape.html#simdThreshold()
+- `CellApi.Pair.SIZE` — Byte size of Pair. — fixture/cells/CellApi.Pair.html#SIZE
+- `Consts.Node.SIZE` — Byte size of Node. — fixture/constants/Consts.Node.html#SIZE
+- `Consts.Record.SIZE` — Byte size of Record. — fixture/constants/Consts.Record.html#SIZE
+- `Consts.Unary.SIZE` — Byte size of Unary. — fixture/constants/Consts.Unary.html#SIZE
+- `MynaNative.BufferView.SIZE` — Byte size of BufferView. — dev/elide/myna/generated/MynaNative.BufferView.html#SIZE
+- `MynaNative.Pair.SIZE` — Byte size of Pair. — dev/elide/myna/generated/MynaNative.Pair.html#SIZE
+- `MynaNative.Triple.SIZE` — Byte size of Triple. — dev/elide/myna/generated/MynaNative.Triple.html#SIZE
+- `Views.Function.SIZE` — Byte size of Function. — fixture/views/Views.Function.html#SIZE
+- `Views.Program.SIZE` — Byte size of Program. — fixture/views/Views.Program.html#SIZE
+- `NativeBytes.size()` — dev/elide/myna/truffle/NativeBytes.html#size()
+- `Seam.Struct.size()` — dev/elide/myna/model/Seam.Struct.html#size()
+- `Validator.size(Seam.Type, Seam.TargetAbi)` — The size of a field of type on a target of class abi, in bytes. — dev/elide/myna/validate/Validator.html#size(dev.elide.myna.model.Seam.Type,dev.elide.myna.model.Seam.TargetAbi)
+- `CellApiFFM.LoaderHandles.sleepyAdd()` — Returns the typed loader entry for sleepyAdd. — fixture/cells/CellApiFFM.LoaderHandles.html#sleepyAdd()
+- `CellApiTruffle.sleepyAdd()` — Creates a fresh guest executable for sleepyAdd. — fixture/cells/CellApiTruffle.html#sleepyAdd()
+- `CellApi.sleepyAdd(long, long)` — Invokes native import cells\_sleepy\_add. — fixture/cells/CellApi.html#sleepyAdd(long,long)
+- `CellApiFFM.sleepyAdd(long, long)` — Invokes sleepyAdd through the loader symbol lookup. — fixture/cells/CellApiFFM.html#sleepyAdd(long,long)
+- `CellApiFFM.LibraryBinding.sleepyAdd(long, long)` — Invokes sleepyAdd against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#sleepyAdd(long,long)
+- `CellApiFFM.sleepyAdd(SymbolLookup)` — Links a downcall handle for sleepyAdd. — fixture/cells/CellApiFFM.html#sleepyAdd(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.sleepyAdd(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#sleepyAdd(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.sleepyAdd_address()` — The linked address of cells\_sleepy\_add, for a symbol handed to native code… — fixture/cells/CellApi.html#sleepyAdd_address()
+- `CellApiFFM.LibraryBinding.sleepyAdd_address()` — The resolved address of cells\_sleepy\_add, valid while the library arena is open. — fixture/cells/CellApiFFM.LibraryBinding.html#sleepyAdd_address()
+- `CellApiTruffle.sleepyAdd_Cell` — Transitioning import cells\_sleepy\_add through the Native Image binding. — fixture/cells/CellApiTruffle.sleepyAdd_Cell.html
+- `CellApiTruffle.sleepyAdd_Cell()` — Initializes coercion child nodes for sleepyAdd. — fixture/cells/CellApiTruffle.sleepyAdd_Cell.html#%3Cinit%3E()
+- `CellApiFFM.sleepyAdd_DESCRIPTOR` — FFM function descriptor of sleepyAdd. — fixture/cells/CellApiFFM.html#sleepyAdd_DESCRIPTOR
+- `HirSnapshot.Segment.sliceSegment(long, long)` — Returns a zero-copy read-only slice inside this snapshot. — fixture/snapshots/HirSnapshot.Segment.html#sliceSegment(long,long)
+- `HirTinySnapshot.Segment.sliceSegment(long, long)` — Returns a zero-copy read-only slice inside this snapshot. — fixture/snapshots/HirTinySnapshot.Segment.html#sliceSegment(long,long)
+- `PersistedLayout.snake(String)` — Lower snake case of an upper camel case name. — dev/elide/myna/model/PersistedLayout.html#snake(java.lang.String)
+- `Snapshots.Snapshot` — One declared arena snapshot format. — dev/elide/myna/model/Snapshots.Snapshot.html
+- `SnapshotLayout.snapshot` — dev/elide/myna/model/SnapshotLayout.html#snapshot
+- `Snapshots.Table.snapshot()` — dev/elide/myna/model/Snapshots.Table.html#snapshot()
+- `Snapshots.Snapshot(String, long, long, String, boolean, Boolean, Snapshots.Limits, String, List)` — Creates a new Snapshot instance. — dev/elide/myna/model/Snapshots.Snapshot.html#%3Cinit%3E(java.lang.String,long,long,java.lang.String,boolean,java.lang.Boolean,dev.elide.myna.model.Snapshots.Limits,java.lang.String,java.util.List)
+- `SnapshotLayout` — Resolved byte layout of one Snapshot in a validated module: table indices,… — dev/elide/myna/model/SnapshotLayout.html
+- `Snapshots` — Arena snapshots and discriminated sum-tables: 8-byte-aligned columnar/row-arena… — dev/elide/myna/model/Snapshots.html
+- `Seam.Module.snapshots()` — dev/elide/myna/model/Seam.Module.html#snapshots()
+- `Snapshots.Declarations.snapshots()` — dev/elide/myna/model/Snapshots.Declarations.html#snapshots()
+- `DocWriter.Span` — An element of union Span. — fixture/formats/DocWriter.Span.html
+- `DocNodes.Span_next(byte[], int)` — The Span element after the one at at. — fixture/formats/DocNodes.html#Span_next(byte[],int)
+- `DocNodes.Span_tag(byte[], int)` — The tag of the Span element at at. — fixture/formats/DocNodes.html#Span_tag(byte[],int)
+- `DocWriter.Span.SpanBreak` — Writes the inline SpanBreak element with tag 1 in a list of Span. — fixture/formats/DocWriter.Span.SpanBreak.html
+- `DocWriter.Span.SpanBreak()` — Creates a new SpanBreak instance. — fixture/formats/DocWriter.Span.SpanBreak.html#%3Cinit%3E()
+- `HirSnapshot.ExprCursor.spanEnd()` — Reads column span\_end of the current row. — fixture/snapshots/HirSnapshot.ExprCursor.html#spanEnd()
+- `HirSnapshot.ExprCursor.spanStart()` — Reads column span\_start of the current row. — fixture/snapshots/HirSnapshot.ExprCursor.html#spanStart()
+- `DocWriter.Span.SpanStyled` — Writes the inline SpanStyled element with tag 2 in a list of Span. — fixture/formats/DocWriter.Span.SpanStyled.html
+- `DocWriter.Span.SpanStyled(int, int, float)` — Creates a new SpanStyled instance. — fixture/formats/DocWriter.Span.SpanStyled.html#%3Cinit%3E(int,int,float)
+- `DocNodes.SpanStyled_scale(byte[], int, int)` — Reads the value of SpanStyled.scale. — fixture/formats/DocNodes.html#SpanStyled_scale(byte[],int,int)
+- `DocNodes.SpanStyled_style(byte[], int, int)` — Reads the index of a Style for SpanStyled.style. — fixture/formats/DocNodes.html#SpanStyled_style(byte[],int,int)
+- `DocNodes.SpanStyled_text(byte[], int, int)` — Reads the decoded string for SpanStyled.text. — fixture/formats/DocNodes.html#SpanStyled_text(byte[],int,int)
+- `DocNodes.SpanStyled_text_id(byte[], int, int)` — Reads the string-table id of SpanStyled.text. — fixture/formats/DocNodes.html#SpanStyled_text_id(byte[],int,int)
+- `DocWriter.Span.SpanText` — Writes the inline SpanText element with tag 0 in a list of Span. — fixture/formats/DocWriter.Span.SpanText.html
+- `DocWriter.Span.SpanText(int)` — Creates a new SpanText instance. — fixture/formats/DocWriter.Span.SpanText.html#%3Cinit%3E(int)
+- `DocNodes.SpanText_text(byte[], int, int)` — Reads the decoded string for SpanText.text. — fixture/formats/DocNodes.html#SpanText_text(byte[],int,int)
+- `DocNodes.SpanText_text_id(byte[], int, int)` — Reads the string-table id of SpanText.text. — fixture/formats/DocNodes.html#SpanText_text_id(byte[],int,int)
+- `MynaFFM.LoaderHandles.spread()` — Returns the typed loader entry for spread. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html#spread()
+- `MynaNative.spread(IsolateThread, MynaNative.Triple, MynaNative.Triple)` — Exported C entry point seam\_spread\_myna\_ref. — dev/elide/myna/generated/MynaNative.html#spread(org.graalvm.nativeimage.IsolateThread,dev.elide.myna.generated.MynaNative.Triple,dev.elide.myna.generated.MynaNative.Triple)
+- `MynaFFM.spread(MemorySegment, MemorySegment, MemorySegment)` — Invokes spread through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#spread(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment)
+- `MynaFFM.LibraryBinding.spread(MemorySegment, MemorySegment, MemorySegment)` — Invokes spread against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#spread(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment)
+- `MynaFFM.spread(SymbolLookup)` — Links a downcall handle for spread. — dev/elide/myna/generated/MynaFFM.html#spread(java.lang.foreign.SymbolLookup)
+- `MynaFFM.spread(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#spread(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.LibraryBinding.spread_address()` — The resolved address of seam\_spread\_myna\_ref, valid while the library arena is… — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#spread_address()
+- `MynaFFM.spread_DESCRIPTOR` — FFM function descriptor of spread. — dev/elide/myna/generated/MynaFFM.html#spread_DESCRIPTOR
+- `Seam.NativeConfig.stackValues()` — dev/elide/myna/model/Seam.NativeConfig.html#stackValues()
+- `StaticJni` — Optional SVM JNI adapter: a real JNIEnv/jclass wrapper delegates to the raw C… — dev/elide/myna/backend/StaticJni.html
+- `ConstsConstants.Status` — enum Status: i32. — fixture/constants/ConstsConstants.Status.html
+- `OwnedConstants.Status` — enum Status: i32. — fixture/constants/owned/OwnedConstants.Status.html
+- `Consts.Status` — enum Status: i32. — fixture/constants/Consts.Status.html
+- `Owned.Status` — enum Status: i32. — fixture/constants/owned/Owned.Status.html
+- `Consts.Record.status()` — Reads field status. — fixture/constants/Consts.Record.html#status()
+- `ConstsFFM.LoaderHandles.status()` — Returns the typed loader entry for status. — fixture/constants/ConstsFFM.LoaderHandles.html#status()
+- `ConstsTruffle.status()` — Creates a fresh guest executable for status. — fixture/constants/ConstsTruffle.html#status()
+- `NativeStatusException.status()` — The native result of the failed create. — dev/elide/myna/truffle/NativeStatusException.html#status()
+- `Consts.status(Consts.Record)` — Invokes native leaf consts\_status. — fixture/constants/Consts.html#status(fixture.constants.Consts.Record)
+- `Consts.Record.status(int)` — Writes field status. — fixture/constants/Consts.Record.html#status(int)
+- `ConstsFFM.status(MemorySegment)` — Invokes status through the loader symbol lookup. — fixture/constants/ConstsFFM.html#status(java.lang.foreign.MemorySegment)
+- `ConstsFFM.CriticalLibraryBinding.status(MemorySegment)` — Invokes status against this library binding. — fixture/constants/ConstsFFM.CriticalLibraryBinding.html#status(java.lang.foreign.MemorySegment)
+- `ConstsFFM.LibraryBinding.status(MemorySegment)` — Invokes status against this library binding. — fixture/constants/ConstsFFM.LibraryBinding.html#status(java.lang.foreign.MemorySegment)
+- `NativeCellException.status(String, long, Node)` — A resource create returned a result that its seam does not list as success. — dev/elide/myna/truffle/NativeCellException.html#status(java.lang.String,long,com.oracle.truffle.api.nodes.Node)
+- `ConstsFFM.status(SymbolLookup)` — Links a downcall handle for status. — fixture/constants/ConstsFFM.html#status(java.lang.foreign.SymbolLookup)
+- `ConstsFFM.status(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/constants/ConstsFFM.html#status(java.lang.foreign.SymbolLookup,boolean)
+- `Consts.status_address()` — The linked address of consts\_status, for a symbol handed to native code rather… — fixture/constants/Consts.html#status_address()
+- `ConstsFFM.CriticalLibraryBinding.status_address()` — The resolved address of consts\_status, valid while the library arena is open. — fixture/constants/ConstsFFM.CriticalLibraryBinding.html#status_address()
+- `ConstsFFM.LibraryBinding.status_address()` — The resolved address of consts\_status, valid while the library arena is open. — fixture/constants/ConstsFFM.LibraryBinding.html#status_address()
+- `ConstsTruffle.status_Cell` — Leaf import consts\_status through the Native Image binding. — fixture/constants/ConstsTruffle.status_Cell.html
+- `ConstsTruffle.status_Cell()` — Initializes coercion child nodes for status. — fixture/constants/ConstsTruffle.status_Cell.html#%3Cinit%3E()
+- `ConstsFFM.status_DESCRIPTOR` — FFM function descriptor of status. — fixture/constants/ConstsFFM.html#status_DESCRIPTOR
+- `Consts.status_Leaf` — Direct function-pointer type for native leaf consts\_status. — fixture/constants/Consts.status_Leaf.html
+- `Consts.statusEnum(Consts.Record)` — status as enum Status: null for an unlisted value, which status returns as is. — fixture/constants/Consts.html#statusEnum(fixture.constants.Consts.Record)
+- `Consts.statusLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/constants/Consts.html#statusLeafPointer()
+- `ConstsTruffle.StatusNames` — Names of enum Status: i32. — fixture/constants/ConstsTruffle.StatusNames.html
+- `ConstsConstants.Perms.STICKY` — Bit mask for flag sticky (bit 31). — fixture/constants/ConstsConstants.Perms.html#STICKY
+- `ConstsConstants.Perms.sticky(int)` — True when flag sticky is set in flags. — fixture/constants/ConstsConstants.Perms.html#sticky(int)
+- `HirSnapshot.ExprTag.STR_LIT` — Variant StrLit (tag 1). — fixture/snapshots/HirSnapshot.ExprTag.html#STR_LIT
+- `CoercionPolicy.STRICT` — dev/elide/myna/truffle/CoercionPolicy.html#STRICT
+- `Seam.TruffleCoercion.STRICT` — dev/elide/myna/model/Seam.TruffleCoercion.html#STRICT
+- `SnapshotLayout.TableLayout.stride()` — dev/elide/myna/model/SnapshotLayout.TableLayout.html#stride()
+- `Persisted.MemberKind.STRING` — A string-table id. — dev/elide/myna/model/Persisted.MemberKind.html#STRING
+- `Snapshots.ColumnKind.STRING` — Deduplicated UTF-8 string reference in the string table. — dev/elide/myna/model/Snapshots.ColumnKind.html#STRING
+- `ValueTape.STRING` — dev/elide/myna/values/ValueTape.html#STRING
+- `DocNodes.string(byte[], int, int)` — Decodes a validated UTF-8 string-table entry. — fixture/formats/DocNodes.html#string(byte[],int,int)
+- `HirSnapshot.string(int)` — Decodes interned string id from the string table. — fixture/snapshots/HirSnapshot.html#string(int)
+- `HirTinySnapshot.string(int)` — Decodes interned string id from the string table. — fixture/snapshots/HirTinySnapshot.html#string(int)
+- `HirTinyWriter.Remap.string(int)` — Maps an interned string ID from the merged shard. — fixture/snapshots/HirTinyWriter.Remap.html#string(int)
+- `HirWriter.Remap.string(int)` — Maps an interned string ID from the merged shard. — fixture/snapshots/HirWriter.Remap.html#string(int)
+- `DocWriter.string(String)` — Interns text; equal strings get the same id. — fixture/formats/DocWriter.html#string(java.lang.String)
+- `HirTinyWriter.string(String)` — Interns text into the deduplicated UTF-8 string table. — fixture/snapshots/HirTinyWriter.html#string(java.lang.String)
+- `HirWriter.string(String)` — Interns text into the deduplicated UTF-8 string table. — fixture/snapshots/HirWriter.html#string(java.lang.String)
+- `DocNodes.STRING_ORDER` — Strings appear outside canonical order. — fixture/formats/DocNodes.html#STRING_ORDER
+- `ValueTape.stringByte(long, long)` — dev/elide/myna/values/ValueTape.html#stringByte(long,long)
+- `HirSnapshot.stringCount()` — Returns the number of interned strings in the string table. — fixture/snapshots/HirSnapshot.html#stringCount()
+- `HirTinySnapshot.stringCount()` — Returns the number of interned strings in the string table. — fixture/snapshots/HirTinySnapshot.html#stringCount()
+- `ValueTape.stringEquals(long, byte[])` — Compare to a reusable UTF-8 key without allocating or decoding a String. — dev/elide/myna/values/ValueTape.html#stringEquals(long,byte[])
+- `ValueTape.stringEquals(long, ValueTape.Utf8Key)` — dev/elide/myna/values/ValueTape.html#stringEquals(long,dev.elide.myna.values.ValueTape.Utf8Key)
+- `DocNodes.stringLength(byte[], int, int)` — The length in bytes of string id. — fixture/formats/DocNodes.html#stringLength(byte[],int,int)
+- `DocNodes.stringOffset(byte[], int, int)` — The array offset of string id's UTF-8 bytes. — fixture/formats/DocNodes.html#stringOffset(byte[],int,int)
+- `HirNativeSnapshot.stringPointer(int)` — Returns the native pointer to UTF-8 bytes of string id. — fixture/snapshots/HirNativeSnapshot.html#stringPointer(int)
+- `CStrings.strings(Object, boolean, String, String, Node)` — Returns value as a string the coercion lends, or throws a guest error for… — dev/elide/myna/truffle/CStrings.html#strings(java.lang.Object,boolean,java.lang.String,java.lang.String,com.oracle.truffle.api.nodes.Node)
+- `HirSnapshot.Segment.stringSegment(int)` — Returns a zero-copy read-only UTF-8 slice for string id. — fixture/snapshots/HirSnapshot.Segment.html#stringSegment(int)
+- `HirTinySnapshot.Segment.stringSegment(int)` — Returns a zero-copy read-only UTF-8 slice for string id. — fixture/snapshots/HirTinySnapshot.Segment.html#stringSegment(int)
+- `ValueTape.stringValue(long)` — Allocates only when the caller explicitly asks for a Java String. — dev/elide/myna/values/ValueTape.html#stringValue(long)
+- `CellApiFFM.LoaderHandles.strlen()` — Returns the typed loader entry for strlen. — fixture/cells/CellApiFFM.LoaderHandles.html#strlen()
+- `CellApiTruffle.strlen()` — Creates a fresh guest executable for strlen. — fixture/cells/CellApiTruffle.html#strlen()
+- `CellApi.strlen(CCharPointer)` — Invokes native leaf cells\_strlen. — fixture/cells/CellApi.html#strlen(org.graalvm.nativeimage.c.type.CCharPointer)
+- `CellApiFFM.strlen(MemorySegment)` — Invokes strlen through the loader symbol lookup. — fixture/cells/CellApiFFM.html#strlen(java.lang.foreign.MemorySegment)
+- `CellApiFFM.CriticalLibraryBinding.strlen(MemorySegment)` — Invokes strlen against this library binding. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#strlen(java.lang.foreign.MemorySegment)
+- `CellApiFFM.LibraryBinding.strlen(MemorySegment)` — Invokes strlen against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#strlen(java.lang.foreign.MemorySegment)
+- `CellApiFFM.strlen(SymbolLookup)` — Links a downcall handle for strlen. — fixture/cells/CellApiFFM.html#strlen(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.strlen(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#strlen(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.strlen_address()` — The linked address of cells\_strlen, for a symbol handed to native code rather… — fixture/cells/CellApi.html#strlen_address()
+- `CellApiFFM.CriticalLibraryBinding.strlen_address()` — The resolved address of cells\_strlen, valid while the library arena is open. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#strlen_address()
+- `CellApiFFM.LibraryBinding.strlen_address()` — The resolved address of cells\_strlen, valid while the library arena is open. — fixture/cells/CellApiFFM.LibraryBinding.html#strlen_address()
+- `CellApiTruffle.strlen_Cell` — Leaf import cells\_strlen through the Native Image binding. — fixture/cells/CellApiTruffle.strlen_Cell.html
+- `CellApiTruffle.strlen_Cell()` — Initializes coercion child nodes for strlen. — fixture/cells/CellApiTruffle.strlen_Cell.html#%3Cinit%3E()
+- `CellApiFFM.strlen_DESCRIPTOR` — FFM function descriptor of strlen. — fixture/cells/CellApiFFM.html#strlen_DESCRIPTOR
+- `CellApi.strlen_Leaf` — Direct function-pointer type for native leaf cells\_strlen. — fixture/cells/CellApi.strlen_Leaf.html
+- `CellApi.strlenLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/cells/CellApi.html#strlenLeafPointer()
+- `HirSnapshot.ExprCursor.strLit_text()` — Reads string column text of the current row. — fixture/snapshots/HirSnapshot.ExprCursor.html#strLit_text()
+- `HirSnapshot.ExprCursor.strLit_textId()` — Returns the string ID of text on the current row. — fixture/snapshots/HirSnapshot.ExprCursor.html#strLit_textId()
+- `Seam.Struct` — dev/elide/myna/model/Seam.Struct.html
+- `ByValue.struct(Seam.Module, Seam.Type)` — dev/elide/myna/backend/ByValue.html#struct(dev.elide.myna.model.Seam.Module,dev.elide.myna.model.Seam.Type)
+- `Seam.Struct(String, long, int, List)` — Creates a new Struct instance. — dev/elide/myna/model/Seam.Struct.html#%3Cinit%3E(java.lang.String,long,int,java.util.List)
+- `MynaFFM.LoaderHandles.structProbe()` — Returns the typed loader entry for structProbe. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html#structProbe()
+- `MynaNative.structProbe(IsolateThread)` — Exported C entry point seam\_struct\_probe. — dev/elide/myna/generated/MynaNative.html#structProbe(org.graalvm.nativeimage.IsolateThread)
+- `MynaFFM.structProbe(MemorySegment)` — Invokes structProbe through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#structProbe(java.lang.foreign.MemorySegment)
+- `MynaFFM.LibraryBinding.structProbe(MemorySegment)` — Invokes structProbe against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#structProbe(java.lang.foreign.MemorySegment)
+- `MynaFFM.structProbe(SymbolLookup)` — Links a downcall handle for structProbe. — dev/elide/myna/generated/MynaFFM.html#structProbe(java.lang.foreign.SymbolLookup)
+- `MynaFFM.structProbe(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#structProbe(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.LibraryBinding.structProbe_address()` — The resolved address of seam\_struct\_probe, valid while the library arena is… — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#structProbe_address()
+- `MynaFFM.structProbe_DESCRIPTOR` — FFM function descriptor of structProbe. — dev/elide/myna/generated/MynaFFM.html#structProbe_DESCRIPTOR
+- `Seam.Module.structs()` — dev/elide/myna/model/Seam.Module.html#structs()
+- `DocWriter.Span.SpanStyled.style()` — the provisional node id for style — fixture/formats/DocWriter.Span.SpanStyled.html#style()
+- `DocWriter.style(int, int, byte, long, int)` — Adds a Style node, or returns the equal one already added. — fixture/formats/DocWriter.html#style(int,int,byte,long,int)
+- `DocNodes.Style_align(byte[], int, int)` — Reads the value of Style.align. — fixture/formats/DocNodes.html#Style_align(byte[],int,int)
+- `DocNodes.Style_face(byte[], int, int)` — Reads the decoded string for Style.face. — fixture/formats/DocNodes.html#Style_face(byte[],int,int)
+- `DocNodes.Style_face_id(byte[], int, int)` — Reads the string-table id of Style.face. — fixture/formats/DocNodes.html#Style_face_id(byte[],int,int)
+- `DocNodes.Style_flags(byte[], int, int)` — Reads the value of Style.flags. — fixture/formats/DocNodes.html#Style_flags(byte[],int,int)
+- `DocNodes.Style_parent(byte[], int, int)` — Reads the index of a Style for Style.parent, or NO\_REF. — fixture/formats/DocNodes.html#Style_parent(byte[],int,int)
+- `DocNodes.Style_size_bits(byte[], int, int)` — Reads the value of Style.size\_bits. — fixture/formats/DocNodes.html#Style_size_bits(byte[],int,int)
+- `MynaNativeConstants.StyleFlags` — flags StyleFlags: u32. — fixture/formats/MynaNativeConstants.StyleFlags.html
+- `Consts.BinaryOp.SUB` — Enum constant sub. — fixture/constants/Consts.BinaryOp.html#SUB
+- `ConstsConstants.BinaryOp.SUB` — Value sub of enum BinaryOp. — fixture/constants/ConstsConstants.BinaryOp.html#SUB
+- `MynaNativeConstants.BinOp.SUB` — Value sub of enum BinOp. — fixture/snapshots/MynaNativeConstants.BinOp.html#SUB
+- `ConstsConstants.BinaryOp.SUB_KEY` — Switch key for sub of enum BinaryOp. — fixture/constants/ConstsConstants.BinaryOp.html#SUB_KEY
+- `Seam.Resource.success()` — dev/elide/myna/model/Seam.Resource.html#success()
+- `ByValue.SUFFIX` — dev/elide/myna/backend/ByValue.html#SUFFIX
+- `MynaFFM.LoaderHandles.sum()` — Returns the typed loader entry for sum. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html#sum()
+- `MynaNative.sum(IsolateThread, CCharPointer, long)` — Exported C entry point seam\_sum. — dev/elide/myna/generated/MynaNative.html#sum(org.graalvm.nativeimage.IsolateThread,org.graalvm.nativeimage.c.type.CCharPointer,long)
+- `MynaFFM.sum(MemorySegment, MemorySegment, long)` — Invokes sum through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#sum(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,long)
+- `MynaFFM.LibraryBinding.sum(MemorySegment, MemorySegment, long)` — Invokes sum against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#sum(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,long)
+- `MynaFFM.sum(SymbolLookup)` — Links a downcall handle for sum. — dev/elide/myna/generated/MynaFFM.html#sum(java.lang.foreign.SymbolLookup)
+- `MynaFFM.sum(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#sum(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.LibraryBinding.sum_address()` — The resolved address of seam\_sum, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#sum_address()
+- `MynaFFM.sum_DESCRIPTOR` — FFM function descriptor of sum. — dev/elide/myna/generated/MynaFFM.html#sum_DESCRIPTOR
+- `MynaNativeConstants.Modifiers.SUSPEND_FN` — Bit mask for flag suspend\_fn (bit 2). — fixture/snapshots/MynaNativeConstants.Modifiers.html#SUSPEND_FN
+- `MynaNativeConstants.Modifiers.suspendFn(short)` — True when flag suspend\_fn is set in flags. — fixture/snapshots/MynaNativeConstants.Modifiers.html#suspendFn(short)
+- `Snapshots.Snapshot.svm()` — dev/elide/myna/model/Snapshots.Snapshot.html#svm()
+- `SnapshotLayout.svmEnabled()` — Whether \<Name\>NativeSnapshot.java (SVM Pointer view) is generated. — dev/elide/myna/model/SnapshotLayout.html#svmEnabled()
+- `CellApiFFM.LoaderHandles.swap()` — Returns the typed loader entry for swap. — fixture/cells/CellApiFFM.LoaderHandles.html#swap()
+- `CellApi.swap(CellApi.Pair, CellApi.Pair)` — Invokes native leaf cells\_swap\_myna\_ref. — fixture/cells/CellApi.html#swap(fixture.cells.CellApi.Pair,fixture.cells.CellApi.Pair)
+- `CellApiFFM.swap(SegmentAllocator, MemorySegment)` — Invokes swap through the loader symbol lookup. — fixture/cells/CellApiFFM.html#swap(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment)
+- `CellApiFFM.CriticalLibraryBinding.swap(SegmentAllocator, MemorySegment)` — Invokes swap against this library binding. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#swap(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment)
+- `CellApiFFM.LibraryBinding.swap(SegmentAllocator, MemorySegment)` — Invokes swap against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#swap(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment)
+- `CellApiFFM.swap(SymbolLookup)` — Links a downcall handle for swap. — fixture/cells/CellApiFFM.html#swap(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.swap(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#swap(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.swap_address()` — The linked address of cells\_swap, for a symbol handed to native code rather… — fixture/cells/CellApi.html#swap_address()
+- `CellApiFFM.CriticalLibraryBinding.swap_address()` — The resolved address of cells\_swap, valid while the library arena is open. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#swap_address()
+- `CellApiFFM.LibraryBinding.swap_address()` — The resolved address of cells\_swap, valid while the library arena is open. — fixture/cells/CellApiFFM.LibraryBinding.html#swap_address()
+- `CellApiFFM.swap_DESCRIPTOR` — FFM function descriptor of swap. — fixture/cells/CellApiFFM.html#swap_DESCRIPTOR
+- `CellApi.swap_Leaf` — Direct function-pointer type for native leaf cells\_swap\_myna\_ref. — fixture/cells/CellApi.swap_Leaf.html
+- `CellApi.swapLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/cells/CellApi.html#swapLeafPointer()
+- `MynaFFM.LoaderHandles.swapPair()` — Returns the typed loader entry for swapPair. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html#swapPair()
+- `MynaNative.swapPair(MynaNative.Pair, MynaNative.Pair)` — Invokes native leaf seam\_swap\_pair\_myna\_ref. — dev/elide/myna/generated/MynaNative.html#swapPair(dev.elide.myna.generated.MynaNative.Pair,dev.elide.myna.generated.MynaNative.Pair)
+- `MynaFFM.swapPair(SegmentAllocator, MemorySegment)` — Invokes swapPair through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#swapPair(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment)
+- `MynaFFM.CriticalLibraryBinding.swapPair(SegmentAllocator, MemorySegment)` — Invokes swapPair against this library binding. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#swapPair(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment)
+- `MynaFFM.LibraryBinding.swapPair(SegmentAllocator, MemorySegment)` — Invokes swapPair against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#swapPair(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment)
+- `MynaFFM.swapPair(SymbolLookup)` — Links a downcall handle for swapPair. — dev/elide/myna/generated/MynaFFM.html#swapPair(java.lang.foreign.SymbolLookup)
+- `MynaFFM.swapPair(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#swapPair(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.CriticalLibraryBinding.swapPair_address()` — The resolved address of seam\_swap\_pair, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#swapPair_address()
+- `MynaFFM.LibraryBinding.swapPair_address()` — The resolved address of seam\_swap\_pair, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#swapPair_address()
+- `MynaNative.swapPair_address()` — The linked address of seam\_swap\_pair, for a symbol handed to native code rather… — dev/elide/myna/generated/MynaNative.html#swapPair_address()
+- `MynaFFM.swapPair_DESCRIPTOR` — FFM function descriptor of swapPair. — dev/elide/myna/generated/MynaFFM.html#swapPair_DESCRIPTOR
+- `MynaNative.swapPair_Leaf` — Direct function-pointer type for native leaf seam\_swap\_pair\_myna\_ref. — dev/elide/myna/generated/MynaNative.swapPair_Leaf.html
+- `MynaNative.swapPairLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — dev/elide/myna/generated/MynaNative.html#swapPairLeafPointer()
+- `JniAbi.Method.symbol()` — dev/elide/myna/backend/JniAbi.Method.html#symbol()
+- `Seam.Function.symbol()` — dev/elide/myna/model/Seam.Function.html#symbol()
+- `HirWriter.Remap.symbol(int)` — Maps a Symbol row index from the merged shard. — fixture/snapshots/HirWriter.Remap.html#symbol(int)
+- `ByValue.symbol(Seam.Function)` — dev/elide/myna/backend/ByValue.html#symbol(dev.elide.myna.model.Seam.Function)
+- `HirSnapshot.symbol_body(int)` — Returns the referenced Expr row index for body at row. — fixture/snapshots/HirSnapshot.html#symbol_body(int)
+- `HirSnapshot.symbol_doc(int)` — Reads string column doc at row. — fixture/snapshots/HirSnapshot.html#symbol_doc(int)
+- `HirSnapshot.symbol_docId(int)` — Returns the string-table ID of doc at row. — fixture/snapshots/HirSnapshot.html#symbol_docId(int)
+- `HirSnapshot.symbol_lineTableAt(int, int)` — Returns element index of scalar-list line\_table at row. — fixture/snapshots/HirSnapshot.html#symbol_lineTableAt(int,int)
+- `HirSnapshot.symbol_lineTableCount(int)` — Returns the element count of scalar-list line\_table at row. — fixture/snapshots/HirSnapshot.html#symbol_lineTableCount(int)
+- `HirSnapshot.symbol_metadata(int)` — Copies byte-slice column metadata of Symbol at row. — fixture/snapshots/HirSnapshot.html#symbol_metadata(int)
+- `HirSnapshot.symbol_metadataLength(int)` — Returns the byte length of metadata at row. — fixture/snapshots/HirSnapshot.html#symbol_metadataLength(int)
+- `HirSnapshot.symbol_metadataOffset(int)` — Returns the blob-pool byte offset of metadata at row. — fixture/snapshots/HirSnapshot.html#symbol_metadataOffset(int)
+- `HirSnapshot.symbol_modifiers(int)` — Reads column modifiers of Symbol at row. — fixture/snapshots/HirSnapshot.html#symbol_modifiers(int)
+- `HirSnapshot.symbol_name(int)` — Reads string column name at row. — fixture/snapshots/HirSnapshot.html#symbol_name(int)
+- `HirSnapshot.symbol_nameId(int)` — Returns the string-table ID of name at row. — fixture/snapshots/HirSnapshot.html#symbol_nameId(int)
+- `HirSnapshot.symbol_overloadsAt(int, int)` — Returns element index of row-list overloads at row. — fixture/snapshots/HirSnapshot.html#symbol_overloadsAt(int,int)
+- `HirSnapshot.symbol_overloadsCount(int)` — Returns the element count of row-list overloads at row. — fixture/snapshots/HirSnapshot.html#symbol_overloadsCount(int)
+- `HirSnapshot.symbol_polarity(int)` — Reads column polarity of Symbol at row. — fixture/snapshots/HirSnapshot.html#symbol_polarity(int)
+- `HirSnapshot.symbol_sentinel(int)` — Reads column sentinel of Symbol at row. — fixture/snapshots/HirSnapshot.html#symbol_sentinel(int)
+- `HirSnapshot.symbolCount()` — Returns the row count of table Symbol. — fixture/snapshots/HirSnapshot.html#symbolCount()
+- `HirSnapshot.SymbolCursor` — Flyweight row cursor over table Symbol. — fixture/snapshots/HirSnapshot.SymbolCursor.html
+- `HirSnapshot.symbolCursor()` — Creates a cursor positioned before row 0 of Symbol. — fixture/snapshots/HirSnapshot.html#symbolCursor()
+- `HirSnapshot.symbolCursor(int)` — Creates a cursor positioned at row of Symbol. — fixture/snapshots/HirSnapshot.html#symbolCursor(int)
+- `HirSnapshot.ModuleUnitCursor.symbolsAt(int)` — Returns element index of symbols on the current row. — fixture/snapshots/HirSnapshot.ModuleUnitCursor.html#symbolsAt(int)
+- `HirSnapshot.ModuleUnitCursor.symbolsCount()` — Returns the element count of symbols on the current row. — fixture/snapshots/HirSnapshot.ModuleUnitCursor.html#symbolsCount()
+- `Consts.Status.SYNTAX_ERROR` — Enum constant syntax\_error. — fixture/constants/Consts.Status.html#SYNTAX_ERROR
+- `ConstsConstants.Status.SYNTAX_ERROR` — Value syntax\_error of enum Status. — fixture/constants/ConstsConstants.Status.html#SYNTAX_ERROR

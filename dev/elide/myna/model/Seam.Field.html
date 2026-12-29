@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>Seam.Field (Myna)</title><meta
+name=description content="A struct field; group names the enum or flag set annotating it, or is null."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.model.Seam$Field><meta
+name=apidocs:name content=dev.elide.myna.model.Seam.Field><meta
+name=apidocs:package content=dev.elide.myna.model><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="Seam.Field.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="Seam.Field.html#content" blocking=render></head><body
+><a class=skip href="Seam.Field.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: Seam.Field.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.model</a><li
+><a href="Seam.html">Seam</a><li
+><span aria-current=page>Field</span></ol></nav><api-formats md=Seam.Field></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=record><i class=glyph-large data-tone=record></i>Seam.Field</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>record</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.model</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>record</i> <b>Seam.Field</b>(
+    <a>String</a> <var>name</var>,
+    <a href="Seam.Type.html">Seam.Type</a> <var>type</var>,
+    <i>long</i> <var>offset</var>,
+    <a href="Seam.html">Seam</a>.<a class=tk-a>@Nullable</a> <a href="Seam.GroupRef.html">GroupRef</a> <var>group</var>,
+    <a class=tk-a>@Nullable</a> <a>String</a> <var>count</var>,
+    <a>List</a>&lt;<wbr><a title="Non-null by default through @NullMarked on package dev.elide.myna.model" href="Seam.FieldCase.html">Seam.FieldCase</a>> <var>cases</var>
+)</code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+><code>Record</code><li
+aria-current=true><code>Field</code></ol></div><div
+><dt>Enclosing type<dd><a href="Seam.html"><code>Seam</code></a></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>A struct field; <code>group</code> names the enum or flag set annotating it, or is null. <code>
+count</code>, on a <code>ptr&lt;T></code> field, names the integer field of the same struct that counts the elements it points to, or is null. <code>cases</code> name the group that applies for each value of a tag field (<code>when tag=binary enum=BinaryOp</code>); a field has cases or a group, not both.</div></div></div></section><section
+id="record-components" class=section-tight><div
+class=facts><h2
+class=facts-title>Record components</h2><dl
+class=facts-list><div
+class=fact id="param-name"><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-type"><dt><code
+class=fact-name>type</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-group"><dt><code
+class=fact-name>group</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact id="param-count"><dt><code
+class=fact-name>count</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact id="param-cases"><dt><code
+class=fact-name>cases</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>4</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><b>Field</b>(<small>
+    </small><a>String</a><small> <var>name</var></small>,
+    <a>Seam.Type</a><small> <var>type</var></small>,
+    <i>long</i><small> <var>offset</var></small>,
+    <a>Seam</a>.<small><a class=tk-a>@Nullable</a> </small><a>GroupRef</a><small> <var>group</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>count</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.FieldCase</a>><small> <var>cases</var>
+</small>)</code></h3><span
+data-lead=29></span></summary><div
+><header
+id="&lt;init>(java.lang.String,dev.elide.myna.model.Seam.Type,long,dev.elide.myna.model.Seam.GroupRef,java.lang.String,java.util.List)"><a aria-label="Link to Field" href="Seam.Field.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,long,dev.elide.myna.model.Seam.GroupRef,java.lang.String,java.util.List)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Field#&lt;init>(java.lang.String,dev.elide.myna.model.Seam.Type,long,dev.elide.myna.model.Seam.GroupRef,java.lang.String,java.util.List)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>name · @NullMarked on package dev.elide.myna.model</div><div
+>type · @NullMarked on package dev.elide.myna.model</div><div
+>cases · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Creates a new Field instance.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>type</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>group</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>count</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>cases</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><b>Field</b>(<small>
+    </small><a>String</a><small> <var>name</var></small>,
+    <a>Seam.Type</a><small> <var>type</var></small>,
+    <i>long</i><small> <var>offset</var></small>,
+    <a>Seam</a>.<small><a class=tk-a>@Nullable</a> </small><a>GroupRef</a><small> <var>group</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>count</var>
+</small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(java.lang.String,dev.elide.myna.model.Seam.Type,long,dev.elide.myna.model.Seam.GroupRef,java.lang.String)"><a aria-label="Link to Field" href="Seam.Field.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,long,dev.elide.myna.model.Seam.GroupRef,java.lang.String)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Field#&lt;init>(java.lang.String,dev.elide.myna.model.Seam.Type,long,dev.elide.myna.model.Seam.GroupRef,java.lang.String)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>name · @NullMarked on package dev.elide.myna.model</div><div
+>type · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>type</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>group</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>count</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><b>Field</b>(<a>String</a><small> <var>name</var></small>, <a>Seam.Type</a><small> <var>type</var></small>, <i>long</i><small> <var>offset</var></small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(java.lang.String,dev.elide.myna.model.Seam.Type,long)"><a aria-label="Link to Field" href="Seam.Field.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,long)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Field#&lt;init>(java.lang.String,dev.elide.myna.model.Seam.Type,long)</code><div
+>name · @NullMarked on package dev.elide.myna.model</div><div
+>type · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>type</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><b>Field</b>(<a>String</a><small> <var>name</var></small>, <a>Seam.Type</a><small> <var>type</var></small>, <i>long</i><small> <var>offset</var></small>, <a>Seam</a>.<small><a class=tk-a>@Nullable</a> </small><a>GroupRef</a><small> <var>group</var></small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(java.lang.String,dev.elide.myna.model.Seam.Type,long,dev.elide.myna.model.Seam.GroupRef)"><a aria-label="Link to Field" href="Seam.Field.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,long,dev.elide.myna.model.Seam.GroupRef)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Field#&lt;init>(java.lang.String,dev.elide.myna.model.Seam.Type,long,dev.elide.myna.model.Seam.GroupRef)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>name · @NullMarked on package dev.elide.myna.model</div><div
+>type · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>type</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>group</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>11</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Seam.Field</a> <b>withCase</b>(<a>Seam.FieldCase</a><small> <var>c</var></small>)</code></h3><span
+data-lead=40></span></summary><div
+><header
+id="withCase(dev.elide.myna.model.Seam.FieldCase)"><a aria-label="Link to withCase" href="Seam.Field.html#withCase(dev.elide.myna.model.Seam.FieldCase)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Field#withCase(dev.elide.myna.model.Seam.FieldCase)</code><div
+>c · @NullMarked on package dev.elide.myna.model</div><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>This field with <code>c</code> appended to its cases.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>c</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Seam.Field</a> <b>withCases</b>(<a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.FieldCase</a>><small> <var>cases</var></small>)</code></h3><span
+data-lead=42></span></summary><div
+><header
+id="withCases(java.util.List)"><a aria-label="Link to withCases" href="Seam.Field.html#withCases(java.util.List)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Field#withCases(java.util.List)</code><div
+>cases · @NullMarked on package dev.elide.myna.model</div><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>This field with <code>cases</code> in place of its own.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>cases</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>toString</b>()</code></h3><span
+data-lead=85></span></summary><div
+><header
+id="toString()"><a aria-label="Link to toString" href="Seam.Field.html#toString()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Field#toString()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Returns a string containing the record class name and its component names and values.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div><p
+class=overrides>Overrides <code>toString()</code>.</div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>hashCode</b>()</code></h3><span
+data-lead=56></span></summary><div
+><header
+id="hashCode()"><a aria-label="Link to hashCode" href="Seam.Field.html#hashCode()">#</a></header><div
+class=prose><p
+>Returns a hash code computed from the record components.</div><p
+class=overrides>Overrides <code>hashCode()</code>.</div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>boolean</i> <b>equals</b>(<a>Object</a><small> <var>o</var></small>)</code></h3><span
+data-lead=85></span></summary><div
+><header
+id="equals(java.lang.Object)"><a aria-label="Link to equals" href="Seam.Field.html#equals(java.lang.Object)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Field#equals(java.lang.Object)</code><div
+>o · JSpecify’s rule for record equals(Object)</div></div><div
+class=prose><p
+>Returns whether the other object is a record of the same class with equal components.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>o</code><span class="badge badge-nullable" title="Implied by JSpecify’s rule for record equals(Object)">nullable (implied)<span class=visually-hidden> by JSpecify’s rule for record equals(Object)</span></span><dd>The object to compare with this record.</div></dl></div><p
+class=overrides>Overrides <code>equals(java.lang.Object)</code>.</div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>String</a> <b>name</b>()</code></h3><span></span></summary><div
+><header
+id="name()"><a aria-label="Link to name" href="Seam.Field.html#name()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Field#name()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Seam.Type</a> <b>type</b>()</code></h3><span></span></summary><div
+><header
+id="type()"><a aria-label="Link to type" href="Seam.Field.html#type()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Field#type()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>offset</b>()</code></h3><span></span></summary><div
+><header
+id="offset()"><a aria-label="Link to offset" href="Seam.Field.html#offset()">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Seam</a>.<small><a class=tk-a>@Nullable</a> </small><a>GroupRef</a> <b>group</b>()</code></h3><span></span></summary><div
+><header
+id="group()"><a aria-label="Link to group" href="Seam.Field.html#group()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Field#group()</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <a class=tk-a>@Nullable</a> </small><a>String</a> <b>count</b>()</code></h3><span></span></summary><div
+><header
+id="count()"><a aria-label="Link to count" href="Seam.Field.html#count()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Field#count()</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.FieldCase</a>> <b>cases</b>()</code></h3><span></span></summary><div
+><header
+id="cases()"><a aria-label="Link to cases" href="Seam.Field.html#cases()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Field#cases()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

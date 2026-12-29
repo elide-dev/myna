@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang=en data-root=../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>HirWriter (Myna)</title><meta
+name=description content="Canonical arena writer and worker-shard merger for snapshot Hir."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=fixture.snapshots.HirWriter><meta
+name=apidocs:name content=fixture.snapshots.HirWriter><meta
+name=apidocs:package content=fixture.snapshots><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="HirWriter.md"><link
+rel=index type=text/markdown href="../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../llms.txt"><link
+rel=describedby type=text/plain href="../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../contracts.ndjson"><link
+rel=stylesheet href="../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../assets/favicon.svg"><script
+src=../../assets/boot.js></script><script
+defer src=../../assets/apidocs.js></script><link
+rel=expect href="HirWriter.html#content" blocking=render></head><body
+><a class=skip href="HirWriter.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../index.html">All packages and types</a></section><script
+src=../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: HirWriter.md . Find a declaration by its name's first letter, with the address to cite: ../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../index.html">Myna</a><li
+><a href="index.html">fixture.snapshots</a></ol></nav><api-formats md=HirWriter></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>HirWriter</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>fixture.snapshots</code></a></span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>HirWriter</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>HirWriter</code></ol></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Canonical arena writer and worker-shard merger for snapshot <code>Hir</code>.</div></div></div></section><section
+id="nested-types" class=section><h2
+>Nested types</h2><ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="HirWriter.Remap.html" title="public static final class HirWriter.Remap"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Remap</b></code></a><p
+class=decl-summary>Relocated string and table row IDs returned by <a href="HirWriter.html#merge(fixture.snapshots.HirWriter)"><code>merge(HirWriter)</code></a>.</p></ul></section><section
+id="field-details" class="section members"><h2
+class=members-heading data-expandable><span>Fields</span><span class=members-count>10</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>NO_REF</b></code></h3><span
+data-lead=49></span></summary><div
+><header
+id="NO_REF"><a aria-label="Link to NO_REF" href="HirWriter.html#NO_REF">#</a></header><div
+class=prose><p
+>Absent optional string or row reference sentinel.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>-1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_TOO_LARGE</b></code></h3><span
+data-lead=51></span></summary><div
+><header
+id="WRITE_ERR_TOO_LARGE"><a aria-label="Link to WRITE_ERR_TOO_LARGE" href="HirWriter.html#WRITE_ERR_TOO_LARGE">#</a></header><div
+class=prose><p
+>Writer error code: encoded frame exceeds <code>MAX_BYTES</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>0</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_TOO_MANY_STRINGS</b></code></h3><span
+data-lead=52></span></summary><div
+><header
+id="WRITE_ERR_TOO_MANY_STRINGS"><a aria-label="Link to WRITE_ERR_TOO_MANY_STRINGS" href="HirWriter.html#WRITE_ERR_TOO_MANY_STRINGS">#</a></header><div
+class=prose><p
+>Writer error code: string count exceeds <code>MAX_STRINGS</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_TOO_MANY_ROWS</b></code></h3><span
+data-lead=52></span></summary><div
+><header
+id="WRITE_ERR_TOO_MANY_ROWS"><a aria-label="Link to WRITE_ERR_TOO_MANY_ROWS" href="HirWriter.html#WRITE_ERR_TOO_MANY_ROWS">#</a></header><div
+class=prose><p
+>Writer error code: total row count exceeds <code>MAX_ROWS</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_FIELD_TOO_LONG</b></code></h3><span
+data-lead=48></span></summary><div
+><header
+id="WRITE_ERR_FIELD_TOO_LONG"><a aria-label="Link to WRITE_ERR_FIELD_TOO_LONG" href="HirWriter.html#WRITE_ERR_FIELD_TOO_LONG">#</a></header><div
+class=prose><p
+>Writer error code: variable column exceeds <code>max=</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>3</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_BAD_VALUE</b></code></h3><span
+data-lead=59></span></summary><div
+><header
+id="WRITE_ERR_BAD_VALUE"><a aria-label="Link to WRITE_ERR_BAD_VALUE" href="HirWriter.html#WRITE_ERR_BAD_VALUE">#</a></header><div
+class=prose><p
+>Writer error code: unlisted enum value or unknown flag bit.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>4</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_BAD_STRING</b></code></h3><span
+data-lead=43></span></summary><div
+><header
+id="WRITE_ERR_BAD_STRING"><a aria-label="Link to WRITE_ERR_BAD_STRING" href="HirWriter.html#WRITE_ERR_BAD_STRING">#</a></header><div
+class=prose><p
+>Writer error code: out-of-bounds string ID.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>5</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_BAD_REF</b></code></h3><span
+data-lead=40></span></summary><div
+><header
+id="WRITE_ERR_BAD_REF"><a aria-label="Link to WRITE_ERR_BAD_REF" href="HirWriter.html#WRITE_ERR_BAD_REF">#</a></header><div
+class=prose><p
+>Writer error code: out-of-bounds row ID.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>6</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_UNFILLED_RESERVATION</b></code></h3><span
+data-lead=80></span></summary><div
+><header
+id="WRITE_ERR_UNFILLED_RESERVATION"><a aria-label="Link to WRITE_ERR_UNFILLED_RESERVATION" href="HirWriter.html#WRITE_ERR_UNFILLED_RESERVATION">#</a></header><div
+class=prose><p
+>Writer error code: reserved row slot was never populated before finish or merge.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>7</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_ALREADY_POPULATED</b></code></h3><span
+data-lead=59></span></summary><div
+><header
+id="WRITE_ERR_ALREADY_POPULATED"><a aria-label="Link to WRITE_ERR_ALREADY_POPULATED" href="HirWriter.html#WRITE_ERR_ALREADY_POPULATED">#</a></header><div
+class=prose><p
+>Writer error code: reserved row slot was already populated.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>8</code></div></dl></div></div></details></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>1</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><b>HirWriter</b>()</code></h3><span
+data-lead=27></span></summary><div
+><header
+id="&lt;init>()"><a aria-label="Link to HirWriter" href="HirWriter.html#%3Cinit%3E()">#</a></header><div
+class=prose><p
+>Creates an empty <code>HirWriter</code>.</div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>22</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>String</a> <b>writeErrorName</b>(<i>int</i><small> <var>kind</var></small>)</code></h3><span
+data-lead=49></span></summary><div
+><header
+id="writeErrorName(int)"><a aria-label="Link to writeErrorName" href="HirWriter.html#writeErrorName(int)">#</a></header><div
+class=prose><p
+>Returns the canonical writer error name for <code>kind</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>kind</code><dd>the <code>WRITE_ERR_*</code> error code</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the canonical error name</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>string</b>(<a>String</a><small> <var>text</var></small>)</code></h3><span
+data-lead=54></span></summary><div
+><header
+id="string(java.lang.String)"><a aria-label="Link to string" href="HirWriter.html#string(java.lang.String)">#</a></header><div
+class=prose><p
+>Interns <code>text</code> into the deduplicated UTF-8 string table.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>text</code><dd>the UTF-8 string to intern</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the zero-based string ID</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>HirWriter.Remap</a> <b>merge</b>(<a>HirWriter</a><small> <var>other</var></small>)</code></h3><span
+data-lead=75></span></summary><div
+><header
+id="merge(fixture.snapshots.HirWriter)"><a aria-label="Link to merge" href="HirWriter.html#merge(fixture.snapshots.HirWriter)">#</a></header><div
+class=prose><p
+>Merges another populated worker shard into this writer, relocating all IDs.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>other</code><dd>the shard writer to append</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the ID relocation map for strings and rows from <code>other</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>reserveExpr</b>()</code></h3><span
+data-lead=80></span></summary><div
+><header
+id="reserveExpr()"><a aria-label="Link to reserveExpr" href="HirWriter.html#reserveExpr()">#</a></header><div
+class=prose><p
+>Reserves an unpopulated row slot in table <code>Expr</code> for forward or cyclic references.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the reserved zero-based row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>addExpr_IntLit</b>(<i>int</i><small> <var>spanStart</var></small>, <i>int</i><small> <var>spanEnd</var></small>, <i>long</i><small> <var>value</var></small>, <i>boolean</i><small> <var>hexLiteral</var></small>)</code></h3><span
+data-lead=26></span></summary><div
+><header
+id="addExpr_IntLit(int,int,long,boolean)"><a aria-label="Link to addExpr_IntLit" href="HirWriter.html#addExpr_IntLit(int,int,long,boolean)">#</a></header><div
+class=prose><p
+>Appends a <code>Expr.IntLit</code> row.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>spanStart</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>spanEnd</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>hexLiteral</code><dd>the column value</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the zero-based row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>putExpr_IntLit</b>(<small>
+    </small><i>int</i><small> <var>id</var></small>,
+    <i>int</i><small> <var>spanStart</var></small>,
+    <i>int</i><small> <var>spanEnd</var></small>,
+    <i>long</i><small> <var>value</var></small>,
+    <i>boolean</i><small> <var>hexLiteral</var>
+</small>)</code></h3><span
+data-lead=41></span></summary><div
+><header
+id="putExpr_IntLit(int,int,int,long,boolean)"><a aria-label="Link to putExpr_IntLit" href="HirWriter.html#putExpr_IntLit(int,int,int,long,boolean)">#</a></header><div
+class=prose><p
+>Populates reserved row <code>id</code> as <code>Expr.IntLit</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>id</code><dd>the reserved zero-based row index</div><div
+class=fact><dt><code
+class=fact-name>spanStart</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>spanEnd</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>hexLiteral</code><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>addExpr_StrLit</b>(<i>int</i><small> <var>spanStart</var></small>, <i>int</i><small> <var>spanEnd</var></small>, <i>int</i><small> <var>text</var></small>)</code></h3><span
+data-lead=26></span></summary><div
+><header
+id="addExpr_StrLit(int,int,int)"><a aria-label="Link to addExpr_StrLit" href="HirWriter.html#addExpr_StrLit(int,int,int)">#</a></header><div
+class=prose><p
+>Appends a <code>Expr.StrLit</code> row.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>spanStart</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>spanEnd</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>text</code><dd>the column value</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the zero-based row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>putExpr_StrLit</b>(<i>int</i><small> <var>id</var></small>, <i>int</i><small> <var>spanStart</var></small>, <i>int</i><small> <var>spanEnd</var></small>, <i>int</i><small> <var>text</var></small>)</code></h3><span
+data-lead=41></span></summary><div
+><header
+id="putExpr_StrLit(int,int,int,int)"><a aria-label="Link to putExpr_StrLit" href="HirWriter.html#putExpr_StrLit(int,int,int,int)">#</a></header><div
+class=prose><p
+>Populates reserved row <code>id</code> as <code>Expr.StrLit</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>id</code><dd>the reserved zero-based row index</div><div
+class=fact><dt><code
+class=fact-name>spanStart</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>spanEnd</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>text</code><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>addExpr_Binary</b>(<i>int</i><small> <var>spanStart</var></small>, <i>int</i><small> <var>spanEnd</var></small>, <i>byte</i><small> <var>op</var></small>, <i>int</i><small> <var>lhs</var></small>, <i>int</i><small> <var>rhs</var></small>)</code></h3><span
+data-lead=26></span></summary><div
+><header
+id="addExpr_Binary(int,int,byte,int,int)"><a aria-label="Link to addExpr_Binary" href="HirWriter.html#addExpr_Binary(int,int,byte,int,int)">#</a></header><div
+class=prose><p
+>Appends a <code>Expr.Binary</code> row.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>spanStart</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>spanEnd</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>op</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>lhs</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>rhs</code><dd>the column value</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the zero-based row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>putExpr_Binary</b>(<i>int</i><small> <var>id</var></small>, <i>int</i><small> <var>spanStart</var></small>, <i>int</i><small> <var>spanEnd</var></small>, <i>byte</i><small> <var>op</var></small>, <i>int</i><small> <var>lhs</var></small>, <i>int</i><small> <var>rhs</var></small>)</code></h3><span
+data-lead=41></span></summary><div
+><header
+id="putExpr_Binary(int,int,int,byte,int,int)"><a aria-label="Link to putExpr_Binary" href="HirWriter.html#putExpr_Binary(int,int,int,byte,int,int)">#</a></header><div
+class=prose><p
+>Populates reserved row <code>id</code> as <code>Expr.Binary</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>id</code><dd>the reserved zero-based row index</div><div
+class=fact><dt><code
+class=fact-name>spanStart</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>spanEnd</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>op</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>lhs</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>rhs</code><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>addExpr_Call</b>(<i>int</i><small> <var>spanStart</var></small>, <i>int</i><small> <var>spanEnd</var></small>, <i>int</i><small> <var>callee</var></small>, <i>int</i>[]<small> <var>args</var></small>, <i>double</i>[]<small> <var>weights</var></small>)</code></h3><span
+data-lead=24></span></summary><div
+><header
+id="addExpr_Call(int,int,int,int[],double[])"><a aria-label="Link to addExpr_Call" href="HirWriter.html#addExpr_Call(int,int,int,int[],double[])">#</a></header><div
+class=prose><p
+>Appends a <code>Expr.Call</code> row.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>spanStart</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>spanEnd</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>callee</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>args</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>weights</code><dd>the column value</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the zero-based row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>putExpr_Call</b>(<small>
+    </small><i>int</i><small> <var>id</var></small>,
+    <i>int</i><small> <var>spanStart</var></small>,
+    <i>int</i><small> <var>spanEnd</var></small>,
+    <i>int</i><small> <var>callee</var></small>,
+    <i>int</i>[]<small> <var>args</var></small>,
+    <i>double</i>[]<small> <var>weights</var>
+</small>)</code></h3><span
+data-lead=39></span></summary><div
+><header
+id="putExpr_Call(int,int,int,int,int[],double[])"><a aria-label="Link to putExpr_Call" href="HirWriter.html#putExpr_Call(int,int,int,int,int[],double[])">#</a></header><div
+class=prose><p
+>Populates reserved row <code>id</code> as <code>Expr.Call</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>id</code><dd>the reserved zero-based row index</div><div
+class=fact><dt><code
+class=fact-name>spanStart</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>spanEnd</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>callee</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>args</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>weights</code><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>reserveModuleUnit</b>()</code></h3><span
+data-lead=86></span></summary><div
+><header
+id="reserveModuleUnit()"><a aria-label="Link to reserveModuleUnit" href="HirWriter.html#reserveModuleUnit()">#</a></header><div
+class=prose><p
+>Reserves an unpopulated row slot in table <code>ModuleUnit</code> for forward or cyclic references.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the reserved zero-based row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>addModuleUnit</b>(<i>int</i><small> <var>name</var></small>, <i>int</i>[]<small> <var>symbols</var></small>)</code></h3><span
+data-lead=25></span></summary><div
+><header
+id="addModuleUnit(int,int[])"><a aria-label="Link to addModuleUnit" href="HirWriter.html#addModuleUnit(int,int[])">#</a></header><div
+class=prose><p
+>Appends a <code>ModuleUnit</code> row.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>symbols</code><dd>the column value</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the zero-based row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>putModuleUnit</b>(<i>int</i><small> <var>id</var></small>, <i>int</i><small> <var>name</var></small>, <i>int</i>[]<small> <var>symbols</var></small>)</code></h3><span
+data-lead=40></span></summary><div
+><header
+id="putModuleUnit(int,int,int[])"><a aria-label="Link to putModuleUnit" href="HirWriter.html#putModuleUnit(int,int,int[])">#</a></header><div
+class=prose><p
+>Populates reserved row <code>id</code> as <code>ModuleUnit</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>id</code><dd>the reserved zero-based row index</div><div
+class=fact><dt><code
+class=fact-name>name</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>symbols</code><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>reserveSymbol</b>()</code></h3><span
+data-lead=82></span></summary><div
+><header
+id="reserveSymbol()"><a aria-label="Link to reserveSymbol" href="HirWriter.html#reserveSymbol()">#</a></header><div
+class=prose><p
+>Reserves an unpopulated row slot in table <code>Symbol</code> for forward or cyclic references.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the reserved zero-based row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>addSymbol</b>(<small>
+    </small><i>int</i><small> <var>name</var></small>,
+    <i>int</i><small> <var>doc</var></small>,
+    <i>short</i><small> <var>modifiers</var></small>,
+    <i>int</i><small> <var>body</var></small>,
+    <i>int</i>[]<small> <var>overloads</var></small>,
+    <i>int</i>[]<small> <var>lineTable</var></small>,
+    <i>byte</i>[]<small> <var>metadata</var></small>,
+    <i>byte</i><small> <var>polarity</var></small>,
+    <i>long</i><small> <var>sentinel</var>
+</small>)</code></h3><span
+data-lead=21></span></summary><div
+><header
+id="addSymbol(int,int,short,int,int[],int[],byte[],byte,long)"><a aria-label="Link to addSymbol" href="HirWriter.html#addSymbol(int,int,short,int,int[],int[],byte[],byte,long)">#</a></header><div
+class=prose><p
+>Appends a <code>Symbol</code> row.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>doc</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>modifiers</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>body</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>overloads</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>lineTable</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>metadata</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>polarity</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>sentinel</code><dd>the column value</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the zero-based row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>putSymbol</b>(<small>
+    </small><i>int</i><small> <var>id</var></small>,
+    <i>int</i><small> <var>name</var></small>,
+    <i>int</i><small> <var>doc</var></small>,
+    <i>short</i><small> <var>modifiers</var></small>,
+    <i>int</i><small> <var>body</var></small>,
+    <i>int</i>[]<small> <var>overloads</var></small>,
+    <i>int</i>[]<small> <var>lineTable</var></small>,
+    <i>byte</i>[]<small> <var>metadata</var></small>,
+    <i>byte</i><small> <var>polarity</var></small>,
+    <i>long</i><small> <var>sentinel</var>
+</small>)</code></h3><span
+data-lead=36></span></summary><div
+><header
+id="putSymbol(int,int,int,short,int,int[],int[],byte[],byte,long)"><a aria-label="Link to putSymbol" href="HirWriter.html#putSymbol(int,int,int,short,int,int[],int[],byte[],byte,long)">#</a></header><div
+class=prose><p
+>Populates reserved row <code>id</code> as <code>Symbol</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>id</code><dd>the reserved zero-based row index</div><div
+class=fact><dt><code
+class=fact-name>name</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>doc</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>modifiers</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>body</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>overloads</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>lineTable</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>metadata</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>polarity</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>sentinel</code><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>byte</i>[] <b>finishModuleUnit</b>(<i>int</i><small> <var>headerWord</var></small>, <i>int</i><small> <var>rootRow</var></small>)</code></h3><span
+data-lead=73></span></summary><div
+><header
+id="finishModuleUnit(int,int)"><a aria-label="Link to finishModuleUnit" href="HirWriter.html#finishModuleUnit(int,int)">#</a></header><div
+class=prose><p
+>Encodes the canonical 8-byte-aligned snapshot frame rooted at <code>ModuleUnit</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>headerWord</code><dd>the 32-bit header word</div><div
+class=fact><dt><code
+class=fact-name>rootRow</code><dd>the zero-based root row index in <code>ModuleUnit</code></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the encoded snapshot bytes</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>finishModuleUnitSegment</b>(<a>Arena</a><small> <var>arena</var></small>, <i>int</i><small> <var>headerWord</var></small>, <i>int</i><small> <var>rootRow</var></small>)</code></h3><span
+data-lead=71></span></summary><div
+><header
+id="finishModuleUnitSegment(java.lang.foreign.Arena,int,int)"><a aria-label="Link to finishModuleUnitSegment" href="HirWriter.html#finishModuleUnitSegment(java.lang.foreign.Arena,int,int)">#</a></header><div
+class=prose><p
+>Encodes the snapshot into an 8-byte-aligned read-only segment in <code>arena</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>arena</code><dd>the arena allocating the snapshot segment</div><div
+class=fact><dt><code
+class=fact-name>headerWord</code><dd>the 32-bit header word</div><div
+class=fact><dt><code
+class=fact-name>rootRow</code><dd>the zero-based root row index in <code>ModuleUnit</code></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the read-only 8-byte-aligned memory segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>byte</i>[] <b>finishExpr</b>(<i>int</i><small> <var>headerWord</var></small>, <i>int</i><small> <var>rootRow</var></small>)</code></h3><span
+data-lead=67></span></summary><div
+><header
+id="finishExpr(int,int)"><a aria-label="Link to finishExpr" href="HirWriter.html#finishExpr(int,int)">#</a></header><div
+class=prose><p
+>Encodes the canonical 8-byte-aligned snapshot frame rooted at <code>Expr</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>headerWord</code><dd>the 32-bit header word</div><div
+class=fact><dt><code
+class=fact-name>rootRow</code><dd>the zero-based root row index in <code>Expr</code></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the encoded snapshot bytes</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>finishExprSegment</b>(<a>Arena</a><small> <var>arena</var></small>, <i>int</i><small> <var>headerWord</var></small>, <i>int</i><small> <var>rootRow</var></small>)</code></h3><span
+data-lead=71></span></summary><div
+><header
+id="finishExprSegment(java.lang.foreign.Arena,int,int)"><a aria-label="Link to finishExprSegment" href="HirWriter.html#finishExprSegment(java.lang.foreign.Arena,int,int)">#</a></header><div
+class=prose><p
+>Encodes the snapshot into an 8-byte-aligned read-only segment in <code>arena</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>arena</code><dd>the arena allocating the snapshot segment</div><div
+class=fact><dt><code
+class=fact-name>headerWord</code><dd>the 32-bit header word</div><div
+class=fact><dt><code
+class=fact-name>rootRow</code><dd>the zero-based root row index in <code>Expr</code></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the read-only 8-byte-aligned memory segment</div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

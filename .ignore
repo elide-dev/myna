@@ -1,0 +1,8 @@
+# Copies of the pages. Recursive search tools skip them; a named path still opens them.
+/api.json
+/llms-full.txt
+/contracts.ndjson
+/assets/
+*.html
+*.br
+*.zst

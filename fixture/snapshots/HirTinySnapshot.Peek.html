@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang=en data-root=../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>HirTinySnapshot.Peek (Myna)</title><meta
+name=description content="Header summary inspected before full frame validation."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=fixture.snapshots.HirTinySnapshot$Peek><meta
+name=apidocs:name content=fixture.snapshots.HirTinySnapshot.Peek><meta
+name=apidocs:package content=fixture.snapshots><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="HirTinySnapshot.Peek.md"><link
+rel=index type=text/markdown href="../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../llms.txt"><link
+rel=describedby type=text/plain href="../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../contracts.ndjson"><link
+rel=stylesheet href="../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../assets/favicon.svg"><script
+src=../../assets/boot.js></script><script
+defer src=../../assets/apidocs.js></script><link
+rel=expect href="HirTinySnapshot.Peek.html#content" blocking=render></head><body
+><a class=skip href="HirTinySnapshot.Peek.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../index.html">All packages and types</a></section><script
+src=../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: HirTinySnapshot.Peek.md . Find a declaration by its name's first letter, with the address to cite: ../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../index.html">Myna</a><li
+><a href="index.html">fixture.snapshots</a><li
+><a href="HirTinySnapshot.html">HirTinySnapshot</a><li
+><span aria-current=page>Peek</span></ol></nav><api-formats md=HirTinySnapshot.Peek></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=record><i class=glyph-large data-tone=record></i>HirTinySnapshot.Peek</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>record</span><span class=in-package>in <a href="index.html"><code>fixture.snapshots</code></a></span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>record</i> <b>HirTinySnapshot.Peek</b>(
+    <i>int</i> <var>magic</var>,
+    <i>int</i> <var>version</var>,
+    <i>long</i> <var>fingerprint</var>,
+    <i>int</i> <var>headerWord</var>,
+    <i>int</i> <var>totalRows</var>
+)</code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+><code>Record</code><li
+aria-current=true><code>Peek</code></ol></div><div
+><dt>Enclosing type<dd><a href="HirTinySnapshot.html"><code>HirTinySnapshot</code></a></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Header summary inspected before full frame validation.</div></div></div></section><section
+id="record-components" class=section-tight><div
+class=facts><h2
+class=facts-title>Record components</h2><dl
+class=facts-list><div
+class=fact id="param-magic"><dt><code
+class=fact-name>magic</code><dd>the 32-bit magic word</div><div
+class=fact id="param-version"><dt><code
+class=fact-name>version</code><dd>the format version</div><div
+class=fact id="param-fingerprint"><dt><code
+class=fact-name>fingerprint</code><dd>the 64-bit layout fingerprint</div><div
+class=fact id="param-headerWord"><dt><code
+class=fact-name>headerWord</code><dd>the 32-bit header word</div><div
+class=fact id="param-totalRows"><dt><code
+class=fact-name>totalRows</code><dd>the clamped total row count across tables</div></dl></div></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>1</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><b>Peek</b>(<i>int</i><small> <var>magic</var></small>, <i>int</i><small> <var>version</var></small>, <i>long</i><small> <var>fingerprint</var></small>, <i>int</i><small> <var>headerWord</var></small>, <i>int</i><small> <var>totalRows</var></small>)</code></h3><span
+data-lead=28></span></summary><div
+><header
+id="&lt;init>(int,int,long,int,int)"><a aria-label="Link to Peek" href="HirTinySnapshot.Peek.html#%3Cinit%3E(int,int,long,int,int)">#</a><span class=member-badges><span class=badge title="Declared by the compiler">implicit</span></span></header><div
+class=prose><p
+>Creates a new Peek instance.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>magic</code><dd>the 32-bit magic word</div><div
+class=fact><dt><code
+class=fact-name>version</code><dd>the format version</div><div
+class=fact><dt><code
+class=fact-name>fingerprint</code><dd>the 64-bit layout fingerprint</div><div
+class=fact><dt><code
+class=fact-name>headerWord</code><dd>the 32-bit header word</div><div
+class=fact><dt><code
+class=fact-name>totalRows</code><dd>the clamped total row count across tables</div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>8</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>toString</b>()</code></h3><span
+data-lead=85></span></summary><div
+><header
+id="toString()"><a aria-label="Link to toString" href="HirTinySnapshot.Peek.html#toString()">#</a></header><div
+class=prose><p
+>Returns a string containing the record class name and its component names and values.</div><p
+class=overrides>Overrides <code>toString()</code>.</div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>hashCode</b>()</code></h3><span
+data-lead=56></span></summary><div
+><header
+id="hashCode()"><a aria-label="Link to hashCode" href="HirTinySnapshot.Peek.html#hashCode()">#</a></header><div
+class=prose><p
+>Returns a hash code computed from the record components.</div><p
+class=overrides>Overrides <code>hashCode()</code>.</div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>boolean</i> <b>equals</b>(<a>Object</a><small> <var>o</var></small>)</code></h3><span
+data-lead=85></span></summary><div
+><header
+id="equals(java.lang.Object)"><a aria-label="Link to equals" href="HirTinySnapshot.Peek.html#equals(java.lang.Object)">#</a></header><div
+class=inherited-from><code>Myna · fixture.snapshots.HirTinySnapshot$Peek#equals(java.lang.Object)</code><div
+>o · JSpecify’s rule for record equals(Object)</div></div><div
+class=prose><p
+>Returns whether the other object is a record of the same class with equal components.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>o</code><span class="badge badge-nullable" title="Implied by JSpecify’s rule for record equals(Object)">nullable (implied)<span class=visually-hidden> by JSpecify’s rule for record equals(Object)</span></span><dd>The object to compare with this record.</div></dl></div><p
+class=overrides>Overrides <code>equals(java.lang.Object)</code>.</div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>magic</b>()</code></h3><span
+data-lead=21></span></summary><div
+><header
+id="magic()"><a aria-label="Link to magic" href="HirTinySnapshot.Peek.html#magic()">#</a></header><div
+class=prose><p
+>the 32-bit magic word</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>version</b>()</code></h3><span
+data-lead=18></span></summary><div
+><header
+id="version()"><a aria-label="Link to version" href="HirTinySnapshot.Peek.html#version()">#</a></header><div
+class=prose><p
+>the format version</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>fingerprint</b>()</code></h3><span
+data-lead=29></span></summary><div
+><header
+id="fingerprint()"><a aria-label="Link to fingerprint" href="HirTinySnapshot.Peek.html#fingerprint()">#</a></header><div
+class=prose><p
+>the 64-bit layout fingerprint</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>headerWord</b>()</code></h3><span
+data-lead=22></span></summary><div
+><header
+id="headerWord()"><a aria-label="Link to headerWord" href="HirTinySnapshot.Peek.html#headerWord()">#</a></header><div
+class=prose><p
+>the 32-bit header word</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>totalRows</b>()</code></h3><span
+data-lead=41></span></summary><div
+><header
+id="totalRows()"><a aria-label="Link to totalRows" href="HirTinySnapshot.Peek.html#totalRows()">#</a></header><div
+class=prose><p
+>the clamped total row count across tables</div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

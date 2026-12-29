@@ -1,0 +1,141 @@
+---
+title: "Index: L"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: L
+
+Declarations of Myna named with L, each with the address to cite.
+
+- `HirTinySnapshot.TinyItemCursor.label()` — Reads string column label of the current row. — fixture/snapshots/HirTinySnapshot.TinyItemCursor.html#label()
+- `HirTinySnapshot.TinyItemCursor.labelId()` — Returns the string ID of label on the current row. — fixture/snapshots/HirTinySnapshot.TinyItemCursor.html#labelId()
+- `Seam.Provenance.LANGUAGE_DERIVED` — dev/elide/myna/model/Seam.Provenance.html#LANGUAGE_DERIVED
+- `Consts.Kind.LAST` — Enum constant last. — fixture/constants/Consts.Kind.html#LAST
+- `ConstsConstants.Kind.LAST` — Value last of enum Kind. — fixture/constants/ConstsConstants.Kind.html#LAST
+- `ConstsConstants.Wide.LAST` — Bit mask for flag last (bit 63). — fixture/constants/ConstsConstants.Wide.html#LAST
+- `ConstsConstants.Wide.last(long)` — True when flag last is set in flags. — fixture/constants/ConstsConstants.Wide.html#last(long)
+- `SnapshotLayout.layoutJson()` — Canonical name-independent layout JSON hashed into the 64-bit snapshot… — dev/elide/myna/model/SnapshotLayout.html#layoutJson()
+- `PersistedLayout.layoutJson(Persisted.Format)` — The canonical JSON the layout fingerprint hashes: numbers and fixed keys only,… — dev/elide/myna/model/PersistedLayout.html#layoutJson(dev.elide.myna.model.Persisted.Format)
+- `MynaNativeConstants.Align.LEFT` — Value left of enum Align. — fixture/formats/MynaNativeConstants.Align.html#LEFT
+- `CellApi.Pair.left()` — Reads field left. — fixture/cells/CellApi.Pair.html#left()
+- `MynaNative.Pair.left()` — Reads field left. — dev/elide/myna/generated/MynaNative.Pair.html#left()
+- `CellApi.Pair.left(long)` — Writes field left. — fixture/cells/CellApi.Pair.html#left(long)
+- `MynaNative.Pair.left(long)` — Writes field left. — dev/elide/myna/generated/MynaNative.Pair.html#left(long)
+- `Seam.lendsBytes(Seam.Parameter)` — Whether a Truffle cell lends bytes to this parameter (buffers, strings) rather… — dev/elide/myna/model/Seam.html#lendsBytes(dev.elide.myna.model.Seam.Parameter)
+- `Batch.length()` — The number of elements. — dev/elide/myna/truffle/Batch.html#length()
+- `Borrow.length()` — The borrowed byte count, excluding any NUL terminator. — dev/elide/myna/truffle/Borrow.html#length()
+- `MynaNative.BufferView.length()` — Reads field length. — dev/elide/myna/generated/MynaNative.BufferView.html#length()
+- `Seam.BufferBorrow.length()` — dev/elide/myna/model/Seam.BufferBorrow.html#length()
+- `MynaNative.BufferView.length(long)` — Writes field length. — dev/elide/myna/generated/MynaNative.BufferView.html#length(long)
+- `ValueTape.length(long)` — dev/elide/myna/values/ValueTape.html#length(long)
+- `JniAbi.Method.length(Seam.Parameter)` — Whether p is the length of one of this method's borrows. — dev/elide/myna/backend/JniAbi.Method.html#length(dev.elide.myna.model.Seam.Parameter)
+- `Carriers.length32(long, boolean, Node)` — A borrowed length for a 32-bit length parameter; the declared range is checked… — dev/elide/myna/truffle/Carriers.html#length32(long,boolean,com.oracle.truffle.api.nodes.Node)
+- `Batch.lengths()` — The address of the length array: length() lengths after the pointers. — dev/elide/myna/truffle/Batch.html#lengths()
+- `ConstsConstants.Level` — enum Level: u8. — fixture/constants/ConstsConstants.Level.html
+- `Consts.Level` — enum Level: u8. — fixture/constants/Consts.Level.html
+- `ConstsTruffle.LevelNames` — Names of enum Level: u8. — fixture/constants/ConstsTruffle.LevelNames.html
+- `JniAbi.library(Seam.Module)` — dev/elide/myna/backend/JniAbi.html#library(dev.elide.myna.model.Seam.Module)
+- `MynaFFM.LibraryBinding` — Explicit library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html
+- `CellApiFFM.LibraryBinding` — Explicit library binding. — fixture/cells/CellApiFFM.LibraryBinding.html
+- `ConstsFFM.LibraryBinding` — Explicit library binding. — fixture/constants/ConstsFFM.LibraryBinding.html
+- `OwnedFFM.LibraryBinding` — Explicit library binding. — fixture/constants/owned/OwnedFFM.LibraryBinding.html
+- `ViewsFFM.LibraryBinding` — Explicit library binding. — fixture/views/ViewsFFM.LibraryBinding.html
+- `CellApiFFM.LibraryBinding(Path, Arena)` — Opens the native library at path inside arena. — fixture/cells/CellApiFFM.LibraryBinding.html#%3Cinit%3E(java.nio.file.Path,java.lang.foreign.Arena)
+- `ConstsFFM.LibraryBinding(Path, Arena)` — Opens the native library at path inside arena. — fixture/constants/ConstsFFM.LibraryBinding.html#%3Cinit%3E(java.nio.file.Path,java.lang.foreign.Arena)
+- `MynaFFM.LibraryBinding(Path, Arena)` — Opens the native library at path inside arena. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#%3Cinit%3E(java.nio.file.Path,java.lang.foreign.Arena)
+- `OwnedFFM.LibraryBinding(Path, Arena)` — Opens the native library at path inside arena. — fixture/constants/owned/OwnedFFM.LibraryBinding.html#%3Cinit%3E(java.nio.file.Path,java.lang.foreign.Arena)
+- `ViewsFFM.LibraryBinding(Path, Arena)` — Opens the native library at path inside arena. — fixture/views/ViewsFFM.LibraryBinding.html#%3Cinit%3E(java.nio.file.Path,java.lang.foreign.Arena)
+- `CellApiFFM.LibraryBinding(SymbolLookup)` — Binds symbols from lookup. — fixture/cells/CellApiFFM.LibraryBinding.html#%3Cinit%3E(java.lang.foreign.SymbolLookup)
+- `ConstsFFM.LibraryBinding(SymbolLookup)` — Binds symbols from lookup. — fixture/constants/ConstsFFM.LibraryBinding.html#%3Cinit%3E(java.lang.foreign.SymbolLookup)
+- `MynaFFM.LibraryBinding(SymbolLookup)` — Binds symbols from lookup. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#%3Cinit%3E(java.lang.foreign.SymbolLookup)
+- `OwnedFFM.LibraryBinding(SymbolLookup)` — Binds symbols from lookup. — fixture/constants/owned/OwnedFFM.LibraryBinding.html#%3Cinit%3E(java.lang.foreign.SymbolLookup)
+- `ViewsFFM.LibraryBinding(SymbolLookup)` — Binds symbols from lookup. — fixture/views/ViewsFFM.LibraryBinding.html#%3Cinit%3E(java.lang.foreign.SymbolLookup)
+- `ConstsConstants.LIMIT` — const LIMIT: u64. — fixture/constants/ConstsConstants.html#LIMIT
+- `DocNodes.LIMIT` — Error class for resource limits. — fixture/formats/DocNodes.html#LIMIT
+- `Consts.limit()` — const LIMIT: u64, from seam.h. — fixture/constants/Consts.html#limit()
+- `Persisted.Limits` — The five required format limits. — dev/elide/myna/model/Persisted.Limits.html
+- `Snapshots.Limits` — Required snapshot resource limits. — dev/elide/myna/model/Snapshots.Limits.html
+- `Persisted.Format.limits()` — dev/elide/myna/model/Persisted.Format.html#limits()
+- `Snapshots.Snapshot.limits()` — dev/elide/myna/model/Snapshots.Snapshot.html#limits()
+- `Snapshots.Limits(long, long, long)` — Creates a new Limits instance. — dev/elide/myna/model/Snapshots.Limits.html#%3Cinit%3E(long,long,long)
+- `Persisted.Limits(long, long, long, long, long)` — Creates a new Limits instance. — dev/elide/myna/model/Persisted.Limits.html#%3Cinit%3E(long,long,long,long,long)
+- `Persisted.Declarations.line(String)` — The descriptor line of declaration, or 0 when unknown. — dev/elide/myna/model/Persisted.Declarations.html#line(java.lang.String)
+- `Snapshots.Declarations.line(String)` — Returns the 1-based source line of key, or 0 when unrecorded. — dev/elide/myna/model/Snapshots.Declarations.html#line(java.lang.String)
+- `Persisted.Declarations.lines()` — dev/elide/myna/model/Persisted.Declarations.html#lines()
+- `Snapshots.Declarations.lines()` — dev/elide/myna/model/Snapshots.Declarations.html#lines()
+- `HirSnapshot.SymbolCursor.lineTableAt(int)` — Returns element index of line\_table on the current row. — fixture/snapshots/HirSnapshot.SymbolCursor.html#lineTableAt(int)
+- `HirSnapshot.SymbolCursor.lineTableCount()` — Returns the element count of line\_table on the current row. — fixture/snapshots/HirSnapshot.SymbolCursor.html#lineTableCount()
+- `Consts.Listener` — Function-pointer type for callback Listener. — fixture/constants/Consts.Listener.html
+- `ConstsFFM.Listener_CALLBACK_DESCRIPTOR` — FFM function descriptor of callback Listener. — fixture/constants/ConstsFFM.html#Listener_CALLBACK_DESCRIPTOR
+- `ConstsFFM.ListenerCallback` — Functional target for callback Listener. — fixture/constants/ConstsFFM.ListenerCallback.html
+- `ConstsFFM.ListenerUpcalls` — Upcall stub factories for callback Listener. — fixture/constants/ConstsFFM.ListenerUpcalls.html
+- `NativeImageDirectives.literal(String)` — A Java string literal of text, in ASCII. — dev/elide/myna/backend/NativeImageDirectives.html#literal(java.lang.String)
+- `MynaNative.Literals` — Entry-point addresses; CEntryPointLiteral.create is hosted-only, so initialize… — dev/elide/myna/generated/MynaNative.Literals.html
+- `Llvm` — LLVM 23 declaration contracts. — dev/elide/myna/backend/Llvm.html
+- `Llvm()` — Creates a new Llvm instance. — dev/elide/myna/backend/Llvm.html#%3Cinit%3E()
+- `JniAbi.Carrier.llvm()` — dev/elide/myna/backend/JniAbi.Carrier.html#llvm()
+- `JniAbi.Carrier.llvmArgument(String)` — dev/elide/myna/backend/JniAbi.Carrier.html#llvmArgument(java.lang.String)
+- `MynaFFM.LoaderHandles` — Constant handles to typed loader entries. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html
+- `CellApiFFM.LoaderHandles` — Constant handles to typed loader entries. — fixture/cells/CellApiFFM.LoaderHandles.html
+- `ConstsFFM.LoaderHandles` — Constant handles to typed loader entries. — fixture/constants/ConstsFFM.LoaderHandles.html
+- `OwnedFFM.LoaderHandles` — Constant handles to typed loader entries. — fixture/constants/owned/OwnedFFM.LoaderHandles.html
+- `ViewsFFM.LoaderHandles` — Constant handles to typed loader entries. — fixture/views/ViewsFFM.LoaderHandles.html
+- `Consts.Kind.lookup(byte)` — Looks up a constant through SVM's C-enum table. — fixture/constants/Consts.Kind.html#lookup(byte)
+- `Consts.Level.lookup(byte)` — Looks up a constant through SVM's C-enum table. — fixture/constants/Consts.Level.html#lookup(byte)
+- `Consts.NodeTag.lookup(int)` — Looks up a constant through SVM's C-enum table. — fixture/constants/Consts.NodeTag.html#lookup(int)
+- `Consts.Status.lookup(int)` — Looks up a constant through SVM's C-enum table. — fixture/constants/Consts.Status.html#lookup(int)
+- `Consts.UnaryOp.lookup(int)` — Looks up a constant through SVM's C-enum table. — fixture/constants/Consts.UnaryOp.html#lookup(int)
+- `Owned.Status.lookup(int)` — Looks up a constant through SVM's C-enum table. — fixture/constants/owned/Owned.Status.html#lookup(int)
+- `Consts.BinaryOp.lookup(long)` — Looks up a constant through SVM's C-enum table. — fixture/constants/Consts.BinaryOp.html#lookup(long)
+- `Consts.Level.LOW` — Enum constant low. — fixture/constants/Consts.Level.html#LOW
+- `ConstsConstants.Level.LOW` — Value low of enum Level. — fixture/constants/ConstsConstants.Level.html#LOW
+- `Seam.FlagRange.low()` — dev/elide/myna/model/Seam.FlagRange.html#low()
+- `ConstsConstants.Level.LOW_KEY` — Switch key for low of enum Level. — fixture/constants/ConstsConstants.Level.html#LOW_KEY
+- `CellApiFFM.LoaderHandles.lowByte()` — Returns the typed loader entry for lowByte. — fixture/cells/CellApiFFM.LoaderHandles.html#lowByte()
+- `CellApiTruffle.lowByte()` — Creates a fresh guest executable for lowByte. — fixture/cells/CellApiTruffle.html#lowByte()
+- `CellApi.lowByte(long)` — Invokes native leaf cells\_low\_byte. — fixture/cells/CellApi.html#lowByte(long)
+- `CellApiFFM.lowByte(long)` — Invokes lowByte through the loader symbol lookup. — fixture/cells/CellApiFFM.html#lowByte(long)
+- `CellApiFFM.CriticalLibraryBinding.lowByte(long)` — Invokes lowByte against this library binding. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#lowByte(long)
+- `CellApiFFM.LibraryBinding.lowByte(long)` — Invokes lowByte against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#lowByte(long)
+- `CellApiFFM.lowByte(SymbolLookup)` — Links a downcall handle for lowByte. — fixture/cells/CellApiFFM.html#lowByte(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.lowByte(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#lowByte(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.lowByte_address()` — The linked address of cells\_low\_byte, for a symbol handed to native code rather… — fixture/cells/CellApi.html#lowByte_address()
+- `CellApiFFM.CriticalLibraryBinding.lowByte_address()` — The resolved address of cells\_low\_byte, valid while the library arena is open. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#lowByte_address()
+- `CellApiFFM.LibraryBinding.lowByte_address()` — The resolved address of cells\_low\_byte, valid while the library arena is open. — fixture/cells/CellApiFFM.LibraryBinding.html#lowByte_address()
+- `CellApiTruffle.lowByte_Cell` — Leaf import cells\_low\_byte through the Native Image binding. — fixture/cells/CellApiTruffle.lowByte_Cell.html
+- `CellApiTruffle.lowByte_Cell()` — Initializes coercion child nodes for lowByte. — fixture/cells/CellApiTruffle.lowByte_Cell.html#%3Cinit%3E()
+- `CellApiFFM.lowByte_DESCRIPTOR` — FFM function descriptor of lowByte. — fixture/cells/CellApiFFM.html#lowByte_DESCRIPTOR
+- `CellApi.lowByte_Leaf` — Direct function-pointer type for native leaf cells\_low\_byte. — fixture/cells/CellApi.lowByte_Leaf.html
+- `CellApi.lowByteLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/cells/CellApi.html#lowByteLeafPointer()
+- `ByValue.lower(Seam.Module, Seam.Function)` — The reference form; identity for functions without by-value records. — dev/elide/myna/backend/ByValue.html#lower(dev.elide.myna.model.Seam.Module,dev.elide.myna.model.Seam.Function)
+- `Names.lowerCamel(String)` — ANALYSIS\_MAGIC becomes analysisMagic. — dev/elide/myna/model/Names.html#lowerCamel(java.lang.String)
+- `Names.lowerSnake(String)` — FunctionFlags becomes function\_flags; acronym runs stay together. — dev/elide/myna/model/Names.html#lowerSnake(java.lang.String)
+- `MynaFFM.LoaderHandles.lowSigned()` — Returns the typed loader entry for lowSigned. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html#lowSigned()
+- `MynaFFM.lowSigned(int)` — Invokes lowSigned through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#lowSigned(int)
+- `MynaFFM.CriticalLibraryBinding.lowSigned(int)` — Invokes lowSigned against this library binding. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#lowSigned(int)
+- `MynaFFM.LibraryBinding.lowSigned(int)` — Invokes lowSigned against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#lowSigned(int)
+- `MynaNative.lowSigned(int)` — Invokes native leaf seam\_low\_signed. — dev/elide/myna/generated/MynaNative.html#lowSigned(int)
+- `MynaFFM.lowSigned(SymbolLookup)` — Links a downcall handle for lowSigned. — dev/elide/myna/generated/MynaFFM.html#lowSigned(java.lang.foreign.SymbolLookup)
+- `MynaFFM.lowSigned(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#lowSigned(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.CriticalLibraryBinding.lowSigned_address()` — The resolved address of seam\_low\_signed, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#lowSigned_address()
+- `MynaFFM.LibraryBinding.lowSigned_address()` — The resolved address of seam\_low\_signed, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#lowSigned_address()
+- `MynaNative.lowSigned_address()` — The linked address of seam\_low\_signed, for a symbol handed to native code… — dev/elide/myna/generated/MynaNative.html#lowSigned_address()
+- `MynaFFM.lowSigned_DESCRIPTOR` — FFM function descriptor of lowSigned. — dev/elide/myna/generated/MynaFFM.html#lowSigned_DESCRIPTOR
+- `MynaNative.lowSigned_Leaf` — Direct function-pointer type for native leaf seam\_low\_signed. — dev/elide/myna/generated/MynaNative.lowSigned_Leaf.html
+- `MynaNative.lowSignedLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — dev/elide/myna/generated/MynaNative.html#lowSignedLeafPointer()
+- `MynaFFM.LoaderHandles.lowUnsigned()` — Returns the typed loader entry for lowUnsigned. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html#lowUnsigned()
+- `MynaFFM.lowUnsigned(int)` — Invokes lowUnsigned through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#lowUnsigned(int)
+- `MynaFFM.CriticalLibraryBinding.lowUnsigned(int)` — Invokes lowUnsigned against this library binding. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#lowUnsigned(int)
+- `MynaFFM.LibraryBinding.lowUnsigned(int)` — Invokes lowUnsigned against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#lowUnsigned(int)
+- `MynaNative.lowUnsigned(int)` — Invokes native leaf seam\_low\_unsigned. — dev/elide/myna/generated/MynaNative.html#lowUnsigned(int)
+- `MynaFFM.lowUnsigned(SymbolLookup)` — Links a downcall handle for lowUnsigned. — dev/elide/myna/generated/MynaFFM.html#lowUnsigned(java.lang.foreign.SymbolLookup)
+- `MynaFFM.lowUnsigned(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#lowUnsigned(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.CriticalLibraryBinding.lowUnsigned_address()` — The resolved address of seam\_low\_unsigned, valid while the library arena is… — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#lowUnsigned_address()
+- `MynaFFM.LibraryBinding.lowUnsigned_address()` — The resolved address of seam\_low\_unsigned, valid while the library arena is… — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#lowUnsigned_address()
+- `MynaNative.lowUnsigned_address()` — The linked address of seam\_low\_unsigned, for a symbol handed to native code… — dev/elide/myna/generated/MynaNative.html#lowUnsigned_address()
+- `MynaFFM.lowUnsigned_DESCRIPTOR` — FFM function descriptor of lowUnsigned. — dev/elide/myna/generated/MynaFFM.html#lowUnsigned_DESCRIPTOR
+- `MynaNative.lowUnsigned_Leaf` — Direct function-pointer type for native leaf seam\_low\_unsigned. — dev/elide/myna/generated/MynaNative.lowUnsigned_Leaf.html
+- `MynaNative.lowUnsignedLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — dev/elide/myna/generated/MynaNative.html#lowUnsignedLeafPointer()
+- `ValueTape.Utf8Key.lowWord()` — dev/elide/myna/values/ValueTape.Utf8Key.html#lowWord()

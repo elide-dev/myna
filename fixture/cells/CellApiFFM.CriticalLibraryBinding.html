@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang=en data-root=../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>CellApiFFM.CriticalLibraryBinding (Myna)</title><meta
+name=description content="Explicit library binding."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=fixture.cells.CellApiFFM$CriticalLibraryBinding><meta
+name=apidocs:name content=fixture.cells.CellApiFFM.CriticalLibraryBinding><meta
+name=apidocs:package content=fixture.cells><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="CellApiFFM.CriticalLibraryBinding.md"><link
+rel=index type=text/markdown href="../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../llms.txt"><link
+rel=describedby type=text/plain href="../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../contracts.ndjson"><link
+rel=stylesheet href="../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../assets/favicon.svg"><script
+src=../../assets/boot.js></script><script
+defer src=../../assets/apidocs.js></script><link
+rel=expect href="CellApiFFM.CriticalLibraryBinding.html#content" blocking=render></head><body
+><a class=skip href="CellApiFFM.CriticalLibraryBinding.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../index.html">All packages and types</a></section><script
+src=../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: CellApiFFM.CriticalLibraryBinding.md . Find a declaration by its name's first letter, with the address to cite: ../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../index.html">Myna</a><li
+><a href="index.html">fixture.cells</a><li
+><a href="CellApiFFM.html">CellApiFFM</a><li
+><span aria-current=page>CriticalLibraryBinding</span></ol></nav><api-formats md=CellApiFFM.CriticalLibraryBinding></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>CellApiFFM.CriticalLibraryBinding</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>fixture.cells</code></a></span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>CellApiFFM.CriticalLibraryBinding</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>CriticalLibraryBinding</code></ol></div><div
+><dt>Enclosing type<dd><a href="CellApiFFM.html"><code>CellApiFFM</code></a></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Explicit library binding. The caller owns the lookup/library arena and must keep it alive for every call and any native values or callbacks that outlive a call. Closing that arena invalidates its symbol segments; FFM rejects subsequent calls. Missing symbols fail only when invoked, allowing import-only libraries.</div></div></div></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>2</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><b>CriticalLibraryBinding</b>(<a>Path</a><small> <var>path</var></small>, <a>Arena</a><small> <var>arena</var></small>)</code></h3><span
+data-lead=46></span></summary><div
+><header
+id="&lt;init>(java.nio.file.Path,java.lang.foreign.Arena)"><a aria-label="Link to CriticalLibraryBinding" href="CellApiFFM.CriticalLibraryBinding.html#%3Cinit%3E(java.nio.file.Path,java.lang.foreign.Arena)">#</a></header><div
+class=prose><p
+>Opens the native library at <code>path</code> inside <code>arena</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>path</code><dd>the native library path</div><div
+class=fact><dt><code
+class=fact-name>arena</code><dd>the arena governing the loaded library</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><b>CriticalLibraryBinding</b>(<a>SymbolLookup</a><small> <var>lookup</var></small>)</code></h3><span
+data-lead=26></span></summary><div
+><header
+id="&lt;init>(java.lang.foreign.SymbolLookup)"><a aria-label="Link to CriticalLibraryBinding" href="CellApiFFM.CriticalLibraryBinding.html#%3Cinit%3E(java.lang.foreign.SymbolLookup)">#</a></header><div
+class=prose><p
+>Binds symbols from <code>lookup</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>lookup</code><dd>the symbol lookup resolving library functions</div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>26</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>add_address</b>()</code></h3><span
+data-lead=73></span></summary><div
+><header
+id="add_address()"><a aria-label="Link to add_address" href="CellApiFFM.CriticalLibraryBinding.html#add_address()">#</a></header><div
+class=prose><p
+>The resolved address of cells_add, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>checksum_address</b>()</code></h3><span
+data-lead=78></span></summary><div
+><header
+id="checksum_address()"><a aria-label="Link to checksum_address" href="CellApiFFM.CriticalLibraryBinding.html#checksum_address()">#</a></header><div
+class=prose><p
+>The resolved address of cells_checksum, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>counterNext_address</b>()</code></h3><span
+data-lead=82></span></summary><div
+><header
+id="counterNext_address()"><a aria-label="Link to counterNext_address" href="CellApiFFM.CriticalLibraryBinding.html#counterNext_address()">#</a></header><div
+class=prose><p
+>The resolved address of cells_counter_next, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>fill_address</b>()</code></h3><span
+data-lead=74></span></summary><div
+><header
+id="fill_address()"><a aria-label="Link to fill_address" href="CellApiFFM.CriticalLibraryBinding.html#fill_address()">#</a></header><div
+class=prose><p
+>The resolved address of cells_fill, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>lowByte_address</b>()</code></h3><span
+data-lead=78></span></summary><div
+><header
+id="lowByte_address()"><a aria-label="Link to lowByte_address" href="CellApiFFM.CriticalLibraryBinding.html#lowByte_address()">#</a></header><div
+class=prose><p
+>The resolved address of cells_low_byte, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>peek_address</b>()</code></h3><span
+data-lead=74></span></summary><div
+><header
+id="peek_address()"><a aria-label="Link to peek_address" href="CellApiFFM.CriticalLibraryBinding.html#peek_address()">#</a></header><div
+class=prose><p
+>The resolved address of cells_peek, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>poke_address</b>()</code></h3><span
+data-lead=74></span></summary><div
+><header
+id="poke_address()"><a aria-label="Link to poke_address" href="CellApiFFM.CriticalLibraryBinding.html#poke_address()">#</a></header><div
+class=prose><p
+>The resolved address of cells_poke, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>rawLength_address</b>()</code></h3><span
+data-lead=80></span></summary><div
+><header
+id="rawLength_address()"><a aria-label="Link to rawLength_address" href="CellApiFFM.CriticalLibraryBinding.html#rawLength_address()">#</a></header><div
+class=prose><p
+>The resolved address of cells_raw_length, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>scale_address</b>()</code></h3><span
+data-lead=75></span></summary><div
+><header
+id="scale_address()"><a aria-label="Link to scale_address" href="CellApiFFM.CriticalLibraryBinding.html#scale_address()">#</a></header><div
+class=prose><p
+>The resolved address of cells_scale, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>strlen_address</b>()</code></h3><span
+data-lead=76></span></summary><div
+><header
+id="strlen_address()"><a aria-label="Link to strlen_address" href="CellApiFFM.CriticalLibraryBinding.html#strlen_address()">#</a></header><div
+class=prose><p
+>The resolved address of cells_strlen, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>swap_address</b>()</code></h3><span
+data-lead=74></span></summary><div
+><header
+id="swap_address()"><a aria-label="Link to swap_address" href="CellApiFFM.CriticalLibraryBinding.html#swap_address()">#</a></header><div
+class=prose><p
+>The resolved address of cells_swap, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>widen_address</b>()</code></h3><span
+data-lead=75></span></summary><div
+><header
+id="widen_address()"><a aria-label="Link to widen_address" href="CellApiFFM.CriticalLibraryBinding.html#widen_address()">#</a></header><div
+class=prose><p
+>The resolved address of cells_widen, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>add</b>(<i>int</i><small> <var>left</var></small>, <i>int</i><small> <var>right</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=41></span></summary><div
+><header
+id="add(int,int)"><a aria-label="Link to add" href="CellApiFFM.CriticalLibraryBinding.html#add(int,int)">#</a></header><div
+class=prose><p
+>Invokes <code>add</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>left</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>right</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>checksum</b>(<a>MemorySegment</a><small> <var>bytes</var></small>, <i>long</i><small> <var>count</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=46></span></summary><div
+><header
+id="checksum(java.lang.foreign.MemorySegment,long)"><a aria-label="Link to checksum" href="CellApiFFM.CriticalLibraryBinding.html#checksum(java.lang.foreign.MemorySegment,long)">#</a></header><div
+class=prose><p
+>Invokes <code>checksum</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>count</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>checksum</b>(<a>MemorySegment</a><small> <var>arg0</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=68></span></summary><div
+><header
+id="checksum(java.lang.foreign.MemorySegment)"><a aria-label="Link to checksum" href="CellApiFFM.CriticalLibraryBinding.html#checksum(java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Borrows the entire native segment for this call; length is in bytes.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>arg0</code><dd>the call or buffer argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the call fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>counterNext</b>(<a>MemorySegment</a><small> <var>counter</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=49></span></summary><div
+><header
+id="counterNext(java.lang.foreign.MemorySegment)"><a aria-label="Link to counterNext" href="CellApiFFM.CriticalLibraryBinding.html#counterNext(java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Invokes <code>counterNext</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>counter</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>fill</b>(<a>MemorySegment</a><small> <var>bytes</var></small>, <i>int</i><small> <var>count</var></small>, <i>byte</i><small> <var>value</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=42></span></summary><div
+><header
+id="fill(java.lang.foreign.MemorySegment,int,byte)"><a aria-label="Link to fill" href="CellApiFFM.CriticalLibraryBinding.html#fill(java.lang.foreign.MemorySegment,int,byte)">#</a></header><div
+class=prose><p
+>Invokes <code>fill</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>count</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>fill</b>(<a>MemorySegment</a><small> <var>arg0</var></small>, <i>byte</i><small> <var>arg2</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=68></span></summary><div
+><header
+id="fill(java.lang.foreign.MemorySegment,byte)"><a aria-label="Link to fill" href="CellApiFFM.CriticalLibraryBinding.html#fill(java.lang.foreign.MemorySegment,byte)">#</a></header><div
+class=prose><p
+>Borrows the entire native segment for this call; length is in bytes.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>arg0</code><dd>the call or buffer argument</div><div
+class=fact><dt><code
+class=fact-name>arg2</code><dd>the call or buffer argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the call fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>byte</i> <b>lowByte</b>(<i>long</i><small> <var>value</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=45></span></summary><div
+><header
+id="lowByte(long)"><a aria-label="Link to lowByte" href="CellApiFFM.CriticalLibraryBinding.html#lowByte(long)">#</a></header><div
+class=prose><p
+>Invokes <code>lowByte</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>peek</b>(<a>MemorySegment</a><small> <var>cell</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=42></span></summary><div
+><header
+id="peek(java.lang.foreign.MemorySegment)"><a aria-label="Link to peek" href="CellApiFFM.CriticalLibraryBinding.html#peek(java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Invokes <code>peek</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>cell</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>poke</b>(<a>MemorySegment</a><small> <var>cell</var></small>, <i>long</i><small> <var>value</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=42></span></summary><div
+><header
+id="poke(java.lang.foreign.MemorySegment,long)"><a aria-label="Link to poke" href="CellApiFFM.CriticalLibraryBinding.html#poke(java.lang.foreign.MemorySegment,long)">#</a></header><div
+class=prose><p
+>Invokes <code>poke</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>cell</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>rawLength</b>(<a>MemorySegment</a><small> <var>text</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=47></span></summary><div
+><header
+id="rawLength(java.lang.foreign.MemorySegment)"><a aria-label="Link to rawLength" href="CellApiFFM.CriticalLibraryBinding.html#rawLength(java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Invokes <code>rawLength</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>text</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>double</i> <b>scale</b>(<i>float</i><small> <var>value</var></small>, <i>double</i><small> <var>factor</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=43></span></summary><div
+><header
+id="scale(float,double)"><a aria-label="Link to scale" href="CellApiFFM.CriticalLibraryBinding.html#scale(float,double)">#</a></header><div
+class=prose><p
+>Invokes <code>scale</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>factor</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>strlen</b>(<a>MemorySegment</a><small> <var>text</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=44></span></summary><div
+><header
+id="strlen(java.lang.foreign.MemorySegment)"><a aria-label="Link to strlen" href="CellApiFFM.CriticalLibraryBinding.html#strlen(java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Invokes <code>strlen</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>text</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>swap</b>(<a>SegmentAllocator</a><small> <var>allocator</var></small>, <a>MemorySegment</a><small> <var>value</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=42></span></summary><div
+><header
+id="swap(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment)"><a aria-label="Link to swap" href="CellApiFFM.CriticalLibraryBinding.html#swap(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Invokes <code>swap</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>allocator</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>widen</b>(<i>byte</i><small> <var>small</var></small>, <i>short</i><small> <var>medium</var></small>, <i>int</i><small> <var>wide</var></small>, <i>boolean</i><small> <var>flag</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=43></span></summary><div
+><header
+id="widen(byte,short,int,boolean)"><a aria-label="Link to widen" href="CellApiFFM.CriticalLibraryBinding.html#widen(byte,short,int,boolean)">#</a></header><div
+class=prose><p
+>Invokes <code>widen</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>small</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>medium</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>wide</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>flag</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>SnapshotLayout (Myna)</title><meta
+name=description content="Resolved byte layout of one Snapshot in a validated module: table indices, natural member offsets, fixed 8-byte-aligned row strides, variant layouts, and the deterministic 64-bit layout fingerprint shared by Rust and Java readers and writers."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.model.SnapshotLayout><meta
+name=apidocs:name content=dev.elide.myna.model.SnapshotLayout><meta
+name=apidocs:package content=dev.elide.myna.model><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="SnapshotLayout.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="SnapshotLayout.html#content" blocking=render></head><body
+><a class=skip href="SnapshotLayout.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: SnapshotLayout.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.model</a></ol></nav><api-formats md=SnapshotLayout></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>SnapshotLayout</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.model</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>SnapshotLayout</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>SnapshotLayout</code></ol></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Resolved byte layout of one <a href="Snapshots.Snapshot.html"><code>Snapshot</code></a> in a validated module: table indices, natural member offsets, fixed 8-byte-aligned row strides, variant layouts, and the deterministic 64-bit layout fingerprint shared by Rust and Java readers and writers.</div></div></div></section><section
+id="nested-types" class=section><h2
+>Nested types</h2><ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="SnapshotLayout.TableLayout.html" title="public record SnapshotLayout.TableLayout(Snapshots.Table table, int index, int[] commonOffsets, int commonEnd, List variants, int stride)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.TableLayout</b>(…)</code></a><p
+class=decl-summary>Resolved layout of one plain table or sum-table.</p><li
+class=decl-item><a class=decl href="SnapshotLayout.VariantLayout.html" title="public record SnapshotLayout.VariantLayout(Snapshots.Variant variant, int[] offsets, int end)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.VariantLayout</b>(…)</code></a><p
+class=decl-summary>Resolved layout of one variant inside a sum-table.</p></ul></section><section
+id="field-details" class="section members"><h2
+class=members-heading data-expandable><span>Fields</span><span class=members-count>3</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>Seam.Module</a> <b>module</b></code></h3><span></span></summary><div
+><header
+id="module"><a aria-label="Link to module" href="SnapshotLayout.html#module">#</a><span class=member-badges><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span></span></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#module</code><div
+>@NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>Snapshots.Snapshot</a> <b>snapshot</b></code></h3><span></span></summary><div
+><header
+id="snapshot"><a aria-label="Link to snapshot" href="SnapshotLayout.html#snapshot">#</a><span class=member-badges><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span></span></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#snapshot</code><div
+>@NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">SnapshotLayout.TableLayout</a>> <b>tables</b></code></h3><span
+data-lead=58></span></summary><div
+><header
+id="tables"><a aria-label="Link to tables" href="SnapshotLayout.html#tables">#</a><span class=member-badges><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span></span></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#tables</code><div
+>@NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Tables of this snapshot, sorted canonically by table name.</div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>17</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">SnapshotLayout</a>> <b>of</b>(<a>Seam.Module</a><small> <var>module</var></small>)</code></h3><span></span></summary><div
+><header
+id="of(dev.elide.myna.model.Seam.Module)"><a aria-label="Link to of" href="SnapshotLayout.html#of(dev.elide.myna.model.Seam.Module)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#of(dev.elide.myna.model.Seam.Module)</code><div
+>module · @NullMarked on package dev.elide.myna.model</div><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>module</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>SnapshotLayout</a> <b>of</b>(<a>Seam.Module</a><small> <var>module</var></small>, <a>String</a><small> <var>name</var></small>)</code></h3><span></span></summary><div
+><header
+id="of(dev.elide.myna.model.Seam.Module,java.lang.String)"><a aria-label="Link to of" href="SnapshotLayout.html#of(dev.elide.myna.model.Seam.Module,java.lang.String)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#of(dev.elide.myna.model.Seam.Module,java.lang.String)</code><div
+>module · @NullMarked on package dev.elide.myna.model</div><div
+>name · @NullMarked on package dev.elide.myna.model</div><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>module</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>boolean</i> <b>svmEnabled</b>()</code></h3><span
+data-lead=66></span></summary><div
+><header
+id="svmEnabled()"><a aria-label="Link to svmEnabled" href="SnapshotLayout.html#svmEnabled()">#</a></header><div
+class=prose><p
+>Whether <code>&lt;Name>NativeSnapshot.java</code> (SVM <code>Pointer</code> view) is generated.</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>SnapshotLayout</a>.<small><a class=tk-a>@Nullable</a> </small><a>TableLayout</a> <b>table</b>(<a>String</a><small> <var>name</var></small>)</code></h3><span></span></summary><div
+><header
+id="table(java.lang.String)"><a aria-label="Link to table" href="SnapshotLayout.html#table(java.lang.String)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#table(java.lang.String)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>name · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>tableIndex</b>(<a>String</a><small> <var>name</var></small>)</code></h3><span></span></summary><div
+><header
+id="tableIndex(java.lang.String)"><a aria-label="Link to tableIndex" href="SnapshotLayout.html#tableIndex(java.lang.String)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#tableIndex(java.lang.String)</code><div
+>name · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Integer</a>> <b>rootTableIndices</b>()</code></h3><span
+data-lead=50></span></summary><div
+><header
+id="rootTableIndices()"><a aria-label="Link to rootTableIndices" href="SnapshotLayout.html#rootTableIndices()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#rootTableIndices()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Sorted table indices allowed as the snapshot root.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Seam</a>.<small><a class=tk-a>@Nullable</a> </small><a>EnumGroup</a> <b>enumGroup</b>(<a>String</a><small> <var>name</var></small>)</code></h3><span></span></summary><div
+><header
+id="enumGroup(java.lang.String)"><a aria-label="Link to enumGroup" href="SnapshotLayout.html#enumGroup(java.lang.String)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#enumGroup(java.lang.String)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>name · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Seam</a>.<small><a class=tk-a>@Nullable</a> </small><a>FlagSet</a> <b>flagSet</b>(<a>String</a><small> <var>name</var></small>)</code></h3><span></span></summary><div
+><header
+id="flagSet(java.lang.String)"><a aria-label="Link to flagSet" href="SnapshotLayout.html#flagSet(java.lang.String)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#flagSet(java.lang.String)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>name · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>width</b>(<a>Snapshots.Column</a><small> <var>c</var></small>)</code></h3><span
+data-lead=47></span></summary><div
+><header
+id="width(dev.elide.myna.model.Snapshots.Column)"><a aria-label="Link to width" href="SnapshotLayout.html#width(dev.elide.myna.model.Snapshots.Column)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#width(dev.elide.myna.model.Snapshots.Column)</code><div
+>c · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Fixed-slot byte width of a column inside a row.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>c</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>alignment</b>(<a>Snapshots.Column</a><small> <var>c</var></small>)</code></h3><span
+data-lead=61></span></summary><div
+><header
+id="alignment(dev.elide.myna.model.Snapshots.Column)"><a aria-label="Link to alignment" href="SnapshotLayout.html#alignment(dev.elide.myna.model.Snapshots.Column)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#alignment(dev.elide.myna.model.Snapshots.Column)</code><div
+>c · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Natural byte alignment of a column's fixed slot inside a row.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>c</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>scalarWidth</b>(<a>Seam.Scalar</a><small> <var>s</var></small>)</code></h3><span></span></summary><div
+><header
+id="scalarWidth(dev.elide.myna.model.Seam.Scalar)"><a aria-label="Link to scalarWidth" href="SnapshotLayout.html#scalarWidth(dev.elide.myna.model.Seam.Scalar)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#scalarWidth(dev.elide.myna.model.Seam.Scalar)</code><div
+>s · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>s</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>long</i> <b>pad8</b>(<i>long</i><small> <var>n</var></small>)</code></h3><span></span></summary><div
+><header
+id="pad8(long)"><a aria-label="Link to pad8" href="SnapshotLayout.html#pad8(long)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>alignUp</b>(<i>int</i><small> <var>offset</var></small>, <i>int</i><small> <var>align</var></small>)</code></h3><span></span></summary><div
+><header
+id="alignUp(int,int)"><a aria-label="Link to alignUp" href="SnapshotLayout.html#alignUp(int,int)">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i>[] <b>offsets</b>(<a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Snapshots.Column</a>><small> <var>columns</var></small>, <i>int</i><small> <var>start</var></small>)</code></h3><span></span></summary><div
+><header
+id="offsets(java.util.List,int)"><a aria-label="Link to offsets" href="SnapshotLayout.html#offsets(java.util.List,int)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#offsets(java.util.List,int)</code><div
+>columns · @NullMarked on package dev.elide.myna.model</div><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>columns</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>String</a> <b>layoutJson</b>()</code></h3><span
+data-lead=83></span></summary><div
+><header
+id="layoutJson()"><a aria-label="Link to layoutJson" href="SnapshotLayout.html#layoutJson()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#layoutJson()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Canonical name-independent layout JSON hashed into the 64-bit snapshot fingerprint.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>String</a> <b>fingerprint</b>()</code></h3><span
+data-lead=71></span></summary><div
+><header
+id="fingerprint()"><a aria-label="Link to fingerprint" href="SnapshotLayout.html#fingerprint()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.SnapshotLayout#fingerprint()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>First 8 bytes of the SHA-256 of <a href="SnapshotLayout.html#layoutJson()"><code>layoutJson</code></a>, as 16 lowercase hex digits.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>fingerprintWord</b>()</code></h3><span
+data-lead=68></span></summary><div
+><header
+id="fingerprintWord()"><a aria-label="Link to fingerprintWord" href="SnapshotLayout.html#fingerprintWord()">#</a></header><div
+class=prose><p
+><a href="SnapshotLayout.html#fingerprint()"><code>fingerprint</code></a> as the little-endian <code>u64</code> carried in the snapshot header.</div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

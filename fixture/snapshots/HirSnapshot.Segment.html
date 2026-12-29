@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang=en data-root=../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>HirSnapshot.Segment (Myna)</title><meta
+name=description content="Zero-copy MemorySegment reader for HirSnapshot."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=fixture.snapshots.HirSnapshot$Segment><meta
+name=apidocs:name content=fixture.snapshots.HirSnapshot.Segment><meta
+name=apidocs:package content=fixture.snapshots><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="HirSnapshot.Segment.md"><link
+rel=index type=text/markdown href="../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../llms.txt"><link
+rel=describedby type=text/plain href="../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../contracts.ndjson"><link
+rel=stylesheet href="../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../assets/favicon.svg"><script
+src=../../assets/boot.js></script><script
+defer src=../../assets/apidocs.js></script><link
+rel=expect href="HirSnapshot.Segment.html#content" blocking=render></head><body
+><a class=skip href="HirSnapshot.Segment.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../index.html">All packages and types</a></section><script
+src=../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: HirSnapshot.Segment.md . Find a declaration by its name's first letter, with the address to cite: ../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../index.html">Myna</a><li
+><a href="index.html">fixture.snapshots</a><li
+><a href="HirSnapshot.html">HirSnapshot</a><li
+><span aria-current=page>Segment</span></ol></nav><api-formats md=HirSnapshot.Segment></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>HirSnapshot.Segment</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>fixture.snapshots</code></a></span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>HirSnapshot.Segment</b> <i>extends</i> <a href="HirSnapshot.html">HirSnapshot</a></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+><a href="HirSnapshot.html"><code>HirSnapshot</code></a><li
+aria-current=true><code>Segment</code></ol></div><div
+><dt>Enclosing type<dd><a href="HirSnapshot.html"><code>HirSnapshot</code></a></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Zero-copy <code>MemorySegment</code> reader for <a href="HirSnapshot.html"><code>HirSnapshot</code></a>.</div></div></div></section><fieldset
+class=members-filter><legend class=visually-hidden>Members shown</legend><label
+><input type=radio name=apidocs-members value=declared data-members-filter checked> Declared</label><label
+><input type=radio name=apidocs-members value=all data-members-filter> With 99 inherited</label></fieldset><script>(function(){var v=new URLSearchParams(location.search).get("members");if(v!=="all"&&v!=="declared")try{v=localStorage.getItem("apidocs-members")}catch(e){}if(v==="all"){var r=document.querySelector('input[data-members-filter][value="all"]');if(r)r.checked=true}})()</script><section
+id="field-details" class="section members" data-inherited-only><h2
+class=members-heading data-expandable><span>Fields</span><span class=members-count>0<span class=members-inherited-count> + 38 inherited</span></span></h2><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#CLASS_CORRUPT"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>CLASS_CORRUPT</b></code></span><span
+class=member-brief data-brief="Error class for malformed or corrupt snapshot bytes."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#CLASS_INCOMPATIBLE"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>CLASS_INCOMPATIBLE</b></code></span><span
+class=member-brief data-brief="Error class for incompatible magic, version, fingerprint, or header word."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#CLASS_LIMIT"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>CLASS_LIMIT</b></code></span><span
+class=member-brief data-brief="Error class for exceeded resource limits."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_BAD_FINGERPRINT"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_BAD_FINGERPRINT</b></code></span><span
+class=member-brief data-brief="Error kind: header layout fingerprint does not match FINGERPRINT."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_BAD_HEADER"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_BAD_HEADER</b></code></span><span
+class=member-brief data-brief="Error kind: malformed header or non-zero reserved directory word."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_BAD_LENGTH"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_BAD_LENGTH</b></code></span><span
+class=member-brief data-brief="Error kind: frame byte length does not match section sizes."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_BAD_MAGIC"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_BAD_MAGIC</b></code></span><span
+class=member-brief data-brief="Error kind: header magic does not match MAGIC."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_BAD_POOL"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_BAD_POOL</b></code></span><span
+class=member-brief data-brief="Error kind: out-of-bounds, misaligned, or non-zero-padded pool region."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_BAD_REF"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_BAD_REF</b></code></span><span
+class=member-brief data-brief="Error kind: row reference is out of bounds."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_BAD_ROOT"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_BAD_ROOT</b></code></span><span
+class=member-brief data-brief="Error kind: root table or root row is invalid."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_BAD_ROW"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_BAD_ROW</b></code></span><span
+class=member-brief data-brief="Error kind: non-zero reserved, alignment-gap, or trailing byte in a row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_BAD_STRING"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_BAD_STRING</b></code></span><span
+class=member-brief data-brief="Error kind: string ID is out of bounds."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_BAD_STRING_TABLE"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_BAD_STRING_TABLE</b></code></span><span
+class=member-brief data-brief="Error kind: malformed string-end table or non-zero string padding."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_BAD_TAG"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_BAD_TAG</b></code></span><span
+class=member-brief data-brief="Error kind: unknown variant wire tag in a discriminated sum-table."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_BAD_UTF8"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_BAD_UTF8</b></code></span><span
+class=member-brief data-brief="Error kind: invalid UTF-8 sequence in string table."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_BAD_VALUE"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_BAD_VALUE</b></code></span><span
+class=member-brief data-brief="Error kind: invalid boolean, unlisted enum value, or unknown flag bit."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_BAD_VERSION"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_BAD_VERSION</b></code></span><span
+class=member-brief data-brief="Error kind: header version does not match VERSION."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_FIELD_TOO_LONG"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_FIELD_TOO_LONG</b></code></span><span
+class=member-brief data-brief="Error kind: variable column exceeds its declared max= limit."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_HEADER_REJECTED"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_HEADER_REJECTED</b></code></span><span
+class=member-brief data-brief="Error kind: caller predicate rejected the header word."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_TOO_LARGE"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_TOO_LARGE</b></code></span><span
+class=member-brief data-brief="Error kind: frame exceeds MAX_BYTES."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_TOO_MANY_ROWS"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_TOO_MANY_ROWS</b></code></span><span
+class=member-brief data-brief="Error kind: total row count exceeds MAX_ROWS."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_TOO_MANY_STRINGS"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_TOO_MANY_STRINGS</b></code></span><span
+class=member-brief data-brief="Error kind: string count exceeds MAX_STRINGS."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#ERR_TRUNCATED"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>ERR_TRUNCATED</b></code></span><span
+class=member-brief data-brief="Error kind: frame is shorter than the 48-byte snapshot header."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#FINGERPRINT"><span class=member-sig><code
+class=summary-sig><i>static </i><i>long</i> <b>FINGERPRINT</b></code></span><span
+class=member-brief data-brief="Pinned 64-bit layout fingerprint of Hir."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#MAGIC"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>MAGIC</b></code></span><span
+class=member-brief data-brief="Declared 32-bit magic word of Hir."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#MAX_BYTES"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>MAX_BYTES</b></code></span><span
+class=member-brief data-brief="Maximum encoded frame size in bytes."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#MAX_ROWS"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>MAX_ROWS</b></code></span><span
+class=member-brief data-brief="Maximum total rows across all tables."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#MAX_STRINGS"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>MAX_STRINGS</b></code></span><span
+class=member-brief data-brief="Maximum deduplicated strings in the string table."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#NO_REF"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>NO_REF</b></code></span><span
+class=member-brief data-brief="Absent optional string or row reference sentinel."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#TABLE_EXPR"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>TABLE_EXPR</b></code></span><span
+class=member-brief data-brief="Table index of Expr in the snapshot directory."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#TABLE_MODULE_UNIT"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>TABLE_MODULE_UNIT</b></code></span><span
+class=member-brief data-brief="Table index of ModuleUnit in the snapshot directory."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#TABLE_SYMBOL"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>TABLE_SYMBOL</b></code></span><span
+class=member-brief data-brief="Table index of Symbol in the snapshot directory."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#TAG_EXPR_BINARY"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>TAG_EXPR_BINARY</b></code></span><span
+class=member-brief data-brief="Variant tag of Expr.Binary."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#TAG_EXPR_CALL"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>TAG_EXPR_CALL</b></code></span><span
+class=member-brief data-brief="Variant tag of Expr.Call."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#TAG_EXPR_INT_LIT"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>TAG_EXPR_INT_LIT</b></code></span><span
+class=member-brief data-brief="Variant tag of Expr.IntLit."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#TAG_EXPR_STR_LIT"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>TAG_EXPR_STR_LIT</b></code></span><span
+class=member-brief data-brief="Variant tag of Expr.StrLit."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#VERSION"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>VERSION</b></code></span><span
+class=member-brief data-brief="Declared format version of Hir."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#WIRE_RULES"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>WIRE_RULES</b></code></span><span
+class=member-brief data-brief="Wire-rule version of the snapshot codec."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>3<span class=members-inherited-count> + 61 inherited</span></span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>segment</b>()</code></h3><span
+data-lead=44></span></summary><div
+><header
+id="segment()"><a aria-label="Link to segment" href="HirSnapshot.Segment.html#segment()">#</a></header><div
+class=prose><p
+>Returns the read-only backing <code>MemorySegment</code>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the read-only memory segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>stringSegment</b>(<i>int</i><small> <var>id</var></small>)</code></h3><span
+data-lead=56></span></summary><div
+><header
+id="stringSegment(int)"><a aria-label="Link to stringSegment" href="HirSnapshot.Segment.html#stringSegment(int)">#</a></header><div
+class=prose><p
+>Returns a zero-copy read-only UTF-8 slice for string <code>id</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>id</code><dd>the zero-based string ID</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the UTF-8 byte slice segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>sliceSegment</b>(<i>long</i><small> <var>offset</var></small>, <i>long</i><small> <var>length</var></small>)</code></h3><span
+data-lead=57></span></summary><div
+><header
+id="sliceSegment(long,long)"><a aria-label="Link to sliceSegment" href="HirSnapshot.Segment.html#sliceSegment(long,long)">#</a></header><div
+class=prose><p
+>Returns a zero-copy read-only slice inside this snapshot.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>offset</code><dd>the absolute byte offset inside the snapshot</div><div
+class=fact><dt><code
+class=fact-name>length</code><dd>the slice byte length</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the read-only slice segment</div></dl></div></div></details><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#apiLevel()"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>apiLevel</b>()</code></span><span
+class=member-brief data-brief="Returns header word api_level."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#byteLength()"><span class=member-sig><code
+class=summary-sig><i>long</i> <b>byteLength</b>()</code></span><span
+class=member-brief data-brief="Returns the validated byte length of this snapshot frame."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#checkBytes(byte[],int,int,java.util.function.IntPredicate)"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i>[] <b>checkBytes</b>(<span><i>byte</i>[]</span><span>, <i>int</i></span><span>, <i>int</i></span><span>, <a>IntPredicate</a></span>)</code></span><span
+class=member-brief data-brief="Checks a byte-array slice without throwing on format errors."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#checkSegment(java.lang.foreign.MemorySegment,java.util.function.IntPredicate)"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i>[] <b>checkSegment</b>(<span><a>MemorySegment</a></span><span>, <a>IntPredicate</a></span>)</code></span><span
+class=member-brief data-brief="Checks a MemorySegment without throwing on format errors."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#errorClass(int)"><span class=member-sig><code
+class=summary-sig><i>static </i><i>int</i> <b>errorClass</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the error class (CLASS_*) of kind."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#errorName(int)"><span class=member-sig><code
+class=summary-sig><i>static </i><a>String</a> <b>errorName</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the canonical error name of kind."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#exprCount()"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>exprCount</b>()</code></span><span
+class=member-brief data-brief="Returns the row count of table Expr."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#exprCursor()"><span class=member-sig><code
+class=summary-sig><a>HirSnapshot.ExprCursor</a> <b>exprCursor</b>()</code></span><span
+class=member-brief data-brief="Creates a cursor positioned before row 0 of Expr."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#exprCursor(int)"><span class=member-sig><code
+class=summary-sig><a>HirSnapshot.ExprCursor</a> <b>exprCursor</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Creates a cursor positioned at row of Expr."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#exprTag(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>exprTag</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the raw 16-bit variant tag of Expr at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#exprTagEnum(int)"><span class=member-sig><code
+class=summary-sig><a>HirSnapshot.ExprTag</a> <b>exprTagEnum</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the typed variant tag of Expr at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#expr_Binary_lhs(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>expr_Binary_lhs</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the referenced Expr row index for lhs at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#expr_Binary_op(int)"><span class=member-sig><code
+class=summary-sig><i>byte</i> <b>expr_Binary_op</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Reads column op of Expr at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#expr_Binary_rhs(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>expr_Binary_rhs</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the referenced Expr row index for rhs at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#expr_Call_argsAt(int,int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>expr_Call_argsAt</b>(<span><i>int</i></span><span>, <i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns element index of row-list args at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#expr_Call_argsCount(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>expr_Call_argsCount</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the element count of row-list args at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#expr_Call_callee(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>expr_Call_callee</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the referenced Symbol row index for callee at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#expr_Call_weightsAt(int,int)"><span class=member-sig><code
+class=summary-sig><i>double</i> <b>expr_Call_weightsAt</b>(<span><i>int</i></span><span>, <i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns element index of scalar-list weights at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#expr_Call_weightsCount(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>expr_Call_weightsCount</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the element count of scalar-list weights at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#expr_IntLit_hexLiteral(int)"><span class=member-sig><code
+class=summary-sig><i>boolean</i> <b>expr_IntLit_hexLiteral</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Reads column hex_literal of Expr at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#expr_IntLit_value(int)"><span class=member-sig><code
+class=summary-sig><i>long</i> <b>expr_IntLit_value</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Reads column value of Expr at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#expr_StrLit_text(int)"><span class=member-sig><code
+class=summary-sig><a>String</a> <b>expr_StrLit_text</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Reads string column text at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#expr_StrLit_textId(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>expr_StrLit_textId</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the string-table ID of text at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#expr_spanEnd(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>expr_spanEnd</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Reads column span_end of Expr at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#expr_spanStart(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>expr_spanStart</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Reads column span_start of Expr at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#fromBytes(byte[],int,int,java.util.function.IntPredicate)"><span class=member-sig><code
+class=summary-sig><i>static </i><a>HirSnapshot.Bytes</a> <b>fromBytes</b>(<span><i>byte</i>[]</span><span>, <i>int</i></span><span>, <i>int</i></span><span>, <a>IntPredicate</a></span>)</code></span><span
+class=member-brief data-brief="Validates a byte-array slice and returns a zero-copy Bytes snapshot view."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#fromBytes(byte[],java.util.function.IntPredicate)"><span class=member-sig><code
+class=summary-sig><i>static </i><a>HirSnapshot.Bytes</a> <b>fromBytes</b>(<span><i>byte</i>[]</span><span>, <a>IntPredicate</a></span>)</code></span><span
+class=member-brief data-brief="Validates a byte array and returns a zero-copy Bytes snapshot view."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#fromSegment(java.lang.foreign.MemorySegment,java.util.function.IntPredicate)"><span class=member-sig><code
+class=summary-sig><i>static </i><a>HirSnapshot.Segment</a> <b>fromSegment</b>(<span><a>MemorySegment</a></span><span>, <a>IntPredicate</a></span>)</code></span><span
+class=member-brief data-brief="Validates a MemorySegment and returns a read-only Segment snapshot view."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#fromSegment(java.lang.foreign.MemorySegment,long,java.lang.foreign.Arena,java.util.function.IntPredicate)"><span class=member-sig><code
+class=summary-sig><i>static </i><a>HirSnapshot.Segment</a> <b>fromSegment</b>(<span><a>MemorySegment</a></span><span>, <i>long</i></span><span>, <a>Arena</a></span><span>, <a>IntPredicate</a></span>)</code></span><span
+class=member-brief data-brief="Scopes pointer to byteLength in scope and validates it."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#moduleUnitCount()"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>moduleUnitCount</b>()</code></span><span
+class=member-brief data-brief="Returns the row count of table ModuleUnit."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#moduleUnitCursor()"><span class=member-sig><code
+class=summary-sig><a>HirSnapshot.ModuleUnitCursor</a> <b>moduleUnitCursor</b>()</code></span><span
+class=member-brief data-brief="Creates a cursor positioned before row 0 of ModuleUnit."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#moduleUnitCursor(int)"><span class=member-sig><code
+class=summary-sig><a>HirSnapshot.ModuleUnitCursor</a> <b>moduleUnitCursor</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Creates a cursor positioned at row of ModuleUnit."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#moduleUnit_name(int)"><span class=member-sig><code
+class=summary-sig><a>String</a> <b>moduleUnit_name</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Reads string column name at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#moduleUnit_nameId(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>moduleUnit_nameId</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the string-table ID of name at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#moduleUnit_symbolsAt(int,int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>moduleUnit_symbolsAt</b>(<span><i>int</i></span><span>, <i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns element index of row-list symbols at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#moduleUnit_symbolsCount(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>moduleUnit_symbolsCount</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the element count of row-list symbols at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#peekBytes(byte[])"><span class=member-sig><code
+class=summary-sig><i>static </i><a>HirSnapshot.Peek</a> <b>peekBytes</b>(<span><i>byte</i>[]</span>)</code></span><span
+class=member-brief data-brief="Peeks header metadata from bytes."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#peekBytes(byte[],int,int)"><span class=member-sig><code
+class=summary-sig><i>static </i><a>HirSnapshot.Peek</a> <b>peekBytes</b>(<span><i>byte</i>[]</span><span>, <i>int</i></span><span>, <i>int</i></span>)</code></span><span
+class=member-brief data-brief="Peeks header metadata from a slice of bytes."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#peekSegment(java.lang.foreign.MemorySegment)"><span class=member-sig><code
+class=summary-sig><i>static </i><a>HirSnapshot.Peek</a> <b>peekSegment</b>(<span><a>MemorySegment</a></span>)</code></span><span
+class=member-brief data-brief="Peeks header metadata from segment."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#rootRow()"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>rootRow</b>()</code></span><span
+class=member-brief data-brief="Returns the zero-based root row index in rootTable()."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#rootTable()"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>rootTable</b>()</code></span><span
+class=member-brief data-brief="Returns the root table index (TABLE_*)."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#string(int)"><span class=member-sig><code
+class=summary-sig><a>String</a> <b>string</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Decodes interned string id from the string table."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#stringCount()"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>stringCount</b>()</code></span><span
+class=member-brief data-brief="Returns the number of interned strings in the string table."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbolCount()"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>symbolCount</b>()</code></span><span
+class=member-brief data-brief="Returns the row count of table Symbol."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbolCursor()"><span class=member-sig><code
+class=summary-sig><a>HirSnapshot.SymbolCursor</a> <b>symbolCursor</b>()</code></span><span
+class=member-brief data-brief="Creates a cursor positioned before row 0 of Symbol."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbolCursor(int)"><span class=member-sig><code
+class=summary-sig><a>HirSnapshot.SymbolCursor</a> <b>symbolCursor</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Creates a cursor positioned at row of Symbol."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_body(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>symbol_body</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the referenced Expr row index for body at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_doc(int)"><span class=member-sig><code
+class=summary-sig><a>String</a> <b>symbol_doc</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Reads string column doc at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_docId(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>symbol_docId</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the string-table ID of doc at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_lineTableAt(int,int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>symbol_lineTableAt</b>(<span><i>int</i></span><span>, <i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns element index of scalar-list line_table at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_lineTableCount(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>symbol_lineTableCount</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the element count of scalar-list line_table at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_metadata(int)"><span class=member-sig><code
+class=summary-sig><i>byte</i>[] <b>symbol_metadata</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Copies byte-slice column metadata of Symbol at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_metadataLength(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>symbol_metadataLength</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the byte length of metadata at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_metadataOffset(int)"><span class=member-sig><code
+class=summary-sig><i>long</i> <b>symbol_metadataOffset</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the blob-pool byte offset of metadata at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_modifiers(int)"><span class=member-sig><code
+class=summary-sig><i>short</i> <b>symbol_modifiers</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Reads column modifiers of Symbol at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_name(int)"><span class=member-sig><code
+class=summary-sig><a>String</a> <b>symbol_name</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Reads string column name at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_nameId(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>symbol_nameId</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the string-table ID of name at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_overloadsAt(int,int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>symbol_overloadsAt</b>(<span><i>int</i></span><span>, <i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns element index of row-list overloads at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_overloadsCount(int)"><span class=member-sig><code
+class=summary-sig><i>int</i> <b>symbol_overloadsCount</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Returns the element count of row-list overloads at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_polarity(int)"><span class=member-sig><code
+class=summary-sig><i>byte</i> <b>symbol_polarity</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Reads column polarity of Symbol at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="HirSnapshot.html#symbol_sentinel(int)"><span class=member-sig><code
+class=summary-sig><i>long</i> <b>symbol_sentinel</b>(<span><i>int</i></span>)</code></span><span
+class=member-brief data-brief="Reads column sentinel of Symbol at row."></span><span class=member-marks><span class=member-from>from HirSnapshot</span></span></a></div></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

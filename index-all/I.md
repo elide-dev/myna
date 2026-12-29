@@ -1,0 +1,126 @@
+---
+title: "Index: I"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: I
+
+Declarations of Myna named with I, each with the address to cite.
+
+- `Seam.Scalar.I16` — dev/elide/myna/model/Seam.Scalar.html#I16
+- `Seam.Scalar.I32` — dev/elide/myna/model/Seam.Scalar.html#I32
+- `Seam.Scalar.I64` — dev/elide/myna/model/Seam.Scalar.html#I64
+- `ValueTape.I64` — dev/elide/myna/values/ValueTape.html#I64
+- `Seam.Scalar.I8` — dev/elide/myna/model/Seam.Scalar.html#I8
+- `Views.Function.id()` — Reads field id. — fixture/views/Views.Function.html#id()
+- `Views.Function.id(int)` — Writes field id. — fixture/views/Views.Function.html#id(int)
+- `JniAbi.Method.implementation()` — dev/elide/myna/backend/JniAbi.Method.html#implementation()
+- `Seam.Direction.IMPORT` — dev/elide/myna/model/Seam.Direction.html#IMPORT
+- `DocWriter.Attr.important()` — the bool value for important — fixture/formats/DocWriter.Attr.html#important()
+- `Seam.Function.include()` — dev/elide/myna/model/Seam.Function.html#include()
+- `SnapshotLayout.TableLayout.index()` — dev/elide/myna/model/SnapshotLayout.TableLayout.html#index()
+- `MynaNativeConstants.Modifiers.INLINE_FN` — Bit mask for flag inline\_fn (bit 1). — fixture/snapshots/MynaNativeConstants.Modifiers.html#INLINE_FN
+- `MynaNativeConstants.Modifiers.inlineFn(short)` — True when flag inline\_fn is set in flags. — fixture/snapshots/MynaNativeConstants.Modifiers.html#inlineFn(short)
+- `MynaFFM.LoaderHandles.inspect()` — Returns the typed loader entry for inspect. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html#inspect()
+- `MynaNative.inspect(CLongPointer)` — Invokes native leaf seam\_inspect. — dev/elide/myna/generated/MynaNative.html#inspect(org.graalvm.nativeimage.c.type.CLongPointer)
+- `MynaFFM.inspect(MemorySegment)` — Invokes inspect through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#inspect(java.lang.foreign.MemorySegment)
+- `MynaFFM.CriticalLibraryBinding.inspect(MemorySegment)` — Invokes inspect against this library binding. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#inspect(java.lang.foreign.MemorySegment)
+- `MynaFFM.LibraryBinding.inspect(MemorySegment)` — Invokes inspect against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#inspect(java.lang.foreign.MemorySegment)
+- `MynaFFM.inspect(SymbolLookup)` — Links a downcall handle for inspect. — dev/elide/myna/generated/MynaFFM.html#inspect(java.lang.foreign.SymbolLookup)
+- `MynaFFM.inspect(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#inspect(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.CriticalLibraryBinding.inspect_address()` — The resolved address of seam\_inspect, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#inspect_address()
+- `MynaFFM.LibraryBinding.inspect_address()` — The resolved address of seam\_inspect, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#inspect_address()
+- `MynaNative.inspect_address()` — The linked address of seam\_inspect, for a symbol handed to native code rather… — dev/elide/myna/generated/MynaNative.html#inspect_address()
+- `MynaFFM.inspect_DESCRIPTOR` — FFM function descriptor of inspect. — dev/elide/myna/generated/MynaFFM.html#inspect_DESCRIPTOR
+- `MynaNative.inspect_Leaf` — Direct function-pointer type for native leaf seam\_inspect. — dev/elide/myna/generated/MynaNative.inspect_Leaf.html
+- `MynaNative.inspectLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — dev/elide/myna/generated/MynaNative.html#inspectLeafPointer()
+- `NativeVoid.INSTANCE` — dev/elide/myna/truffle/NativeVoid.html#INSTANCE
+- `HirSnapshot.ExprTag.INT_LIT` — Variant IntLit (tag 0). — fixture/snapshots/HirSnapshot.ExprTag.html#INT_LIT
+- `Dsl.integer(String)` — Decimal or 0x hexadecimal; hex is a magnitude, so only decimal is negative. — dev/elide/myna/frontend/Dsl.html#integer(java.lang.String)
+- `Seam.ErrorConvention.INTEGER_SENTINEL` — dev/elide/myna/model/Seam.ErrorConvention.html#INTEGER_SENTINEL
+- `IntegerCoercion` — Coerces a guest number to an 8-, 16-, 32- or 64-bit integer carrier. — dev/elide/myna/truffle/IntegerCoercion.html
+- `IntegerCoercion(String, String, int, boolean, CoercionPolicy)` — dev/elide/myna/truffle/IntegerCoercion.html#%3Cinit%3E(java.lang.String,java.lang.String,int,boolean,dev.elide.myna.truffle.CoercionPolicy)
+- `Consts.Status.INTERNAL_ERROR` — Enum constant internal\_error. — fixture/constants/Consts.Status.html#INTERNAL_ERROR
+- `ConstsConstants.Status.INTERNAL_ERROR` — Value internal\_error of enum Status. — fixture/constants/ConstsConstants.Status.html#INTERNAL_ERROR
+- `Persisted.Sharing.INTERNED` — dev/elide/myna/model/Persisted.Sharing.html#INTERNED
+- `Coercion.interop()` — dev/elide/myna/truffle/Coercion.html#interop()
+- `Seam.EnumGroup.intKeys()` — Whether Java gets int switch keys for this enum: a 64-bit carrier, which Java… — dev/elide/myna/model/Seam.EnumGroup.html#intKeys()
+- `Seam.Module.intKeys(Seam.EnumGroup)` — Whether Java gets int switch keys for e: its values are keyable, and its… — dev/elide/myna/model/Seam.Module.html#intKeys(dev.elide.myna.model.Seam.EnumGroup)
+- `HirSnapshot.ExprCursor.intLit_hexLiteral()` — Reads column hex\_literal of the current row. — fixture/snapshots/HirSnapshot.ExprCursor.html#intLit_hexLiteral()
+- `HirSnapshot.ExprCursor.intLit_value()` — Reads column value of the current row. — fixture/snapshots/HirSnapshot.ExprCursor.html#intLit_value()
+- `MynaNativeConstants.Polarity.INVARIANT` — Value invariant of enum Polarity. — fixture/snapshots/MynaNativeConstants.Polarity.html#INVARIANT
+- `Consts.UnaryOp.INVERT` — Enum constant invert. — fixture/constants/Consts.UnaryOp.html#INVERT
+- `ConstsConstants.UnaryOp.INVERT` — Value invert of enum UnaryOp. — fixture/constants/ConstsConstants.UnaryOp.html#INVERT
+- `ConstsConstants.UnaryOp.INVERT_KEY` — Switch key for invert of enum UnaryOp. — fixture/constants/ConstsConstants.UnaryOp.html#INVERT_KEY
+- `MynaNative.reducer_Leaf.invoke()` — Invokes native leaf seam\_reducer without a thread-state transition. — dev/elide/myna/generated/MynaNative.reducer_Leaf.html#invoke()
+- `Views.empty_Leaf.invoke()` — Invokes native leaf views\_empty without a thread-state transition. — fixture/views/Views.empty_Leaf.html#invoke()
+- `Views.program_Leaf.invoke()` — Invokes native leaf views\_program without a thread-state transition. — fixture/views/Views.program_Leaf.html#invoke()
+- `MynaNative.widen_Leaf.invoke(byte, int, short, int, boolean)` — Invokes native leaf seam\_widen without a thread-state transition. — dev/elide/myna/generated/MynaNative.widen_Leaf.html#invoke(byte,int,short,int,boolean)
+- `ConstsTruffle.setLevel_Cell.invoke(byte, long)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/constants/ConstsTruffle.setLevel_Cell.html#invoke(byte,long)
+- `CellApiTruffle.widen_Cell.invoke(byte, short, int, boolean)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/cells/CellApiTruffle.widen_Cell.html#invoke(byte,short,int,boolean)
+- `CellApiTruffle.checksum_Cell.invoke(byte[], int, int)` — Checked read-only ranges, valid only for this call. — fixture/cells/CellApiTruffle.checksum_Cell.html#invoke(byte[],int,int)
+- `CellApi.strlen_Leaf.invoke(CCharPointer)` — Invokes native leaf cells\_strlen without a thread-state transition. — fixture/cells/CellApi.strlen_Leaf.html#invoke(org.graalvm.nativeimage.c.type.CCharPointer)
+- `CellApi.fill_Leaf.invoke(CCharPointer, int, int)` — Invokes native leaf cells\_fill without a thread-state transition. — fixture/cells/CellApi.fill_Leaf.html#invoke(org.graalvm.nativeimage.c.type.CCharPointer,int,int)
+- `CellApi.checksum_Leaf.invoke(CCharPointer, long)` — Invokes native leaf cells\_checksum without a thread-state transition. — fixture/cells/CellApi.checksum_Leaf.html#invoke(org.graalvm.nativeimage.c.type.CCharPointer,long)
+- `CellApi.counterNext_Leaf.invoke(CellApi.Counter)` — Invokes native leaf cells\_counter\_next without a thread-state transition. — fixture/cells/CellApi.counterNext_Leaf.html#invoke(fixture.cells.CellApi.Counter)
+- `CellApi.swap_Leaf.invoke(CellApi.Pair, CellApi.Pair)` — Invokes native leaf cells\_swap\_myna\_ref without a thread-state transition. — fixture/cells/CellApi.swap_Leaf.html#invoke(fixture.cells.CellApi.Pair,fixture.cells.CellApi.Pair)
+- `CellApi.peek_Leaf.invoke(CLongPointer)` — Invokes native leaf cells\_peek without a thread-state transition. — fixture/cells/CellApi.peek_Leaf.html#invoke(org.graalvm.nativeimage.c.type.CLongPointer)
+- `MynaNative.inspect_Leaf.invoke(CLongPointer)` — Invokes native leaf seam\_inspect without a thread-state transition. — dev/elide/myna/generated/MynaNative.inspect_Leaf.html#invoke(org.graalvm.nativeimage.c.type.CLongPointer)
+- `CellApi.poke_Leaf.invoke(CLongPointer, long)` — Invokes native leaf cells\_poke without a thread-state transition. — fixture/cells/CellApi.poke_Leaf.html#invoke(org.graalvm.nativeimage.c.type.CLongPointer,long)
+- `Consts.status_Leaf.invoke(Consts.Record)` — Invokes native leaf consts\_status without a thread-state transition. — fixture/constants/Consts.status_Leaf.html#invoke(fixture.constants.Consts.Record)
+- `CellApi.scale_Leaf.invoke(float, double)` — Invokes native leaf cells\_scale without a thread-state transition. — fixture/cells/CellApi.scale_Leaf.html#invoke(float,double)
+- `CellApiTruffle.scale_Cell.invoke(float, double)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/cells/CellApiTruffle.scale_Cell.html#invoke(float,double)
+- `MynaNative.lowSigned_Leaf.invoke(int)` — Invokes native leaf seam\_low\_signed without a thread-state transition. — dev/elide/myna/generated/MynaNative.lowSigned_Leaf.html#invoke(int)
+- `MynaNative.lowUnsigned_Leaf.invoke(int)` — Invokes native leaf seam\_low\_unsigned without a thread-state transition. — dev/elide/myna/generated/MynaNative.lowUnsigned_Leaf.html#invoke(int)
+- `Consts.setLevel_Leaf.invoke(int, Consts.Session)` — Invokes native leaf consts\_set\_level without a thread-state transition. — fixture/constants/Consts.setLevel_Leaf.html#invoke(int,fixture.constants.Consts.Session)
+- `CellApi.add_Leaf.invoke(int, int)` — Invokes native leaf cells\_add without a thread-state transition. — fixture/cells/CellApi.add_Leaf.html#invoke(int,int)
+- `CellApiTruffle.add_Cell.invoke(int, int)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/cells/CellApiTruffle.add_Cell.html#invoke(int,int)
+- `CellApi.widen_Leaf.invoke(int, int, int, boolean)` — Invokes native leaf cells\_widen without a thread-state transition. — fixture/cells/CellApi.widen_Leaf.html#invoke(int,int,int,boolean)
+- `Consts.Listener.invoke(IsolateThread)` — Invokes callback Listener. — fixture/constants/Consts.Listener.html#invoke(org.graalvm.nativeimage.IsolateThread)
+- `MynaNative.Visitor.invoke(IsolateThread, long)` — Invokes callback Visitor. — dev/elide/myna/generated/MynaNative.Visitor.html#invoke(org.graalvm.nativeimage.IsolateThread,long)
+- `CellApi.lowByte_Leaf.invoke(long)` — Invokes native leaf cells\_low\_byte without a thread-state transition. — fixture/cells/CellApi.lowByte_Leaf.html#invoke(long)
+- `CellApiTruffle.counterCreate_Cell.invoke(long)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/cells/CellApiTruffle.counterCreate_Cell.html#invoke(long)
+- `CellApiTruffle.counterNext_Cell.invoke(long)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/cells/CellApiTruffle.counterNext_Cell.html#invoke(long)
+- `CellApiTruffle.lowByte_Cell.invoke(long)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/cells/CellApiTruffle.lowByte_Cell.html#invoke(long)
+- `CellApiTruffle.peek_Cell.invoke(long)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/cells/CellApiTruffle.peek_Cell.html#invoke(long)
+- `CellApiTruffle.rawLength_Cell.invoke(long)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/cells/CellApiTruffle.rawLength_Cell.html#invoke(long)
+- `CellApiTruffle.strlen_Cell.invoke(long)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/cells/CellApiTruffle.strlen_Cell.html#invoke(long)
+- `ConstsTruffle.blockingStatus_Cell.invoke(long)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/constants/ConstsTruffle.blockingStatus_Cell.html#invoke(long)
+- `ConstsTruffle.status_Cell.invoke(long)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/constants/ConstsTruffle.status_Cell.html#invoke(long)
+- `CellApiTruffle.fill_Cell.invoke(long, int, byte)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/cells/CellApiTruffle.fill_Cell.html#invoke(long,int,byte)
+- `CellApiTruffle.checksum_Cell.invoke(long, long)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/cells/CellApiTruffle.checksum_Cell.html#invoke(long,long)
+- `CellApiTruffle.poke_Cell.invoke(long, long)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/cells/CellApiTruffle.poke_Cell.html#invoke(long,long)
+- `CellApiTruffle.sleepyAdd_Cell.invoke(long, long)` — The call with native carriers and raw addresses: no coercion, no borrow and no… — fixture/cells/CellApiTruffle.sleepyAdd_Cell.html#invoke(long,long)
+- `MynaFFM.ReducerCallback.invoke(long, long)` — Invokes callback Reducer. — dev/elide/myna/generated/MynaFFM.ReducerCallback.html#invoke(long,long)
+- `MynaNative.Reducer.invoke(long, long)` — Invokes callback Reducer. — dev/elide/myna/generated/MynaNative.Reducer.html#invoke(long,long)
+- `ConstsFFM.ListenerCallback.invoke(MemorySegment)` — Invokes callback Listener. — fixture/constants/ConstsFFM.ListenerCallback.html#invoke(java.lang.foreign.MemorySegment)
+- `MynaFFM.VisitorCallback.invoke(MemorySegment, long)` — Invokes callback Visitor. — dev/elide/myna/generated/MynaFFM.VisitorCallback.html#invoke(java.lang.foreign.MemorySegment,long)
+- `MynaNative.swapPair_Leaf.invoke(MynaNative.Pair, MynaNative.Pair)` — Invokes native leaf seam\_swap\_pair\_myna\_ref without a thread-state transition. — dev/elide/myna/generated/MynaNative.swapPair_Leaf.html#invoke(dev.elide.myna.generated.MynaNative.Pair,dev.elide.myna.generated.MynaNative.Pair)
+- `MynaNative.rotate_Leaf.invoke(MynaNative.Triple, int, MynaNative.Triple)` — Invokes native leaf seam\_rotate\_myna\_ref without a thread-state transition. — dev/elide/myna/generated/MynaNative.rotate_Leaf.html#invoke(dev.elide.myna.generated.MynaNative.Triple,int,dev.elide.myna.generated.MynaNative.Triple)
+- `CellApi.rawLength_Leaf.invoke(VoidPointer)` — Invokes native leaf cells\_raw\_length without a thread-state transition. — fixture/cells/CellApi.rawLength_Leaf.html#invoke(org.graalvm.nativeimage.c.type.VoidPointer)
+- `NativeResource.isClosed()` — dev/elide/myna/truffle/NativeResource.html#isClosed()
+- `Persisted.Declarations.isEmpty()` — dev/elide/myna/model/Persisted.Declarations.html#isEmpty()
+- `Snapshots.Declarations.isEmpty()` — dev/elide/myna/model/Snapshots.Declarations.html#isEmpty()
+- `MynaNative.isHigh(IsolateThread, byte)` — Exported C entry point seam\_is\_high. — dev/elide/myna/generated/MynaNative.html#isHigh(org.graalvm.nativeimage.IsolateThread,byte)
+- `MynaFFM.isHigh(MemorySegment, byte)` — Invokes isHigh through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#isHigh(java.lang.foreign.MemorySegment,byte)
+- `MynaFFM.LibraryBinding.isHigh(MemorySegment, byte)` — Invokes isHigh against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#isHigh(java.lang.foreign.MemorySegment,byte)
+- `MynaFFM.isHigh(SymbolLookup)` — Links a downcall handle for isHigh. — dev/elide/myna/generated/MynaFFM.html#isHigh(java.lang.foreign.SymbolLookup)
+- `MynaFFM.isHigh(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#isHigh(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.LibraryBinding.isHigh_address()` — The resolved address of seam\_is\_high, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#isHigh_address()
+- `MynaFFM.isHigh_DESCRIPTOR` — FFM function descriptor of isHigh. — dev/elide/myna/generated/MynaFFM.html#isHigh_DESCRIPTOR
+- `ValueTape.isInlineText(long)` — dev/elide/myna/values/ValueTape.html#isInlineText(long)
+- `NativeCellRootNode.isInternal()` — dev/elide/myna/truffle/NativeCellRootNode.html#isInternal()
+- `Seam.Scalar.ISIZE` — dev/elide/myna/model/Seam.Scalar.html#ISIZE
+- `Seam.Isolate` — The Native Image isolate thread, carried through native code as an opaque… — dev/elide/myna/model/Seam.Isolate.html
+- `Seam.Function.isolateThread()` — dev/elide/myna/model/Seam.Function.html#isolateThread()
+- `Seam.Isolation` — dev/elide/myna/model/Seam.Isolation.html
+- `Seam.Function.isolation()` — dev/elide/myna/model/Seam.Function.html#isolation()
+- `Snapshots.Table.isSumTable()` — True when this table declares discriminated variants. — dev/elide/myna/model/Snapshots.Table.html#isSumTable()
+- `HeapBytes.isWritable()` — dev/elide/myna/truffle/HeapBytes.html#isWritable()
+- `NativeBytes.isWritable()` — dev/elide/myna/truffle/NativeBytes.html#isWritable()
+- `HirException.isWriteError()` — Returns whether this exception came from HirWriter. — fixture/snapshots/HirException.html#isWriteError()
+- `HirTinyException.isWriteError()` — Returns whether this exception came from HirTinyWriter. — fixture/snapshots/HirTinyException.html#isWriteError()
+- `MynaNativeConstants.StyleFlags.ITALIC` — Bit mask for flag italic (bit 1). — fixture/formats/MynaNativeConstants.StyleFlags.html#ITALIC
+- `MynaNativeConstants.StyleFlags.italic(int)` — True when flag italic is set in flags. — fixture/formats/MynaNativeConstants.StyleFlags.html#italic(int)

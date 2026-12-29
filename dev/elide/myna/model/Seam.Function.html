@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>Seam.Function (Myna)</title><meta
+name=description content="The Seam.Function record."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.model.Seam$Function><meta
+name=apidocs:name content=dev.elide.myna.model.Seam.Function><meta
+name=apidocs:package content=dev.elide.myna.model><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="Seam.Function.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="Seam.Function.html#content" blocking=render></head><body
+><a class=skip href="Seam.Function.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: Seam.Function.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.model</a><li
+><a href="Seam.html">Seam</a><li
+><span aria-current=page>Function</span></ol></nav><api-formats md=Seam.Function></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=record><i class=glyph-large data-tone=record></i>Seam.Function</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>record</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.model</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>record</i> <b>Seam.Function</b>(
+    <a>String</a> <var>name</var>,
+    <a>String</a> <var>symbol</var>,
+    <a href="Seam.Direction.html">Seam.Direction</a> <var>direction</var>,
+    <a href="Seam.Type.html">Seam.Type</a> <var>returns</var>,
+    <a>List</a>&lt;<wbr><a title="Non-null by default through @NullMarked on package dev.elide.myna.model" href="Seam.Parameter.html">Seam.Parameter</a>> <var>parameters</var>,
+    <a href="Seam.ErrorConvention.html">Seam.ErrorConvention</a> <var>error</var>,
+    <a class=tk-a>@Nullable</a> <a>String</a> <var>sentinel</var>,
+    <a class=tk-a>@Nullable</a> <a>String</a> <var>javaTarget</var>,
+    <a class=tk-a>@Nullable</a> <a>String</a> <var>include</var>,
+    <a class=tk-a>@Nullable</a> <a>String</a> <var>callback</var>,
+    <a href="Seam.Isolation.html">Seam.Isolation</a> <var>isolation</var>,
+    <a>SortedMap</a>&lt;<wbr><a title="Non-null by default through @NullMarked on package dev.elide.myna.model">String</a>, <a title="Non-null by default through @NullMarked on package dev.elide.myna.model" href="Seam.Fact.html">Seam.Fact</a>> <var>facts</var>,
+    <a href="Seam.html">Seam</a>.<a class=tk-a>@Nullable</a> <a href="Seam.GroupRef.html">GroupRef</a> <var>returnsGroup</var>,
+    <a class=tk-a>@Nullable</a> <a>String</a> <var>variadicAfter</var>,
+    <a class=tk-a>@Nullable</a> <a>String</a> <var>capture</var>
+)</code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+><code>Record</code><li
+aria-current=true><code>Function</code></ol></div><div
+><dt>Enclosing type<dd><a href="Seam.html"><code>Seam</code></a></div></dl><section
+id="doc-description"><p
+class=undocumented></section><section
+id="record-components" class=section-tight><div
+class=facts><h2
+class=facts-title>Record components</h2><dl
+class=facts-list><div
+class=fact id="param-name"><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-symbol"><dt><code
+class=fact-name>symbol</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-direction"><dt><code
+class=fact-name>direction</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-returns"><dt><code
+class=fact-name>returns</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-parameters"><dt><code
+class=fact-name>parameters</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-error"><dt><code
+class=fact-name>error</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-sentinel"><dt><code
+class=fact-name>sentinel</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact id="param-javaTarget"><dt><code
+class=fact-name>javaTarget</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact id="param-include"><dt><code
+class=fact-name>include</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact id="param-callback"><dt><code
+class=fact-name>callback</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact id="param-isolation"><dt><code
+class=fact-name>isolation</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-facts"><dt><code
+class=fact-name>facts</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact id="param-returnsGroup"><dt><code
+class=fact-name>returnsGroup</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact id="param-variadicAfter"><dt><code
+class=fact-name>variadicAfter</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact id="param-capture"><dt><code
+class=fact-name>capture</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>5</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><b>Function</b>(<small>
+    </small><a>String</a><small> <var>name</var></small>,
+    <a>String</a><small> <var>symbol</var></small>,
+    <a>Seam.Direction</a><small> <var>direction</var></small>,
+    <a>Seam.Type</a><small> <var>returns</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.Parameter</a>><small> <var>parameters</var></small>,
+    <a>Seam.ErrorConvention</a><small> <var>error</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>sentinel</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>javaTarget</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>include</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>callback</var></small>,
+    <a>Seam.Isolation</a><small> <var>isolation</var></small>,
+    <a>SortedMap</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">String</a>, <a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.Fact</a>><small> <var>facts</var></small>,
+    <a>Seam</a>.<small><a class=tk-a>@Nullable</a> </small><a>GroupRef</a><small> <var>returnsGroup</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>variadicAfter</var>
+</small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Isolation,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef,java.lang.String)"><a aria-label="Link to Function" href="Seam.Function.html#%3Cinit%3E(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Isolation,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef,java.lang.String)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#&lt;init>(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Isolation,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef,java.lang.String)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>name · @NullMarked on package dev.elide.myna.model</div><div
+>symbol · @NullMarked on package dev.elide.myna.model</div><div
+>direction · @NullMarked on package dev.elide.myna.model</div><div
+>returns · @NullMarked on package dev.elide.myna.model</div><div
+>parameters · @NullMarked on package dev.elide.myna.model</div><div
+>error · @NullMarked on package dev.elide.myna.model</div><div
+>isolation · @NullMarked on package dev.elide.myna.model</div><div
+>facts · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>symbol</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>direction</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>returns</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>parameters</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>error</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>sentinel</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>javaTarget</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>include</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>callback</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>isolation</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>facts</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>returnsGroup</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>variadicAfter</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><b>Function</b>(<small>
+    </small><a>String</a><small> <var>name</var></small>,
+    <a>String</a><small> <var>symbol</var></small>,
+    <a>Seam.Direction</a><small> <var>direction</var></small>,
+    <a>Seam.Type</a><small> <var>returns</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.Parameter</a>><small> <var>parameters</var></small>,
+    <a>Seam.ErrorConvention</a><small> <var>error</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>sentinel</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>javaTarget</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>include</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>callback</var></small>,
+    <i>boolean</i><small> <var>isolateThread</var></small>,
+    <a>SortedMap</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">String</a>, <a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.Fact</a>><small> <var>facts</var></small>,
+    <a>Seam</a>.<small><a class=tk-a>@Nullable</a> </small><a>GroupRef</a><small> <var>returnsGroup</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>variadicAfter</var>
+</small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef,java.lang.String)"><a aria-label="Link to Function" href="Seam.Function.html#%3Cinit%3E(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef,java.lang.String)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#&lt;init>(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef,java.lang.String)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>name · @NullMarked on package dev.elide.myna.model</div><div
+>symbol · @NullMarked on package dev.elide.myna.model</div><div
+>direction · @NullMarked on package dev.elide.myna.model</div><div
+>returns · @NullMarked on package dev.elide.myna.model</div><div
+>parameters · @NullMarked on package dev.elide.myna.model</div><div
+>error · @NullMarked on package dev.elide.myna.model</div><div
+>facts · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>symbol</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>direction</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>returns</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>parameters</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>error</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>sentinel</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>javaTarget</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>include</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>callback</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>facts</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>returnsGroup</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>variadicAfter</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><b>Function</b>(<small>
+    </small><a>String</a><small> <var>name</var></small>,
+    <a>String</a><small> <var>symbol</var></small>,
+    <a>Seam.Direction</a><small> <var>direction</var></small>,
+    <a>Seam.Type</a><small> <var>returns</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.Parameter</a>><small> <var>parameters</var></small>,
+    <a>Seam.ErrorConvention</a><small> <var>error</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>sentinel</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>javaTarget</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>include</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>callback</var></small>,
+    <i>boolean</i><small> <var>isolateThread</var></small>,
+    <a>SortedMap</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">String</a>, <a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.Fact</a>><small> <var>facts</var>
+</small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.util.SortedMap)"><a aria-label="Link to Function" href="Seam.Function.html#%3Cinit%3E(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.util.SortedMap)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#&lt;init>(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.util.SortedMap)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>name · @NullMarked on package dev.elide.myna.model</div><div
+>symbol · @NullMarked on package dev.elide.myna.model</div><div
+>direction · @NullMarked on package dev.elide.myna.model</div><div
+>returns · @NullMarked on package dev.elide.myna.model</div><div
+>parameters · @NullMarked on package dev.elide.myna.model</div><div
+>error · @NullMarked on package dev.elide.myna.model</div><div
+>facts · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>symbol</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>direction</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>returns</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>parameters</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>error</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>sentinel</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>javaTarget</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>include</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>callback</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>facts</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><b>Function</b>(<small>
+    </small><a>String</a><small> <var>name</var></small>,
+    <a>String</a><small> <var>symbol</var></small>,
+    <a>Seam.Direction</a><small> <var>direction</var></small>,
+    <a>Seam.Type</a><small> <var>returns</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.Parameter</a>><small> <var>parameters</var></small>,
+    <a>Seam.ErrorConvention</a><small> <var>error</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>sentinel</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>javaTarget</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>include</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>callback</var></small>,
+    <i>boolean</i><small> <var>isolateThread</var></small>,
+    <a>SortedMap</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">String</a>, <a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.Fact</a>><small> <var>facts</var></small>,
+    <a>Seam</a>.<small><a class=tk-a>@Nullable</a> </small><a>GroupRef</a><small> <var>returnsGroup</var>
+</small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef)"><a aria-label="Link to Function" href="Seam.Function.html#%3Cinit%3E(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#&lt;init>(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>name · @NullMarked on package dev.elide.myna.model</div><div
+>symbol · @NullMarked on package dev.elide.myna.model</div><div
+>direction · @NullMarked on package dev.elide.myna.model</div><div
+>returns · @NullMarked on package dev.elide.myna.model</div><div
+>parameters · @NullMarked on package dev.elide.myna.model</div><div
+>error · @NullMarked on package dev.elide.myna.model</div><div
+>facts · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>symbol</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>direction</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>returns</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>parameters</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>error</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>sentinel</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>javaTarget</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>include</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>callback</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>facts</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>returnsGroup</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><b>Function</b>(<small>
+    </small><a>String</a><small> <var>name</var></small>,
+    <a>String</a><small> <var>symbol</var></small>,
+    <a>Seam.Direction</a><small> <var>direction</var></small>,
+    <a>Seam.Type</a><small> <var>returns</var></small>,
+    <a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.Parameter</a>><small> <var>parameters</var></small>,
+    <a>Seam.ErrorConvention</a><small> <var>error</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>sentinel</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>javaTarget</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>include</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>callback</var></small>,
+    <a>Seam.Isolation</a><small> <var>isolation</var></small>,
+    <a>SortedMap</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">String</a>, <a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.Fact</a>><small> <var>facts</var></small>,
+    <a>Seam</a>.<small><a class=tk-a>@Nullable</a> </small><a>GroupRef</a><small> <var>returnsGroup</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>variadicAfter</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>String</a><small> <var>capture</var>
+</small>)</code></h3><span
+data-lead=32></span></summary><div
+><header
+id="&lt;init>(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Isolation,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef,java.lang.String,java.lang.String)"><a aria-label="Link to Function" href="Seam.Function.html#%3Cinit%3E(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Isolation,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef,java.lang.String,java.lang.String)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#&lt;init>(java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Direction,dev.elide.myna.model.Seam.Type,java.util.List,dev.elide.myna.model.Seam.ErrorConvention,java.lang.String,java.lang.String,java.lang.String,java.lang.String,dev.elide.myna.model.Seam.Isolation,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef,java.lang.String,java.lang.String)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>name · @NullMarked on package dev.elide.myna.model</div><div
+>symbol · @NullMarked on package dev.elide.myna.model</div><div
+>direction · @NullMarked on package dev.elide.myna.model</div><div
+>returns · @NullMarked on package dev.elide.myna.model</div><div
+>parameters · @NullMarked on package dev.elide.myna.model</div><div
+>error · @NullMarked on package dev.elide.myna.model</div><div
+>isolation · @NullMarked on package dev.elide.myna.model</div><div
+>facts · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Creates a new Function instance.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>name</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>symbol</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>direction</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>returns</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>parameters</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>error</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>sentinel</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>javaTarget</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>include</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>callback</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>isolation</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>facts</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>returnsGroup</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>variadicAfter</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>capture</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>22</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>boolean</i> <b>isolateThread</b>()</code></h3><span></span></summary><div
+><header
+id="isolateThread()"><a aria-label="Link to isolateThread" href="Seam.Function.html#isolateThread()">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>boolean</i> <b>attaches</b>()</code></h3><span></span></summary><div
+><header
+id="attaches()"><a aria-label="Link to attaches" href="Seam.Function.html#attaches()">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.Parameter</a>> <b>fixedParameters</b>()</code></h3><span></span></summary><div
+><header
+id="fixedParameters()"><a aria-label="Link to fixedParameters" href="Seam.Function.html#fixedParameters()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#fixedParameters()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.Parameter</a>> <b>abiParameters</b>()</code></h3><span
+data-lead=59></span></summary><div
+><header
+id="abiParameters()"><a aria-label="Link to abiParameters" href="Seam.Function.html#abiParameters()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#abiParameters()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Only an explicit thread argument appears in the public ABI.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>toString</b>()</code></h3><span
+data-lead=85></span></summary><div
+><header
+id="toString()"><a aria-label="Link to toString" href="Seam.Function.html#toString()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#toString()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><div
+class=prose><p
+>Returns a string containing the record class name and its component names and values.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div><p
+class=overrides>Overrides <code>toString()</code>.</div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>hashCode</b>()</code></h3><span
+data-lead=56></span></summary><div
+><header
+id="hashCode()"><a aria-label="Link to hashCode" href="Seam.Function.html#hashCode()">#</a></header><div
+class=prose><p
+>Returns a hash code computed from the record components.</div><p
+class=overrides>Overrides <code>hashCode()</code>.</div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>boolean</i> <b>equals</b>(<a>Object</a><small> <var>o</var></small>)</code></h3><span
+data-lead=85></span></summary><div
+><header
+id="equals(java.lang.Object)"><a aria-label="Link to equals" href="Seam.Function.html#equals(java.lang.Object)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#equals(java.lang.Object)</code><div
+>o · JSpecify’s rule for record equals(Object)</div></div><div
+class=prose><p
+>Returns whether the other object is a record of the same class with equal components.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>o</code><span class="badge badge-nullable" title="Implied by JSpecify’s rule for record equals(Object)">nullable (implied)<span class=visually-hidden> by JSpecify’s rule for record equals(Object)</span></span><dd>The object to compare with this record.</div></dl></div><p
+class=overrides>Overrides <code>equals(java.lang.Object)</code>.</div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>String</a> <b>name</b>()</code></h3><span></span></summary><div
+><header
+id="name()"><a aria-label="Link to name" href="Seam.Function.html#name()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#name()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>String</a> <b>symbol</b>()</code></h3><span></span></summary><div
+><header
+id="symbol()"><a aria-label="Link to symbol" href="Seam.Function.html#symbol()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#symbol()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Seam.Direction</a> <b>direction</b>()</code></h3><span></span></summary><div
+><header
+id="direction()"><a aria-label="Link to direction" href="Seam.Function.html#direction()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#direction()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Seam.Type</a> <b>returns</b>()</code></h3><span></span></summary><div
+><header
+id="returns()"><a aria-label="Link to returns" href="Seam.Function.html#returns()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#returns()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>List</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.Parameter</a>> <b>parameters</b>()</code></h3><span></span></summary><div
+><header
+id="parameters()"><a aria-label="Link to parameters" href="Seam.Function.html#parameters()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#parameters()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Seam.ErrorConvention</a> <b>error</b>()</code></h3><span></span></summary><div
+><header
+id="error()"><a aria-label="Link to error" href="Seam.Function.html#error()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#error()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <a class=tk-a>@Nullable</a> </small><a>String</a> <b>sentinel</b>()</code></h3><span></span></summary><div
+><header
+id="sentinel()"><a aria-label="Link to sentinel" href="Seam.Function.html#sentinel()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#sentinel()</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <a class=tk-a>@Nullable</a> </small><a>String</a> <b>javaTarget</b>()</code></h3><span></span></summary><div
+><header
+id="javaTarget()"><a aria-label="Link to javaTarget" href="Seam.Function.html#javaTarget()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#javaTarget()</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <a class=tk-a>@Nullable</a> </small><a>String</a> <b>include</b>()</code></h3><span></span></summary><div
+><header
+id="include()"><a aria-label="Link to include" href="Seam.Function.html#include()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#include()</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <a class=tk-a>@Nullable</a> </small><a>String</a> <b>callback</b>()</code></h3><span></span></summary><div
+><header
+id="callback()"><a aria-label="Link to callback" href="Seam.Function.html#callback()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#callback()</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Seam.Isolation</a> <b>isolation</b>()</code></h3><span></span></summary><div
+><header
+id="isolation()"><a aria-label="Link to isolation" href="Seam.Function.html#isolation()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#isolation()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>SortedMap</a>&lt;<a title="Non-null by default through @NullMarked on package dev.elide.myna.model">String</a>, <a title="Non-null by default through @NullMarked on package dev.elide.myna.model">Seam.Fact</a>> <b>facts</b>()</code></h3><span></span></summary><div
+><header
+id="facts()"><a aria-label="Link to facts" href="Seam.Function.html#facts()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#facts()</code><div
+>Returns · @NullMarked on package dev.elide.myna.model</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.model">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.model</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Seam</a>.<small><a class=tk-a>@Nullable</a> </small><a>GroupRef</a> <b>returnsGroup</b>()</code></h3><span></span></summary><div
+><header
+id="returnsGroup()"><a aria-label="Link to returnsGroup" href="Seam.Function.html#returnsGroup()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#returnsGroup()</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <a class=tk-a>@Nullable</a> </small><a>String</a> <b>variadicAfter</b>()</code></h3><span></span></summary><div
+><header
+id="variadicAfter()"><a aria-label="Link to variadicAfter" href="Seam.Function.html#variadicAfter()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#variadicAfter()</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <a class=tk-a>@Nullable</a> </small><a>String</a> <b>capture</b>()</code></h3><span></span></summary><div
+><header
+id="capture()"><a aria-label="Link to capture" href="Seam.Function.html#capture()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.model.Seam$Function#capture()</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

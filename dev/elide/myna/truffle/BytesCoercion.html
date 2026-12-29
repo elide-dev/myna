@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>BytesCoercion (Myna)</title><meta
+name=description content="Coerces a guest value to borrowed bytes for a byte-pointer parameter: a ptr&lt;u8>, ptr&lt;i8> or ptr&lt;char> import parameter, or the buffer of a borrow declaration."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.truffle.BytesCoercion><meta
+name=apidocs:name content=dev.elide.myna.truffle.BytesCoercion><meta
+name=apidocs:package content=dev.elide.myna.truffle><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="BytesCoercion.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="BytesCoercion.html#content" blocking=render></head><body
+><a class=skip href="BytesCoercion.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: BytesCoercion.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.truffle</a></ol></nav><api-formats md=BytesCoercion></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>BytesCoercion</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.truffle</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>BytesCoercion</b> <i>extends</i> <a href="Coercion.html">Coercion</a></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+><code>Node</code><li
+><a href="Coercion.html"><code>Coercion</code></a><li
+aria-current=true><code>BytesCoercion</code></ol></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Coerces a guest value to borrowed bytes for a byte-pointer parameter: a <code>ptr&lt;u8></code>, <code>
+ptr&lt;i8></code> or <code>ptr&lt;char></code> import parameter, or the buffer of a <code>borrow</code> declaration. Strings are accepted only for read access, since the native side may not write into them: Java strings, guest strings that are <code>TruffleString</code>s (read through <code>GuestText</code>, with no Java string made of them), and any other interop string through <code>asString</code>.</div></div></div></section><fieldset
+class=members-filter><legend class=visually-hidden>Members shown</legend><label
+><input type=radio name=apidocs-members value=declared data-members-filter checked> Declared</label><label
+><input type=radio name=apidocs-members value=all data-members-filter> With 6 inherited</label></fieldset><script>(function(){var v=new URLSearchParams(location.search).get("members");if(v!=="all"&&v!=="declared")try{v=localStorage.getItem("apidocs-members")}catch(e){}if(v==="all"){var r=document.querySelector('input[data-members-filter][value="all"]');if(r)r.checked=true}})()</script><section
+id="field-details" class="section members" data-inherited-only><h2
+class=members-heading data-expandable><span>Fields</span><span class=members-count>0<span class=members-inherited-count> + 2 inherited</span></span></h2><div
+class="member member-linked member-inherited"><a class=member-row href="Coercion.html#function"><span class=member-sig><code
+class=summary-sig><a>String</a> <b>function</b></code></span><span
+class=member-brief></span><span class=member-marks><span class=member-from>from Coercion</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="Coercion.html#parameter"><span class=member-sig><code
+class=summary-sig><a>String</a> <b>parameter</b></code></span><span
+class=member-brief></span><span class=member-marks><span class=member-from>from Coercion</span></span></a></div></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>2</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><b>BytesCoercion</b>(<small>
+    </small><a>String</a><small> <var>function</var></small>,
+    <a>String</a><small> <var>parameter</var></small>,
+    <i>boolean</i><small> <var>nullable</var></small>,
+    <i>boolean</i><small> <var>writable</var></small>,
+    <i>boolean</i><small> <var>buffer</var>
+</small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(java.lang.String,java.lang.String,boolean,boolean,boolean)"><a aria-label="Link to BytesCoercion" href="BytesCoercion.html#%3Cinit%3E(java.lang.String,java.lang.String,boolean,boolean,boolean)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.BytesCoercion#&lt;init>(java.lang.String,java.lang.String,boolean,boolean,boolean)</code><div
+>function · @NullMarked on package dev.elide.myna.truffle</div><div
+>parameter · @NullMarked on package dev.elide.myna.truffle</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>function</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>parameter</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>nullable</code><dd>whether interop <code>null</code> lends the null address</div><div
+class=fact><dt><code
+class=fact-name>writable</code><dd>whether the native side may write, which forbids strings and read-only buffers and copies heap bytes back after the call</div><div
+class=fact><dt><code
+class=fact-name>buffer</code><dd>whether the cell derives the byte count from the borrowed bytes (a <code>borrow</code> declaration): then a pointer must carry a size, and strings are not NUL-terminated. C string parameters get a terminating NUL and accept bare pointers.</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><b>BytesCoercion</b>(<small>
+    </small><a>String</a><small> <var>function</var></small>,
+    <a>String</a><small> <var>parameter</var></small>,
+    <i>boolean</i><small> <var>nullable</var></small>,
+    <i>boolean</i><small> <var>writable</var></small>,
+    <i>boolean</i><small> <var>buffer</var></small>,
+    <i>boolean</i><small> <var>terminated</var>
+</small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(java.lang.String,java.lang.String,boolean,boolean,boolean,boolean)"><a aria-label="Link to BytesCoercion" href="BytesCoercion.html#%3Cinit%3E(java.lang.String,java.lang.String,boolean,boolean,boolean,boolean)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.BytesCoercion#&lt;init>(java.lang.String,java.lang.String,boolean,boolean,boolean,boolean)</code><div
+>function · @NullMarked on package dev.elide.myna.truffle</div><div
+>parameter · @NullMarked on package dev.elide.myna.truffle</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>function</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>parameter</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>terminated</code><dd>whether copies get a terminating NUL, as a C string parameter needs. A parameter declared <code>truffle_buffer</code> is neither a borrow nor terminated: it accepts bare pointers, and heap arrays are pinned when large instead of copied with a terminator.</div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>3<span class=members-inherited-count> + 4 inherited</span></span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Borrow</a> <b>execute</b>(<small><a class=tk-a>@Nullable</a> </small><a>Object</a><small> <var>value</var></small>)</code></h3><span
+data-lead=25></span></summary><div
+><header
+id="execute(java.lang.Object)"><a aria-label="Link to execute" href="BytesCoercion.html#execute(java.lang.Object)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.BytesCoercion#execute(java.lang.Object)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Lends <code>value</code> for one call. The borrow is created here and filled in place, and nothing on this path hands it to code that partial evaluation does not inline, so a compiled cell that releases it keeps it out of the heap.<p
+>A kind this call site has not seen yet is recorded and the dispatch repeated with the same borrow. In runtime-compiled code that branch is a deoptimization. A host JIT (cells called from Java on HotSpot) compiles it, because this method is shared by every call site and each new site takes it once; were it to produce a second borrow, or pass this one on, the JIT could no longer scalar-replace the borrow on any path.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <a class=tk-a>@Nullable</a> </small><a>MemorySegment</a> <b>segment</b>(<small><a class=tk-a>@Nullable</a> </small><a>Object</a><small> <var>value</var></small>)</code></h3><span
+data-lead=259></span></summary><div
+><header
+id="segment(java.lang.Object)"><a aria-label="Link to segment" href="BytesCoercion.html#segment(java.lang.Object)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.BytesCoercion#segment(java.lang.Object)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div></div><div
+class=prose><p
+>The segment whose scope a call must check for the memory <a href="BytesCoercion.html#execute(java.lang.Object)"><code>execute</code></a> lent in place for <code>value</code>, or <code>null</code> when there is nothing to check: anything but native memory lent in place (a copy, a pin, a bare pointer, the empty buffer), or native memory of the global scope. Only FFM cells ask, to pass the guest's own segment to their downcall, which then checks its confinement and liveness and keeps its arena open for the call. A <a href="NativeBytes.html"><code>NativeBytes</code></a> views native memory only, so the segment is never a heap segment, which a critical downcall would refuse.<p
+>Until this call site has lent a segment with a scope to check, compiled code tests for one and returns <code>null</code>; the first such segment deoptimizes and is checked from then on.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <a class=tk-a>@Nullable</a> </small><a>NativeBytes</a> <b>scoped</b>(<small><a class=tk-a>@Nullable</a> </small><a>Object</a><small> <var>value</var></small>)</code></h3><span
+data-lead=222></span></summary><div
+><header
+id="scoped(java.lang.Object)"><a aria-label="Link to scoped" href="BytesCoercion.html#scoped(java.lang.Object)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.BytesCoercion#scoped(java.lang.Object)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div></div><div
+class=prose><p
+>The guest's buffer when a call can pass its own segment and so needs no borrow of it: <code>
+value</code> when <a href="BytesCoercion.html#segment(java.lang.Object)"><code>segment</code></a> has a segment for it, after the one check <a href="BytesCoercion.html#execute(java.lang.Object)"><code>execute</code></a> makes of native memory lent in place, and <code>null</code> for everything else. An FFM cell asks before it borrows; a call whose every buffer comes back from here holds nothing across the call.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><div
+class="member member-linked member-inherited"><a class=member-row href="Coercion.html#interop()"><span class=member-sig><code
+class=summary-sig><a>InteropLibrary</a> <b>interop</b>()</code></span><span
+class=member-brief></span><span class=member-marks><span class=member-from>from Coercion</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="Coercion.html#mismatch(java.lang.String,java.lang.Object)"><span class=member-sig><code
+class=summary-sig><a>NativeCellException</a> <b>mismatch</b>(<span><a>String</a></span><span>, <a>Object</a></span>)</code></span><span
+class=member-brief data-brief="A failing coercion is never a fast path: leave compiled code, then build the message."></span><span class=member-marks><span class=member-from>from Coercion</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="Coercion.html#parameterName()"><span class=member-sig><code
+class=summary-sig><a>String</a> <b>parameterName</b>()</code></span><span
+class=member-brief></span><span class=member-marks><span class=member-from>from Coercion</span></span></a></div><div
+class="member member-linked member-inherited"><a class=member-row href="Coercion.html#unexpectedOwner(dev.elide.myna.truffle.NativeResource)"><span class=member-sig><code
+class=summary-sig><a>NativeCellException</a> <b>unexpectedOwner</b>(<span><a>NativeResource</a></span>)</code></span><span
+class=member-brief data-brief="An owner passed where no resource is declared."></span><span class=member-marks><span class=member-from>from Coercion</span></span></a></div></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Node</code></h3><p
+class=inherited-list><span><code>accept</code></span><span>, <code>adoptChildren</code></span><span>, <code>atomic</code></span><span>, <code>atomic</code></span><span>, <code>copy</code></span><span>, <code>deepCopy</code></span><span>, <code>getChildren</code></span><span>, <code>getCost</code></span><span>, <code>getDebugProperties</code></span><span>, <code>getDescription</code></span><span>, <code>getEncapsulatingSourceSection</code></span><span>, <code>getLock</code></span><span>, <code>getParent</code></span><span>, <code>getRootNode</code></span><span>, <code>getSourceSection</code></span><span>, <code>insert</code></span><span>, <code>insert</code></span><span>, <code>isAdoptable</code></span><span>, <code>isSafelyReplaceableBy</code></span><span>, <code>notifyInserted</code></span><span>, <code>onReplace</code></span><span>, <code>replace</code></span><span>, <code>replace</code></span><span>, <code>reportPolymorphicSpecialize</code></span><span>, <code>reportReplace</code></span><span>, <code>toString</code></span></div><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

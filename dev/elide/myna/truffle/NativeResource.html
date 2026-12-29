@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>NativeResource (Myna)</title><meta
+name=description content="A guest-visible owner of one unique native allocation declared with Myna's resource contract."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.truffle.NativeResource><meta
+name=apidocs:name content=dev.elide.myna.truffle.NativeResource><meta
+name=apidocs:package content=dev.elide.myna.truffle><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="NativeResource.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="NativeResource.html#content" blocking=render></head><body
+><a class=skip href="NativeResource.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: NativeResource.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.truffle</a></ol></nav><api-formats md=NativeResource></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>NativeResource</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.truffle</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>NativeResource</b> <i>implements</i> <a>TruffleObject</a>, <a>AutoCloseable</a></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>NativeResource</code></ol></div><div
+><dt>Implements<dd><ul
+class=inline-list><li
+><code><a>TruffleObject</a></code><li
+><code><a>AutoCloseable</a></code></ul></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>A guest-visible owner of one unique native allocation declared with Myna's <code>resource</code> contract. It is an interop pointer while open, closes exactly once (explicitly, through its <code>close</code> member, or through an optional <code>Cleaner</code>), and refuses access from any thread other than its required thread when the resource is confined.<p
+>Release never runs while a borrow of the resource is active on another thread only if the consumer keeps to the confinement rule; shared resources rely on the native implementation's own thread safety, exactly as the Native Image ownership API does.</div></div></div></section><section
+id="nested-types" class=section><h2
+>Nested types</h2><ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="NativeResource.Destructor.html" title="public interface NativeResource.Destructor"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.Destructor</b></code></a><p
+class=decl-summary>Frees one allocation; called at most once per resource, never with the null address.</p></ul></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>4</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><b>NativeResource</b>(<small>
+    </small><a>String</a><small> <var>type</var></small>,
+    <i>long</i><small> <var>address</var></small>,
+    <a>NativeResource.Destructor</a><small> <var>destructor</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>Thread</a><small> <var>requiredThread</var>
+</small>)</code></h3><span></span></summary><div
+><header
+id="&lt;init>(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread)"><a aria-label="Link to NativeResource" href="NativeResource.html#%3Cinit%3E(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeResource#&lt;init>(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>type · @NullMarked on package dev.elide.myna.truffle</div><div
+>destructor · @NullMarked on package dev.elide.myna.truffle</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>type</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd>the resource's declared name, for diagnostics</div><div
+class=fact><dt><code
+class=fact-name>address</code><dd>the live allocation; zero is rejected</div><div
+class=fact><dt><code
+class=fact-name>destructor</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd>the seam's destroy function</div><div
+class=fact><dt><code
+class=fact-name>requiredThread</code><span class="badge badge-nullable" title="May be null">nullable</span><dd>the only thread that may access or close a confined resource; null for a shared resource</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><b>NativeResource</b>(<small>
+    </small><a>String</a><small> <var>type</var></small>,
+    <i>long</i><small> <var>address</var></small>,
+    <a>NativeResource.Destructor</a><small> <var>destructor</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>Thread</a><small> <var>requiredThread</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>Object</a><small> <var>hold</var>
+</small>)</code></h3><span
+data-lead=87></span></summary><div
+><header
+id="&lt;init>(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread,java.lang.Object)"><a aria-label="Link to NativeResource" href="NativeResource.html#%3Cinit%3E(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread,java.lang.Object)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeResource#&lt;init>(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread,java.lang.Object)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>type · @NullMarked on package dev.elide.myna.truffle</div><div
+>destructor · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>A resource created from other resources, which it keeps open until it is closed itself.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>type</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>destructor</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>requiredThread</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>hold</code><span class="badge badge-nullable" title="May be null">nullable</span><dd>what <a href="NativeResource.html#hold(java.lang.Object...)"><code>hold</code></a> returned for the resources this one was created from; the new resource takes it over and gives it up when it is released</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><b>NativeResource</b>(<small>
+    </small><a>String</a><small> <var>type</var></small>,
+    <i>long</i><small> <var>address</var></small>,
+    <a>NativeResource.Destructor</a><small> <var>destructor</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>Thread</a><small> <var>requiredThread</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>Object</a><small> <var>hold</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>Object</a><small> <var>kept</var>
+</small>)</code></h3><span
+data-lead=80></span></summary><div
+><header
+id="&lt;init>(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread,java.lang.Object,java.lang.Object)"><a aria-label="Link to NativeResource" href="NativeResource.html#%3Cinit%3E(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread,java.lang.Object,java.lang.Object)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeResource#&lt;init>(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread,java.lang.Object,java.lang.Object)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>type · @NullMarked on package dev.elide.myna.truffle</div><div
+>destructor · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>A resource that lives in memory the runtime owns: a struct initialized in place.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>type</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>destructor</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>requiredThread</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>hold</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>kept</code><span class="badge badge-nullable" title="May be null">nullable</span><dd>what must stay reachable until the resource is released: the <a href="NativeStruct.html"><code>NativeStruct</code></a> the resource lives in, which the resource frees once its destroy has returned</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><b>NativeResource</b>(<small>
+    </small><a>String</a><small> <var>type</var></small>,
+    <i>long</i><small> <var>address</var></small>,
+    <a>NativeResource.Destructor</a><small> <var>destructor</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>Thread</a><small> <var>requiredThread</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>Object</a><small> <var>hold</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>Object</a><small> <var>kept</var></small>,
+    <small><a class=tk-a>@Nullable</a> </small><a>Borrow</a> <small><a class=tk-a>@Nullable</a> </small>...<small> <var>borrows</var>
+</small>)</code></h3><span
+data-lead=83></span></summary><div
+><header
+id="&lt;init>(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread,java.lang.Object,java.lang.Object,dev.elide.myna.truffle.Borrow...)"><a aria-label="Link to NativeResource" href="NativeResource.html#%3Cinit%3E(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread,java.lang.Object,java.lang.Object,dev.elide.myna.truffle.Borrow...)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeResource#&lt;init>(java.lang.String,long,dev.elide.myna.truffle.NativeResource.Destructor,java.lang.Thread,java.lang.Object,java.lang.Object,dev.elide.myna.truffle.Borrow...)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>type · @NullMarked on package dev.elide.myna.truffle</div><div
+>destructor · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>A resource whose create keeps buffers it was lent (<code>lifetime=resource:NAME</code> borrows).</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>type</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>destructor</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>requiredThread</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>hold</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>kept</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>borrows</code><span class="badge badge-nullable" title="May be null">nullable</span><dd>the <a href="Borrow.html#keep()">kept</a> borrows, which this resource ends exactly once, after its destroy has returned; null or absent elements are allowed</div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>13</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>Object</a> <b>hold</b>(<small><a class=tk-a>@Nullable</a> </small><a>Object</a>...<small> <var>candidates</var></small>)</code></h3><span
+data-lead=124></span></summary><div
+><header
+id="hold(java.lang.Object...)"><a aria-label="Link to hold" href="NativeResource.html#hold(java.lang.Object...)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeResource#hold(java.lang.Object...)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>candidates · @NullMarked on package dev.elide.myna.truffle</div><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Keeps every open resource among <code>candidates</code> from closing, for a native call that may retain their handles in what it creates. Values that are not resources are ignored. The result goes to the created resource's constructor, or to <a href="NativeResource.html#release(java.lang.Object)"><code>release</code></a> when nothing was created.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>candidates</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="NativeCellException.html">NativeCellException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if one of the resources is already closed; nothing stays held</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>RuntimeException</a> <b>closeAfterFailure</b>(<small>
+    <a class=tk-a>@Nullable</a> </small><a>NativeResource</a><small> <var>created</var></small>,
+    <a>RuntimeException</a><small> <var>failure</var>
+</small>)</code></h3><span
+data-lead=251></span></summary><div
+><header
+id="closeAfterFailure(dev.elide.myna.truffle.NativeResource,java.lang.RuntimeException)"><a aria-label="Link to closeAfterFailure" href="NativeResource.html#closeAfterFailure(dev.elide.myna.truffle.NativeResource,java.lang.RuntimeException)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeResource#closeAfterFailure(dev.elide.myna.truffle.NativeResource,java.lang.RuntimeException)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>failure · @NullMarked on package dev.elide.myna.truffle</div><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Destroys a resource a create cell made when ending one of the call's borrows then failed (a writable copy that could not be written back), and returns <code>failure</code> for the cell to throw: the guest never receives the owner, so nothing else would release it. Closing releases its parent holds and anything it keeps, as a failed create leaves nothing held. A failure of the destroy itself is added to <code>failure</code> as suppressed. <code>created</code> is null when the call made nothing, or failed before it did.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>created</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>failure</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>void</i> <b>closeOnFailure</b>(<small><a class=tk-a>@Nullable</a> </small><a>AutoCloseable</a><small> <var>created</var></small>, <a>Throwable</a><small> <var>failure</var></small>)</code></h3><span
+data-lead=85></span></summary><div
+><header
+id="closeOnFailure(java.lang.AutoCloseable,java.lang.Throwable)"><a aria-label="Link to closeOnFailure" href="NativeResource.html#closeOnFailure(java.lang.AutoCloseable,java.lang.Throwable)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeResource#closeOnFailure(java.lang.AutoCloseable,java.lang.Throwable)</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div><div
+>failure · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Keep the original guest exception or control transfer even if destruction also fails.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>created</code><span class="badge badge-nullable" title="May be null">nullable</span><dd></div><div
+class=fact><dt><code
+class=fact-name>failure</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>void</i> <b>release</b>(<a>Object</a><small> <var>hold</var></small>)</code></h3><span
+data-lead=51></span></summary><div
+><header
+id="release(java.lang.Object)"><a aria-label="Link to release" href="NativeResource.html#release(java.lang.Object)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeResource#release(java.lang.Object)</code><div
+>hold · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Gives up a <a href="NativeResource.html#hold(java.lang.Object...)"><code>hold</code></a> that no created resource took over.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>hold</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>String</a> <b>type</b>()</code></h3><span></span></summary><div
+><header
+id="type()"><a aria-label="Link to type" href="NativeResource.html#type()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeResource#type()</code><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <a class=tk-a>@Nullable</a> </small><a>Thread</a> <b>requiredThread</b>()</code></h3><span></span></summary><div
+><header
+id="requiredThread()"><a aria-label="Link to requiredThread" href="NativeResource.html#requiredThread()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeResource#requiredThread()</code><div
+>@Nullable · org.jspecify.annotations.Nullable</div></div><p
+class=undocumented><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-nullable" title="May be null">nullable</span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>boolean</i> <b>isClosed</b>()</code></h3><span></span></summary><div
+><header
+id="isClosed()"><a aria-label="Link to isClosed" href="NativeResource.html#isClosed()">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>beginReuse</b>()</code></h3><span
+data-lead=88></span></summary><div
+><header
+id="beginReuse()"><a aria-label="Link to beginReuse" href="NativeResource.html#beginReuse()">#</a></header><div
+class=prose><p
+>Reserve a confined owner after argument coercion, immediately before native replacement.</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>endReuse</b>(<i>boolean</i><small> <var>live</var></small>)</code></h3><span
+data-lead=23></span></summary><div
+><header
+id="endReuse(boolean)"><a aria-label="Link to endReuse" href="NativeResource.html#endReuse(boolean)">#</a></header><div
+class=prose><p
+>Complete a replacement. The provider already consumed the old allocation on failure.</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>address</b>()</code></h3><span
+data-lead=61></span></summary><div
+><header
+id="address()"><a aria-label="Link to address" href="NativeResource.html#address()">#</a></header><div
+class=prose><p
+>The live address; fails after close or from a foreign thread.</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>close</b>()</code></h3><span
+data-lead=37></span></summary><div
+><header
+id="close()"><a aria-label="Link to close" href="NativeResource.html#close()">#</a></header><div
+class=prose><p
+>Releases the allocation exactly once. A second close is a no-op.</div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="NativeCellException.html">NativeCellException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if resources created from this one are still open: the native side may still use it through them, so they are closed first</div></dl></div><p
+class=overrides>Overrides <code>close()</code>.</div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Cleaner.Cleanable</a> <b>registerCleanup</b>(<a>Cleaner</a><small> <var>cleaner</var></small>)</code></h3><span
+data-lead=120></span></summary><div
+><header
+id="registerCleanup(java.lang.ref.Cleaner)"><a aria-label="Link to registerCleanup" href="NativeResource.html#registerCleanup(java.lang.ref.Cleaner)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeResource#registerCleanup(java.lang.ref.Cleaner)</code><div
+>cleaner · @NullMarked on package dev.elide.myna.truffle</div><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Registers release with a cleaner, for shared resources only: a cleaner thread cannot honor a confined resource's thread. Explicit close still wins; the cleaner then finds nothing to do.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>cleaner</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>String</a> <b>toString</b>()</code></h3><span
+data-lead=24 data-elsewhere></span></summary><div
+><header
+id="toString()"><a aria-label="Link to toString" href="NativeResource.html#toString()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.NativeResource#toString()</code><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><p
+class=inherited-from>Described in <code>toString()</code>.<div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

@@ -1,0 +1,337 @@
+---
+title: "All types"
+description: "All types: every type, nested ones too, by name."
+kind: "index"
+module: "Myna"
+---
+
+# All types
+
+Every type of Myna, nested ones too, by name.
+
+- [`Access`](dev/elide/myna/model/Seam.Access.md), enum class in dev.elide.myna.model
+- [`add_Cell`](fixture/cells/CellApiTruffle.add_Cell.md), class in fixture.cells: Leaf import cells\_add through the Native Image binding.
+- [`add_Leaf`](fixture/cells/CellApi.add_Leaf.md), interface in fixture.cells: Direct function-pointer type for native leaf `cells_add`.
+- [`Align`](fixture/formats/MynaNativeConstants.Align.md), class in fixture.formats: enum Align: u8.
+- [`AlignedBytesCoercion`](dev/elide/myna/truffle/AlignedBytesCoercion.md), class in dev.elide.myna.truffle: [`BytesCoercion`](dev/elide/myna/truffle/BytesCoercion.md) for a byte-pointer parameter with an `align=N@explicit_contract` fact of at most 16 (see [`OverAlignedBytesCoercion`](dev/elide/myna/truffle/OverAlignedBytesCoercion.md) for more): no address that native code receives is lent at a lesser alignment.
+- [`Argument`](dev/elide/myna/backend/JniAbi.Argument.md), record in dev.elide.myna.backend
+- [`AttachExports`](dev/elide/myna/backend/AttachExports.md), class in dev.elide.myna.backend: Typed C entry shims for callers without a Graal isolate thread argument.
+- [`Attr`](fixture/formats/DocWriter.Attr.md), record in fixture.formats: An inline `Attr` element.
+- [`Backend`](dev/elide/myna/backend/Backend.md), interface in dev.elide.myna.backend: A pure projection of validated, normalized IR.
+- [`Batch`](dev/elide/myna/truffle/Batch.md), class in dev.elide.myna.truffle: A batch of buffers lent to one call (`borrow F SOURCES lengths=… count=…`): the pointer array at [`address()`](dev/elide/myna/truffle/Batch.md#address%28%29), followed by the length array, for [`length()`](dev/elide/myna/truffle/Batch.md#length%28%29) elements, and whatever must be undone once the call returns.
+- [`BatchCoercion`](dev/elide/myna/truffle/BatchCoercion.md), class in dev.elide.myna.truffle: Coerces a guest array of byte buffers or strings to a batch: the pointer and length arrays of a `borrow F SOURCES lengths=LENGTHS count=COUNT` declaration.
+- [`BinaryOp`](fixture/constants/ConstsConstants.BinaryOp.md), class in fixture.constants: enum BinaryOp: u64.
+- [`BinaryOp`](fixture/constants/Consts.BinaryOp.md), enum class in fixture.constants: enum BinaryOp: u64.
+- [`BinaryOpNames`](fixture/constants/ConstsTruffle.BinaryOpNames.md), class in fixture.constants: Names of enum BinaryOp: u64.
+- [`BinOp`](fixture/snapshots/MynaNativeConstants.BinOp.md), class in fixture.snapshots: enum BinOp: u8.
+- [`blockingStatus_Cell`](fixture/constants/ConstsTruffle.blockingStatus_Cell.md), class in fixture.constants: Transitioning import consts\_blocking\_status through the Native Image binding.
+- [`BooleanCoercion`](dev/elide/myna/truffle/BooleanCoercion.md), class in dev.elide.myna.truffle: Coerces an interop boolean to the C `bool` carrier.
+- [`Borrow`](dev/elide/myna/truffle/Borrow.md), class in dev.elide.myna.truffle: Native bytes lent to one call: the address and byte length a cell passes, plus whatever must be undone when the call returns.
+- [`Buffer`](dev/elide/myna/generated/MynaNative.Buffer.md), interface in dev.elide.myna.generated: Opaque pointer handle for `Buffer`.
+- [`BufferArray`](dev/elide/myna/truffle/BufferArray.md), class in dev.elide.myna.truffle: A read-only interop array of guest values, for host code that calls a cell with a batch of buffers (`borrow F SOURCES lengths=… count=…`): any value a single buffer accepts, a [`HeapBytes`](dev/elide/myna/truffle/HeapBytes.md), [`NativeBytes`](dev/elide/myna/truffle/NativeBytes.md) or string, or `null` where elements may be absent.
+- [`BufferBorrow`](dev/elide/myna/model/Seam.BufferBorrow.md), record in dev.elide.myna.model: A byte-buffer borrow.
+- [`BufferView`](dev/elide/myna/generated/MynaNative.BufferView.md), interface in dev.elide.myna.generated: Native C struct interface for `BufferView`.
+- [`Bytes`](fixture/snapshots/HirSnapshot.Bytes.md), class in fixture.snapshots: Zero-copy `byte[]` slice reader for [`HirSnapshot`](fixture/snapshots/HirSnapshot.md).
+- [`Bytes`](fixture/snapshots/HirTinySnapshot.Bytes.md), class in fixture.snapshots: Zero-copy `byte[]` slice reader for [`HirTinySnapshot`](fixture/snapshots/HirTinySnapshot.md).
+- [`BytesCoercion`](dev/elide/myna/truffle/BytesCoercion.md), class in dev.elide.myna.truffle: Coerces a guest value to borrowed bytes for a byte-pointer parameter: a `ptr<u8>`, `
+ptr<i8>` or `ptr<char>` import parameter, or the buffer of a `borrow` declaration.
+- [`ByValue`](dev/elide/myna/backend/ByValue.md), class in dev.elide.myna.backend: Native Image's C interface carries only primitives and words, so a by-value record crosses it in reference form: `<symbol>_myna_ref`, with records as `const T *` and a record return through a trailing `T *result`.
+- [`CapturedImports`](dev/elide/myna/backend/CapturedImports.md), class in dev.elide.myna.backend: Preserve the native result and read thread-local error state before returning to Java.
+- [`Carrier`](dev/elide/myna/backend/JniAbi.Carrier.md), record in dev.elide.myna.backend
+- [`Carriers`](dev/elide/myna/truffle/Carriers.md), class in dev.elide.myna.truffle: Result and length conversions used by generated cells.
+- [`CellApi`](fixture/cells/CellApi.md), class in fixture.cells: Native Image C-interface bindings for seam `truffle_demo`.
+- [`CellApiDirectives`](fixture/cells/CellApiDirectives.md), class in fixture.cells: The C context of [`CellApi`](fixture/cells/CellApi.md): the seam.h these bindings were generated with, which the image build's C query checks against the fingerprinted macro the bindings read.
+- [`CellApiFFM`](fixture/cells/CellApiFFM.md), class in fixture.cells: Java 25 FFM bindings for seam `truffle_demo`.
+- [`CellApiForeignFeature`](fixture/cells/CellApiForeignFeature.md), class in fixture.cells: Registers FFM descriptors and upcall targets of [`CellApiFFM`](fixture/cells/CellApiFFM.md) with Native Image.
+- [`CellApiOwnership`](fixture/cells/CellApiOwnership.md), class in fixture.cells: Consumer-owned Native Image lifecycle and buffer wrappers for seam `truffle_demo`.
+- [`CellApiTruffle`](fixture/cells/CellApiTruffle.md), class in fixture.cells: Truffle cells for seam `truffle_demo`.
+- [`CHeader`](dev/elide/myna/backend/CHeader.md), class in dev.elide.myna.backend
+- [`checksum_Cell`](fixture/cells/CellApiTruffle.checksum_Cell.md), class in fixture.cells: Leaf import cells\_checksum through the Native Image binding.
+- [`checksum_Leaf`](fixture/cells/CellApi.checksum_Leaf.md), interface in fixture.cells: Direct function-pointer type for native leaf `cells_checksum`.
+- [`Coercion`](dev/elide/myna/truffle/Coercion.md), abstract class in dev.elide.myna.truffle: Converts one guest argument to one Myna carrier.
+- [`CoercionPolicy`](dev/elide/myna/truffle/CoercionPolicy.md), enum class in dev.elide.myna.truffle: How integer arguments outside a carrier's range are treated.
+- [`Column`](dev/elide/myna/model/Snapshots.Column.md), record in dev.elide.myna.model: One column of a table's common header or of a discriminated variant.
+- [`ColumnKind`](dev/elide/myna/model/Snapshots.ColumnKind.md), enum class in dev.elide.myna.model: Kinds of columns carried in a plain record table or discriminated sum-table.
+- [`CommandRunner`](dev/elide/myna/cli/Main.CommandRunner.md), interface in dev.elide.myna.cli
+- [`Constant`](dev/elide/myna/model/Seam.Constant.md), record in dev.elide.myna.model: A named integer constant: `const NAME type=u32 value=0x10`.
+- [`Consts`](fixture/constants/Consts.md), class in fixture.constants: Native Image C-interface bindings for seam `constants`.
+- [`ConstsConstants`](fixture/constants/ConstsConstants.md), class in fixture.constants: Named constants of seam constants: literal primitives, no imports, no static initializer.
+- [`ConstsDirectives`](fixture/constants/ConstsDirectives.md), class in fixture.constants: The C context of [`Consts`](fixture/constants/Consts.md): the seam.h these bindings were generated with, which the image build's C query checks against the fingerprinted macro the bindings read.
+- [`ConstsFFM`](fixture/constants/ConstsFFM.md), class in fixture.constants: Java 25 FFM bindings for seam `constants`.
+- [`ConstsForeignFeature`](fixture/constants/ConstsForeignFeature.md), class in fixture.constants: Registers FFM descriptors and upcall targets of [`ConstsFFM`](fixture/constants/ConstsFFM.md) with Native Image.
+- [`ConstsTruffle`](fixture/constants/ConstsTruffle.md), class in fixture.constants: Truffle cells for seam `constants`.
+- [`Counter`](fixture/cells/CellApiFFM.Counter.md), class in fixture.cells: Lifecycle factories for owned resource `Counter`.
+- [`Counter`](fixture/cells/CellApiOwnership.Counter.md), class in fixture.cells: Lifecycle factories for owned resource `Counter`.
+- [`Counter`](fixture/cells/CellApi.Counter.md), interface in fixture.cells: Opaque pointer handle for `Counter`.
+- [`counterCreate_Cell`](fixture/cells/CellApiTruffle.counterCreate_Cell.md), class in fixture.cells: Transitioning import cells\_counter\_create through the Native Image binding.
+- [`counterDestroy_Cell`](fixture/cells/CellApiTruffle.counterDestroy_Cell.md), class in fixture.cells: Transitioning import cells\_counter\_destroy through the Native Image binding.
+- [`counterNext_Cell`](fixture/cells/CellApiTruffle.counterNext_Cell.md), class in fixture.cells: Leaf import cells\_counter\_next through the Native Image binding.
+- [`counterNext_Leaf`](fixture/cells/CellApi.counterNext_Leaf.md), interface in fixture.cells: Direct function-pointer type for native leaf `cells_counter_next`.
+- [`CriticalLibraryBinding`](dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.md), class in dev.elide.myna.generated: Explicit library binding.
+- [`CriticalLibraryBinding`](fixture/cells/CellApiFFM.CriticalLibraryBinding.md), class in fixture.cells: Explicit library binding.
+- [`CriticalLibraryBinding`](fixture/constants/ConstsFFM.CriticalLibraryBinding.md), class in fixture.constants: Explicit library binding.
+- [`CriticalLibraryBinding`](fixture/constants/owned/OwnedFFM.CriticalLibraryBinding.md), class in fixture.constants.owned: Explicit library binding.
+- [`CriticalLibraryBinding`](fixture/views/ViewsFFM.CriticalLibraryBinding.md), class in fixture.views: Explicit library binding.
+- [`CStrings`](dev/elide/myna/truffle/CStrings.md), class in dev.elide.myna.truffle: What an `access=cstring` parameter's cell does around its borrow.
+- [`Declarations`](dev/elide/myna/model/Persisted.Declarations.md), record in dev.elide.myna.model: Every persisted-format declaration of a module, each list sorted by name.
+- [`Declarations`](dev/elide/myna/model/Snapshots.Declarations.md), record in dev.elide.myna.model: All snapshot declarations of a module, sorted canonically by name.
+- [`Destructor`](dev/elide/myna/truffle/NativeResource.Destructor.md), interface in dev.elide.myna.truffle: Frees one allocation; called at most once per resource, never with the null address.
+- [`Direction`](dev/elide/myna/model/Seam.Direction.md), enum class in dev.elide.myna.model
+- [`DocException`](fixture/formats/DocException.md), exception in fixture.formats: A rejected input or an unencodable value: the error kind, byte offset and node index.
+- [`DocFileReader`](fixture/formats/DocFileReader.md), class in fixture.formats: Format `DocFile` (version 1) of family `Doc`.
+- [`DocFragmentReader`](fixture/formats/DocFragmentReader.md), class in fixture.formats: Format `DocFragment` (version 1) of family `Doc`.
+- [`DocNodes`](fixture/formats/DocNodes.md), class in fixture.formats: Family `Doc`: tags, error codes, the validating core and static accessors over validated bytes.
+- [`DocTinyReader`](fixture/formats/DocTinyReader.md), class in fixture.formats: Format `DocTiny` (version 2) of family `Doc`.
+- [`DocWriter`](fixture/formats/DocWriter.md), class in fixture.formats: Builds `Doc` nodes in any order that puts children first; `finish*` writes canonical bytes.
+- [`Dsl`](dev/elide/myna/frontend/Dsl.md), class in dev.elide.myna.frontend: Strict line-oriented frontend.
+- [`DynamicCalls`](dev/elide/myna/backend/DynamicCalls.md), class in dev.elide.myna.backend: Build-time call sites for MDC1 and MDA1 plans.
+- [`Element`](dev/elide/myna/model/Persisted.Element.md), record in dev.elide.myna.model: An inline element; `tag` is null for an element used untagged through `element=`.
+- [`empty_Leaf`](fixture/views/Views.empty_Leaf.md), interface in fixture.views: Direct function-pointer type for native leaf `views_empty`.
+- [`EnumGroup`](dev/elide/myna/model/Seam.EnumGroup.md), record in dev.elide.myna.model: A closed list of named values over an integer carrier; values are sorted by number.
+- [`EnumValue`](dev/elide/myna/model/Seam.EnumValue.md), record in dev.elide.myna.model
+- [`ErrorConvention`](dev/elide/myna/model/Seam.ErrorConvention.md), enum class in dev.elide.myna.model
+- [`ExprCursor`](fixture/snapshots/HirSnapshot.ExprCursor.md), class in fixture.snapshots: Flyweight row cursor over table `Expr`.
+- [`ExprTag`](fixture/snapshots/HirSnapshot.ExprTag.md), enum class in fixture.snapshots: Discriminated variant tags of sum-table `Expr`.
+- [`Fact`](dev/elide/myna/model/Seam.Fact.md), record in dev.elide.myna.model
+- [`Family`](dev/elide/myna/model/Persisted.Family.md), record in dev.elide.myna.model
+- [`Field`](dev/elide/myna/model/Seam.Field.md), record in dev.elide.myna.model: A struct field; `group` names the enum or flag set annotating it, or is null.
+- [`FieldCase`](dev/elide/myna/model/Seam.FieldCase.md), record in dev.elide.myna.model: `when TAG=VALUE enum=E`: while field `tagField` holds `value`, read as E.
+- [`fill_Cell`](fixture/cells/CellApiTruffle.fill_Cell.md), class in fixture.cells: Leaf import cells\_fill through the Native Image binding.
+- [`fill_Leaf`](fixture/cells/CellApi.fill_Leaf.md), interface in fixture.cells: Direct function-pointer type for native leaf `cells_fill`.
+- [`Fingerprint`](dev/elide/myna/serialize/Fingerprint.md), class in dev.elide.myna.serialize: One generation's canonical `seam.json` and ABI fingerprint, each computed at most once and only when first asked for.
+- [`FlagBit`](dev/elide/myna/model/Seam.FlagBit.md), record in dev.elide.myna.model
+- [`FlagRange`](dev/elide/myna/model/Seam.FlagRange.md), record in dev.elide.myna.model: A multi-bit field of a flag word, bits `low..high` inclusive: `range kind = 8..15`.
+- [`FlagSet`](dev/elide/myna/model/Seam.FlagSet.md), record in dev.elide.myna.model: A set of named bit indices over an integer carrier; bits are sorted by index and ranges by their low bit.
+- [`FloatingCoercion`](dev/elide/myna/truffle/FloatingCoercion.md), class in dev.elide.myna.truffle: Coerces any interop number to `double`; generated cells cast to `float` for `
+f32`.
+- [`Format`](dev/elide/myna/model/Persisted.Format.md), record in dev.elide.myna.model
+- [`Function`](fixture/views/Views.Function.md), interface in fixture.views: Native C struct interface for `Function`.
+- [`Function`](dev/elide/myna/model/Seam.Function.md), record in dev.elide.myna.model
+- [`FunctionPointer`](dev/elide/myna/model/Seam.FunctionPointer.md), record in dev.elide.myna.model: A C function pointer whose signature is a declared [`Signature`](dev/elide/myna/model/Seam.Signature.md).
+- [`Generated`](dev/elide/myna/backend/CHeader.Generated.md), class in dev.elide.myna.backend: A generated `seam.h` and the module instance it was generated for.
+- [`Generator`](dev/elide/myna/Generator.md), class in dev.elide.myna
+- [`GroupKind`](dev/elide/myna/model/Seam.GroupKind.md), enum class in dev.elide.myna.model
+- [`GroupRef`](dev/elide/myna/model/Seam.GroupRef.md), record in dev.elide.myna.model: A reference from a field, parameter or return to a declared enum or flag set.
+- [`HeapBytes`](dev/elide/myna/truffle/HeapBytes.md), class in dev.elide.myna.truffle: A guest buffer over a Java `byte[]`, for languages without native memory.
+- [`HeldBytesCoercion`](dev/elide/myna/truffle/HeldBytesCoercion.md), class in dev.elide.myna.truffle: Coerces a guest value to the read-only buffer of a `lifetime=resource:NAME` borrow, which a create keeps until the resource it makes is destroyed.
+- [`HirException`](fixture/snapshots/HirException.md), exception in fixture.snapshots: Validation or encoding failure for arena snapshot `Hir`.
+- [`HirNativeSnapshot`](fixture/snapshots/HirNativeSnapshot.md), class in fixture.snapshots: Zero-copy SubstrateVM `Pointer` view over arena snapshot `Hir`.
+- [`HirSnapshot`](fixture/snapshots/HirSnapshot.md), abstract class in fixture.snapshots: Borrowed read-only view and cursors for arena snapshot `Hir`.
+- [`HirTinyException`](fixture/snapshots/HirTinyException.md), exception in fixture.snapshots: Validation or encoding failure for arena snapshot `HirTiny`.
+- [`HirTinySnapshot`](fixture/snapshots/HirTinySnapshot.md), abstract class in fixture.snapshots: Borrowed read-only view and cursors for arena snapshot `HirTiny`.
+- [`HirTinyWriter`](fixture/snapshots/HirTinyWriter.md), class in fixture.snapshots: Canonical arena writer and worker-shard merger for snapshot `HirTiny`.
+- [`HirWriter`](fixture/snapshots/HirWriter.md), class in fixture.snapshots: Canonical arena writer and worker-shard merger for snapshot `Hir`.
+- [`inspect_Leaf`](dev/elide/myna/generated/MynaNative.inspect_Leaf.md), interface in dev.elide.myna.generated: Direct function-pointer type for native leaf `seam_inspect`.
+- [`IntegerCoercion`](dev/elide/myna/truffle/IntegerCoercion.md), class in dev.elide.myna.truffle: Coerces a guest number to an 8-, 16-, 32- or 64-bit integer carrier.
+- [`Isolate`](dev/elide/myna/model/Seam.Isolate.md), enum class in dev.elide.myna.model: The Native Image isolate thread, carried through native code as an opaque pointer.
+- [`Isolation`](dev/elide/myna/model/Seam.Isolation.md), enum class in dev.elide.myna.model
+- [`JavaConstants`](dev/elide/myna/backend/JavaConstants.md), class in dev.elide.myna.backend: `<Class>Constants.java`: the descriptor's consts, enum values and flag masks as literal `static final` primitives, with flag predicates and name functions.
+- [`JavaFfm`](dev/elide/myna/backend/JavaFfm.md), class in dev.elide.myna.backend
+- [`JavaFormats`](dev/elide/myna/backend/JavaFormats.md), class in dev.elide.myna.backend: Java for persisted formats (myna#167): per family `<Family>Nodes` (constants, tables, the validating core and static accessors over `byte[]`), `<Family>Writer` and `
+<Family>Exception`; per format `<Format>Reader`.
+- [`JavaSnapshots`](dev/elide/myna/backend/JavaSnapshots.md), class in dev.elide.myna.backend: Java backend for arena snapshots and discriminated sum-tables: per snapshot `
+<Name>Snapshot` (pure JDK 25 `byte[]` slice and `MemorySegment` readers, direct O(1) accessors, exhaustive variant tags and flyweight cursors), `<Name>Writer`, `
+<Name>Exception`, and optional `<Name>NativeSnapshot` (SubstrateVM `Pointer` reader).
+- [`JniAbi`](dev/elide/myna/backend/JniAbi.md), class in dev.elide.myna.backend: Concrete JNI signatures, separate from the producer-neutral C ABI and its optimizer facts.
+- [`Kind`](fixture/constants/ConstsConstants.Kind.md), class in fixture.constants: enum Kind: u8.
+- [`Kind`](fixture/constants/Consts.Kind.md), enum class in fixture.constants: enum Kind: u8.
+- [`Kind`](dev/elide/myna/model/Persisted.Kind.md), record in dev.elide.myna.model
+- [`KindNames`](fixture/constants/ConstsTruffle.KindNames.md), class in fixture.constants: Names of enum Kind: u8.
+- [`Level`](fixture/constants/ConstsConstants.Level.md), class in fixture.constants: enum Level: u8.
+- [`Level`](fixture/constants/Consts.Level.md), enum class in fixture.constants: enum Level: u8.
+- [`LevelNames`](fixture/constants/ConstsTruffle.LevelNames.md), class in fixture.constants: Names of enum Level: u8.
+- [`LibraryBinding`](dev/elide/myna/generated/MynaFFM.LibraryBinding.md), class in dev.elide.myna.generated: Explicit library binding.
+- [`LibraryBinding`](fixture/cells/CellApiFFM.LibraryBinding.md), class in fixture.cells: Explicit library binding.
+- [`LibraryBinding`](fixture/constants/ConstsFFM.LibraryBinding.md), class in fixture.constants: Explicit library binding.
+- [`LibraryBinding`](fixture/constants/owned/OwnedFFM.LibraryBinding.md), class in fixture.constants.owned: Explicit library binding.
+- [`LibraryBinding`](fixture/views/ViewsFFM.LibraryBinding.md), class in fixture.views: Explicit library binding.
+- [`Limits`](dev/elide/myna/model/Persisted.Limits.md), record in dev.elide.myna.model: The five required format limits.
+- [`Limits`](dev/elide/myna/model/Snapshots.Limits.md), record in dev.elide.myna.model: Required snapshot resource limits.
+- [`Listener`](fixture/constants/Consts.Listener.md), interface in fixture.constants: Function-pointer type for callback `Listener`.
+- [`ListenerCallback`](fixture/constants/ConstsFFM.ListenerCallback.md), interface in fixture.constants: Functional target for callback `Listener`.
+- [`ListenerUpcalls`](fixture/constants/ConstsFFM.ListenerUpcalls.md), class in fixture.constants: Upcall stub factories for callback `Listener`.
+- [`Literals`](dev/elide/myna/generated/MynaNative.Literals.md), class in dev.elide.myna.generated: Entry-point addresses; CEntryPointLiteral.create is hosted-only, so initialize this class at image build time.
+- [`Llvm`](dev/elide/myna/backend/Llvm.md), class in dev.elide.myna.backend: LLVM 23 declaration contracts.
+- [`LoaderHandles`](dev/elide/myna/generated/MynaFFM.LoaderHandles.md), class in dev.elide.myna.generated: Constant handles to typed loader entries.
+- [`LoaderHandles`](fixture/cells/CellApiFFM.LoaderHandles.md), class in fixture.cells: Constant handles to typed loader entries.
+- [`LoaderHandles`](fixture/constants/ConstsFFM.LoaderHandles.md), class in fixture.constants: Constant handles to typed loader entries.
+- [`LoaderHandles`](fixture/constants/owned/OwnedFFM.LoaderHandles.md), class in fixture.constants.owned: Constant handles to typed loader entries.
+- [`LoaderHandles`](fixture/views/ViewsFFM.LoaderHandles.md), class in fixture.views: Constant handles to typed loader entries.
+- [`lowByte_Cell`](fixture/cells/CellApiTruffle.lowByte_Cell.md), class in fixture.cells: Leaf import cells\_low\_byte through the Native Image binding.
+- [`lowByte_Leaf`](fixture/cells/CellApi.lowByte_Leaf.md), interface in fixture.cells: Direct function-pointer type for native leaf `cells_low_byte`.
+- [`lowSigned_Leaf`](dev/elide/myna/generated/MynaNative.lowSigned_Leaf.md), interface in dev.elide.myna.generated: Direct function-pointer type for native leaf `seam_low_signed`.
+- [`lowUnsigned_Leaf`](dev/elide/myna/generated/MynaNative.lowUnsigned_Leaf.md), interface in dev.elide.myna.generated: Direct function-pointer type for native leaf `seam_low_unsigned`.
+- [`Main`](dev/elide/myna/cli/Main.md), class in dev.elide.myna.cli
+- [`Member`](dev/elide/myna/model/Persisted.Member.md), record in dev.elide.myna.model: One member of a node or element, in wire order.
+- [`MemberKind`](dev/elide/myna/model/Persisted.MemberKind.md), enum class in dev.elide.myna.model
+- [`Method`](dev/elide/myna/backend/JniAbi.Method.md), record in dev.elide.myna.backend
+- [`Modifiers`](fixture/snapshots/MynaNativeConstants.Modifiers.md), class in fixture.snapshots: flags Modifiers: u16.
+- [`Module`](dev/elide/myna/model/Seam.Module.md), record in dev.elide.myna.model: `javaPackage`/`javaClass` are null unless the descriptor names them.
+- [`ModuleUnitCursor`](fixture/snapshots/HirSnapshot.ModuleUnitCursor.md), class in fixture.snapshots: Flyweight row cursor over table `ModuleUnit`.
+- [`MynaFeature`](dev/elide/myna/nativeimage/MynaFeature.md), class in dev.elide.myna.nativeimage: Explicit descriptor export during image building; no inferred compiler facts in v1.
+- [`MynaFFM`](dev/elide/myna/generated/MynaFFM.md), class in dev.elide.myna.generated: Java 25 FFM bindings for seam `buffer`.
+- [`MynaForeignFeature`](dev/elide/myna/generated/MynaForeignFeature.md), class in dev.elide.myna.generated: Registers FFM descriptors and upcall targets of [`MynaFFM`](dev/elide/myna/generated/MynaFFM.md) with Native Image.
+- [`MynaNative`](dev/elide/myna/generated/MynaNative.md), class in dev.elide.myna.generated: Native Image C-interface bindings for seam `buffer`.
+- [`MynaNativeConstants`](dev/elide/myna/generated/MynaNativeConstants.md), class in dev.elide.myna.generated: Named constants of seam buffer: literal primitives, no imports, no static initializer.
+- [`MynaNativeConstants`](fixture/formats/MynaNativeConstants.md), class in fixture.formats: Named constants of seam formats\_fixture: literal primitives, no imports, no static initializer.
+- [`MynaNativeConstants`](fixture/snapshots/MynaNativeConstants.md), class in fixture.snapshots: Named constants of seam hir\_fixture: literal primitives, no imports, no static initializer.
+- [`MynaNativeDirectives`](dev/elide/myna/generated/MynaNativeDirectives.md), class in dev.elide.myna.generated: The C context of [`MynaNative`](dev/elide/myna/generated/MynaNative.md): the seam.h these bindings were generated with, which the image build's C query checks against the fingerprinted macro the bindings read.
+- [`Named`](dev/elide/myna/model/Seam.Named.md), record in dev.elide.myna.model
+- [`Names`](dev/elide/myna/model/Names.md), class in dev.elide.myna.model: Generated names for constants, enums and flag sets, shared by every backend.
+- [`NativeBuffer`](fixture/cells/CellApiOwnership.NativeBuffer.md), interface in fixture.cells: Consumer-owned off-heap bytes.
+- [`NativeBuffer`](fixture/constants/owned/OwnedOwnership.NativeBuffer.md), interface in fixture.constants.owned: Consumer-owned off-heap bytes.
+- [`NativeBytes`](dev/elide/myna/truffle/NativeBytes.md), class in dev.elide.myna.truffle: A zero-copy guest buffer over native memory: an interop buffer and an interop pointer at once.
+- [`NativeCell`](dev/elide/myna/truffle/NativeCell.md), abstract class in dev.elide.myna.truffle: One native function, callable from guest code.
+- [`NativeCellException`](dev/elide/myna/truffle/NativeCellException.md), exception in dev.elide.myna.truffle: A guest-visible error raised by a native cell: wrong arity, an argument that does not coerce to the declared carrier, or misuse of a borrowed buffer or owned resource.
+- [`NativeCellRootNode`](dev/elide/myna/truffle/NativeCellRootNode.md), class in dev.elide.myna.truffle: A language-independent root around one cell, so any Truffle language can call it through a call target.
+- [`NativeConfig`](dev/elide/myna/model/Seam.NativeConfig.md), record in dev.elide.myna.model: Optional Native Image build integration, without dependencies on hosted SDK classes.
+- [`NativeConstants`](dev/elide/myna/truffle/NativeConstants.md), class in dev.elide.myna.truffle: A seam's named constants as a guest-visible object: one member per `const` (its number) and one per enum or flag set (a nested `NativeConstants` whose members are the values, or the masks of the bits).
+- [`NativeDestructor`](fixture/cells/CellApiFFM.NativeDestructor.md), interface in fixture.cells: Releases a native resource allocation at `address`.
+- [`NativeDestructor`](fixture/cells/CellApiOwnership.NativeDestructor.md), interface in fixture.cells: Called exactly once by the consumer when its resource is no longer accessible.
+- [`NativeDestructor`](fixture/constants/owned/OwnedFFM.NativeDestructor.md), interface in fixture.constants.owned: Releases a native resource allocation at `address`.
+- [`NativeDestructor`](fixture/constants/owned/OwnedOwnership.NativeDestructor.md), interface in fixture.constants.owned: Called exactly once by the consumer when its resource is no longer accessible.
+- [`NativeFunction`](dev/elide/myna/truffle/NativeFunction.md), class in dev.elide.myna.truffle: An interop-executable native function: a cell behind a call target, callable from any Truffle language through `InteropLibrary.execute`.
+- [`NativeImage`](dev/elide/myna/backend/NativeImage.md), class in dev.elide.myna.backend
+- [`NativeImageDirectives`](dev/elide/myna/backend/NativeImageDirectives.md), class in dev.elide.myna.backend: The C context of the Native Image class, `<Class>Directives`.
+- [`NativeImageForeign`](dev/elide/myna/backend/NativeImageForeign.md), class in dev.elide.myna.backend: Registers known FFM ABI shapes with Native Image before analysis; addresses stay runtime-bound.
+- [`NativeImageProperties`](dev/elide/myna/backend/NativeImageProperties.md), class in dev.elide.myna.backend: Automatically consumed when the generated META-INF tree accompanies compiled bindings.
+- [`NativeOwnership`](dev/elide/myna/backend/NativeOwnership.md), class in dev.elide.myna.backend: Consumer-owned SVM lifecycle integration; no prescribed GC registration or disposal mechanism.
+- [`NativePointer`](dev/elide/myna/truffle/NativePointer.md), class in dev.elide.myna.truffle: A native address as an interop pointer.
+- [`NativeResource`](dev/elide/myna/truffle/NativeResource.md), class in dev.elide.myna.truffle: A guest-visible owner of one unique native allocation declared with Myna's `resource` contract.
+- [`NativeStackValues`](dev/elide/myna/model/Seam.NativeStackValues.md), enum class in dev.elide.myna.model: How the Native Image ownership wrappers (`native_stack_values`) allocate the out slots, empty-buffer dummies and batch arrays they lend to a native call.
+- [`NativeStatusException`](dev/elide/myna/truffle/NativeStatusException.md), exception in dev.elide.myna.truffle: A resource create reported, through a result its seam does not list as success, that no resource exists.
+- [`NativeStruct`](dev/elide/myna/truffle/NativeStruct.md), class in dev.elide.myna.truffle: The struct a resource create writes through, in memory the runtime owns.
+- [`NativeValueTape`](dev/elide/myna/values/NativeValueTape.md), class in dev.elide.myna.values: Direct SVM loads from a native-owned value tape, with no per-node native calls.
+- [`NativeVoid`](dev/elide/myna/truffle/NativeVoid.md), class in dev.elide.myna.truffle: The result of a `void` call, and the null result of a failed resource creation.
+- [`Node`](fixture/constants/Consts.Node.md), interface in fixture.constants: Native C struct interface for `Node`.
+- [`Node`](dev/elide/myna/model/Persisted.Node.md), record in dev.elide.myna.model
+- [`NodeTag`](fixture/constants/ConstsConstants.NodeTag.md), class in fixture.constants: enum NodeTag: u32.
+- [`NodeTag`](fixture/constants/Consts.NodeTag.md), enum class in fixture.constants: enum NodeTag: u32.
+- [`NodeTagNames`](fixture/constants/ConstsTruffle.NodeTagNames.md), class in fixture.constants: Names of enum NodeTag: u32.
+- [`Octet`](fixture/constants/ConstsConstants.Octet.md), class in fixture.constants: flags Octet: u8.
+- [`OverAlignedBytesCoercion`](dev/elide/myna/truffle/OverAlignedBytesCoercion.md), class in dev.elide.myna.truffle: [`AlignedBytesCoercion`](dev/elide/myna/truffle/AlignedBytesCoercion.md) for an `align=N@explicit_contract` fact above 16, which no scratch copy satisfies: native memory at an address divisible by `N` is lent in place, memory that is not is copied through its own buffer messages (and written back by them when the parameter is writable), a bare pointer that is not aligned is refused, and every other value is copied into an arena of its own at that alignment, text through its UTF-8 array.
+- [`Owned`](fixture/constants/owned/Owned.md), class in fixture.constants.owned: Native Image C-interface bindings for seam `constants_owned`.
+- [`OwnedConstants`](fixture/constants/owned/OwnedConstants.md), class in fixture.constants.owned: Named constants of seam constants\_owned: literal primitives, no imports, no static initializer.
+- [`OwnedDirectives`](fixture/constants/owned/OwnedDirectives.md), class in fixture.constants.owned: The C context of [`Owned`](fixture/constants/owned/Owned.md): the seam.h these bindings were generated with, which the image build's C query checks against the fingerprinted macro the bindings read.
+- [`OwnedFFM`](fixture/constants/owned/OwnedFFM.md), class in fixture.constants.owned: Java 25 FFM bindings for seam `constants_owned`.
+- [`OwnedForeignFeature`](fixture/constants/owned/OwnedForeignFeature.md), class in fixture.constants.owned: Registers FFM descriptors and upcall targets of [`OwnedFFM`](fixture/constants/owned/OwnedFFM.md) with Native Image.
+- [`OwnedOwnership`](fixture/constants/owned/OwnedOwnership.md), class in fixture.constants.owned: Consumer-owned Native Image lifecycle and buffer wrappers for seam `constants_owned`.
+- [`Ownership`](dev/elide/myna/model/Seam.Ownership.md), enum class in dev.elide.myna.model
+- [`Packed`](fixture/constants/ConstsConstants.Packed.md), class in fixture.constants: flags Packed: u32.
+- [`Pair`](dev/elide/myna/generated/MynaNative.Pair.md), interface in dev.elide.myna.generated: Native C struct interface for `Pair`.
+- [`Pair`](fixture/cells/CellApi.Pair.md), interface in fixture.cells: Native C struct interface for `Pair`.
+- [`Parameter`](dev/elide/myna/model/Seam.Parameter.md), record in dev.elide.myna.model
+- [`Parts`](dev/elide/myna/backend/RustFfi.Parts.md), record in dev.elide.myna.backend: `seam.rs` in two parts.
+- [`Peek`](fixture/snapshots/HirSnapshot.Peek.md), record in fixture.snapshots: Header summary inspected before full frame validation.
+- [`Peek`](fixture/snapshots/HirTinySnapshot.Peek.md), record in fixture.snapshots: Header summary inspected before full frame validation.
+- [`peek_Cell`](fixture/cells/CellApiTruffle.peek_Cell.md), class in fixture.cells: Leaf import cells\_peek through the Native Image binding.
+- [`peek_Leaf`](fixture/cells/CellApi.peek_Leaf.md), interface in fixture.cells: Direct function-pointer type for native leaf `cells_peek`.
+- [`Perms`](fixture/constants/ConstsConstants.Perms.md), class in fixture.constants: flags Perms: u32.
+- [`Perms`](fixture/constants/owned/OwnedConstants.Perms.md), class in fixture.constants.owned: flags Perms: u32.
+- [`Persisted`](dev/elide/myna/model/Persisted.md), class in dev.elide.myna.model: Persisted formats (myna#167): versioned byte layouts of tagged nodes with backward references, declared as families of nodes and the formats over them.
+- [`PersistedLayout`](dev/elide/myna/model/PersistedLayout.md), class in dev.elide.myna.model: The resolved byte layout of one family of a validated module: tags, offsets, sizes, reference targets and the per-format layout fingerprint.
+- [`Pointer`](dev/elide/myna/model/Seam.Pointer.md), record in dev.elide.myna.model
+- [`PointerCoercion`](dev/elide/myna/truffle/PointerCoercion.md), class in dev.elide.myna.truffle: Coerces an interop pointer ([`NativePointer`](dev/elide/myna/truffle/NativePointer.md), [`NativeBytes`](dev/elide/myna/truffle/NativeBytes.md), or any other object answering `isPointer`) to a raw address.
+- [`poke_Cell`](fixture/cells/CellApiTruffle.poke_Cell.md), class in fixture.cells: Leaf import cells\_poke through the Native Image binding.
+- [`poke_Leaf`](fixture/cells/CellApi.poke_Leaf.md), interface in fixture.cells: Direct function-pointer type for native leaf `cells_poke`.
+- [`Polarity`](fixture/snapshots/MynaNativeConstants.Polarity.md), class in fixture.snapshots: enum Polarity: i8.
+- [`Program`](fixture/views/Views.Program.md), interface in fixture.views: Native C struct interface for `Program`.
+- [`program_Leaf`](fixture/views/Views.program_Leaf.md), interface in fixture.views: Direct function-pointer type for native leaf `views_program`.
+- [`Provenance`](dev/elide/myna/model/Seam.Provenance.md), enum class in dev.elide.myna.model
+- [`Ranges`](dev/elide/myna/validate/Ranges.md), class in dev.elide.myna.validate: The value range of every integer carrier, shared by each rule that places a literal in a scalar.
+- [`rawLength_Cell`](fixture/cells/CellApiTruffle.rawLength_Cell.md), class in fixture.cells: Leaf import cells\_raw\_length through the Native Image binding.
+- [`rawLength_Leaf`](fixture/cells/CellApi.rawLength_Leaf.md), interface in fixture.cells: Direct function-pointer type for native leaf `cells_raw_length`.
+- [`Record`](fixture/constants/Consts.Record.md), interface in fixture.constants: Native C struct interface for `Record`.
+- [`Reducer`](dev/elide/myna/generated/MynaNative.Reducer.md), interface in dev.elide.myna.generated: Function-pointer type for callback `Reducer`.
+- [`reducer_Leaf`](dev/elide/myna/generated/MynaNative.reducer_Leaf.md), interface in dev.elide.myna.generated: Direct function-pointer type for native leaf `seam_reducer`.
+- [`ReducerCallback`](dev/elide/myna/generated/MynaFFM.ReducerCallback.md), interface in dev.elide.myna.generated: Functional target for callback `Reducer`.
+- [`ReducerUpcalls`](dev/elide/myna/generated/MynaFFM.ReducerUpcalls.md), class in dev.elide.myna.generated: Upcall stub factories for callback `Reducer`.
+- [`Remap`](fixture/snapshots/HirTinyWriter.Remap.md), class in fixture.snapshots: Relocated string and table row IDs returned by [`merge(HirTinyWriter)`](fixture/snapshots/HirTinyWriter.md#merge%28fixture.snapshots.HirTinyWriter%29).
+- [`Remap`](fixture/snapshots/HirWriter.Remap.md), class in fixture.snapshots: Relocated string and table row IDs returned by [`merge(HirWriter)`](fixture/snapshots/HirWriter.md#merge%28fixture.snapshots.HirWriter%29).
+- [`Resource`](dev/elide/myna/model/Seam.Resource.md), record in dev.elide.myna.model: Explicit lifecycle contract for a unique native allocation.
+- [`ResourceFactory`](fixture/cells/CellApiFFM.ResourceFactory.md), interface in fixture.cells: On successful return, takes sole ownership and returns a non-null consumer owner.
+- [`ResourceFactory`](fixture/cells/CellApiOwnership.ResourceFactory.md), interface in fixture.cells: Takes sole ownership on successful return.
+- [`ResourceFactory`](fixture/constants/owned/OwnedFFM.ResourceFactory.md), interface in fixture.constants.owned: On successful return, takes sole ownership and returns a non-null consumer owner.
+- [`ResourceFactory`](fixture/constants/owned/OwnedOwnership.ResourceFactory.md), interface in fixture.constants.owned: Takes sole ownership on successful return.
+- [`rotate_Leaf`](dev/elide/myna/generated/MynaNative.rotate_Leaf.md), interface in dev.elide.myna.generated: Direct function-pointer type for native leaf `seam_rotate_myna_ref`.
+- [`RustBinding`](dev/elide/myna/model/Seam.RustBinding.md), enum class in dev.elide.myna.model: How Rust code that implements a module's imports is bound to them.
+- [`RustFfi`](dev/elide/myna/backend/RustFfi.md), class in dev.elide.myna.backend
+- [`RustFormats`](dev/elide/myna/backend/RustFormats.md), class in dev.elide.myna.backend: `formats.rs`: one `no_std` + `alloc` module per persisted-format family with a validating reader, typed views and a canonical writer (myna#167, `docs/formats.md`).
+- [`RustSnapshots`](dev/elide/myna/backend/RustSnapshots.md), class in dev.elide.myna.backend: `snapshots.rs`: one `no_std` + `alloc` module per declared [`Snapshot`](dev/elide/myna/model/Snapshots.Snapshot.md) with 8-byte-aligned frozen buffers, O(1) borrowed arena cursors, exhaustive discriminated sum-table variant views, and worker-parallel shard merging (`docs/snapshots.md`).
+- [`Scalar`](dev/elide/myna/model/Seam.Scalar.md), enum class in dev.elide.myna.model
+- [`scale_Cell`](fixture/cells/CellApiTruffle.scale_Cell.md), class in fixture.cells: Leaf import cells\_scale through the Native Image binding.
+- [`scale_Leaf`](fixture/cells/CellApi.scale_Leaf.md), interface in fixture.cells: Direct function-pointer type for native leaf `cells_scale`.
+- [`Seam`](dev/elide/myna/model/Seam.md), class in dev.elide.myna.model: Language-neutral, immutable ABI model.
+- [`SeamJson`](dev/elide/myna/serialize/SeamJson.md), class in dev.elide.myna.serialize: Canonical serialization with explicit provenance; no reflection or host-dependent values.
+- [`Segment`](fixture/snapshots/HirSnapshot.Segment.md), class in fixture.snapshots: Zero-copy `MemorySegment` reader for [`HirSnapshot`](fixture/snapshots/HirSnapshot.md).
+- [`Segment`](fixture/snapshots/HirTinySnapshot.Segment.md), class in fixture.snapshots: Zero-copy `MemorySegment` reader for [`HirTinySnapshot`](fixture/snapshots/HirTinySnapshot.md).
+- [`Session`](fixture/constants/Consts.Session.md), interface in fixture.constants: Opaque pointer handle for `Session`.
+- [`setLevel_Cell`](fixture/constants/ConstsTruffle.setLevel_Cell.md), class in fixture.constants: Leaf import consts\_set\_level through the Native Image binding.
+- [`setLevel_Leaf`](fixture/constants/Consts.setLevel_Leaf.md), interface in fixture.constants: Direct function-pointer type for native leaf `consts_set_level`.
+- [`Sharing`](dev/elide/myna/model/Persisted.Sharing.md), enum class in dev.elide.myna.model
+- [`Signature`](dev/elide/myna/model/Seam.Signature.md), record in dev.elide.myna.model: A callback signature, referenced as `fn<name>`.
+- [`SignedSentinel`](fixture/snapshots/MynaNativeConstants.SignedSentinel.md), class in fixture.snapshots: enum SignedSentinel: i64.
+- [`SimdNativeValueTape`](dev/elide/myna/values/SimdNativeValueTape.md), class in dev.elide.myna.values: Optional simdutf transcoding for bulk string materialization.
+- [`sleepyAdd_Cell`](fixture/cells/CellApiTruffle.sleepyAdd_Cell.md), class in fixture.cells: Transitioning import cells\_sleepy\_add through the Native Image binding.
+- [`Snapshot`](dev/elide/myna/model/Snapshots.Snapshot.md), record in dev.elide.myna.model: One declared arena snapshot format.
+- [`SnapshotLayout`](dev/elide/myna/model/SnapshotLayout.md), class in dev.elide.myna.model: Resolved byte layout of one [`Snapshot`](dev/elide/myna/model/Snapshots.Snapshot.md) in a validated module: table indices, natural member offsets, fixed 8-byte-aligned row strides, variant layouts, and the deterministic 64-bit layout fingerprint shared by Rust and Java readers and writers.
+- [`Snapshots`](dev/elide/myna/model/Snapshots.md), class in dev.elide.myna.model: Arena snapshots and discriminated sum-tables: 8-byte-aligned columnar/row-arena byte layouts with O(1) indexed row access, exhaustive variant tags, zero-copy borrowed views and worker-parallel shard merging.
+- [`Span`](fixture/formats/DocWriter.Span.md), sealed interface in fixture.formats: An element of union `Span`.
+- [`SpanBreak`](fixture/formats/DocWriter.Span.SpanBreak.md), record in fixture.formats: Writes the inline `SpanBreak` element with tag 1 in a list of `Span`.
+- [`SpanStyled`](fixture/formats/DocWriter.Span.SpanStyled.md), record in fixture.formats: Writes the inline `SpanStyled` element with tag 2 in a list of `Span`.
+- [`SpanText`](fixture/formats/DocWriter.Span.SpanText.md), record in fixture.formats: Writes the inline `SpanText` element with tag 0 in a list of `Span`.
+- [`StaticJni`](dev/elide/myna/backend/StaticJni.md), class in dev.elide.myna.backend: Optional SVM JNI adapter: a real JNIEnv/jclass wrapper delegates to the raw C seam.
+- [`Status`](fixture/constants/ConstsConstants.Status.md), class in fixture.constants: enum Status: i32.
+- [`Status`](fixture/constants/owned/OwnedConstants.Status.md), class in fixture.constants.owned: enum Status: i32.
+- [`Status`](fixture/constants/Consts.Status.md), enum class in fixture.constants: enum Status: i32.
+- [`Status`](fixture/constants/owned/Owned.Status.md), enum class in fixture.constants.owned: enum Status: i32.
+- [`status_Cell`](fixture/constants/ConstsTruffle.status_Cell.md), class in fixture.constants: Leaf import consts\_status through the Native Image binding.
+- [`status_Leaf`](fixture/constants/Consts.status_Leaf.md), interface in fixture.constants: Direct function-pointer type for native leaf `consts_status`.
+- [`StatusNames`](fixture/constants/ConstsTruffle.StatusNames.md), class in fixture.constants: Names of enum Status: i32.
+- [`strlen_Cell`](fixture/cells/CellApiTruffle.strlen_Cell.md), class in fixture.cells: Leaf import cells\_strlen through the Native Image binding.
+- [`strlen_Leaf`](fixture/cells/CellApi.strlen_Leaf.md), interface in fixture.cells: Direct function-pointer type for native leaf `cells_strlen`.
+- [`Struct`](dev/elide/myna/model/Seam.Struct.md), record in dev.elide.myna.model
+- [`StyleFlags`](fixture/formats/MynaNativeConstants.StyleFlags.md), class in fixture.formats: flags StyleFlags: u32.
+- [`swap_Leaf`](fixture/cells/CellApi.swap_Leaf.md), interface in fixture.cells: Direct function-pointer type for native leaf `cells_swap_myna_ref`.
+- [`swapPair_Leaf`](dev/elide/myna/generated/MynaNative.swapPair_Leaf.md), interface in dev.elide.myna.generated: Direct function-pointer type for native leaf `seam_swap_pair_myna_ref`.
+- [`SymbolCursor`](fixture/snapshots/HirSnapshot.SymbolCursor.md), class in fixture.snapshots: Flyweight row cursor over table `Symbol`.
+- [`Table`](dev/elide/myna/model/Snapshots.Table.md), record in dev.elide.myna.model: A table of fixed-stride rows within a snapshot: a plain record table when `variants` is empty, or a discriminated sum-table with shared `common` columns and tagged `
+variants`.
+- [`TableLayout`](dev/elide/myna/model/SnapshotLayout.TableLayout.md), record in dev.elide.myna.model: Resolved layout of one plain table or sum-table.
+- [`TargetAbi`](dev/elide/myna/model/Seam.TargetAbi.md), record in dev.elide.myna.model: The target properties a seam's layouts and platform-neutral outputs depend on.
+- [`Ticket`](fixture/constants/owned/OwnedFFM.Ticket.md), class in fixture.constants.owned: Lifecycle factories for owned resource `Ticket`.
+- [`Ticket`](fixture/constants/owned/OwnedOwnership.Ticket.md), class in fixture.constants.owned: Lifecycle factories for owned resource `Ticket`.
+- [`Ticket`](fixture/constants/owned/Owned.Ticket.md), interface in fixture.constants.owned: Opaque pointer handle for `Ticket`.
+- [`TinyItemCursor`](fixture/snapshots/HirTinySnapshot.TinyItemCursor.md), class in fixture.snapshots: Flyweight row cursor over table `TinyItem`.
+- [`Triple`](dev/elide/myna/generated/MynaNative.Triple.md), interface in dev.elide.myna.generated: Native C struct interface for `Triple`.
+- [`TruffleBackend`](dev/elide/myna/model/Seam.TruffleBackend.md), enum class in dev.elide.myna.model: Which generated binding a Truffle cell calls.
+- [`TruffleCells`](dev/elide/myna/backend/TruffleCells.md), class in dev.elide.myna.backend: Typed Truffle cells over the module's existing bindings: one `NativeCell` per import, with language-neutral coercions from `myna-truffle`.
+- [`TruffleCoercion`](dev/elide/myna/model/Seam.TruffleCoercion.md), enum class in dev.elide.myna.model: How cells treat integer arguments outside a carrier's range.
+- [`TruffleConfig`](dev/elide/myna/model/Seam.TruffleConfig.md), record in dev.elide.myna.model: Opt-in Truffle cell generation for a module's imports.
+- [`TruffleTransitions`](dev/elide/myna/model/Seam.TruffleTransitions.md), enum class in dev.elide.myna.model: How a cell over a transitioning Native Image binding reaches its AOT stub.
+- [`Type`](dev/elide/myna/model/Seam.Type.md), sealed interface in dev.elide.myna.model
+- [`Unary`](fixture/constants/Consts.Unary.md), interface in fixture.constants: Native C struct interface for `Unary`.
+- [`UnaryOp`](fixture/constants/ConstsConstants.UnaryOp.md), class in fixture.constants: enum UnaryOp: u32.
+- [`UnaryOp`](fixture/constants/Consts.UnaryOp.md), enum class in fixture.constants: enum UnaryOp: u32.
+- [`UnaryOpNames`](fixture/constants/ConstsTruffle.UnaryOpNames.md), class in fixture.constants: Names of enum UnaryOp: u32.
+- [`Union`](dev/elide/myna/model/Persisted.Union.md), record in dev.elide.myna.model
+- [`UpcallBytes`](dev/elide/myna/truffle/UpcallBytes.md), class in dev.elide.myna.truffle: Read-only guest bytes valid only on the calling thread while the callback is running.
+- [`UpcallTarget`](dev/elide/myna/truffle/UpcallTarget.md), class in dev.elide.myna.truffle: A guest callback bound to one registration and one language calling convention.
+- [`UpcallValues`](dev/elide/myna/truffle/UpcallValues.md), class in dev.elide.myna.truffle: Host adapters for explicitly declared callback pointers.
+- [`Utf8Key`](dev/elide/myna/values/ValueTape.Utf8Key.md), class in dev.elide.myna.values: A prepared key avoids repacking short field names on every lookup.
+- [`Validator`](dev/elide/myna/validate/Validator.md), class in dev.elide.myna.validate: Rejects unsupported ABI shapes before any output is written.
+- [`ValueTape`](dev/elide/myna/values/ValueTape.md), abstract class in dev.elide.myna.values: Read-only access to Myna value ABI v2, v3, and v4.
+- [`Variant`](dev/elide/myna/model/Snapshots.Variant.md), record in dev.elide.myna.model: One discriminated variant of a sum-table.
+- [`VariantLayout`](dev/elide/myna/model/SnapshotLayout.VariantLayout.md), record in dev.elide.myna.model: Resolved layout of one variant inside a sum-table.
+- [`Views`](fixture/views/Views.md), class in fixture.views: Native Image C-interface bindings for seam `views`.
+- [`ViewsDirectives`](fixture/views/ViewsDirectives.md), class in fixture.views: The C context of [`Views`](fixture/views/Views.md): the seam.h these bindings were generated with, which the image build's C query checks against the fingerprinted macro the bindings read.
+- [`ViewsFFM`](fixture/views/ViewsFFM.md), class in fixture.views: Java 25 FFM bindings for seam `views`.
+- [`ViewsForeignFeature`](fixture/views/ViewsForeignFeature.md), class in fixture.views: Registers FFM descriptors and upcall targets of [`ViewsFFM`](fixture/views/ViewsFFM.md) with Native Image.
+- [`Visitor`](dev/elide/myna/generated/MynaNative.Visitor.md), interface in dev.elide.myna.generated: Function-pointer type for callback `Visitor`.
+- [`VisitorCallback`](dev/elide/myna/generated/MynaFFM.VisitorCallback.md), interface in dev.elide.myna.generated: Functional target for callback `Visitor`.
+- [`VisitorUpcalls`](dev/elide/myna/generated/MynaFFM.VisitorUpcalls.md), class in dev.elide.myna.generated: Upcall stub factories for callback `Visitor`.
+- [`Wide`](fixture/constants/ConstsConstants.Wide.md), class in fixture.constants: flags Wide: u64.
+- [`widen_Cell`](fixture/cells/CellApiTruffle.widen_Cell.md), class in fixture.cells: Leaf import cells\_widen through the Native Image binding.
+- [`widen_Leaf`](dev/elide/myna/generated/MynaNative.widen_Leaf.md), interface in dev.elide.myna.generated: Direct function-pointer type for native leaf `seam_widen`.
+- [`widen_Leaf`](fixture/cells/CellApi.widen_Leaf.md), interface in fixture.cells: Direct function-pointer type for native leaf `cells_widen`.
+- [`WriteFlags`](fixture/constants/ConstsConstants.WriteFlags.md), class in fixture.constants: flags WriteFlags: u64.

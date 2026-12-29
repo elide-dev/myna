@@ -1,0 +1,127 @@
+---
+title: "Index: M"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: M
+
+Declarations of Myna named with M, each with the address to cite.
+
+- `ConstsConstants.MAGIC` — const MAGIC: u32. — fixture/constants/ConstsConstants.html#MAGIC
+- `DocFileReader.MAGIC` — Magic word identifying this file format. — fixture/formats/DocFileReader.html#MAGIC
+- `DocFragmentReader.MAGIC` — Magic word identifying this file format. — fixture/formats/DocFragmentReader.html#MAGIC
+- `DocTinyReader.MAGIC` — Magic word identifying this file format. — fixture/formats/DocTinyReader.html#MAGIC
+- `HirSnapshot.MAGIC` — Declared 32-bit magic word of Hir. — fixture/snapshots/HirSnapshot.html#MAGIC
+- `HirTinySnapshot.MAGIC` — Declared 32-bit magic word of HirTiny. — fixture/snapshots/HirTinySnapshot.html#MAGIC
+- `Consts.magic()` — const MAGIC: u32, from seam.h. — fixture/constants/Consts.html#magic()
+- `HirSnapshot.Peek.magic()` — the 32-bit magic word — fixture/snapshots/HirSnapshot.Peek.html#magic()
+- `HirTinySnapshot.Peek.magic()` — the 32-bit magic word — fixture/snapshots/HirTinySnapshot.Peek.html#magic()
+- `Persisted.Format.magic()` — dev/elide/myna/model/Persisted.Format.html#magic()
+- `Snapshots.Snapshot.magic()` — dev/elide/myna/model/Snapshots.Snapshot.html#magic()
+- `Main` — dev/elide/myna/cli/Main.html
+- `Main.main(String[])` — dev/elide/myna/cli/Main.html#main(java.lang.String[])
+- `DocNodes.MALFORMED` — Error class for invalid file contents. — fixture/formats/DocNodes.html#MALFORMED
+- `DocWriter.marker()` — Adds a Marker node, or returns the equal one already added. — fixture/formats/DocWriter.html#marker()
+- `Seam.FlagRange.mask()` — The range's bits in place: ((1 \<\< width) - 1) \<\< low. — dev/elide/myna/model/Seam.FlagRange.html#mask()
+- `Persisted.Member.max()` — dev/elide/myna/model/Persisted.Member.html#max()
+- `Snapshots.Column.max()` — dev/elide/myna/model/Snapshots.Column.html#max()
+- `Ranges.max(Seam.Scalar, Seam.TargetAbi)` — dev/elide/myna/validate/Ranges.html#max(dev.elide.myna.model.Seam.Scalar,dev.elide.myna.model.Seam.TargetAbi)
+- `DocFileReader.MAX_BYTES` — Largest accepted file in bytes. — fixture/formats/DocFileReader.html#MAX_BYTES
+- `DocFragmentReader.MAX_BYTES` — Largest accepted file in bytes. — fixture/formats/DocFragmentReader.html#MAX_BYTES
+- `DocTinyReader.MAX_BYTES` — Largest accepted file in bytes. — fixture/formats/DocTinyReader.html#MAX_BYTES
+- `HirSnapshot.MAX_BYTES` — Maximum encoded frame size in bytes. — fixture/snapshots/HirSnapshot.html#MAX_BYTES
+- `HirTinySnapshot.MAX_BYTES` — Maximum encoded frame size in bytes. — fixture/snapshots/HirTinySnapshot.html#MAX_BYTES
+- `DocFileReader.MAX_DEPTH` — Maximum supported nesting depth. — fixture/formats/DocFileReader.html#MAX_DEPTH
+- `DocFragmentReader.MAX_DEPTH` — Maximum supported nesting depth. — fixture/formats/DocFragmentReader.html#MAX_DEPTH
+- `DocTinyReader.MAX_DEPTH` — Maximum supported nesting depth. — fixture/formats/DocTinyReader.html#MAX_DEPTH
+- `DocFileReader.MAX_NODES` — Maximum number of nodes in one file. — fixture/formats/DocFileReader.html#MAX_NODES
+- `DocFragmentReader.MAX_NODES` — Maximum number of nodes in one file. — fixture/formats/DocFragmentReader.html#MAX_NODES
+- `DocTinyReader.MAX_NODES` — Maximum number of nodes in one file. — fixture/formats/DocTinyReader.html#MAX_NODES
+- `HirSnapshot.MAX_ROWS` — Maximum total rows across all tables. — fixture/snapshots/HirSnapshot.html#MAX_ROWS
+- `HirTinySnapshot.MAX_ROWS` — Maximum total rows across all tables. — fixture/snapshots/HirTinySnapshot.html#MAX_ROWS
+- `DocFileReader.MAX_STRINGS` — Maximum number of string-table entries. — fixture/formats/DocFileReader.html#MAX_STRINGS
+- `DocFragmentReader.MAX_STRINGS` — Maximum number of string-table entries. — fixture/formats/DocFragmentReader.html#MAX_STRINGS
+- `DocTinyReader.MAX_STRINGS` — Maximum number of string-table entries. — fixture/formats/DocTinyReader.html#MAX_STRINGS
+- `HirSnapshot.MAX_STRINGS` — Maximum deduplicated strings in the string table. — fixture/snapshots/HirSnapshot.html#MAX_STRINGS
+- `HirTinySnapshot.MAX_STRINGS` — Maximum deduplicated strings in the string table. — fixture/snapshots/HirTinySnapshot.html#MAX_STRINGS
+- `DocFileReader.MAX_WORK` — Maximum work budget for validation. — fixture/formats/DocFileReader.html#MAX_WORK
+- `DocFragmentReader.MAX_WORK` — Maximum work budget for validation. — fixture/formats/DocFragmentReader.html#MAX_WORK
+- `DocTinyReader.MAX_WORK` — Maximum work budget for validation. — fixture/formats/DocTinyReader.html#MAX_WORK
+- `Persisted.Limits.maxBytes()` — dev/elide/myna/model/Persisted.Limits.html#maxBytes()
+- `Snapshots.Limits.maxBytes()` — dev/elide/myna/model/Snapshots.Limits.html#maxBytes()
+- `Persisted.Limits.maxDepth()` — dev/elide/myna/model/Persisted.Limits.html#maxDepth()
+- `Persisted.Limits.maxNodes()` — dev/elide/myna/model/Persisted.Limits.html#maxNodes()
+- `Snapshots.Limits.maxRows()` — dev/elide/myna/model/Snapshots.Limits.html#maxRows()
+- `Persisted.Limits.maxStrings()` — dev/elide/myna/model/Persisted.Limits.html#maxStrings()
+- `Snapshots.Limits.maxStrings()` — dev/elide/myna/model/Snapshots.Limits.html#maxStrings()
+- `Persisted.Limits.maxWork()` — dev/elide/myna/model/Persisted.Limits.html#maxWork()
+- `Persisted.Member` — One member of a node or element, in wire order. — dev/elide/myna/model/Persisted.Member.html
+- `Persisted.Member(String, Persisted.MemberKind, Seam.Scalar, Seam.GroupRef, String, boolean, Long)` — Creates a new Member instance. — dev/elide/myna/model/Persisted.Member.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Persisted.MemberKind,dev.elide.myna.model.Seam.Scalar,dev.elide.myna.model.Seam.GroupRef,java.lang.String,boolean,java.lang.Long)
+- `Persisted.MemberKind` — dev/elide/myna/model/Persisted.MemberKind.html
+- `Persisted.Element.members()` — dev/elide/myna/model/Persisted.Element.html#members()
+- `Persisted.Node.members()` — dev/elide/myna/model/Persisted.Node.html#members()
+- `HirTinyWriter.merge(HirTinyWriter)` — Merges another populated worker shard into this writer, relocating all IDs. — fixture/snapshots/HirTinyWriter.html#merge(fixture.snapshots.HirTinyWriter)
+- `HirWriter.merge(HirWriter)` — Merges another populated worker shard into this writer, relocating all IDs. — fixture/snapshots/HirWriter.html#merge(fixture.snapshots.HirWriter)
+- `DocWriter.meta(byte, short, short, int, long, double, boolean, long[], byte[], int)` — Adds a Meta node, or returns the equal one already added. — fixture/formats/DocWriter.html#meta(byte,short,short,int,long,double,boolean,long[],byte[],int)
+- `DocNodes.Meta_a(byte[], int, int)` — Reads the value of Meta.a. — fixture/formats/DocNodes.html#Meta_a(byte[],int,int)
+- `DocNodes.Meta_b(byte[], int, int)` — Reads the value of Meta.b. — fixture/formats/DocNodes.html#Meta_b(byte[],int,int)
+- `DocNodes.Meta_blob_at(byte[], int, int, int)` — Reads the selected item of Meta.blob. — fixture/formats/DocNodes.html#Meta_blob_at(byte[],int,int,int)
+- `DocNodes.Meta_blob_count(byte[], int, int)` — Reads the number of items in Meta.blob. — fixture/formats/DocNodes.html#Meta_blob_count(byte[],int,int)
+- `DocNodes.Meta_blob_offset(byte[], int, int)` — Reads the absolute offset of the first item of Meta.blob. — fixture/formats/DocNodes.html#Meta_blob_offset(byte[],int,int)
+- `DocNodes.Meta_c(byte[], int, int)` — Reads the value of Meta.c. — fixture/formats/DocNodes.html#Meta_c(byte[],int,int)
+- `DocNodes.Meta_d(byte[], int, int)` — Reads the value of Meta.d. — fixture/formats/DocNodes.html#Meta_d(byte[],int,int)
+- `DocNodes.Meta_e(byte[], int, int)` — Reads the value of Meta.e. — fixture/formats/DocNodes.html#Meta_e(byte[],int,int)
+- `DocNodes.Meta_f(byte[], int, int)` — Reads the value of Meta.f. — fixture/formats/DocNodes.html#Meta_f(byte[],int,int)
+- `DocNodes.Meta_g(byte[], int, int)` — Reads the value of Meta.g. — fixture/formats/DocNodes.html#Meta_g(byte[],int,int)
+- `DocNodes.Meta_marker(byte[], int, int)` — Reads the index of any node for Meta.marker, or NO\_REF. — fixture/formats/DocNodes.html#Meta_marker(byte[],int,int)
+- `DocNodes.Meta_samples_at(byte[], int, int, int)` — Reads the selected item of Meta.samples. — fixture/formats/DocNodes.html#Meta_samples_at(byte[],int,int,int)
+- `DocNodes.Meta_samples_count(byte[], int, int)` — Reads the number of items in Meta.samples. — fixture/formats/DocNodes.html#Meta_samples_count(byte[],int,int)
+- `DocNodes.Meta_samples_offset(byte[], int, int)` — Reads the absolute offset of the first item of Meta.samples. — fixture/formats/DocNodes.html#Meta_samples_offset(byte[],int,int)
+- `HirSnapshot.SymbolCursor.metadata()` — Copies byte-slice column metadata of the current row. — fixture/snapshots/HirSnapshot.SymbolCursor.html#metadata()
+- `ValueTape.metadata(long)` — dev/elide/myna/values/ValueTape.html#metadata(long)
+- `JniAbi.Method` — dev/elide/myna/backend/JniAbi.Method.html
+- `JniAbi.Method(Seam.Function, String, String, JniAbi.Carrier, List, List)` — Creates a new Method instance. — dev/elide/myna/backend/JniAbi.Method.html#%3Cinit%3E(dev.elide.myna.model.Seam.Function,java.lang.String,java.lang.String,dev.elide.myna.backend.JniAbi.Carrier,java.util.List,java.util.List)
+- `JniAbi.methods(Seam.Module)` — dev/elide/myna/backend/JniAbi.html#methods(dev.elide.myna.model.Seam.Module)
+- `Ranges.min(Seam.Scalar, Seam.TargetAbi)` — dev/elide/myna/validate/Ranges.html#min(dev.elide.myna.model.Seam.Scalar,dev.elide.myna.model.Seam.TargetAbi)
+- `MynaNativeConstants.SignedSentinel.MIN_MARK` — Value min\_mark of enum SignedSentinel. — fixture/snapshots/MynaNativeConstants.SignedSentinel.html#MIN_MARK
+- `Coercion.mismatch(String, Object)` — A failing coercion is never a fast path: leave compiled code, then build the… — dev/elide/myna/truffle/Coercion.html#mismatch(java.lang.String,java.lang.Object)
+- `MynaNativeConstants.Modifiers` — flags Modifiers: u16. — fixture/snapshots/MynaNativeConstants.Modifiers.html
+- `HirSnapshot.SymbolCursor.modifiers()` — Reads column modifiers of the current row. — fixture/snapshots/HirSnapshot.SymbolCursor.html#modifiers()
+- `Seam.Module` — javaPackage/javaClass are null unless the descriptor names them. — dev/elide/myna/model/Seam.Module.html
+- `PersistedLayout.module` — dev/elide/myna/model/PersistedLayout.html#module
+- `SnapshotLayout.module` — dev/elide/myna/model/SnapshotLayout.html#module
+- `Fingerprint.module()` — The module instance this fingerprint describes. — dev/elide/myna/serialize/Fingerprint.html#module()
+- `Seam.Module(String, int, String, String, String, List, List, List)` — dev/elide/myna/model/Seam.Module.html#%3Cinit%3E(java.lang.String,int,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,java.util.List)
+- `Seam.Module(String, int, String, String, String, List, List, List, List)` — dev/elide/myna/model/Seam.Module.html#%3Cinit%3E(java.lang.String,int,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,java.util.List,java.util.List)
+- `Seam.Module(String, int, String, String, String, List, List, List, List, List, List)` — dev/elide/myna/model/Seam.Module.html#%3Cinit%3E(java.lang.String,int,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List)
+- `Seam.Module(String, int, String, String, String, List, List, List, List, List, List, Seam.NativeConfig)` — dev/elide/myna/model/Seam.Module.html#%3Cinit%3E(java.lang.String,int,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,dev.elide.myna.model.Seam.NativeConfig)
+- `Seam.Module(String, int, String, String, String, List, List, List, List, List, List, Seam.NativeConfig, Seam.TruffleConfig)` — dev/elide/myna/model/Seam.Module.html#%3Cinit%3E(java.lang.String,int,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,dev.elide.myna.model.Seam.NativeConfig,dev.elide.myna.model.Seam.TruffleConfig)
+- `Seam.Module(String, int, String, String, String, List, List, List, List, List, List, Seam.NativeConfig, Seam.TruffleConfig, List, List, List)` — dev/elide/myna/model/Seam.Module.html#%3Cinit%3E(java.lang.String,int,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,dev.elide.myna.model.Seam.NativeConfig,dev.elide.myna.model.Seam.TruffleConfig,java.util.List,java.util.List,java.util.List)
+- `Seam.Module(String, int, String, String, String, List, List, List, List, List, List, Seam.NativeConfig, Seam.TruffleConfig, List, List, List, boolean)` — A module without the opt-in Rust implementer trait (rust\_implementation=trait). — dev/elide/myna/model/Seam.Module.html#%3Cinit%3E(java.lang.String,int,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,dev.elide.myna.model.Seam.NativeConfig,dev.elide.myna.model.Seam.TruffleConfig,java.util.List,java.util.List,java.util.List,boolean)
+- `Seam.Module(String, int, String, String, String, List, List, List, List, List, List, Seam.NativeConfig, Seam.TruffleConfig, List, List, List, boolean, boolean)` — A module without persisted formats. — dev/elide/myna/model/Seam.Module.html#%3Cinit%3E(java.lang.String,int,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,dev.elide.myna.model.Seam.NativeConfig,dev.elide.myna.model.Seam.TruffleConfig,java.util.List,java.util.List,java.util.List,boolean,boolean)
+- `Seam.Module(String, int, String, String, String, List, List, List, List, List, List, Seam.NativeConfig, Seam.TruffleConfig, List, List, List, boolean, boolean, Persisted.Declarations)` — A module whose Rust implementer items are the trait's, or none. — dev/elide/myna/model/Seam.Module.html#%3Cinit%3E(java.lang.String,int,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,dev.elide.myna.model.Seam.NativeConfig,dev.elide.myna.model.Seam.TruffleConfig,java.util.List,java.util.List,java.util.List,boolean,boolean,dev.elide.myna.model.Persisted.Declarations)
+- `Seam.Module(String, int, String, String, String, List, List, List, List, List, List, Seam.NativeConfig, Seam.TruffleConfig, List, List, List, boolean, Seam.RustBinding, Persisted.Declarations)` — A module without arena snapshots. — dev/elide/myna/model/Seam.Module.html#%3Cinit%3E(java.lang.String,int,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,dev.elide.myna.model.Seam.NativeConfig,dev.elide.myna.model.Seam.TruffleConfig,java.util.List,java.util.List,java.util.List,boolean,dev.elide.myna.model.Seam.RustBinding,dev.elide.myna.model.Persisted.Declarations)
+- `Seam.Module(String, int, String, String, String, List, List, List, List, List, List, Seam.NativeConfig, Seam.TruffleConfig, List, List, List, boolean, Seam.RustBinding, Persisted.Declarations, Snapshots.Declarations)` — Creates a new Module instance. — dev/elide/myna/model/Seam.Module.html#%3Cinit%3E(java.lang.String,int,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,dev.elide.myna.model.Seam.NativeConfig,dev.elide.myna.model.Seam.TruffleConfig,java.util.List,java.util.List,java.util.List,boolean,dev.elide.myna.model.Seam.RustBinding,dev.elide.myna.model.Persisted.Declarations,dev.elide.myna.model.Snapshots.Declarations)
+- `HirWriter.Remap.moduleUnit(int)` — Maps a ModuleUnit row index from the merged shard. — fixture/snapshots/HirWriter.Remap.html#moduleUnit(int)
+- `HirSnapshot.moduleUnit_name(int)` — Reads string column name at row. — fixture/snapshots/HirSnapshot.html#moduleUnit_name(int)
+- `HirSnapshot.moduleUnit_nameId(int)` — Returns the string-table ID of name at row. — fixture/snapshots/HirSnapshot.html#moduleUnit_nameId(int)
+- `HirSnapshot.moduleUnit_symbolsAt(int, int)` — Returns element index of row-list symbols at row. — fixture/snapshots/HirSnapshot.html#moduleUnit_symbolsAt(int,int)
+- `HirSnapshot.moduleUnit_symbolsCount(int)` — Returns the element count of row-list symbols at row. — fixture/snapshots/HirSnapshot.html#moduleUnit_symbolsCount(int)
+- `HirSnapshot.moduleUnitCount()` — Returns the row count of table ModuleUnit. — fixture/snapshots/HirSnapshot.html#moduleUnitCount()
+- `HirSnapshot.ModuleUnitCursor` — Flyweight row cursor over table ModuleUnit. — fixture/snapshots/HirSnapshot.ModuleUnitCursor.html
+- `HirSnapshot.moduleUnitCursor()` — Creates a cursor positioned before row 0 of ModuleUnit. — fixture/snapshots/HirSnapshot.html#moduleUnitCursor()
+- `HirSnapshot.moduleUnitCursor(int)` — Creates a cursor positioned at row of ModuleUnit. — fixture/snapshots/HirSnapshot.html#moduleUnitCursor(int)
+- `MynaNativeConstants.BinOp.MUL` — Value mul of enum BinOp. — fixture/snapshots/MynaNativeConstants.BinOp.html#MUL
+- `MynaFeature` — Explicit descriptor export during image building; no inferred compiler facts in… — dev/elide/myna/nativeimage/MynaFeature.html
+- `MynaFeature()` — Creates a new MynaFeature instance. — dev/elide/myna/nativeimage/MynaFeature.html#%3Cinit%3E()
+- `MynaFFM` — Java 25 FFM bindings for seam buffer. — dev/elide/myna/generated/MynaFFM.html
+- `MynaForeignFeature` — Registers FFM descriptors and upcall targets of MynaFFM with Native Image. — dev/elide/myna/generated/MynaForeignFeature.html
+- `MynaForeignFeature()` — Creates the Native Image feature. — dev/elide/myna/generated/MynaForeignFeature.html#%3Cinit%3E()
+- `MynaNative` — Native Image C-interface bindings for seam buffer. — dev/elide/myna/generated/MynaNative.html
+- `MynaNativeConstants` — Named constants of seam buffer: literal primitives, no imports, no static… — dev/elide/myna/generated/MynaNativeConstants.html
+- `MynaNativeConstants` — Named constants of seam formats\_fixture: literal primitives, no imports, no… — fixture/formats/MynaNativeConstants.html
+- `MynaNativeConstants` — Named constants of seam hir\_fixture: literal primitives, no imports, no static… — fixture/snapshots/MynaNativeConstants.html
+- `MynaNativeDirectives` — The C context of MynaNative: the seam.h these bindings were generated with,… — dev/elide/myna/generated/MynaNativeDirectives.html
+- `MynaNativeDirectives()` — Creates the C directives for MynaNative. — dev/elide/myna/generated/MynaNativeDirectives.html#%3Cinit%3E()

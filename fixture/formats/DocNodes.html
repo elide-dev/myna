@@ -1,0 +1,1755 @@
+<!doctype html>
+<html lang=en data-root=../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>DocNodes (Myna)</title><meta
+name=description content="Family Doc: tags, error codes, the validating core and static accessors over validated bytes."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=fixture.formats.DocNodes><meta
+name=apidocs:name content=fixture.formats.DocNodes><meta
+name=apidocs:package content=fixture.formats><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="DocNodes.md"><link
+rel=index type=text/markdown href="../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../llms.txt"><link
+rel=describedby type=text/plain href="../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../contracts.ndjson"><link
+rel=stylesheet href="../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../assets/favicon.svg"><script
+src=../../assets/boot.js></script><script
+defer src=../../assets/apidocs.js></script><link
+rel=expect href="DocNodes.html#content" blocking=render></head><body
+><a class=skip href="DocNodes.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../index.html">All packages and types</a></section><script
+src=../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: DocNodes.md . Find a declaration by its name's first letter, with the address to cite: ../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../index.html">Myna</a><li
+><a href="index.html">fixture.formats</a></ol></nav><api-formats md=DocNodes></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>DocNodes</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>fixture.formats</code></a></span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>DocNodes</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>DocNodes</code></ol></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Family <code>Doc</code>: tags, error codes, the validating core and static accessors over validated bytes.</div></div></div></section><section
+id="field-details" class="section members"><h2
+class=members-heading data-expandable><span>Fields</span><span class=members-count>44</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WIRE_RULES</b></code></h3><span
+data-lead=50></span></summary><div
+><header
+id="WIRE_RULES"><a aria-label="Link to WIRE_RULES" href="DocNodes.html#WIRE_RULES">#</a></header><div
+class=prose><p
+>The wire-rule version used by the generated codec.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>NO_REF</b></code></h3><span
+data-lead=29></span></summary><div
+><header
+id="NO_REF"><a aria-label="Link to NO_REF" href="DocNodes.html#NO_REF">#</a></header><div
+class=prose><p
+>An absent optional reference.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>-1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TAG_STYLE</b></code></h3><span
+data-lead=26></span></summary><div
+><header
+id="TAG_STYLE"><a aria-label="Link to TAG_STYLE" href="DocNodes.html#TAG_STYLE">#</a></header><div
+class=prose><p
+>Wire tag for a <code>Style</code> node.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TAG_PARAGRAPH</b></code></h3><span
+data-lead=30></span></summary><div
+><header
+id="TAG_PARAGRAPH"><a aria-label="Link to TAG_PARAGRAPH" href="DocNodes.html#TAG_PARAGRAPH">#</a></header><div
+class=prose><p
+>Wire tag for a <code>Paragraph</code> node.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TAG_RAW_TEXT</b></code></h3><span
+data-lead=28></span></summary><div
+><header
+id="TAG_RAW_TEXT"><a aria-label="Link to TAG_RAW_TEXT" href="DocNodes.html#TAG_RAW_TEXT">#</a></header><div
+class=prose><p
+>Wire tag for a <code>RawText</code> node.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>3</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TAG_SECTION</b></code></h3><span
+data-lead=28></span></summary><div
+><header
+id="TAG_SECTION"><a aria-label="Link to TAG_SECTION" href="DocNodes.html#TAG_SECTION">#</a></header><div
+class=prose><p
+>Wire tag for a <code>Section</code> node.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>4</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TAG_DOCUMENT</b></code></h3><span
+data-lead=29></span></summary><div
+><header
+id="TAG_DOCUMENT"><a aria-label="Link to TAG_DOCUMENT" href="DocNodes.html#TAG_DOCUMENT">#</a></header><div
+class=prose><p
+>Wire tag for a <code>Document</code> node.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>5</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TAG_META</b></code></h3><span
+data-lead=25></span></summary><div
+><header
+id="TAG_META"><a aria-label="Link to TAG_META" href="DocNodes.html#TAG_META">#</a></header><div
+class=prose><p
+>Wire tag for a <code>Meta</code> node.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>6</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TAG_MARKER</b></code></h3><span
+data-lead=27></span></summary><div
+><header
+id="TAG_MARKER"><a aria-label="Link to TAG_MARKER" href="DocNodes.html#TAG_MARKER">#</a></header><div
+class=prose><p
+>Wire tag for a <code>Marker</code> node.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>7</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_MAGIC</b></code></h3><span
+data-lead=45></span></summary><div
+><header
+id="BAD_MAGIC"><a aria-label="Link to BAD_MAGIC" href="DocNodes.html#BAD_MAGIC">#</a></header><div
+class=prose><p
+>The magic word identifies a different format.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_VERSION</b></code></h3><span
+data-lead=42></span></summary><div
+><header
+id="BAD_VERSION"><a aria-label="Link to BAD_VERSION" href="DocNodes.html#BAD_VERSION">#</a></header><div
+class=prose><p
+>The encoded format version is unsupported.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_FINGERPRINT</b></code></h3><span
+data-lead=64></span></summary><div
+><header
+id="BAD_FINGERPRINT"><a aria-label="Link to BAD_FINGERPRINT" href="DocNodes.html#BAD_FINGERPRINT">#</a></header><div
+class=prose><p
+>The encoded layout fingerprint differs from the expected layout.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>3</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>HEADER_REJECTED</b></code></h3><span
+data-lead=42></span></summary><div
+><header
+id="HEADER_REJECTED"><a aria-label="Link to HEADER_REJECTED" href="DocNodes.html#HEADER_REJECTED">#</a></header><div
+class=prose><p
+>The caller did not accept the header word.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>4</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TOO_LARGE</b></code></h3><span
+data-lead=32></span></summary><div
+><header
+id="TOO_LARGE"><a aria-label="Link to TOO_LARGE" href="DocNodes.html#TOO_LARGE">#</a></header><div
+class=prose><p
+>The file exceeds its byte limit.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>16</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TOO_MANY_STRINGS</b></code></h3><span
+data-lead=41></span></summary><div
+><header
+id="TOO_MANY_STRINGS"><a aria-label="Link to TOO_MANY_STRINGS" href="DocNodes.html#TOO_MANY_STRINGS">#</a></header><div
+class=prose><p
+>The string table exceeds its entry limit.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>17</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TOO_MANY_NODES</b></code></h3><span
+data-lead=33></span></summary><div
+><header
+id="TOO_MANY_NODES"><a aria-label="Link to TOO_MANY_NODES" href="DocNodes.html#TOO_MANY_NODES">#</a></header><div
+class=prose><p
+>The node count exceeds its limit.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>18</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>FIELD_TOO_LONG</b></code></h3><span
+data-lead=49></span></summary><div
+><header
+id="FIELD_TOO_LONG"><a aria-label="Link to FIELD_TOO_LONG" href="DocNodes.html#FIELD_TOO_LONG">#</a></header><div
+class=prose><p
+>A variable-length field exceeds its schema limit.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>19</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TOO_DEEP</b></code></h3><span
+data-lead=32></span></summary><div
+><header
+id="TOO_DEEP"><a aria-label="Link to TOO_DEEP" href="DocNodes.html#TOO_DEEP">#</a></header><div
+class=prose><p
+>Nesting exceeds the depth limit.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>20</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TOO_MUCH_WORK</b></code></h3><span
+data-lead=37></span></summary><div
+><header
+id="TOO_MUCH_WORK"><a aria-label="Link to TOO_MUCH_WORK" href="DocNodes.html#TOO_MUCH_WORK">#</a></header><div
+class=prose><p
+>Validation exhausted its work budget.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>21</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>OUT_OF_MEMORY</b></code></h3><span
+data-lead=45></span></summary><div
+><header
+id="OUT_OF_MEMORY"><a aria-label="Link to OUT_OF_MEMORY" href="DocNodes.html#OUT_OF_MEMORY">#</a></header><div
+class=prose><p
+>The codec could not allocate working storage.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>22</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TRUNCATED</b></code></h3><span
+data-lead=39></span></summary><div
+><header
+id="TRUNCATED"><a aria-label="Link to TRUNCATED" href="DocNodes.html#TRUNCATED">#</a></header><div
+class=prose><p
+>The input ends before a required field.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>32</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_HEADER</b></code></h3><span
+data-lead=42></span></summary><div
+><header
+id="BAD_HEADER"><a aria-label="Link to BAD_HEADER" href="DocNodes.html#BAD_HEADER">#</a></header><div
+class=prose><p
+>The file header contains an invalid value.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>33</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_LENGTH</b></code></h3><span
+data-lead=49></span></summary><div
+><header
+id="BAD_LENGTH"><a aria-label="Link to BAD_LENGTH" href="DocNodes.html#BAD_LENGTH">#</a></header><div
+class=prose><p
+>An encoded length is inconsistent with the input.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>34</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_STRING_TABLE</b></code></h3><span
+data-lead=48></span></summary><div
+><header
+id="BAD_STRING_TABLE"><a aria-label="Link to BAD_STRING_TABLE" href="DocNodes.html#BAD_STRING_TABLE">#</a></header><div
+class=prose><p
+>The string table has invalid offsets or padding.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>35</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_UTF8</b></code></h3><span
+data-lead=32></span></summary><div
+><header
+id="BAD_UTF8"><a aria-label="Link to BAD_UTF8" href="DocNodes.html#BAD_UTF8">#</a></header><div
+class=prose><p
+>A string contains invalid UTF-8.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>36</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_INDEX</b></code></h3><span
+data-lead=42></span></summary><div
+><header
+id="BAD_INDEX"><a aria-label="Link to BAD_INDEX" href="DocNodes.html#BAD_INDEX">#</a></header><div
+class=prose><p
+>The node index contains an invalid offset.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>37</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_TAG</b></code></h3><span
+data-lead=38></span></summary><div
+><header
+id="BAD_TAG"><a aria-label="Link to BAD_TAG" href="DocNodes.html#BAD_TAG">#</a></header><div
+class=prose><p
+>The node tag is unknown or disallowed.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>38</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_NODE</b></code></h3><span
+data-lead=31></span></summary><div
+><header
+id="BAD_NODE"><a aria-label="Link to BAD_NODE" href="DocNodes.html#BAD_NODE">#</a></header><div
+class=prose><p
+>A node has an invalid encoding.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>39</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_VALUE</b></code></h3><span
+data-lead=46></span></summary><div
+><header
+id="BAD_VALUE"><a aria-label="Link to BAD_VALUE" href="DocNodes.html#BAD_VALUE">#</a></header><div
+class=prose><p
+>A scalar field is outside its permitted range.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>40</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_ELEMENT</b></code></h3><span
+data-lead=42></span></summary><div
+><header
+id="BAD_ELEMENT"><a aria-label="Link to BAD_ELEMENT" href="DocNodes.html#BAD_ELEMENT">#</a></header><div
+class=prose><p
+>An inline element has an invalid encoding.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>41</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_STRING</b></code></h3><span
+data-lead=51></span></summary><div
+><header
+id="BAD_STRING"><a aria-label="Link to BAD_STRING" href="DocNodes.html#BAD_STRING">#</a></header><div
+class=prose><p
+>A string reference does not identify a valid entry.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>42</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>STRING_ORDER</b></code></h3><span
+data-lead=39></span></summary><div
+><header
+id="STRING_ORDER"><a aria-label="Link to STRING_ORDER" href="DocNodes.html#STRING_ORDER">#</a></header><div
+class=prose><p
+>Strings appear outside canonical order.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>43</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_REF</b></code></h3><span
+data-lead=28></span></summary><div
+><header
+id="BAD_REF"><a aria-label="Link to BAD_REF" href="DocNodes.html#BAD_REF">#</a></header><div
+class=prose><p
+>A node reference is invalid.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>44</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_REF_KIND</b></code></h3><span
+data-lead=39></span></summary><div
+><header
+id="BAD_REF_KIND"><a aria-label="Link to BAD_REF_KIND" href="DocNodes.html#BAD_REF_KIND">#</a></header><div
+class=prose><p
+>The referenced node has the wrong kind.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>45</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>SHARED_UNIQUE</b></code></h3><span
+data-lead=38></span></summary><div
+><header
+id="SHARED_UNIQUE"><a aria-label="Link to SHARED_UNIQUE" href="DocNodes.html#SHARED_UNIQUE">#</a></header><div
+class=prose><p
+>A unique node has multiple references.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>46</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>UNREFERENCED</b></code></h3><span
+data-lead=36></span></summary><div
+><header
+id="UNREFERENCED"><a aria-label="Link to UNREFERENCED" href="DocNodes.html#UNREFERENCED">#</a></header><div
+class=prose><p
+>A node is unreachable from the root.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>47</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>UNUSED_STRING</b></code></h3><span
+data-lead=31></span></summary><div
+><header
+id="UNUSED_STRING"><a aria-label="Link to UNUSED_STRING" href="DocNodes.html#UNUSED_STRING">#</a></header><div
+class=prose><p
+>A string-table entry is unused.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>48</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BAD_ROOT</b></code></h3><span
+data-lead=38></span></summary><div
+><header
+id="BAD_ROOT"><a aria-label="Link to BAD_ROOT" href="DocNodes.html#BAD_ROOT">#</a></header><div
+class=prose><p
+>The last node is not a permitted root.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>49</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>NODE_ORDER</b></code></h3><span
+data-lead=41></span></summary><div
+><header
+id="NODE_ORDER"><a aria-label="Link to NODE_ORDER" href="DocNodes.html#NODE_ORDER">#</a></header><div
+class=prose><p
+>The nodes appear outside canonical order.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>50</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>DUPLICATE_NODE</b></code></h3><span
+data-lead=39></span></summary><div
+><header
+id="DUPLICATE_NODE"><a aria-label="Link to DUPLICATE_NODE" href="DocNodes.html#DUPLICATE_NODE">#</a></header><div
+class=prose><p
+>An interned node occurs more than once.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>51</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>DUPLICATE_STRING</b></code></h3><span
+data-lead=32></span></summary><div
+><header
+id="DUPLICATE_STRING"><a aria-label="Link to DUPLICATE_STRING" href="DocNodes.html#DUPLICATE_STRING">#</a></header><div
+class=prose><p
+>A string appears more than once.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>52</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>UNSUPPORTED</b></code></h3><span
+data-lead=53></span></summary><div
+><header
+id="UNSUPPORTED"><a aria-label="Link to UNSUPPORTED" href="DocNodes.html#UNSUPPORTED">#</a></header><div
+class=prose><p
+>Error class for incompatible format or header values.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>0</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>LIMIT</b></code></h3><span
+data-lead=32></span></summary><div
+><header
+id="LIMIT"><a aria-label="Link to LIMIT" href="DocNodes.html#LIMIT">#</a></header><div
+class=prose><p
+>Error class for resource limits.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>MALFORMED</b></code></h3><span
+data-lead=38></span></summary><div
+><header
+id="MALFORMED"><a aria-label="Link to MALFORMED" href="DocNodes.html#MALFORMED">#</a></header><div
+class=prose><p
+>Error class for invalid file contents.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>56</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>errorClass</b>(<i>int</i><small> <var>kind</var></small>)</code></h3><span
+data-lead=32></span></summary><div
+><header
+id="errorClass(int)"><a aria-label="Link to errorClass" href="DocNodes.html#errorClass(int)">#</a></header><div
+class=prose><p
+><a href="DocNodes.html#UNSUPPORTED"><code>UNSUPPORTED</code></a>, <a href="DocNodes.html#LIMIT"><code>LIMIT</code></a> or <a href="DocNodes.html#MALFORMED"><code>MALFORMED</code></a>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>kind</code><dd>the numeric validation error kind</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the broad category for this error kind</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>String</a> <b>errorName</b>(<i>int</i><small> <var>kind</var></small>)</code></h3><span
+data-lead=47></span></summary><div
+><header
+id="errorName(int)"><a aria-label="Link to errorName" href="DocNodes.html#errorName(int)">#</a></header><div
+class=prose><p
+>The kind's name, as the Rust <code>ErrorKind</code> variant.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>kind</code><dd>the numeric validation error kind</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the validation error name</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>nodeCount</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>)</code></h3><span
+data-lead=72></span></summary><div
+><header
+id="nodeCount(byte[],int)"><a aria-label="Link to nodeCount" href="DocNodes.html#nodeCount(byte[],int)">#</a></header><div
+class=prose><p
+>The number of nodes of the validated file at <code>base</code>; the root is the last.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the file offset within the byte array</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the number of encoded nodes</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>tag</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=21></span></summary><div
+><header
+id="tag(byte[],int,int)"><a aria-label="Link to tag" href="DocNodes.html#tag(byte[],int,int)">#</a></header><div
+class=prose><p
+>The tag of node <code>node</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the file offset within the byte array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the zero-based node index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the wire tag for the node</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>stringOffset</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>id</var></small>)</code></h3><span
+data-lead=44></span></summary><div
+><header
+id="stringOffset(byte[],int,int)"><a aria-label="Link to stringOffset" href="DocNodes.html#stringOffset(byte[],int,int)">#</a></header><div
+class=prose><p
+>The array offset of string <code>id</code>'s UTF-8 bytes.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the file offset within the byte array</div><div
+class=fact><dt><code
+class=fact-name>id</code><dd>the string-table index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the absolute byte offset of the string</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>stringLength</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>id</var></small>)</code></h3><span
+data-lead=33></span></summary><div
+><header
+id="stringLength(byte[],int,int)"><a aria-label="Link to stringLength" href="DocNodes.html#stringLength(byte[],int,int)">#</a></header><div
+class=prose><p
+>The length in bytes of string <code>id</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the file offset within the byte array</div><div
+class=fact><dt><code
+class=fact-name>id</code><dd>the string-table index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the UTF-8 byte length of the string</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>String</a> <b>string</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>id</var></small>)</code></h3><span
+data-lead=45></span></summary><div
+><header
+id="string(byte[],int,int)"><a aria-label="Link to string" href="DocNodes.html#string(byte[],int,int)">#</a></header><div
+class=prose><p
+>Decodes a validated UTF-8 string-table entry.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the file offset within the byte array</div><div
+class=fact><dt><code
+class=fact-name>id</code><dd>the string-table index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Style_face_id</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=40></span></summary><div
+><header
+id="Style_face_id(byte[],int,int)"><a aria-label="Link to Style_face_id" href="DocNodes.html#Style_face_id(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the string-table id of <code>Style.face</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the string-table id of <code>Style.face</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>String</a> <b>Style_face</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=40></span></summary><div
+><header
+id="Style_face(byte[],int,int)"><a aria-label="Link to Style_face" href="DocNodes.html#Style_face(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the decoded string for <code>Style.face</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string for <code>Style.face</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Style_flags</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=31></span></summary><div
+><header
+id="Style_flags(byte[],int,int)"><a aria-label="Link to Style_flags" href="DocNodes.html#Style_flags(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the value of <code>Style.flags</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the value of <code>Style.flags</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>byte</i> <b>Style_align</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=31></span></summary><div
+><header
+id="Style_align(byte[],int,int)"><a aria-label="Link to Style_align" href="DocNodes.html#Style_align(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the value of <code>Style.align</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the value of <code>Style.align</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>long</i> <b>Style_size_bits</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=35></span></summary><div
+><header
+id="Style_size_bits(byte[],int,int)"><a aria-label="Link to Style_size_bits" href="DocNodes.html#Style_size_bits(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the value of <code>Style.size_bits</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the value of <code>Style.size_bits</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Style_parent</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=55></span></summary><div
+><header
+id="Style_parent(byte[],int,int)"><a aria-label="Link to Style_parent" href="DocNodes.html#Style_parent(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the index of a <code>Style</code> for <code>Style.parent</code>, or <a href="DocNodes.html#NO_REF"><code>NO_REF</code></a>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the index of a <code>Style</code> for <code>Style.parent</code>, or <a href="DocNodes.html#NO_REF"><code>NO_REF</code></a></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Paragraph_style</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=47></span></summary><div
+><header
+id="Paragraph_style(byte[],int,int)"><a aria-label="Link to Paragraph_style" href="DocNodes.html#Paragraph_style(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the index of a <code>Style</code> for <code>Paragraph.style</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the index of a <code>Style</code> for <code>Paragraph.style</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Paragraph_spans_count</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=45></span></summary><div
+><header
+id="Paragraph_spans_count(byte[],int,int)"><a aria-label="Link to Paragraph_spans_count" href="DocNodes.html#Paragraph_spans_count(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the number of items in <code>Paragraph.spans</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the number of items in <code>Paragraph.spans</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Paragraph_spans_first</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=91></span></summary><div
+><header
+id="Paragraph_spans_first(byte[],int,int)"><a aria-label="Link to Paragraph_spans_first" href="DocNodes.html#Paragraph_spans_first(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the absolute offset of the first element of <code>Paragraph.spans</code>, advanced with <code>Span_next</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the absolute offset of the first element of <code>Paragraph.spans</code>, advanced with <code>Span_next</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Paragraph_attrs_count</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=45></span></summary><div
+><header
+id="Paragraph_attrs_count(byte[],int,int)"><a aria-label="Link to Paragraph_attrs_count" href="DocNodes.html#Paragraph_attrs_count(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the number of items in <code>Paragraph.attrs</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the number of items in <code>Paragraph.attrs</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Paragraph_attrs_first</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=91></span></summary><div
+><header
+id="Paragraph_attrs_first(byte[],int,int)"><a aria-label="Link to Paragraph_attrs_first" href="DocNodes.html#Paragraph_attrs_first(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the absolute offset of the first element of <code>Paragraph.attrs</code>, advanced with <code>Attr_next</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the absolute offset of the first element of <code>Paragraph.attrs</code>, advanced with <code>Attr_next</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>RawText_units_count</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=43></span></summary><div
+><header
+id="RawText_units_count(byte[],int,int)"><a aria-label="Link to RawText_units_count" href="DocNodes.html#RawText_units_count(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the number of items in <code>RawText.units</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the number of items in <code>RawText.units</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>RawText_units_offset</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=61></span></summary><div
+><header
+id="RawText_units_offset(byte[],int,int)"><a aria-label="Link to RawText_units_offset" href="DocNodes.html#RawText_units_offset(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the absolute offset of the first item of <code>RawText.units</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the absolute offset of the first item of <code>RawText.units</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>short</i> <b>RawText_units_at</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>, <i>int</i><small> <var>i</var></small>)</code></h3><span
+data-lead=41></span></summary><div
+><header
+id="RawText_units_at(byte[],int,int,int)"><a aria-label="Link to RawText_units_at" href="DocNodes.html#RawText_units_at(byte[],int,int,int)">#</a></header><div
+class=prose><p
+>Reads the selected item of <code>RawText.units</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div><div
+class=fact><dt><code
+class=fact-name>i</code><dd>the zero-based item index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the selected item of <code>RawText.units</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Section_title_id</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=43></span></summary><div
+><header
+id="Section_title_id(byte[],int,int)"><a aria-label="Link to Section_title_id" href="DocNodes.html#Section_title_id(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the string-table id of <code>Section.title</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the string-table id of <code>Section.title</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>String</a> <b>Section_title</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=43></span></summary><div
+><header
+id="Section_title(byte[],int,int)"><a aria-label="Link to Section_title" href="DocNodes.html#Section_title(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the decoded string for <code>Section.title</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string for <code>Section.title</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Section_blocks_count</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=44></span></summary><div
+><header
+id="Section_blocks_count(byte[],int,int)"><a aria-label="Link to Section_blocks_count" href="DocNodes.html#Section_blocks_count(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the number of items in <code>Section.blocks</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the number of items in <code>Section.blocks</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Section_blocks_at</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>, <i>int</i><small> <var>i</var></small>)</code></h3><span
+data-lead=70></span></summary><div
+><header
+id="Section_blocks_at(byte[],int,int,int)"><a aria-label="Link to Section_blocks_at" href="DocNodes.html#Section_blocks_at(byte[],int,int,int)">#</a></header><div
+class=prose><p
+>Reads the index of a <code>Block</code> at the selected position in <code>Section.blocks</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div><div
+class=fact><dt><code
+class=fact-name>i</code><dd>the zero-based item index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the index of a <code>Block</code> at the selected position in <code>Section.blocks</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Document_meta</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=55></span></summary><div
+><header
+id="Document_meta(byte[],int,int)"><a aria-label="Link to Document_meta" href="DocNodes.html#Document_meta(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the index of a <code>Meta</code> for <code>Document.meta</code>, or <a href="DocNodes.html#NO_REF"><code>NO_REF</code></a>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the index of a <code>Meta</code> for <code>Document.meta</code>, or <a href="DocNodes.html#NO_REF"><code>NO_REF</code></a></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Document_sections_count</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=47></span></summary><div
+><header
+id="Document_sections_count(byte[],int,int)"><a aria-label="Link to Document_sections_count" href="DocNodes.html#Document_sections_count(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the number of items in <code>Document.sections</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the number of items in <code>Document.sections</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Document_sections_at</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>, <i>int</i><small> <var>i</var></small>)</code></h3><span
+data-lead=75></span></summary><div
+><header
+id="Document_sections_at(byte[],int,int,int)"><a aria-label="Link to Document_sections_at" href="DocNodes.html#Document_sections_at(byte[],int,int,int)">#</a></header><div
+class=prose><p
+>Reads the index of a <code>Section</code> at the selected position in <code>Document.sections</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div><div
+class=fact><dt><code
+class=fact-name>i</code><dd>the zero-based item index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the index of a <code>Section</code> at the selected position in <code>Document.sections</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>byte</i>[] <b>Document_source</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=45></span></summary><div
+><header
+id="Document_source(byte[],int,int)"><a aria-label="Link to Document_source" href="DocNodes.html#Document_source(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads a copy of the bytes in <code>Document.source</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>a copy of the bytes in <code>Document.source</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>byte</i> <b>Meta_a</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=26></span></summary><div
+><header
+id="Meta_a(byte[],int,int)"><a aria-label="Link to Meta_a" href="DocNodes.html#Meta_a(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the value of <code>Meta.a</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the value of <code>Meta.a</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>short</i> <b>Meta_b</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=26></span></summary><div
+><header
+id="Meta_b(byte[],int,int)"><a aria-label="Link to Meta_b" href="DocNodes.html#Meta_b(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the value of <code>Meta.b</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the value of <code>Meta.b</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>short</i> <b>Meta_c</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=26></span></summary><div
+><header
+id="Meta_c(byte[],int,int)"><a aria-label="Link to Meta_c" href="DocNodes.html#Meta_c(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the value of <code>Meta.c</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the value of <code>Meta.c</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Meta_d</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=26></span></summary><div
+><header
+id="Meta_d(byte[],int,int)"><a aria-label="Link to Meta_d" href="DocNodes.html#Meta_d(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the value of <code>Meta.d</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the value of <code>Meta.d</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>long</i> <b>Meta_e</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=26></span></summary><div
+><header
+id="Meta_e(byte[],int,int)"><a aria-label="Link to Meta_e" href="DocNodes.html#Meta_e(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the value of <code>Meta.e</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the value of <code>Meta.e</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>double</i> <b>Meta_f</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=26></span></summary><div
+><header
+id="Meta_f(byte[],int,int)"><a aria-label="Link to Meta_f" href="DocNodes.html#Meta_f(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the value of <code>Meta.f</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the value of <code>Meta.f</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>boolean</i> <b>Meta_g</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=26></span></summary><div
+><header
+id="Meta_g(byte[],int,int)"><a aria-label="Link to Meta_g" href="DocNodes.html#Meta_g(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the value of <code>Meta.g</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the value of <code>Meta.g</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Meta_marker</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=55></span></summary><div
+><header
+id="Meta_marker(byte[],int,int)"><a aria-label="Link to Meta_marker" href="DocNodes.html#Meta_marker(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the index of any node for <code>Meta.marker</code>, or <a href="DocNodes.html#NO_REF"><code>NO_REF</code></a>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the index of any node for <code>Meta.marker</code>, or <a href="DocNodes.html#NO_REF"><code>NO_REF</code></a></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Meta_samples_count</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=42></span></summary><div
+><header
+id="Meta_samples_count(byte[],int,int)"><a aria-label="Link to Meta_samples_count" href="DocNodes.html#Meta_samples_count(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the number of items in <code>Meta.samples</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the number of items in <code>Meta.samples</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Meta_samples_offset</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=60></span></summary><div
+><header
+id="Meta_samples_offset(byte[],int,int)"><a aria-label="Link to Meta_samples_offset" href="DocNodes.html#Meta_samples_offset(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the absolute offset of the first item of <code>Meta.samples</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the absolute offset of the first item of <code>Meta.samples</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>long</i> <b>Meta_samples_at</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>, <i>int</i><small> <var>i</var></small>)</code></h3><span
+data-lead=40></span></summary><div
+><header
+id="Meta_samples_at(byte[],int,int,int)"><a aria-label="Link to Meta_samples_at" href="DocNodes.html#Meta_samples_at(byte[],int,int,int)">#</a></header><div
+class=prose><p
+>Reads the selected item of <code>Meta.samples</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div><div
+class=fact><dt><code
+class=fact-name>i</code><dd>the zero-based item index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the selected item of <code>Meta.samples</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Meta_blob_count</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=39></span></summary><div
+><header
+id="Meta_blob_count(byte[],int,int)"><a aria-label="Link to Meta_blob_count" href="DocNodes.html#Meta_blob_count(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the number of items in <code>Meta.blob</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the number of items in <code>Meta.blob</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Meta_blob_offset</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>)</code></h3><span
+data-lead=57></span></summary><div
+><header
+id="Meta_blob_offset(byte[],int,int)"><a aria-label="Link to Meta_blob_offset" href="DocNodes.html#Meta_blob_offset(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the absolute offset of the first item of <code>Meta.blob</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the absolute offset of the first item of <code>Meta.blob</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>byte</i> <b>Meta_blob_at</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>node</var></small>, <i>int</i><small> <var>i</var></small>)</code></h3><span
+data-lead=37></span></summary><div
+><header
+id="Meta_blob_at(byte[],int,int,int)"><a aria-label="Link to Meta_blob_at" href="DocNodes.html#Meta_blob_at(byte[],int,int,int)">#</a></header><div
+class=prose><p
+>Reads the selected item of <code>Meta.blob</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>node</code><dd>the index of the containing node</div><div
+class=fact><dt><code
+class=fact-name>i</code><dd>the zero-based item index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the selected item of <code>Meta.blob</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Attr_key_id</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>at</var></small>)</code></h3><span
+data-lead=38></span></summary><div
+><header
+id="Attr_key_id(byte[],int,int)"><a aria-label="Link to Attr_key_id" href="DocNodes.html#Attr_key_id(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the string-table id of <code>Attr.key</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>at</code><dd>the absolute offset of the inline element</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the string-table id of <code>Attr.key</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>String</a> <b>Attr_key</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>at</var></small>)</code></h3><span
+data-lead=38></span></summary><div
+><header
+id="Attr_key(byte[],int,int)"><a aria-label="Link to Attr_key" href="DocNodes.html#Attr_key(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the decoded string for <code>Attr.key</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>at</code><dd>the absolute offset of the inline element</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string for <code>Attr.key</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Attr_value</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>at</var></small>)</code></h3><span
+data-lead=53></span></summary><div
+><header
+id="Attr_value(byte[],int,int)"><a aria-label="Link to Attr_value" href="DocNodes.html#Attr_value(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the index of a <code>Style</code> for <code>Attr.value</code>, or <a href="DocNodes.html#NO_REF"><code>NO_REF</code></a>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>at</code><dd>the absolute offset of the inline element</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the index of a <code>Style</code> for <code>Attr.value</code>, or <a href="DocNodes.html#NO_REF"><code>NO_REF</code></a></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>boolean</i> <b>Attr_important</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>at</var></small>)</code></h3><span
+data-lead=34></span></summary><div
+><header
+id="Attr_important(byte[],int,int)"><a aria-label="Link to Attr_important" href="DocNodes.html#Attr_important(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the value of <code>Attr.important</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>at</code><dd>the absolute offset of the inline element</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the value of <code>Attr.important</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Attr_next</b>(<i>int</i><small> <var>at</var></small>)</code></h3><span
+data-lead=37></span></summary><div
+><header
+id="Attr_next(int)"><a aria-label="Link to Attr_next" href="DocNodes.html#Attr_next(int)">#</a></header><div
+class=prose><p
+>The <code>Attr</code> element after the one at <code>at</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>at</code><dd>the absolute offset of the current element</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the absolute offset of the following element</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>SpanStyled_style</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>at</var></small>)</code></h3><span
+data-lead=48></span></summary><div
+><header
+id="SpanStyled_style(byte[],int,int)"><a aria-label="Link to SpanStyled_style" href="DocNodes.html#SpanStyled_style(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the index of a <code>Style</code> for <code>SpanStyled.style</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>at</code><dd>the absolute offset of the inline element</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the index of a <code>Style</code> for <code>SpanStyled.style</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>SpanStyled_text_id</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>at</var></small>)</code></h3><span
+data-lead=45></span></summary><div
+><header
+id="SpanStyled_text_id(byte[],int,int)"><a aria-label="Link to SpanStyled_text_id" href="DocNodes.html#SpanStyled_text_id(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the string-table id of <code>SpanStyled.text</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>at</code><dd>the absolute offset of the inline element</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the string-table id of <code>SpanStyled.text</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>String</a> <b>SpanStyled_text</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>at</var></small>)</code></h3><span
+data-lead=45></span></summary><div
+><header
+id="SpanStyled_text(byte[],int,int)"><a aria-label="Link to SpanStyled_text" href="DocNodes.html#SpanStyled_text(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the decoded string for <code>SpanStyled.text</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>at</code><dd>the absolute offset of the inline element</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string for <code>SpanStyled.text</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>float</i> <b>SpanStyled_scale</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>at</var></small>)</code></h3><span
+data-lead=36></span></summary><div
+><header
+id="SpanStyled_scale(byte[],int,int)"><a aria-label="Link to SpanStyled_scale" href="DocNodes.html#SpanStyled_scale(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the value of <code>SpanStyled.scale</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>at</code><dd>the absolute offset of the inline element</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the value of <code>SpanStyled.scale</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>SpanText_text_id</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>at</var></small>)</code></h3><span
+data-lead=43></span></summary><div
+><header
+id="SpanText_text_id(byte[],int,int)"><a aria-label="Link to SpanText_text_id" href="DocNodes.html#SpanText_text_id(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the string-table id of <code>SpanText.text</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>at</code><dd>the absolute offset of the inline element</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the string-table id of <code>SpanText.text</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>String</a> <b>SpanText_text</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>base</var></small>, <i>int</i><small> <var>at</var></small>)</code></h3><span
+data-lead=43></span></summary><div
+><header
+id="SpanText_text(byte[],int,int)"><a aria-label="Link to SpanText_text" href="DocNodes.html#SpanText_text(byte[],int,int)">#</a></header><div
+class=prose><p
+>Reads the decoded string for <code>SpanText.text</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the validated file</div><div
+class=fact><dt><code
+class=fact-name>base</code><dd>the offset of the file in the array</div><div
+class=fact><dt><code
+class=fact-name>at</code><dd>the absolute offset of the inline element</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string for <code>SpanText.text</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Span_tag</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>at</var></small>)</code></h3><span
+data-lead=34></span></summary><div
+><header
+id="Span_tag(byte[],int)"><a aria-label="Link to Span_tag" href="DocNodes.html#Span_tag(byte[],int)">#</a></header><div
+class=prose><p
+>The tag of the <code>Span</code> element at <code>at</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the file</div><div
+class=fact><dt><code
+class=fact-name>at</code><dd>the absolute offset of the current element</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the union variant tag</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>Span_next</b>(<i>byte</i>[]<small> <var>b</var></small>, <i>int</i><small> <var>at</var></small>)</code></h3><span
+data-lead=37></span></summary><div
+><header
+id="Span_next(byte[],int)"><a aria-label="Link to Span_next" href="DocNodes.html#Span_next(byte[],int)">#</a></header><div
+class=prose><p
+>The <code>Span</code> element after the one at <code>at</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>b</code><dd>the array containing the file</div><div
+class=fact><dt><code
+class=fact-name>at</code><dd>the absolute offset of the current element</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the absolute offset of the following element</div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

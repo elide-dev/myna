@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>Borrow (Myna)</title><meta
+name=description content="Native bytes lent to one call: the address and byte length a cell passes, plus whatever must be undone when the call returns."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.truffle.Borrow><meta
+name=apidocs:name content=dev.elide.myna.truffle.Borrow><meta
+name=apidocs:package content=dev.elide.myna.truffle><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="Borrow.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="Borrow.html#content" blocking=render></head><body
+><a class=skip href="Borrow.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: Borrow.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.truffle</a></ol></nav><api-formats md=Borrow></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>Borrow</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.truffle</code></a></span><span class="badge badge-annotation-null-marked" title="JSpecify non-null default" data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>Borrow</b> <i>implements</i> <a>AutoCloseable</a></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>Borrow</code></ol></div><div
+><dt>Implements<dd><ul
+class=inline-list><li
+><code><a>AutoCloseable</a></code></ul></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Native bytes lent to one call: the address and byte length a cell passes, plus whatever must be undone when the call returns. The dynamic extent is exactly Myna's <code>lifetime=call</code> borrow.<ul
+><li
+><p
+><a href="NativeBytes.html"><code>NativeBytes</code></a> and other interop pointers lend their address: no copy, no pin.</p><li
+><p
+>Heap arrays (<a href="HeapBytes.html"><code>HeapBytes</code></a>) are pinned in a Native Image for the call when they reach <a href="Borrow.html#pinThreshold()"><code>pinThreshold()</code></a> bytes, otherwise copied into temporary native memory and, for writable borrows, copied back on release. HotSpot always copies.</p><li
+><p
+>Other interop buffers are read through <code>InteropLibrary</code> into a copy and written back element by element when writable.</p><li
+><p
+>Strings are encoded as UTF-8, NUL-terminated when the parameter is a C string. Java strings and guest strings (<code>GuestText</code>) are encoded straight onto the scratch stack.</p></ul><p
+>Copies of up to <code>Scratch.LARGEST</code> bytes come from the current thread's scratch stack (<code>Scratch</code>); larger copies, and copies that do not fit beside outstanding ones, get a confined arena of their own. A pinned array does not move, so its address stays valid across any safepoint between the pin and the call; an unpinned heap address is never handed to native code.<p
+>A borrow can also outlive its call: a <code>lifetime=resource:NAME</code> borrow lends a buffer to the create of a resource, which keeps it until that resource is destroyed. Such a borrow is never pinned and never on a scratch stack, both of which end with the call: native memory is lent in place and kept reachable, and everything else is copied into native memory of its own. A create that succeeds hands it to the new resource with <a href="Borrow.html#keep()"><code>keep()</code></a>, after which <a href="Borrow.html#release()"><code>release()</code></a> leaves it alone and the resource ends it when it is destroyed.<p
+>A borrow that a compiled cell acquires and releases is not allocated: lending native memory and scratch copies cost no Java heap, and a pin costs only the <code>PinnedObject</code> itself. That holds because nothing on the lend and release paths needs a class-initialization check (which would keep the method out of runtime compilation) or passes the borrow to a method behind a Truffle boundary; <code>tests/truffle_integration.py</code> checks both.</div></div></div></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>12</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>pinThreshold</b>()</code></h3><span
+data-lead=79></span></summary><div
+><header
+id="pinThreshold()"><a aria-label="Link to pinThreshold" href="Borrow.html#pinThreshold()">#</a></header><div
+class=prose><p
+>Heap arrays at least this long are pinned rather than copied in a Native Image. <code>
+benchmarks/cells</code> measured pinning as a fixed cost (about 15 ns over lending native memory) while copying adds about 0.04 ns per byte on top of a similar fixed cost, so the two are within a few nanoseconds below 256 bytes and copying loses clearly above it; small arrays are copied so that short-lived garbage is not pinned in the collector's chunks. <code>
+-Dmyna.truffle.pinThreshold</code> overrides it. The value lives in a run-time-initialized holder so the build host's setting is never baked into an image while <code>Borrow</code> itself initializes at build time and stays inlineable by partial evaluation. Reading it is a call out of compiled code for that reason; <a href="BytesCoercion.html"><code>BytesCoercion</code></a> reads it once per call site.</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>Borrow</a> <b>none</b>()</code></h3><span
+data-lead=41></span></summary><div
+><header
+id="none()"><a aria-label="Link to none" href="Borrow.html#none()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Borrow#none()</code><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>The null borrow for a nullable parameter.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>Borrow</a> <b>direct</b>(<i>long</i><small> <var>address</var></small>, <i>long</i><small> <var>length</var></small>)</code></h3><span
+data-lead=42></span></summary><div
+><header
+id="direct(long,long)"><a aria-label="Link to direct" href="Borrow.html#direct(long,long)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Borrow#direct(long,long)</code><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Lends existing native memory for the call.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>Borrow</a> <b>ofArray</b>(<i>byte</i>[]<small> <var>array</var></small>, <i>boolean</i><small> <var>writable</var></small>, <i>boolean</i><small> <var>nulTerminated</var></small>)</code></h3><span
+data-lead=78></span></summary><div
+><header
+id="ofArray(byte[],boolean,boolean)"><a aria-label="Link to ofArray" href="Borrow.html#ofArray(byte[],boolean,boolean)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Borrow#ofArray(byte[],boolean,boolean)</code><div
+>array · @NullMarked on package dev.elide.myna.truffle</div><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Lends a heap array: pinned when large and in a Native Image, otherwise copied.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>array</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>Borrow</a> <b>ofRange</b>(<i>byte</i>[]<small> <var>bytes</var></small>, <i>int</i><small> <var>offset</var></small>, <i>int</i><small> <var>length</var></small>)</code></h3><span
+data-lead=41></span></summary><div
+><header
+id="ofRange(byte[],int,int)"><a aria-label="Link to ofRange" href="Borrow.html#ofRange(byte[],int,int)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Borrow#ofRange(byte[],int,int)</code><div
+>bytes · @NullMarked on package dev.elide.myna.truffle</div><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Lends only the specified read-only bytes. Release in reverse acquisition order.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>Borrow</a> <b>ofString</b>(<a>String</a><small> <var>text</var></small>, <i>boolean</i><small> <var>nulTerminated</var></small>)</code></h3><span
+data-lead=47></span></summary><div
+><header
+id="ofString(java.lang.String,boolean)"><a aria-label="Link to ofString" href="Borrow.html#ofString(java.lang.String,boolean)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Borrow#ofString(java.lang.String,boolean)</code><div
+>text · @NullMarked on package dev.elide.myna.truffle</div><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Lends UTF-8 text, NUL-terminated for C strings.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>text</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>Borrow</a> <b>ofBuffer</b>(<small>
+    </small><a>InteropLibrary</a><small> <var>interop</var></small>,
+    <a>Object</a><small> <var>buffer</var></small>,
+    <i>boolean</i><small> <var>writable</var></small>,
+    <i>boolean</i><small> <var>nulTerminated</var>
+</small>)<small> <i>throws</i> <a>UnsupportedMessageException</a></small></code></h3><span
+data-lead=113></span></summary><div
+><header
+id="ofBuffer(com.oracle.truffle.api.interop.InteropLibrary,java.lang.Object,boolean,boolean)"><a aria-label="Link to ofBuffer" href="Borrow.html#ofBuffer(com.oracle.truffle.api.interop.InteropLibrary,java.lang.Object,boolean,boolean)">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Borrow#ofBuffer(com.oracle.truffle.api.interop.InteropLibrary,java.lang.Object,boolean,boolean)</code><div
+>interop · @NullMarked on package dev.elide.myna.truffle</div><div
+>buffer · @NullMarked on package dev.elide.myna.truffle</div><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Copies any interop buffer, optionally NUL-terminated; writable borrows are written back through the same library. The terminator reserves one extra byte and writes a <code>0</code> past the content; <a href="Borrow.html#length()"><code>length()</code></a> still excludes it, and <a href="Borrow.html#release()"><code>release()</code></a> only writes back <code>
+length</code> bytes, so the terminator never reaches the source buffer.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>interop</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div><div
+class=fact><dt><code
+class=fact-name>buffer</code><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd></div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>UnsupportedMessageException</a></code><dd></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>address</b>()</code></h3><span></span></summary><div
+><header
+id="address()"><a aria-label="Link to address" href="Borrow.html#address()">#</a></header><p
+class=undocumented></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>length</b>()</code></h3><span
+data-lead=54></span></summary><div
+><header
+id="length()"><a aria-label="Link to length" href="Borrow.html#length()">#</a></header><div
+class=prose><p
+>The borrowed byte count, excluding any NUL terminator.</div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>Borrow</a> <b>keep</b>()</code></h3><span
+data-lead=142></span></summary><div
+><header
+id="keep()"><a aria-label="Link to keep" href="Borrow.html#keep()">#</a></header><div
+class=inherited-from><code>Myna · dev.elide.myna.truffle.Borrow#keep()</code><div
+>Returns · @NullMarked on package dev.elide.myna.truffle</div></div><div
+class=prose><p
+>Hands this borrow to the resource a create made with it: <a href="Borrow.html#release()"><code>release()</code></a> no longer ends it, and the resource calls <code>end()</code> once it has been destroyed. Only a held borrow (one <a href="HeldBytesCoercion.html"><code>HeldBytesCoercion</code></a> lent) may be kept; anything else ends with its call.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><span class="badge badge-non-null" title="Implied by @NullMarked on package dev.elide.myna.truffle">non-null (implied)<span class=visually-hidden> by @NullMarked on package dev.elide.myna.truffle</span></span><dd>this borrow, for the resource to hold</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>release</b>()</code></h3><span
+data-lead=51></span></summary><div
+><header
+id="release()"><a aria-label="Link to release" href="Borrow.html#release()">#</a></header><div
+class=prose><p
+>Ends the borrow: writes copies back, unpins, frees. Idempotent; never throws for direct. A borrow that a resource <a href="Borrow.html#keep()">keeps</a> is already released as far as this method is concerned: the resource ends it.</div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>IllegalStateException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if a scratch copy is released out of order or on another thread than the one that acquired it; the borrow and the stack are left as they were, so releasing in order afterwards still works</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>close</b>()</code></h3><span
+data-lead=74></span></summary><div
+><header
+id="close()"><a aria-label="Link to close" href="Borrow.html#close()">#</a></header><div
+class=prose><p
+>Ends this borrow, preserving any primary failure under try-with-resources.</div><p
+class=overrides>Overrides <code>close()</code>.</div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

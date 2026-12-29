@@ -1,0 +1,280 @@
+---
+title: "Index: C"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: C
+
+Declarations of Myna named with C, each with the address to cite.
+
+- `JniAbi.Carrier.c()` — dev/elide/myna/backend/JniAbi.Carrier.html#c()
+- `MynaNative.Triple.c()` — Reads field c. — dev/elide/myna/generated/MynaNative.Triple.html#c()
+- `MynaNative.Triple.c(long)` — Writes field c. — dev/elide/myna/generated/MynaNative.Triple.html#c(long)
+- `HirSnapshot.ExprTag.CALL` — Variant Call (tag 3). — fixture/snapshots/HirSnapshot.ExprTag.html#CALL
+- `NativeFunction.call(Object...)` — Calls from host code, outside any guest frame. — dev/elide/myna/truffle/NativeFunction.html#call(java.lang.Object...)
+- `UpcallTarget.call(Object...)` — The typed adapter checks the result after dispatch. — dev/elide/myna/truffle/UpcallTarget.html#call(java.lang.Object...)
+- `HirSnapshot.ExprCursor.call_argsAt(int)` — Returns element index of args on the current row. — fixture/snapshots/HirSnapshot.ExprCursor.html#call_argsAt(int)
+- `HirSnapshot.ExprCursor.call_argsCount()` — Returns the element count of args on the current row. — fixture/snapshots/HirSnapshot.ExprCursor.html#call_argsCount()
+- `HirSnapshot.ExprCursor.call_callee()` — Returns the referenced Symbol row index of callee. — fixture/snapshots/HirSnapshot.ExprCursor.html#call_callee()
+- `HirSnapshot.ExprCursor.call_weightsAt(int)` — Returns element index of weights on the current row. — fixture/snapshots/HirSnapshot.ExprCursor.html#call_weightsAt(int)
+- `HirSnapshot.ExprCursor.call_weightsCount()` — Returns the element count of weights on the current row. — fixture/snapshots/HirSnapshot.ExprCursor.html#call_weightsCount()
+- `Seam.Function.callback()` — dev/elide/myna/model/Seam.Function.html#callback()
+- `Seam.Module.callbacks()` — dev/elide/myna/model/Seam.Module.html#callbacks()
+- `Seam.Module.callbacksInDependencyOrder()` — dev/elide/myna/model/Seam.Module.html#callbacksInDependencyOrder()
+- `Seam.Module.callBorrows()` — The borrows that call-scoped wrappers project: every borrow of a function none… — dev/elide/myna/model/Seam.Module.html#callBorrows()
+- `UpcallTarget.callLong(Object...)` — Enters the adapter from the native callback with the guest's signed-i64… — dev/elide/myna/truffle/UpcallTarget.html#callLong(java.lang.Object...)
+- `NativeFunction.callTarget()` — dev/elide/myna/truffle/NativeFunction.html#callTarget()
+- `SeamJson.canonical(Seam.Module)` — The target is recorded as its resolved ABI class, not its triple, so targets… — dev/elide/myna/serialize/SeamJson.html#canonical(dev.elide.myna.model.Seam.Module)
+- `Seam.Function.capture()` — dev/elide/myna/model/Seam.Function.html#capture()
+- `CapturedImports` — Preserve the native result and read thread-local error state before returning… — dev/elide/myna/backend/CapturedImports.html
+- `JniAbi.Carrier` — dev/elide/myna/backend/JniAbi.Carrier.html
+- `JniAbi.Argument.carrier()` — dev/elide/myna/backend/JniAbi.Argument.html#carrier()
+- `JniAbi.carrier(Seam.Type)` — dev/elide/myna/backend/JniAbi.html#carrier(dev.elide.myna.model.Seam.Type)
+- `JniAbi.Carrier(String, String, String, String)` — Creates a new Carrier instance. — dev/elide/myna/backend/JniAbi.Carrier.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String)
+- `Carriers` — Result and length conversions used by generated cells. — dev/elide/myna/truffle/Carriers.html
+- `Seam.Field.cases()` — dev/elide/myna/model/Seam.Field.html#cases()
+- `Seam.FlagSet.cBitfields()` — dev/elide/myna/model/Seam.FlagSet.html#cBitfields()
+- `Names.cBitsStruct(Seam.Module, String)` — The C bitfield struct of a flag set: komodo\_frontend\_function\_flags\_bits. — dev/elide/myna/model/Names.html#cBitsStruct(dev.elide.myna.model.Seam.Module,java.lang.String)
+- `Seam.NativeConfig.cContext()` — dev/elide/myna/model/Seam.NativeConfig.html#cContext()
+- `NativeCellRootNode.cell()` — dev/elide/myna/truffle/NativeCellRootNode.html#cell()
+- `CellApi` — Native Image C-interface bindings for seam truffle\_demo. — fixture/cells/CellApi.html
+- `CellApiDirectives` — The C context of CellApi: the seam.h these bindings were generated with, which… — fixture/cells/CellApiDirectives.html
+- `CellApiDirectives()` — Creates the C directives for CellApi. — fixture/cells/CellApiDirectives.html#%3Cinit%3E()
+- `CellApiFFM` — Java 25 FFM bindings for seam truffle\_demo. — fixture/cells/CellApiFFM.html
+- `CellApiForeignFeature` — Registers FFM descriptors and upcall targets of CellApiFFM with Native Image. — fixture/cells/CellApiForeignFeature.html
+- `CellApiForeignFeature()` — Creates the Native Image feature. — fixture/cells/CellApiForeignFeature.html#%3Cinit%3E()
+- `CellApiOwnership` — Consumer-owned Native Image lifecycle and buffer wrappers for seam truffle\_demo. — fixture/cells/CellApiOwnership.html
+- `CellApiTruffle` — Truffle cells for seam truffle\_demo. — fixture/cells/CellApiTruffle.html
+- `CellApiTruffle.CELLS` — Logical names of every generated cell, in symbol order. — fixture/cells/CellApiTruffle.html#CELLS
+- `ConstsTruffle.CELLS` — Logical names of every generated cell, in symbol order. — fixture/constants/ConstsTruffle.html#CELLS
+- `MynaNativeConstants.Align.CENTER` — Value center of enum Align. — fixture/formats/MynaNativeConstants.Align.html#CENTER
+- `Names.cFlagFunction(Seam.Module, String, String)` — A C helper function of a flag set's member: the range getter… — dev/elide/myna/model/Names.html#cFlagFunction(dev.elide.myna.model.Seam.Module,java.lang.String,java.lang.String)
+- `Seam.Scalar.CHAR` — C char: signed on x86-64 and Apple arm64, unsigned on AAPCS64 Linux. — dev/elide/myna/model/Seam.Scalar.html#CHAR
+- `Seam.TargetAbi.charUnsigned()` — dev/elide/myna/model/Seam.TargetAbi.html#charUnsigned()
+- `CHeader` — dev/elide/myna/backend/CHeader.html
+- `CHeader()` — Creates a new CHeader instance. — dev/elide/myna/backend/CHeader.html#%3Cinit%3E()
+- `OwnedFFM.LoaderHandles.check()` — Returns the typed loader entry for check. — fixture/constants/owned/OwnedFFM.LoaderHandles.html#check()
+- `OwnedOwnership.check(byte[], int)` — Array convenience path; caller prevents conflicting concurrent array access. — fixture/constants/owned/OwnedOwnership.html#check(byte[],int)
+- `DocFragmentReader.check(byte[], int, int)` — Validates structure, limits and canonical form of b\[off, off + len): null when… — fixture/formats/DocFragmentReader.html#check(byte[],int,int)
+- `DocFileReader.check(byte[], int, int, int[])` — Validates structure, limits and canonical form of b\[off, off + len): null when… — fixture/formats/DocFileReader.html#check(byte[],int,int,int[])
+- `DocTinyReader.check(byte[], int, int, int[])` — Validates structure, limits and canonical form of b\[off, off + len): null when… — fixture/formats/DocTinyReader.html#check(byte[],int,int,int[])
+- `Owned.check(CCharPointer, long, int)` — Invokes native import owned\_check. — fixture/constants/owned/Owned.html#check(org.graalvm.nativeimage.c.type.CCharPointer,long,int)
+- `Owned.check(CCharPointer, long, Owned.Status)` — Invokes check with typed enum arguments. — fixture/constants/owned/Owned.html#check(org.graalvm.nativeimage.c.type.CCharPointer,long,fixture.constants.owned.Owned.Status)
+- `OwnedFFM.LibraryBinding.check(MemorySegment, int)` — Borrows the entire native segment for this call; length is in bytes. — fixture/constants/owned/OwnedFFM.LibraryBinding.html#check(java.lang.foreign.MemorySegment,int)
+- `OwnedFFM.check(MemorySegment, long, int)` — Invokes check through the loader symbol lookup. — fixture/constants/owned/OwnedFFM.html#check(java.lang.foreign.MemorySegment,long,int)
+- `OwnedFFM.LibraryBinding.check(MemorySegment, long, int)` — Invokes check against this library binding. — fixture/constants/owned/OwnedFFM.LibraryBinding.html#check(java.lang.foreign.MemorySegment,long,int)
+- `OwnedOwnership.check(OwnedOwnership.NativeBuffer, int)` — Lends off-heap buffers and strings for check. — fixture/constants/owned/OwnedOwnership.html#check(fixture.constants.owned.OwnedOwnership.NativeBuffer,int)
+- `OwnedFFM.check(SymbolLookup)` — Links a downcall handle for check. — fixture/constants/owned/OwnedFFM.html#check(java.lang.foreign.SymbolLookup)
+- `OwnedFFM.check(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/constants/owned/OwnedFFM.html#check(java.lang.foreign.SymbolLookup,boolean)
+- `Owned.check_address()` — The linked address of owned\_check, for a symbol handed to native code rather… — fixture/constants/owned/Owned.html#check_address()
+- `OwnedFFM.LibraryBinding.check_address()` — The resolved address of owned\_check, valid while the library arena is open. — fixture/constants/owned/OwnedFFM.LibraryBinding.html#check_address()
+- `OwnedFFM.check_DESCRIPTOR` — FFM function descriptor of check. — fixture/constants/owned/OwnedFFM.html#check_DESCRIPTOR
+- `NativeCell.checkArity(Object[])` — dev/elide/myna/truffle/NativeCell.html#checkArity(java.lang.Object[])
+- `HirTinySnapshot.checkBytes(byte[], int, int)` — Checks a byte-array slice without throwing on format errors. — fixture/snapshots/HirTinySnapshot.html#checkBytes(byte[],int,int)
+- `HirSnapshot.checkBytes(byte[], int, int, IntPredicate)` — Checks a byte-array slice without throwing on format errors. — fixture/snapshots/HirSnapshot.html#checkBytes(byte[],int,int,java.util.function.IntPredicate)
+- `Seam.NativeStackValues.CHECKED` — org.graalvm.nativeimage.StackValue, which throws on a virtual thread outside… — dev/elide/myna/model/Seam.NativeStackValues.html#CHECKED
+- `Owned.checkEnum(CCharPointer, long, int)` — check as enum Status: null for an unlisted value, which check returns as is. — fixture/constants/owned/Owned.html#checkEnum(org.graalvm.nativeimage.c.type.CCharPointer,long,int)
+- `CStrings.checkLent(long, long, String, String, Node)` — Refuses a lent string whose encoded bytes hold a NUL before its terminator. — dev/elide/myna/truffle/CStrings.html#checkLent(long,long,java.lang.String,java.lang.String,com.oracle.truffle.api.nodes.Node)
+- `HirNativeSnapshot.checkPointer(Pointer, long, IntPredicate)` — Checks native memory at pointer without throwing on format errors. — fixture/snapshots/HirNativeSnapshot.html#checkPointer(org.graalvm.word.Pointer,long,java.util.function.IntPredicate)
+- `RustFfi.Parts.checks()` — dev/elide/myna/backend/RustFfi.Parts.html#checks()
+- `RustFfi.CHECKS_FILENAME` — Name of the checks-only file written beside seam.rs for a module with imports. — dev/elide/myna/backend/RustFfi.html#CHECKS_FILENAME
+- `HirTinySnapshot.checkSegment(MemorySegment)` — Checks a MemorySegment without throwing on format errors. — fixture/snapshots/HirTinySnapshot.html#checkSegment(java.lang.foreign.MemorySegment)
+- `HirSnapshot.checkSegment(MemorySegment, IntPredicate)` — Checks a MemorySegment without throwing on format errors. — fixture/snapshots/HirSnapshot.html#checkSegment(java.lang.foreign.MemorySegment,java.util.function.IntPredicate)
+- `DocFragmentReader.checkStructural(byte[], int, int)` — check without the canonical-form stage. — fixture/formats/DocFragmentReader.html#checkStructural(byte[],int,int)
+- `DocFileReader.checkStructural(byte[], int, int, int[])` — check without the canonical-form stage. — fixture/formats/DocFileReader.html#checkStructural(byte[],int,int,int[])
+- `DocTinyReader.checkStructural(byte[], int, int, int[])` — check without the canonical-form stage. — fixture/formats/DocTinyReader.html#checkStructural(byte[],int,int,int[])
+- `CellApiFFM.LoaderHandles.checksum()` — Returns the typed loader entry for checksum. — fixture/cells/CellApiFFM.LoaderHandles.html#checksum()
+- `CellApiTruffle.checksum()` — Creates a fresh guest executable for checksum. — fixture/cells/CellApiTruffle.html#checksum()
+- `CellApiOwnership.checksum(byte[])` — Array convenience path; caller prevents conflicting concurrent array access. — fixture/cells/CellApiOwnership.html#checksum(byte[])
+- `CellApi.checksum(CCharPointer, long)` — Invokes native leaf cells\_checksum. — fixture/cells/CellApi.html#checksum(org.graalvm.nativeimage.c.type.CCharPointer,long)
+- `CellApiOwnership.checksum(CellApiOwnership.NativeBuffer)` — Lends off-heap buffers and strings for checksum. — fixture/cells/CellApiOwnership.html#checksum(fixture.cells.CellApiOwnership.NativeBuffer)
+- `CellApiFFM.CriticalLibraryBinding.checksum(MemorySegment)` — Borrows the entire native segment for this call; length is in bytes. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#checksum(java.lang.foreign.MemorySegment)
+- `CellApiFFM.LibraryBinding.checksum(MemorySegment)` — Borrows the entire native segment for this call; length is in bytes. — fixture/cells/CellApiFFM.LibraryBinding.html#checksum(java.lang.foreign.MemorySegment)
+- `CellApiFFM.checksum(MemorySegment, long)` — Invokes checksum through the loader symbol lookup. — fixture/cells/CellApiFFM.html#checksum(java.lang.foreign.MemorySegment,long)
+- `CellApiFFM.CriticalLibraryBinding.checksum(MemorySegment, long)` — Invokes checksum against this library binding. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#checksum(java.lang.foreign.MemorySegment,long)
+- `CellApiFFM.LibraryBinding.checksum(MemorySegment, long)` — Invokes checksum against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#checksum(java.lang.foreign.MemorySegment,long)
+- `CellApiFFM.checksum(SymbolLookup)` — Links a downcall handle for checksum. — fixture/cells/CellApiFFM.html#checksum(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.checksum(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#checksum(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.checksum_address()` — The linked address of cells\_checksum, for a symbol handed to native code rather… — fixture/cells/CellApi.html#checksum_address()
+- `CellApiFFM.CriticalLibraryBinding.checksum_address()` — The resolved address of cells\_checksum, valid while the library arena is open. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#checksum_address()
+- `CellApiFFM.LibraryBinding.checksum_address()` — The resolved address of cells\_checksum, valid while the library arena is open. — fixture/cells/CellApiFFM.LibraryBinding.html#checksum_address()
+- `CellApiTruffle.checksum_Cell` — Leaf import cells\_checksum through the Native Image binding. — fixture/cells/CellApiTruffle.checksum_Cell.html
+- `CellApiTruffle.checksum_Cell()` — Initializes coercion child nodes for checksum. — fixture/cells/CellApiTruffle.checksum_Cell.html#%3Cinit%3E()
+- `CellApiFFM.checksum_DESCRIPTOR` — FFM function descriptor of checksum. — fixture/cells/CellApiFFM.html#checksum_DESCRIPTOR
+- `CellApi.checksum_Leaf` — Direct function-pointer type for native leaf cells\_checksum. — fixture/cells/CellApi.checksum_Leaf.html
+- `CellApi.checksumLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/cells/CellApi.html#checksumLeafPointer()
+- `HirSnapshot.CLASS_CORRUPT` — Error class for malformed or corrupt snapshot bytes. — fixture/snapshots/HirSnapshot.html#CLASS_CORRUPT
+- `HirTinySnapshot.CLASS_CORRUPT` — Error class for malformed or corrupt snapshot bytes. — fixture/snapshots/HirTinySnapshot.html#CLASS_CORRUPT
+- `HirSnapshot.CLASS_INCOMPATIBLE` — Error class for incompatible magic, version, fingerprint, or header word. — fixture/snapshots/HirSnapshot.html#CLASS_INCOMPATIBLE
+- `HirTinySnapshot.CLASS_INCOMPATIBLE` — Error class for incompatible magic, version, fingerprint, or header word. — fixture/snapshots/HirTinySnapshot.html#CLASS_INCOMPATIBLE
+- `HirSnapshot.CLASS_LIMIT` — Error class for exceeded resource limits. — fixture/snapshots/HirSnapshot.html#CLASS_LIMIT
+- `HirTinySnapshot.CLASS_LIMIT` — Error class for exceeded resource limits. — fixture/snapshots/HirTinySnapshot.html#CLASS_LIMIT
+- `MynaFFM.LoaderHandles.classify()` — Returns the typed loader entry for classify. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html#classify()
+- `MynaNative.classify(IsolateThread, short, boolean)` — Exported C entry point seam\_classify. — dev/elide/myna/generated/MynaNative.html#classify(org.graalvm.nativeimage.IsolateThread,short,boolean)
+- `MynaFFM.classify(MemorySegment, short, boolean)` — Invokes classify through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#classify(java.lang.foreign.MemorySegment,short,boolean)
+- `MynaFFM.LibraryBinding.classify(MemorySegment, short, boolean)` — Invokes classify against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#classify(java.lang.foreign.MemorySegment,short,boolean)
+- `MynaFFM.classify(SymbolLookup)` — Links a downcall handle for classify. — dev/elide/myna/generated/MynaFFM.html#classify(java.lang.foreign.SymbolLookup)
+- `MynaFFM.classify(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#classify(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.LibraryBinding.classify_address()` — The resolved address of seam\_classify, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#classify_address()
+- `MynaFFM.classify_DESCRIPTOR` — FFM function descriptor of classify. — dev/elide/myna/generated/MynaFFM.html#classify_DESCRIPTOR
+- `JniAbi.className(Seam.Module)` — dev/elide/myna/backend/JniAbi.html#className(dev.elide.myna.model.Seam.Module)
+- `Seam.NativeConfig.cLibrary()` — dev/elide/myna/model/Seam.NativeConfig.html#cLibrary()
+- `Batch.close()` — Ends this borrow, preserving any primary failure under try-with-resources. — dev/elide/myna/truffle/Batch.html#close()
+- `Borrow.close()` — Ends this borrow, preserving any primary failure under try-with-resources. — dev/elide/myna/truffle/Borrow.html#close()
+- `NativeResource.close()` — Releases the allocation exactly once. — dev/elide/myna/truffle/NativeResource.html#close()
+- `NativeResource.closeAfterFailure(NativeResource, RuntimeException)` — Destroys a resource a create cell made when ending one of the call's borrows… — dev/elide/myna/truffle/NativeResource.html#closeAfterFailure(dev.elide.myna.truffle.NativeResource,java.lang.RuntimeException)
+- `NativeResource.closeOnFailure(AutoCloseable, Throwable)` — Keep the original guest exception or control transfer even if destruction also… — dev/elide/myna/truffle/NativeResource.html#closeOnFailure(java.lang.AutoCloseable,java.lang.Throwable)
+- `Names.cMacro(Seam.Module, String, String)` — The C macro of a constant (group == null) or of a group's value or bit. — dev/elide/myna/model/Names.html#cMacro(dev.elide.myna.model.Seam.Module,java.lang.String,java.lang.String)
+- `Names.cNameFunction(Seam.Module, String)` — The C name function of a group: komodo\_frontend\_status\_name. — dev/elide/myna/model/Names.html#cNameFunction(dev.elide.myna.model.Seam.Module,java.lang.String)
+- `ConstsConstants.Octet.code(byte)` — Range code (bits 0..7) of flags. — fixture/constants/ConstsConstants.Octet.html#code(byte)
+- `ConstsConstants.Octet.CODE_MASK` — In-place bit mask of range code. — fixture/constants/ConstsConstants.Octet.html#CODE_MASK
+- `ConstsConstants.Octet.CODE_SHIFT` — Low bit shift of range code. — fixture/constants/ConstsConstants.Octet.html#CODE_SHIFT
+- `ConstsConstants.Octet.CODE_WIDTH` — Bit width of range code. — fixture/constants/ConstsConstants.Octet.html#CODE_WIDTH
+- `Coercion` — Converts one guest argument to one Myna carrier. — dev/elide/myna/truffle/Coercion.html
+- `Seam.TruffleConfig.coercion()` — dev/elide/myna/model/Seam.TruffleConfig.html#coercion()
+- `Coercion(String, String)` — dev/elide/myna/truffle/Coercion.html#%3Cinit%3E(java.lang.String,java.lang.String)
+- `CoercionPolicy` — How integer arguments outside a carrier's range are treated. — dev/elide/myna/truffle/CoercionPolicy.html
+- `Snapshots.Column` — One column of a table's common header or of a discriminated variant. — dev/elide/myna/model/Snapshots.Column.html
+- `Snapshots.Column(String, Snapshots.ColumnKind, Seam.Scalar, Seam.GroupRef, String, boolean, Long)` — Creates a new Column instance. — dev/elide/myna/model/Snapshots.Column.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Snapshots.ColumnKind,dev.elide.myna.model.Seam.Scalar,dev.elide.myna.model.Seam.GroupRef,java.lang.String,boolean,java.lang.Long)
+- `Snapshots.ColumnKind` — Kinds of columns carried in a plain record table or discriminated sum-table. — dev/elide/myna/model/Snapshots.ColumnKind.html
+- `Snapshots.Variant.columns()` — dev/elide/myna/model/Snapshots.Variant.html#columns()
+- `Main.CommandRunner` — dev/elide/myna/cli/Main.CommandRunner.html
+- `Snapshots.Table.common()` — dev/elide/myna/model/Snapshots.Table.html#common()
+- `SnapshotLayout.TableLayout.commonEnd()` — dev/elide/myna/model/SnapshotLayout.TableLayout.html#commonEnd()
+- `SnapshotLayout.TableLayout.commonOffsets()` — dev/elide/myna/model/SnapshotLayout.TableLayout.html#commonOffsets()
+- `Seam.Provenance.COMPILER_PROVEN` — dev/elide/myna/model/Seam.Provenance.html#COMPILER_PROVEN
+- `Seam.RustBinding.CONST` — rust\_implementation=const: the trait bound at compile time. — dev/elide/myna/model/Seam.RustBinding.html#CONST
+- `Seam.Constant` — A named integer constant: const NAME type=u32 value=0x10. — dev/elide/myna/model/Seam.Constant.html
+- `Seam.Constant(String, Seam.Scalar, BigInteger)` — Creates a new Constant instance. — dev/elide/myna/model/Seam.Constant.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Scalar,java.math.BigInteger)
+- `ConstsTruffle.constants()` — The seam's consts, enums and flag sets as one guest-visible object, built when… — fixture/constants/ConstsTruffle.html#constants()
+- `Seam.Module.constants()` — dev/elide/myna/model/Seam.Module.html#constants()
+- `Seam.Module.constantsClass()` — The dependency-free class of literal constants, flag predicates and name… — dev/elide/myna/model/Seam.Module.html#constantsClass()
+- `Seam.Parameter.constPointer()` — dev/elide/myna/model/Seam.Parameter.html#constPointer()
+- `Consts` — Native Image C-interface bindings for seam constants. — fixture/constants/Consts.html
+- `ConstsConstants` — Named constants of seam constants: literal primitives, no imports, no static… — fixture/constants/ConstsConstants.html
+- `ConstsDirectives` — The C context of Consts: the seam.h these bindings were generated with, which… — fixture/constants/ConstsDirectives.html
+- `ConstsDirectives()` — Creates the C directives for Consts. — fixture/constants/ConstsDirectives.html#%3Cinit%3E()
+- `ConstsFFM` — Java 25 FFM bindings for seam constants. — fixture/constants/ConstsFFM.html
+- `ConstsForeignFeature` — Registers FFM descriptors and upcall targets of ConstsFFM with Native Image. — fixture/constants/ConstsForeignFeature.html
+- `ConstsForeignFeature()` — Creates the Native Image feature. — fixture/constants/ConstsForeignFeature.html#%3Cinit%3E()
+- `ConstsTruffle` — Truffle cells for seam constants. — fixture/constants/ConstsTruffle.html
+- `MynaNativeConstants.Polarity.CONTRAVARIANT` — Value contravariant of enum Polarity. — fixture/snapshots/MynaNativeConstants.Polarity.html#CONTRAVARIANT
+- `UpcallBytes.copy()` — Explicitly copy the data to keep beyond this call. — dev/elide/myna/truffle/UpcallBytes.html#copy()
+- `SimdNativeValueTape.copyBatchText(byte[], long[])` — Convert every string/key and decimal token into caller-owned packed storage. — dev/elide/myna/values/SimdNativeValueTape.html#copyBatchText(byte[],long[])
+- `NativeValueTape.copyRegionBytes(long, long, byte[], int, int)` — Called only after source and destination extents have been checked. — dev/elide/myna/values/NativeValueTape.html#copyRegionBytes(long,long,byte[],int,int)
+- `ValueTape.copyRegionBytes(long, long, byte[], int, int)` — Called only after source and destination extents have been checked. — dev/elide/myna/values/ValueTape.html#copyRegionBytes(long,long,byte[],int,int)
+- `ValueTape.copyStringUtf8(long, byte[], int)` — Copy into caller-owned reusable UTF-8 storage, without allocating. — dev/elide/myna/values/ValueTape.html#copyStringUtf8(long,byte[],int)
+- `NativeStruct.copyTo(Object)` — Copies the struct to the guest's buffer, so the guest reads its fields as a C… — dev/elide/myna/truffle/NativeStruct.html#copyTo(java.lang.Object)
+- `NativeStruct.copyTo(Object, NativeResource)` — Copies the struct to the guest's buffer for a create that succeeded. — dev/elide/myna/truffle/NativeStruct.html#copyTo(java.lang.Object,dev.elide.myna.truffle.NativeResource)
+- `NativeStruct.copyToAfterFailure(Object, NativeCellException)` — Copies the struct to the guest's buffer for a create that failed, and returns… — dev/elide/myna/truffle/NativeStruct.html#copyToAfterFailure(java.lang.Object,dev.elide.myna.truffle.NativeCellException)
+- `HirSnapshot.ExprCursor.count()` — Returns the total number of rows in Expr. — fixture/snapshots/HirSnapshot.ExprCursor.html#count()
+- `HirSnapshot.ModuleUnitCursor.count()` — Returns the total number of rows in ModuleUnit. — fixture/snapshots/HirSnapshot.ModuleUnitCursor.html#count()
+- `HirSnapshot.SymbolCursor.count()` — Returns the total number of rows in Symbol. — fixture/snapshots/HirSnapshot.SymbolCursor.html#count()
+- `HirTinySnapshot.TinyItemCursor.count()` — Returns the total number of rows in TinyItem. — fixture/snapshots/HirTinySnapshot.TinyItemCursor.html#count()
+- `Seam.BufferBorrow.count()` — dev/elide/myna/model/Seam.BufferBorrow.html#count()
+- `Seam.Field.count()` — dev/elide/myna/model/Seam.Field.html#count()
+- `CellApiFFM.Counter` — Lifecycle factories for owned resource Counter. — fixture/cells/CellApiFFM.Counter.html
+- `CellApiOwnership.Counter` — Lifecycle factories for owned resource Counter. — fixture/cells/CellApiOwnership.Counter.html
+- `CellApi.Counter` — Opaque pointer handle for Counter. — fixture/cells/CellApi.Counter.html
+- `CellApiFFM.LoaderHandles.counterCreate()` — Returns the typed loader entry for counterCreate. — fixture/cells/CellApiFFM.LoaderHandles.html#counterCreate()
+- `CellApiTruffle.counterCreate()` — Creates a fresh guest executable for counterCreate. — fixture/cells/CellApiTruffle.html#counterCreate()
+- `CellApi.counterCreate(long)` — Invokes native import cells\_counter\_create. — fixture/cells/CellApi.html#counterCreate(long)
+- `CellApiFFM.counterCreate(long)` — Invokes counterCreate through the loader symbol lookup. — fixture/cells/CellApiFFM.html#counterCreate(long)
+- `CellApiFFM.LibraryBinding.counterCreate(long)` — Invokes counterCreate against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#counterCreate(long)
+- `CellApiFFM.counterCreate(SymbolLookup)` — Links a downcall handle for counterCreate. — fixture/cells/CellApiFFM.html#counterCreate(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.counterCreate(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#counterCreate(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.counterCreate_address()` — The linked address of cells\_counter\_create, for a symbol handed to native code… — fixture/cells/CellApi.html#counterCreate_address()
+- `CellApiFFM.LibraryBinding.counterCreate_address()` — The resolved address of cells\_counter\_create, valid while the library arena is… — fixture/cells/CellApiFFM.LibraryBinding.html#counterCreate_address()
+- `CellApiTruffle.counterCreate_Cell` — Transitioning import cells\_counter\_create through the Native Image binding. — fixture/cells/CellApiTruffle.counterCreate_Cell.html
+- `CellApiTruffle.counterCreate_Cell()` — Initializes coercion child nodes for counterCreate. — fixture/cells/CellApiTruffle.counterCreate_Cell.html#%3Cinit%3E()
+- `CellApiFFM.counterCreate_DESCRIPTOR` — FFM function descriptor of counterCreate. — fixture/cells/CellApiFFM.html#counterCreate_DESCRIPTOR
+- `CellApiFFM.LoaderHandles.counterDestroy()` — Returns the typed loader entry for counterDestroy. — fixture/cells/CellApiFFM.LoaderHandles.html#counterDestroy()
+- `CellApiTruffle.counterDestroy()` — Creates a fresh guest executable for counterDestroy. — fixture/cells/CellApiTruffle.html#counterDestroy()
+- `CellApi.counterDestroy(CellApi.Counter)` — Invokes native import cells\_counter\_destroy. — fixture/cells/CellApi.html#counterDestroy(fixture.cells.CellApi.Counter)
+- `CellApiFFM.counterDestroy(MemorySegment)` — Invokes counterDestroy through the loader symbol lookup. — fixture/cells/CellApiFFM.html#counterDestroy(java.lang.foreign.MemorySegment)
+- `CellApiFFM.LibraryBinding.counterDestroy(MemorySegment)` — Invokes counterDestroy against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#counterDestroy(java.lang.foreign.MemorySegment)
+- `CellApiFFM.counterDestroy(SymbolLookup)` — Links a downcall handle for counterDestroy. — fixture/cells/CellApiFFM.html#counterDestroy(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.counterDestroy(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#counterDestroy(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.counterDestroy_address()` — The linked address of cells\_counter\_destroy, for a symbol handed to native code… — fixture/cells/CellApi.html#counterDestroy_address()
+- `CellApiFFM.LibraryBinding.counterDestroy_address()` — The resolved address of cells\_counter\_destroy, valid while the library arena is… — fixture/cells/CellApiFFM.LibraryBinding.html#counterDestroy_address()
+- `CellApiTruffle.counterDestroy_Cell` — Transitioning import cells\_counter\_destroy through the Native Image binding. — fixture/cells/CellApiTruffle.counterDestroy_Cell.html
+- `CellApiTruffle.counterDestroy_Cell()` — Initializes coercion child nodes for counterDestroy. — fixture/cells/CellApiTruffle.counterDestroy_Cell.html#%3Cinit%3E()
+- `CellApiFFM.counterDestroy_DESCRIPTOR` — FFM function descriptor of counterDestroy. — fixture/cells/CellApiFFM.html#counterDestroy_DESCRIPTOR
+- `CellApiFFM.LoaderHandles.counterNext()` — Returns the typed loader entry for counterNext. — fixture/cells/CellApiFFM.LoaderHandles.html#counterNext()
+- `CellApiTruffle.counterNext()` — Creates a fresh guest executable for counterNext. — fixture/cells/CellApiTruffle.html#counterNext()
+- `CellApi.counterNext(CellApi.Counter)` — Invokes native leaf cells\_counter\_next. — fixture/cells/CellApi.html#counterNext(fixture.cells.CellApi.Counter)
+- `CellApiFFM.counterNext(MemorySegment)` — Invokes counterNext through the loader symbol lookup. — fixture/cells/CellApiFFM.html#counterNext(java.lang.foreign.MemorySegment)
+- `CellApiFFM.CriticalLibraryBinding.counterNext(MemorySegment)` — Invokes counterNext against this library binding. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#counterNext(java.lang.foreign.MemorySegment)
+- `CellApiFFM.LibraryBinding.counterNext(MemorySegment)` — Invokes counterNext against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#counterNext(java.lang.foreign.MemorySegment)
+- `CellApiFFM.counterNext(SymbolLookup)` — Links a downcall handle for counterNext. — fixture/cells/CellApiFFM.html#counterNext(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.counterNext(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#counterNext(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.counterNext_address()` — The linked address of cells\_counter\_next, for a symbol handed to native code… — fixture/cells/CellApi.html#counterNext_address()
+- `CellApiFFM.CriticalLibraryBinding.counterNext_address()` — The resolved address of cells\_counter\_next, valid while the library arena is… — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#counterNext_address()
+- `CellApiFFM.LibraryBinding.counterNext_address()` — The resolved address of cells\_counter\_next, valid while the library arena is… — fixture/cells/CellApiFFM.LibraryBinding.html#counterNext_address()
+- `CellApiTruffle.counterNext_Cell` — Leaf import cells\_counter\_next through the Native Image binding. — fixture/cells/CellApiTruffle.counterNext_Cell.html
+- `CellApiTruffle.counterNext_Cell()` — Initializes coercion child nodes for counterNext. — fixture/cells/CellApiTruffle.counterNext_Cell.html#%3Cinit%3E()
+- `CellApiFFM.counterNext_DESCRIPTOR` — FFM function descriptor of counterNext. — fixture/cells/CellApiFFM.html#counterNext_DESCRIPTOR
+- `CellApi.counterNext_Leaf` — Direct function-pointer type for native leaf cells\_counter\_next. — fixture/cells/CellApi.counterNext_Leaf.html
+- `CellApi.counterNextLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/cells/CellApi.html#counterNextLeafPointer()
+- `MynaNativeConstants.Polarity.COVARIANT` — Value covariant of enum Polarity. — fixture/snapshots/MynaNativeConstants.Polarity.html#COVARIANT
+- `CellApiTruffle.add_Cell.create()` — Creates a fresh add\_Cell node. — fixture/cells/CellApiTruffle.add_Cell.html#create()
+- `CellApiTruffle.checksum_Cell.create()` — Creates a fresh checksum\_Cell node. — fixture/cells/CellApiTruffle.checksum_Cell.html#create()
+- `CellApiTruffle.counterCreate_Cell.create()` — Creates a fresh counterCreate\_Cell node. — fixture/cells/CellApiTruffle.counterCreate_Cell.html#create()
+- `CellApiTruffle.counterDestroy_Cell.create()` — Creates a fresh counterDestroy\_Cell node. — fixture/cells/CellApiTruffle.counterDestroy_Cell.html#create()
+- `CellApiTruffle.counterNext_Cell.create()` — Creates a fresh counterNext\_Cell node. — fixture/cells/CellApiTruffle.counterNext_Cell.html#create()
+- `CellApiTruffle.fill_Cell.create()` — Creates a fresh fill\_Cell node. — fixture/cells/CellApiTruffle.fill_Cell.html#create()
+- `CellApiTruffle.lowByte_Cell.create()` — Creates a fresh lowByte\_Cell node. — fixture/cells/CellApiTruffle.lowByte_Cell.html#create()
+- `CellApiTruffle.peek_Cell.create()` — Creates a fresh peek\_Cell node. — fixture/cells/CellApiTruffle.peek_Cell.html#create()
+- `CellApiTruffle.poke_Cell.create()` — Creates a fresh poke\_Cell node. — fixture/cells/CellApiTruffle.poke_Cell.html#create()
+- `CellApiTruffle.rawLength_Cell.create()` — Creates a fresh rawLength\_Cell node. — fixture/cells/CellApiTruffle.rawLength_Cell.html#create()
+- `CellApiTruffle.scale_Cell.create()` — Creates a fresh scale\_Cell node. — fixture/cells/CellApiTruffle.scale_Cell.html#create()
+- `CellApiTruffle.sleepyAdd_Cell.create()` — Creates a fresh sleepyAdd\_Cell node. — fixture/cells/CellApiTruffle.sleepyAdd_Cell.html#create()
+- `CellApiTruffle.strlen_Cell.create()` — Creates a fresh strlen\_Cell node. — fixture/cells/CellApiTruffle.strlen_Cell.html#create()
+- `CellApiTruffle.widen_Cell.create()` — Creates a fresh widen\_Cell node. — fixture/cells/CellApiTruffle.widen_Cell.html#create()
+- `ConstsTruffle.blockingStatus_Cell.create()` — Creates a fresh blockingStatus\_Cell node. — fixture/constants/ConstsTruffle.blockingStatus_Cell.html#create()
+- `ConstsTruffle.setLevel_Cell.create()` — Creates a fresh setLevel\_Cell node. — fixture/constants/ConstsTruffle.setLevel_Cell.html#create()
+- `ConstsTruffle.status_Cell.create()` — Creates a fresh status\_Cell node. — fixture/constants/ConstsTruffle.status_Cell.html#create()
+- `CellApiFFM.Counter.create(CellApiFFM.LibraryBinding, CellApiFFM.ResourceFactory, long)` — Creates and adopts a Counter resource. — fixture/cells/CellApiFFM.Counter.html#create(fixture.cells.CellApiFFM.LibraryBinding,fixture.cells.CellApiFFM.ResourceFactory,long)
+- `CellApiOwnership.Counter.create(CellApiOwnership.ResourceFactory, long)` — Null means native creation failed; the consumer is not called. — fixture/cells/CellApiOwnership.Counter.html#create(fixture.cells.CellApiOwnership.ResourceFactory,long)
+- `ConstsFFM.ListenerUpcalls.create(ConstsFFM.ListenerCallback, int, Arena)` — Caller owns arena; keep it alive until native code has stopped using the stub. — fixture/constants/ConstsFFM.ListenerUpcalls.html#create(fixture.constants.ConstsFFM.ListenerCallback,int,java.lang.foreign.Arena)
+- `MynaFFM.ReducerUpcalls.create(MynaFFM.ReducerCallback, long, Arena)` — Caller owns arena; keep it alive until native code has stopped using the stub. — dev/elide/myna/generated/MynaFFM.ReducerUpcalls.html#create(dev.elide.myna.generated.MynaFFM.ReducerCallback,long,java.lang.foreign.Arena)
+- `MynaFFM.VisitorUpcalls.create(MynaFFM.VisitorCallback, int, Arena)` — Caller owns arena; keep it alive until native code has stopped using the stub. — dev/elide/myna/generated/MynaFFM.VisitorUpcalls.html#create(dev.elide.myna.generated.MynaFFM.VisitorCallback,int,java.lang.foreign.Arena)
+- `OwnedFFM.Ticket.create(OwnedFFM.LibraryBinding, OwnedFFM.ResourceFactory)` — Creates and adopts a Ticket resource. — fixture/constants/owned/OwnedFFM.Ticket.html#create(fixture.constants.owned.OwnedFFM.LibraryBinding,fixture.constants.owned.OwnedFFM.ResourceFactory)
+- `OwnedOwnership.Ticket.create(OwnedOwnership.ResourceFactory)` — Null means native creation failed; the consumer is not called. — fixture/constants/owned/OwnedOwnership.Ticket.html#create(fixture.constants.owned.OwnedOwnership.ResourceFactory)
+- `NativeCellException.create(String, Node)` — Callers leave compiled code before reaching the boundary factories here, since… — dev/elide/myna/truffle/NativeCellException.html#create(java.lang.String,com.oracle.truffle.api.nodes.Node)
+- `Seam.Resource.createdBy(String)` — Whether function is one of this resource's constructors. — dev/elide/myna/model/Seam.Resource.html#createdBy(java.lang.String)
+- `ConstsFFM.ListenerUpcalls.createDirect(ConstsFFM.ListenerCallback, int, Arena)` — Specializes repeated Native Image calls to this receiver. — fixture/constants/ConstsFFM.ListenerUpcalls.html#createDirect(fixture.constants.ConstsFFM.ListenerCallback,int,java.lang.foreign.Arena)
+- `MynaFFM.ReducerUpcalls.createDirect(MynaFFM.ReducerCallback, long, Arena)` — Specializes repeated Native Image calls to this receiver. — dev/elide/myna/generated/MynaFFM.ReducerUpcalls.html#createDirect(dev.elide.myna.generated.MynaFFM.ReducerCallback,long,java.lang.foreign.Arena)
+- `MynaFFM.VisitorUpcalls.createDirect(MynaFFM.VisitorCallback, int, Arena)` — Specializes repeated Native Image calls to this receiver. — dev/elide/myna/generated/MynaFFM.VisitorUpcalls.html#createDirect(dev.elide.myna.generated.MynaFFM.VisitorCallback,int,java.lang.foreign.Arena)
+- `ConstsFFM.ListenerUpcalls.createGeneric(ConstsFFM.ListenerCallback, int, Arena)` — Shared ABI stub for registration-heavy workloads. — fixture/constants/ConstsFFM.ListenerUpcalls.html#createGeneric(fixture.constants.ConstsFFM.ListenerCallback,int,java.lang.foreign.Arena)
+- `MynaFFM.ReducerUpcalls.createGeneric(MynaFFM.ReducerCallback, long, Arena)` — Shared ABI stub for registration-heavy workloads. — dev/elide/myna/generated/MynaFFM.ReducerUpcalls.html#createGeneric(dev.elide.myna.generated.MynaFFM.ReducerCallback,long,java.lang.foreign.Arena)
+- `MynaFFM.VisitorUpcalls.createGeneric(MynaFFM.VisitorCallback, int, Arena)` — Shared ABI stub for registration-heavy workloads. — dev/elide/myna/generated/MynaFFM.VisitorUpcalls.html#createGeneric(dev.elide.myna.generated.MynaFFM.VisitorCallback,int,java.lang.foreign.Arena)
+- `Seam.Resource.createHandles()` — dev/elide/myna/model/Seam.Resource.html#createHandles()
+- `Seam.Resource.creates()` — dev/elide/myna/model/Seam.Resource.html#creates()
+- `MynaFFM.CriticalLibraryBinding` — Explicit library binding. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html
+- `CellApiFFM.CriticalLibraryBinding` — Explicit library binding. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html
+- `ConstsFFM.CriticalLibraryBinding` — Explicit library binding. — fixture/constants/ConstsFFM.CriticalLibraryBinding.html
+- `OwnedFFM.CriticalLibraryBinding` — Explicit library binding. — fixture/constants/owned/OwnedFFM.CriticalLibraryBinding.html
+- `ViewsFFM.CriticalLibraryBinding` — Explicit library binding. — fixture/views/ViewsFFM.CriticalLibraryBinding.html
+- `CellApiFFM.CriticalLibraryBinding(Path, Arena)` — Opens the native library at path inside arena. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#%3Cinit%3E(java.nio.file.Path,java.lang.foreign.Arena)
+- `ConstsFFM.CriticalLibraryBinding(Path, Arena)` — Opens the native library at path inside arena. — fixture/constants/ConstsFFM.CriticalLibraryBinding.html#%3Cinit%3E(java.nio.file.Path,java.lang.foreign.Arena)
+- `MynaFFM.CriticalLibraryBinding(Path, Arena)` — Opens the native library at path inside arena. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#%3Cinit%3E(java.nio.file.Path,java.lang.foreign.Arena)
+- `OwnedFFM.CriticalLibraryBinding(Path, Arena)` — Opens the native library at path inside arena. — fixture/constants/owned/OwnedFFM.CriticalLibraryBinding.html#%3Cinit%3E(java.nio.file.Path,java.lang.foreign.Arena)
+- `ViewsFFM.CriticalLibraryBinding(Path, Arena)` — Opens the native library at path inside arena. — fixture/views/ViewsFFM.CriticalLibraryBinding.html#%3Cinit%3E(java.nio.file.Path,java.lang.foreign.Arena)
+- `CellApiFFM.CriticalLibraryBinding(SymbolLookup)` — Binds symbols from lookup. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#%3Cinit%3E(java.lang.foreign.SymbolLookup)
+- `ConstsFFM.CriticalLibraryBinding(SymbolLookup)` — Binds symbols from lookup. — fixture/constants/ConstsFFM.CriticalLibraryBinding.html#%3Cinit%3E(java.lang.foreign.SymbolLookup)
+- `MynaFFM.CriticalLibraryBinding(SymbolLookup)` — Binds symbols from lookup. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#%3Cinit%3E(java.lang.foreign.SymbolLookup)
+- `OwnedFFM.CriticalLibraryBinding(SymbolLookup)` — Binds symbols from lookup. — fixture/constants/owned/OwnedFFM.CriticalLibraryBinding.html#%3Cinit%3E(java.lang.foreign.SymbolLookup)
+- `ViewsFFM.CriticalLibraryBinding(SymbolLookup)` — Binds symbols from lookup. — fixture/views/ViewsFFM.CriticalLibraryBinding.html#%3Cinit%3E(java.lang.foreign.SymbolLookup)
+- `Seam.Access.CSTRING` — A read-only NUL-terminated string with no length: read access, up to its… — dev/elide/myna/model/Seam.Access.html#CSTRING
+- `CStrings` — What an access=cstring parameter's cell does around its borrow. — dev/elide/myna/truffle/CStrings.html
+- `Names.cTypedef(Seam.Module, String)` — The C carrier typedef of a group: komodo\_frontend\_status\_t. — dev/elide/myna/model/Names.html#cTypedef(dev.elide.myna.model.Seam.Module,java.lang.String)
+- `Consts.BinaryOp.cValue()` — SVM's conversion, for consumer-written C-interface signatures. — fixture/constants/Consts.BinaryOp.html#cValue()
+- `Consts.Kind.cValue()` — SVM's conversion, for consumer-written C-interface signatures. — fixture/constants/Consts.Kind.html#cValue()
+- `Consts.Level.cValue()` — SVM's conversion, for consumer-written C-interface signatures. — fixture/constants/Consts.Level.html#cValue()
+- `Consts.NodeTag.cValue()` — SVM's conversion, for consumer-written C-interface signatures. — fixture/constants/Consts.NodeTag.html#cValue()
+- `Consts.Status.cValue()` — SVM's conversion, for consumer-written C-interface signatures. — fixture/constants/Consts.Status.html#cValue()
+- `Consts.UnaryOp.cValue()` — SVM's conversion, for consumer-written C-interface signatures. — fixture/constants/Consts.UnaryOp.html#cValue()
+- `Owned.Status.cValue()` — SVM's conversion, for consumer-written C-interface signatures. — fixture/constants/owned/Owned.Status.html#cValue()

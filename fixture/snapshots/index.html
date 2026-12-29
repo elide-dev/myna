@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang=en data-root=../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>fixture.snapshots (Myna)</title><meta
+name=description content="The fixture.snapshots package."><meta
+name=apidocs:kind content=package><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=fixture.snapshots><meta
+name=apidocs:name content=fixture.snapshots><meta
+name=apidocs:package content=fixture.snapshots><link
+rel=alternate type=text/markdown href="index.md"><link
+rel=index type=text/markdown href="../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../llms.txt"><link
+rel=describedby type=text/plain href="../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../contracts.ndjson"><link
+rel=stylesheet href="../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../assets/favicon.svg"><script
+src=../../assets/boot.js></script><script
+defer src=../../assets/apidocs.js></script><link
+rel=expect href="index.html#content" blocking=render></head><body
+><a class=skip href="index.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../index.html">All packages and types</a></section><script
+src=../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: index.md . Find a declaration by its name's first letter, with the address to cite: ../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../index.html">Myna</a></ol></nav><api-formats md=index></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+><code>fixture.snapshots</code></h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>package</span></header><section
+id="classes" class=section><h2
+>Classes</h2><ul
+class=decls><li
+class=decl-item><a class=decl href="HirNativeSnapshot.html" title="public final class HirNativeSnapshot extends HirSnapshot"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>HirNativeSnapshot</b></code></a><p
+class=decl-summary>Zero-copy SubstrateVM <code>Pointer</code> view over arena snapshot <code>Hir</code>.</p><li
+class=decl-item><a class=decl href="HirSnapshot.html" title="public abstract class HirSnapshot"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>abstract</i> <i>class</i> <b>HirSnapshot</b></code></a><p
+class=decl-summary>Borrowed read-only view and cursors for arena snapshot <code>Hir</code>.<ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="HirSnapshot.Bytes.html" title="public static final class HirSnapshot.Bytes extends HirSnapshot"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Bytes</b></code></a><p
+class=decl-summary>Zero-copy <code>byte[]</code> slice reader for <a href="HirSnapshot.html"><code>HirSnapshot</code></a>.</p><li
+class=decl-item><a class=decl href="HirSnapshot.ExprCursor.html" title="public final class HirSnapshot.ExprCursor"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>.ExprCursor</b></code></a><p
+class=decl-summary>Flyweight row cursor over table <code>Expr</code>.</p><li
+class=decl-item><a class=decl href="HirSnapshot.ExprTag.html" title="public enum HirSnapshot.ExprTag"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.ExprTag</b></code></a><p
+class=decl-summary>Discriminated variant tags of sum-table <code>Expr</code>.</p><li
+class=decl-item><a class=decl href="HirSnapshot.ModuleUnitCursor.html" title="public final class HirSnapshot.ModuleUnitCursor"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>.ModuleUnitCursor</b></code></a><p
+class=decl-summary>Flyweight row cursor over table <code>ModuleUnit</code>.</p><li
+class=decl-item><a class=decl href="HirSnapshot.Peek.html" title="public record HirSnapshot.Peek(int magic, int version, long fingerprint, int headerWord, int totalRows)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Peek</b>(…)</code></a><p
+class=decl-summary>Header summary inspected before full frame validation.</p><li
+class=decl-item><a class=decl href="HirSnapshot.Segment.html" title="public static final class HirSnapshot.Segment extends HirSnapshot"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Segment</b></code></a><p
+class=decl-summary>Zero-copy <code>MemorySegment</code> reader for <a href="HirSnapshot.html"><code>HirSnapshot</code></a>.</p><li
+class=decl-item><a class=decl href="HirSnapshot.SymbolCursor.html" title="public final class HirSnapshot.SymbolCursor"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>.SymbolCursor</b></code></a><p
+class=decl-summary>Flyweight row cursor over table <code>Symbol</code>.</p></ul><li
+class=decl-item><a class=decl href="HirTinySnapshot.html" title="public abstract class HirTinySnapshot"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>abstract</i> <i>class</i> <b>HirTinySnapshot</b></code></a><p
+class=decl-summary>Borrowed read-only view and cursors for arena snapshot <code>HirTiny</code>.<ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="HirTinySnapshot.Bytes.html" title="public static final class HirTinySnapshot.Bytes extends HirTinySnapshot"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Bytes</b></code></a><p
+class=decl-summary>Zero-copy <code>byte[]</code> slice reader for <a href="HirTinySnapshot.html"><code>HirTinySnapshot</code></a>.</p><li
+class=decl-item><a class=decl href="HirTinySnapshot.Peek.html" title="public record HirTinySnapshot.Peek(int magic, int version, long fingerprint, int headerWord, int totalRows)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Peek</b>(…)</code></a><p
+class=decl-summary>Header summary inspected before full frame validation.</p><li
+class=decl-item><a class=decl href="HirTinySnapshot.Segment.html" title="public static final class HirTinySnapshot.Segment extends HirTinySnapshot"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Segment</b></code></a><p
+class=decl-summary>Zero-copy <code>MemorySegment</code> reader for <a href="HirTinySnapshot.html"><code>HirTinySnapshot</code></a>.</p><li
+class=decl-item><a class=decl href="HirTinySnapshot.TinyItemCursor.html" title="public final class HirTinySnapshot.TinyItemCursor"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>.TinyItemCursor</b></code></a><p
+class=decl-summary>Flyweight row cursor over table <code>TinyItem</code>.</p></ul><li
+class=decl-item><a class=decl href="HirTinyWriter.html" title="public final class HirTinyWriter"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>HirTinyWriter</b></code></a><p
+class=decl-summary>Canonical arena writer and worker-shard merger for snapshot <code>HirTiny</code>.<ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="HirTinyWriter.Remap.html" title="public static final class HirTinyWriter.Remap"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Remap</b></code></a><p
+class=decl-summary>Relocated string and table row IDs returned by <a href="HirTinyWriter.html#merge(fixture.snapshots.HirTinyWriter)"><code>merge(HirTinyWriter)</code></a>.</p></ul><li
+class=decl-item><a class=decl href="HirWriter.html" title="public final class HirWriter"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>HirWriter</b></code></a><p
+class=decl-summary>Canonical arena writer and worker-shard merger for snapshot <code>Hir</code>.<ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="HirWriter.Remap.html" title="public static final class HirWriter.Remap"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Remap</b></code></a><p
+class=decl-summary>Relocated string and table row IDs returned by <a href="HirWriter.html#merge(fixture.snapshots.HirWriter)"><code>merge(HirWriter)</code></a>.</p></ul><li
+class=decl-item><a class=decl href="MynaNativeConstants.html" title="public final class MynaNativeConstants"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>MynaNativeConstants</b></code></a><p
+class=decl-summary>Named constants of seam hir_fixture: literal primitives, no imports, no static initializer.<ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="MynaNativeConstants.BinOp.html" title="public static final class MynaNativeConstants.BinOp"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.BinOp</b></code></a><p
+class=decl-summary>enum BinOp: u8.</p><li
+class=decl-item><a class=decl href="MynaNativeConstants.Modifiers.html" title="public static final class MynaNativeConstants.Modifiers"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Modifiers</b></code></a><p
+class=decl-summary>flags Modifiers: u16.</p><li
+class=decl-item><a class=decl href="MynaNativeConstants.Polarity.html" title="public static final class MynaNativeConstants.Polarity"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Polarity</b></code></a><p
+class=decl-summary>enum Polarity: i8.</p><li
+class=decl-item><a class=decl href="MynaNativeConstants.SignedSentinel.html" title="public static final class MynaNativeConstants.SignedSentinel"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.SignedSentinel</b></code></a><p
+class=decl-summary>enum SignedSentinel: i64.</p></ul></ul></section><section
+id="exceptions" class=section><h2
+>Exceptions</h2><ul
+class=decls><li
+class=decl-item><a class=decl href="HirException.html" title="public final class HirException extends RuntimeException"><i data-tone=exception></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>HirException</b></code></a><p
+class=decl-summary>Validation or encoding failure for arena snapshot <code>Hir</code>.</p><li
+class=decl-item><a class=decl href="HirTinyException.html" title="public final class HirTinyException extends RuntimeException"><i data-tone=exception></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>HirTinyException</b></code></a><p
+class=decl-summary>Validation or encoding failure for arena snapshot <code>HirTiny</code>.</p></ul></section></main></div></body></html>

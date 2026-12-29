@@ -1,0 +1,36 @@
+# Myna 0.30.0 Java API
+
+Start with a package below. For a method, open its first letter in the [declaration index](index-all.md) and match the owner and parameter types.
+
+## Library packages
+
+- [dev.elide.myna](dev/elide/myna/index.md)
+- [dev.elide.myna.backend](dev/elide/myna/backend/index.md)
+- [dev.elide.myna.cli](dev/elide/myna/cli/index.md)
+- [dev.elide.myna.frontend](dev/elide/myna/frontend/index.md)
+- [dev.elide.myna.model](dev/elide/myna/model/index.md)
+- [dev.elide.myna.nativeimage](dev/elide/myna/nativeimage/index.md)
+- [dev.elide.myna.serialize](dev/elide/myna/serialize/index.md)
+- [dev.elide.myna.truffle](dev/elide/myna/truffle/index.md)
+- [dev.elide.myna.validate](dev/elide/myna/validate/index.md)
+- [dev.elide.myna.values](dev/elide/myna/values/index.md)
+
+## Generated examples
+
+These illustrate the code Myna generates for a seam. Each seam defines its own API.
+
+- [dev.elide.myna.generated](dev/elide/myna/generated/index.md)
+- [fixture.cells](fixture/cells/index.md)
+- [fixture.constants](fixture/constants/index.md)
+- [fixture.constants.owned](fixture/constants/owned/index.md)
+- [fixture.formats](fixture/formats/index.md)
+- [fixture.snapshots](fixture/snapshots/index.md)
+- [fixture.views](fixture/views/index.md)
+
+## Other entry points
+
+- [Every page](llms-pages.txt)
+- [All types](types.md)
+- [Declaration contracts](contracts.ndjson)
+- [API model](api.json)
+- [Complete reference](llms-full.txt)

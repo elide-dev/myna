@@ -1,0 +1,243 @@
+---
+title: "Index: E"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: E
+
+Declarations of Myna named with E, each with the address to cite.
+
+- `MynaNative.echo(IsolateThread, byte)` — Exported C entry point seam\_echo. — dev/elide/myna/generated/MynaNative.html#echo(org.graalvm.nativeimage.IsolateThread,byte)
+- `MynaFFM.echo(MemorySegment, byte)` — Invokes echo through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#echo(java.lang.foreign.MemorySegment,byte)
+- `MynaFFM.LibraryBinding.echo(MemorySegment, byte)` — Invokes echo against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#echo(java.lang.foreign.MemorySegment,byte)
+- `MynaFFM.echo(SymbolLookup)` — Links a downcall handle for echo. — dev/elide/myna/generated/MynaFFM.html#echo(java.lang.foreign.SymbolLookup)
+- `MynaFFM.echo(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#echo(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.LibraryBinding.echo_address()` — The resolved address of seam\_echo, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#echo_address()
+- `MynaFFM.echo_DESCRIPTOR` — FFM function descriptor of echo. — dev/elide/myna/generated/MynaFFM.html#echo_DESCRIPTOR
+- `Persisted.Element` — An inline element; tag is null for an element used untagged through element=. — dev/elide/myna/model/Persisted.Element.html
+- `PersistedLayout.element(String)` — dev/elide/myna/model/PersistedLayout.html#element(java.lang.String)
+- `Persisted.Element(String, String, Integer, List)` — Creates a new Element instance. — dev/elide/myna/model/Persisted.Element.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.Integer,java.util.List)
+- `Persisted.MemberKind.ELEMENT_LIST` — A counted list of untagged inline elements. — dev/elide/myna/model/Persisted.MemberKind.html#ELEMENT_LIST
+- `PersistedLayout.elements` — The family's elements, sorted by name. — dev/elide/myna/model/PersistedLayout.html#elements
+- `Persisted.Declarations.elements()` — dev/elide/myna/model/Persisted.Declarations.html#elements()
+- `Persisted.Union.elements()` — dev/elide/myna/model/Persisted.Union.html#elements()
+- `PersistedLayout.elementSize(Persisted.Element)` — An element's size: its tag word when tagged, its members, padded to 4. — dev/elide/myna/model/PersistedLayout.html#elementSize(dev.elide.myna.model.Persisted.Element)
+- `Seam.BufferBorrow.elementsNullable()` — dev/elide/myna/model/Seam.BufferBorrow.html#elementsNullable()
+- `Persisted.Declarations.EMPTY` — dev/elide/myna/model/Persisted.Declarations.html#EMPTY
+- `Snapshots.Declarations.EMPTY` — dev/elide/myna/model/Snapshots.Declarations.html#EMPTY
+- `Views.empty()` — Invokes native leaf views\_empty. — fixture/views/Views.html#empty()
+- `ViewsFFM.empty()` — Invokes empty through the loader symbol lookup. — fixture/views/ViewsFFM.html#empty()
+- `ViewsFFM.CriticalLibraryBinding.empty()` — Invokes empty against this library binding. — fixture/views/ViewsFFM.CriticalLibraryBinding.html#empty()
+- `ViewsFFM.LibraryBinding.empty()` — Invokes empty against this library binding. — fixture/views/ViewsFFM.LibraryBinding.html#empty()
+- `ViewsFFM.LoaderHandles.empty()` — Returns the typed loader entry for empty. — fixture/views/ViewsFFM.LoaderHandles.html#empty()
+- `ViewsFFM.empty(SymbolLookup)` — Links a downcall handle for empty. — fixture/views/ViewsFFM.html#empty(java.lang.foreign.SymbolLookup)
+- `ViewsFFM.empty(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/views/ViewsFFM.html#empty(java.lang.foreign.SymbolLookup,boolean)
+- `Views.empty_address()` — The linked address of views\_empty, for a symbol handed to native code rather… — fixture/views/Views.html#empty_address()
+- `ViewsFFM.CriticalLibraryBinding.empty_address()` — The resolved address of views\_empty, valid while the library arena is open. — fixture/views/ViewsFFM.CriticalLibraryBinding.html#empty_address()
+- `ViewsFFM.LibraryBinding.empty_address()` — The resolved address of views\_empty, valid while the library arena is open. — fixture/views/ViewsFFM.LibraryBinding.html#empty_address()
+- `ViewsFFM.empty_DESCRIPTOR` — FFM function descriptor of empty. — fixture/views/ViewsFFM.html#empty_DESCRIPTOR
+- `Views.empty_Leaf` — Direct function-pointer type for native leaf views\_empty. — fixture/views/Views.empty_Leaf.html
+- `Views.emptyLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/views/Views.html#emptyLeafPointer()
+- `Seam.Fact.enabled()` — dev/elide/myna/model/Seam.Fact.html#enabled()
+- `Validator.enabled(Map, String)` — dev/elide/myna/validate/Validator.html#enabled(java.util.Map,java.lang.String)
+- `SnapshotLayout.VariantLayout.end()` — dev/elide/myna/model/SnapshotLayout.VariantLayout.html#end()
+- `NativeResource.endReuse(boolean)` — Complete a replacement. — dev/elide/myna/truffle/NativeResource.html#endReuse(boolean)
+- `UpcallTarget.entered(CallTarget)` — Binds a guest target while its context is entered. — dev/elide/myna/truffle/UpcallTarget.html#entered(com.oracle.truffle.api.CallTarget)
+- `UpcallTarget.entering(TruffleContext, CallTarget)` — Binds a guest target in its owning context and enters that context for each… — dev/elide/myna/truffle/UpcallTarget.html#entering(com.oracle.truffle.api.TruffleContext,com.oracle.truffle.api.CallTarget)
+- `Views.Function.entry()` — Reads field entry. — fixture/views/Views.Function.html#entry()
+- `Views.Function.entry(long)` — Writes field entry. — fixture/views/Views.Function.html#entry(long)
+- `Seam.GroupKind.ENUM` — dev/elide/myna/model/Seam.GroupKind.html#ENUM
+- `Seam.EnumGroup` — A closed list of named values over an integer carrier; values are sorted by… — dev/elide/myna/model/Seam.EnumGroup.html
+- `PersistedLayout.enumGroup(String)` — dev/elide/myna/model/PersistedLayout.html#enumGroup(java.lang.String)
+- `Seam.Module.enumGroup(String)` — The declared enum named name, or null. — dev/elide/myna/model/Seam.Module.html#enumGroup(java.lang.String)
+- `SnapshotLayout.enumGroup(String)` — dev/elide/myna/model/SnapshotLayout.html#enumGroup(java.lang.String)
+- `Seam.EnumGroup(String, Seam.Scalar, List)` — Creates a new EnumGroup instance. — dev/elide/myna/model/Seam.EnumGroup.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Scalar,java.util.List)
+- `Seam.FlagRange.enumName()` — dev/elide/myna/model/Seam.FlagRange.html#enumName()
+- `Seam.Module.enums()` — dev/elide/myna/model/Seam.Module.html#enums()
+- `Seam.EnumValue` — dev/elide/myna/model/Seam.EnumValue.html
+- `Seam.EnumValue(String, BigInteger)` — Creates a new EnumValue instance. — dev/elide/myna/model/Seam.EnumValue.html#%3Cinit%3E(java.lang.String,java.math.BigInteger)
+- `DocWriter.Attr.equals(Object)` — Returns whether the other object is a record of the same class with equal… — fixture/formats/DocWriter.Attr.html#equals(java.lang.Object)
+- `DocWriter.Span.SpanBreak.equals(Object)` — Returns whether the other object is a record of the same class with equal… — fixture/formats/DocWriter.Span.SpanBreak.html#equals(java.lang.Object)
+- `DocWriter.Span.SpanStyled.equals(Object)` — Returns whether the other object is a record of the same class with equal… — fixture/formats/DocWriter.Span.SpanStyled.html#equals(java.lang.Object)
+- `DocWriter.Span.SpanText.equals(Object)` — Returns whether the other object is a record of the same class with equal… — fixture/formats/DocWriter.Span.SpanText.html#equals(java.lang.Object)
+- `HirSnapshot.Peek.equals(Object)` — Returns whether the other object is a record of the same class with equal… — fixture/snapshots/HirSnapshot.Peek.html#equals(java.lang.Object)
+- `HirTinySnapshot.Peek.equals(Object)` — Returns whether the other object is a record of the same class with equal… — fixture/snapshots/HirTinySnapshot.Peek.html#equals(java.lang.Object)
+- `JniAbi.Argument.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/backend/JniAbi.Argument.html#equals(java.lang.Object)
+- `JniAbi.Carrier.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/backend/JniAbi.Carrier.html#equals(java.lang.Object)
+- `JniAbi.Method.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/backend/JniAbi.Method.html#equals(java.lang.Object)
+- `NativePointer.equals(Object)` — dev/elide/myna/truffle/NativePointer.html#equals(java.lang.Object)
+- `Persisted.Declarations.equals(Object)` — dev/elide/myna/model/Persisted.Declarations.html#equals(java.lang.Object)
+- `Persisted.Element.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Persisted.Element.html#equals(java.lang.Object)
+- `Persisted.Family.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Persisted.Family.html#equals(java.lang.Object)
+- `Persisted.Format.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Persisted.Format.html#equals(java.lang.Object)
+- `Persisted.Kind.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Persisted.Kind.html#equals(java.lang.Object)
+- `Persisted.Limits.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Persisted.Limits.html#equals(java.lang.Object)
+- `Persisted.Member.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Persisted.Member.html#equals(java.lang.Object)
+- `Persisted.Node.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Persisted.Node.html#equals(java.lang.Object)
+- `Persisted.Union.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Persisted.Union.html#equals(java.lang.Object)
+- `RustFfi.Parts.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/backend/RustFfi.Parts.html#equals(java.lang.Object)
+- `Seam.BufferBorrow.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.BufferBorrow.html#equals(java.lang.Object)
+- `Seam.Constant.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.Constant.html#equals(java.lang.Object)
+- `Seam.EnumGroup.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.EnumGroup.html#equals(java.lang.Object)
+- `Seam.EnumValue.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.EnumValue.html#equals(java.lang.Object)
+- `Seam.Fact.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.Fact.html#equals(java.lang.Object)
+- `Seam.Field.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.Field.html#equals(java.lang.Object)
+- `Seam.FieldCase.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.FieldCase.html#equals(java.lang.Object)
+- `Seam.FlagBit.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.FlagBit.html#equals(java.lang.Object)
+- `Seam.FlagRange.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.FlagRange.html#equals(java.lang.Object)
+- `Seam.FlagSet.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.FlagSet.html#equals(java.lang.Object)
+- `Seam.Function.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.Function.html#equals(java.lang.Object)
+- `Seam.FunctionPointer.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.FunctionPointer.html#equals(java.lang.Object)
+- `Seam.GroupRef.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.GroupRef.html#equals(java.lang.Object)
+- `Seam.Module.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.Module.html#equals(java.lang.Object)
+- `Seam.Named.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.Named.html#equals(java.lang.Object)
+- `Seam.NativeConfig.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.NativeConfig.html#equals(java.lang.Object)
+- `Seam.Parameter.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.Parameter.html#equals(java.lang.Object)
+- `Seam.Pointer.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.Pointer.html#equals(java.lang.Object)
+- `Seam.Resource.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.Resource.html#equals(java.lang.Object)
+- `Seam.Signature.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.Signature.html#equals(java.lang.Object)
+- `Seam.Struct.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.Struct.html#equals(java.lang.Object)
+- `Seam.TargetAbi.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.TargetAbi.html#equals(java.lang.Object)
+- `Seam.TruffleConfig.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Seam.TruffleConfig.html#equals(java.lang.Object)
+- `SnapshotLayout.TableLayout.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/SnapshotLayout.TableLayout.html#equals(java.lang.Object)
+- `SnapshotLayout.VariantLayout.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/SnapshotLayout.VariantLayout.html#equals(java.lang.Object)
+- `Snapshots.Column.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Snapshots.Column.html#equals(java.lang.Object)
+- `Snapshots.Declarations.equals(Object)` — dev/elide/myna/model/Snapshots.Declarations.html#equals(java.lang.Object)
+- `Snapshots.Limits.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Snapshots.Limits.html#equals(java.lang.Object)
+- `Snapshots.Snapshot.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Snapshots.Snapshot.html#equals(java.lang.Object)
+- `Snapshots.Table.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Snapshots.Table.html#equals(java.lang.Object)
+- `Snapshots.Variant.equals(Object)` — Returns whether the other object is a record of the same class with equal… — dev/elide/myna/model/Snapshots.Variant.html#equals(java.lang.Object)
+- `HirSnapshot.ERR_BAD_FINGERPRINT` — Error kind: header layout fingerprint does not match FINGERPRINT. — fixture/snapshots/HirSnapshot.html#ERR_BAD_FINGERPRINT
+- `HirTinySnapshot.ERR_BAD_FINGERPRINT` — Error kind: header layout fingerprint does not match FINGERPRINT. — fixture/snapshots/HirTinySnapshot.html#ERR_BAD_FINGERPRINT
+- `HirSnapshot.ERR_BAD_HEADER` — Error kind: malformed header or non-zero reserved directory word. — fixture/snapshots/HirSnapshot.html#ERR_BAD_HEADER
+- `HirTinySnapshot.ERR_BAD_HEADER` — Error kind: malformed header or non-zero reserved directory word. — fixture/snapshots/HirTinySnapshot.html#ERR_BAD_HEADER
+- `HirSnapshot.ERR_BAD_LENGTH` — Error kind: frame byte length does not match section sizes. — fixture/snapshots/HirSnapshot.html#ERR_BAD_LENGTH
+- `HirTinySnapshot.ERR_BAD_LENGTH` — Error kind: frame byte length does not match section sizes. — fixture/snapshots/HirTinySnapshot.html#ERR_BAD_LENGTH
+- `HirSnapshot.ERR_BAD_MAGIC` — Error kind: header magic does not match MAGIC. — fixture/snapshots/HirSnapshot.html#ERR_BAD_MAGIC
+- `HirTinySnapshot.ERR_BAD_MAGIC` — Error kind: header magic does not match MAGIC. — fixture/snapshots/HirTinySnapshot.html#ERR_BAD_MAGIC
+- `HirSnapshot.ERR_BAD_POOL` — Error kind: out-of-bounds, misaligned, or non-zero-padded pool region. — fixture/snapshots/HirSnapshot.html#ERR_BAD_POOL
+- `HirTinySnapshot.ERR_BAD_POOL` — Error kind: out-of-bounds, misaligned, or non-zero-padded pool region. — fixture/snapshots/HirTinySnapshot.html#ERR_BAD_POOL
+- `HirSnapshot.ERR_BAD_REF` — Error kind: row reference is out of bounds. — fixture/snapshots/HirSnapshot.html#ERR_BAD_REF
+- `HirTinySnapshot.ERR_BAD_REF` — Error kind: row reference is out of bounds. — fixture/snapshots/HirTinySnapshot.html#ERR_BAD_REF
+- `HirSnapshot.ERR_BAD_ROOT` — Error kind: root table or root row is invalid. — fixture/snapshots/HirSnapshot.html#ERR_BAD_ROOT
+- `HirTinySnapshot.ERR_BAD_ROOT` — Error kind: root table or root row is invalid. — fixture/snapshots/HirTinySnapshot.html#ERR_BAD_ROOT
+- `HirSnapshot.ERR_BAD_ROW` — Error kind: non-zero reserved, alignment-gap, or trailing byte in a row. — fixture/snapshots/HirSnapshot.html#ERR_BAD_ROW
+- `HirTinySnapshot.ERR_BAD_ROW` — Error kind: non-zero reserved, alignment-gap, or trailing byte in a row. — fixture/snapshots/HirTinySnapshot.html#ERR_BAD_ROW
+- `HirSnapshot.ERR_BAD_STRING` — Error kind: string ID is out of bounds. — fixture/snapshots/HirSnapshot.html#ERR_BAD_STRING
+- `HirTinySnapshot.ERR_BAD_STRING` — Error kind: string ID is out of bounds. — fixture/snapshots/HirTinySnapshot.html#ERR_BAD_STRING
+- `HirSnapshot.ERR_BAD_STRING_TABLE` — Error kind: malformed string-end table or non-zero string padding. — fixture/snapshots/HirSnapshot.html#ERR_BAD_STRING_TABLE
+- `HirTinySnapshot.ERR_BAD_STRING_TABLE` — Error kind: malformed string-end table or non-zero string padding. — fixture/snapshots/HirTinySnapshot.html#ERR_BAD_STRING_TABLE
+- `HirSnapshot.ERR_BAD_TAG` — Error kind: unknown variant wire tag in a discriminated sum-table. — fixture/snapshots/HirSnapshot.html#ERR_BAD_TAG
+- `HirTinySnapshot.ERR_BAD_TAG` — Error kind: unknown variant wire tag in a discriminated sum-table. — fixture/snapshots/HirTinySnapshot.html#ERR_BAD_TAG
+- `HirSnapshot.ERR_BAD_UTF8` — Error kind: invalid UTF-8 sequence in string table. — fixture/snapshots/HirSnapshot.html#ERR_BAD_UTF8
+- `HirTinySnapshot.ERR_BAD_UTF8` — Error kind: invalid UTF-8 sequence in string table. — fixture/snapshots/HirTinySnapshot.html#ERR_BAD_UTF8
+- `HirSnapshot.ERR_BAD_VALUE` — Error kind: invalid boolean, unlisted enum value, or unknown flag bit. — fixture/snapshots/HirSnapshot.html#ERR_BAD_VALUE
+- `HirTinySnapshot.ERR_BAD_VALUE` — Error kind: invalid boolean, unlisted enum value, or unknown flag bit. — fixture/snapshots/HirTinySnapshot.html#ERR_BAD_VALUE
+- `HirSnapshot.ERR_BAD_VERSION` — Error kind: header version does not match VERSION. — fixture/snapshots/HirSnapshot.html#ERR_BAD_VERSION
+- `HirTinySnapshot.ERR_BAD_VERSION` — Error kind: header version does not match VERSION. — fixture/snapshots/HirTinySnapshot.html#ERR_BAD_VERSION
+- `HirSnapshot.ERR_FIELD_TOO_LONG` — Error kind: variable column exceeds its declared max= limit. — fixture/snapshots/HirSnapshot.html#ERR_FIELD_TOO_LONG
+- `HirTinySnapshot.ERR_FIELD_TOO_LONG` — Error kind: variable column exceeds its declared max= limit. — fixture/snapshots/HirTinySnapshot.html#ERR_FIELD_TOO_LONG
+- `HirSnapshot.ERR_HEADER_REJECTED` — Error kind: caller predicate rejected the header word. — fixture/snapshots/HirSnapshot.html#ERR_HEADER_REJECTED
+- `HirTinySnapshot.ERR_HEADER_REJECTED` — Error kind: caller predicate rejected the header word. — fixture/snapshots/HirTinySnapshot.html#ERR_HEADER_REJECTED
+- `HirSnapshot.ERR_TOO_LARGE` — Error kind: frame exceeds MAX\_BYTES. — fixture/snapshots/HirSnapshot.html#ERR_TOO_LARGE
+- `HirTinySnapshot.ERR_TOO_LARGE` — Error kind: frame exceeds MAX\_BYTES. — fixture/snapshots/HirTinySnapshot.html#ERR_TOO_LARGE
+- `HirSnapshot.ERR_TOO_MANY_ROWS` — Error kind: total row count exceeds MAX\_ROWS. — fixture/snapshots/HirSnapshot.html#ERR_TOO_MANY_ROWS
+- `HirTinySnapshot.ERR_TOO_MANY_ROWS` — Error kind: total row count exceeds MAX\_ROWS. — fixture/snapshots/HirTinySnapshot.html#ERR_TOO_MANY_ROWS
+- `HirSnapshot.ERR_TOO_MANY_STRINGS` — Error kind: string count exceeds MAX\_STRINGS. — fixture/snapshots/HirSnapshot.html#ERR_TOO_MANY_STRINGS
+- `HirTinySnapshot.ERR_TOO_MANY_STRINGS` — Error kind: string count exceeds MAX\_STRINGS. — fixture/snapshots/HirTinySnapshot.html#ERR_TOO_MANY_STRINGS
+- `HirSnapshot.ERR_TRUNCATED` — Error kind: frame is shorter than the 48-byte snapshot header. — fixture/snapshots/HirSnapshot.html#ERR_TRUNCATED
+- `HirTinySnapshot.ERR_TRUNCATED` — Error kind: frame is shorter than the 48-byte snapshot header. — fixture/snapshots/HirTinySnapshot.html#ERR_TRUNCATED
+- `Seam.Function.error()` — dev/elide/myna/model/Seam.Function.html#error()
+- `DocException.errorClass()` — UNSUPPORTED, LIMIT or MALFORMED of DocNodes. — fixture/formats/DocException.html#errorClass()
+- `HirException.errorClass()` — Returns the error class for reader failures, or -1 for writer failures. — fixture/snapshots/HirException.html#errorClass()
+- `HirTinyException.errorClass()` — Returns the error class for reader failures, or -1 for writer failures. — fixture/snapshots/HirTinyException.html#errorClass()
+- `DocNodes.errorClass(int)` — UNSUPPORTED, LIMIT or MALFORMED. — fixture/formats/DocNodes.html#errorClass(int)
+- `HirSnapshot.errorClass(int)` — Returns the error class (CLASS\_\*) of kind. — fixture/snapshots/HirSnapshot.html#errorClass(int)
+- `HirTinySnapshot.errorClass(int)` — Returns the error class (CLASS\_\*) of kind. — fixture/snapshots/HirTinySnapshot.html#errorClass(int)
+- `Seam.ErrorConvention` — dev/elide/myna/model/Seam.ErrorConvention.html
+- `DocNodes.errorName(int)` — The kind's name, as the Rust ErrorKind variant. — fixture/formats/DocNodes.html#errorName(int)
+- `HirSnapshot.errorName(int)` — Returns the canonical error name of kind. — fixture/snapshots/HirSnapshot.html#errorName(int)
+- `HirTinySnapshot.errorName(int)` — Returns the canonical error name of kind. — fixture/snapshots/HirTinySnapshot.html#errorName(int)
+- `AlignedBytesCoercion.execute(Object)` — Lends value for one call. — dev/elide/myna/truffle/AlignedBytesCoercion.html#execute(java.lang.Object)
+- `BatchCoercion.execute(Object)` — Lends every element of value for one call; see the class comment. — dev/elide/myna/truffle/BatchCoercion.html#execute(java.lang.Object)
+- `BooleanCoercion.execute(Object)` — dev/elide/myna/truffle/BooleanCoercion.html#execute(java.lang.Object)
+- `BytesCoercion.execute(Object)` — Lends value for one call. — dev/elide/myna/truffle/BytesCoercion.html#execute(java.lang.Object)
+- `FloatingCoercion.execute(Object)` — dev/elide/myna/truffle/FloatingCoercion.html#execute(java.lang.Object)
+- `HeldBytesCoercion.execute(Object)` — Lends value until the borrow is released or, once kept, its resource ends it. — dev/elide/myna/truffle/HeldBytesCoercion.html#execute(java.lang.Object)
+- `IntegerCoercion.execute(Object)` — dev/elide/myna/truffle/IntegerCoercion.html#execute(java.lang.Object)
+- `OverAlignedBytesCoercion.execute(Object)` — Lends value for one call, at an address divisible by align. — dev/elide/myna/truffle/OverAlignedBytesCoercion.html#execute(java.lang.Object)
+- `PointerCoercion.execute(Object)` — dev/elide/myna/truffle/PointerCoercion.html#execute(java.lang.Object)
+- `CellApiTruffle.add_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.add_Cell.html#execute(java.lang.Object[])
+- `CellApiTruffle.checksum_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.checksum_Cell.html#execute(java.lang.Object[])
+- `CellApiTruffle.counterCreate_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.counterCreate_Cell.html#execute(java.lang.Object[])
+- `CellApiTruffle.counterDestroy_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.counterDestroy_Cell.html#execute(java.lang.Object[])
+- `CellApiTruffle.counterNext_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.counterNext_Cell.html#execute(java.lang.Object[])
+- `CellApiTruffle.fill_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.fill_Cell.html#execute(java.lang.Object[])
+- `CellApiTruffle.lowByte_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.lowByte_Cell.html#execute(java.lang.Object[])
+- `CellApiTruffle.peek_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.peek_Cell.html#execute(java.lang.Object[])
+- `CellApiTruffle.poke_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.poke_Cell.html#execute(java.lang.Object[])
+- `CellApiTruffle.rawLength_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.rawLength_Cell.html#execute(java.lang.Object[])
+- `CellApiTruffle.scale_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.scale_Cell.html#execute(java.lang.Object[])
+- `CellApiTruffle.sleepyAdd_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.sleepyAdd_Cell.html#execute(java.lang.Object[])
+- `CellApiTruffle.strlen_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.strlen_Cell.html#execute(java.lang.Object[])
+- `CellApiTruffle.widen_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.widen_Cell.html#execute(java.lang.Object[])
+- `ConstsTruffle.blockingStatus_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/constants/ConstsTruffle.blockingStatus_Cell.html#execute(java.lang.Object[])
+- `ConstsTruffle.setLevel_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/constants/ConstsTruffle.setLevel_Cell.html#execute(java.lang.Object[])
+- `ConstsTruffle.status_Cell.execute(Object[])` — Executes the cell with guest arguments. — fixture/constants/ConstsTruffle.status_Cell.html#execute(java.lang.Object[])
+- `NativeCell.execute(Object[])` — Coerces guest values per the signature, calls the binding, and converts the… — dev/elide/myna/truffle/NativeCell.html#execute(java.lang.Object[])
+- `NativeCellRootNode.execute(VirtualFrame)` — dev/elide/myna/truffle/NativeCellRootNode.html#execute(com.oracle.truffle.api.frame.VirtualFrame)
+- `NativeCell.executeBoolean(Object[])` — execute for a bool guest result. — dev/elide/myna/truffle/NativeCell.html#executeBoolean(java.lang.Object[])
+- `CellApiTruffle.scale_Cell.executeDouble(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.scale_Cell.html#executeDouble(java.lang.Object[])
+- `NativeCell.executeDouble(Object[])` — execute for a double guest result: f32 and f64. — dev/elide/myna/truffle/NativeCell.html#executeDouble(java.lang.Object[])
+- `CellApiTruffle.add_Cell.executeInt(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.add_Cell.html#executeInt(java.lang.Object[])
+- `CellApiTruffle.lowByte_Cell.executeInt(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.lowByte_Cell.html#executeInt(java.lang.Object[])
+- `ConstsTruffle.blockingStatus_Cell.executeInt(Object[])` — Executes the cell with guest arguments. — fixture/constants/ConstsTruffle.blockingStatus_Cell.html#executeInt(java.lang.Object[])
+- `ConstsTruffle.status_Cell.executeInt(Object[])` — Executes the cell with guest arguments. — fixture/constants/ConstsTruffle.status_Cell.html#executeInt(java.lang.Object[])
+- `NativeCell.executeInt(Object[])` — execute for an int guest result: i8, i16, i32, u8, u16 and char. — dev/elide/myna/truffle/NativeCell.html#executeInt(java.lang.Object[])
+- `CellApiTruffle.checksum_Cell.executeLong(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.checksum_Cell.html#executeLong(java.lang.Object[])
+- `CellApiTruffle.counterNext_Cell.executeLong(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.counterNext_Cell.html#executeLong(java.lang.Object[])
+- `CellApiTruffle.peek_Cell.executeLong(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.peek_Cell.html#executeLong(java.lang.Object[])
+- `CellApiTruffle.rawLength_Cell.executeLong(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.rawLength_Cell.html#executeLong(java.lang.Object[])
+- `CellApiTruffle.sleepyAdd_Cell.executeLong(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.sleepyAdd_Cell.html#executeLong(java.lang.Object[])
+- `CellApiTruffle.strlen_Cell.executeLong(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.strlen_Cell.html#executeLong(java.lang.Object[])
+- `CellApiTruffle.widen_Cell.executeLong(Object[])` — Executes the cell with guest arguments. — fixture/cells/CellApiTruffle.widen_Cell.html#executeLong(java.lang.Object[])
+- `NativeCell.executeLong(Object[])` — execute for a cell whose guest result is a long: i64, u64, isize, usize and u32. — dev/elide/myna/truffle/NativeCell.html#executeLong(java.lang.Object[])
+- `MynaFFM.LoaderHandles.exercise()` — Returns the typed loader entry for exercise. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html#exercise()
+- `MynaNative.exercise(IsolateThread)` — Exported C entry point seam\_exercise. — dev/elide/myna/generated/MynaNative.html#exercise(org.graalvm.nativeimage.IsolateThread)
+- `MynaFFM.exercise(MemorySegment)` — Invokes exercise through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#exercise(java.lang.foreign.MemorySegment)
+- `MynaFFM.LibraryBinding.exercise(MemorySegment)` — Invokes exercise against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#exercise(java.lang.foreign.MemorySegment)
+- `MynaFFM.exercise(SymbolLookup)` — Links a downcall handle for exercise. — dev/elide/myna/generated/MynaFFM.html#exercise(java.lang.foreign.SymbolLookup)
+- `MynaFFM.exercise(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#exercise(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.LibraryBinding.exercise_address()` — The resolved address of seam\_exercise, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#exercise_address()
+- `MynaFFM.exercise_DESCRIPTOR` — FFM function descriptor of exercise. — dev/elide/myna/generated/MynaFFM.html#exercise_DESCRIPTOR
+- `Seam.Fact.explanation()` — dev/elide/myna/model/Seam.Fact.html#explanation()
+- `Seam.Provenance.EXPLICIT_CONTRACT` — dev/elide/myna/model/Seam.Provenance.html#EXPLICIT_CONTRACT
+- `Seam.Direction.EXPORT` — dev/elide/myna/model/Seam.Direction.html#EXPORT
+- `MynaNativeConstants.Modifiers.EXPORTED` — Bit mask for flag exported (bit 0). — fixture/snapshots/MynaNativeConstants.Modifiers.html#EXPORTED
+- `MynaNativeConstants.Modifiers.exported(short)` — True when flag exported is set in flags. — fixture/snapshots/MynaNativeConstants.Modifiers.html#exported(short)
+- `HirWriter.Remap.expr(int)` — Maps a Expr row index from the merged shard. — fixture/snapshots/HirWriter.Remap.html#expr(int)
+- `HirSnapshot.expr_Binary_lhs(int)` — Returns the referenced Expr row index for lhs at row. — fixture/snapshots/HirSnapshot.html#expr_Binary_lhs(int)
+- `HirSnapshot.expr_Binary_op(int)` — Reads column op of Expr at row. — fixture/snapshots/HirSnapshot.html#expr_Binary_op(int)
+- `HirSnapshot.expr_Binary_rhs(int)` — Returns the referenced Expr row index for rhs at row. — fixture/snapshots/HirSnapshot.html#expr_Binary_rhs(int)
+- `HirSnapshot.expr_Call_argsAt(int, int)` — Returns element index of row-list args at row. — fixture/snapshots/HirSnapshot.html#expr_Call_argsAt(int,int)
+- `HirSnapshot.expr_Call_argsCount(int)` — Returns the element count of row-list args at row. — fixture/snapshots/HirSnapshot.html#expr_Call_argsCount(int)
+- `HirSnapshot.expr_Call_callee(int)` — Returns the referenced Symbol row index for callee at row. — fixture/snapshots/HirSnapshot.html#expr_Call_callee(int)
+- `HirSnapshot.expr_Call_weightsAt(int, int)` — Returns element index of scalar-list weights at row. — fixture/snapshots/HirSnapshot.html#expr_Call_weightsAt(int,int)
+- `HirSnapshot.expr_Call_weightsCount(int)` — Returns the element count of scalar-list weights at row. — fixture/snapshots/HirSnapshot.html#expr_Call_weightsCount(int)
+- `HirSnapshot.expr_IntLit_hexLiteral(int)` — Reads column hex\_literal of Expr at row. — fixture/snapshots/HirSnapshot.html#expr_IntLit_hexLiteral(int)
+- `HirSnapshot.expr_IntLit_value(int)` — Reads column value of Expr at row. — fixture/snapshots/HirSnapshot.html#expr_IntLit_value(int)
+- `HirSnapshot.expr_spanEnd(int)` — Reads column span\_end of Expr at row. — fixture/snapshots/HirSnapshot.html#expr_spanEnd(int)
+- `HirSnapshot.expr_spanStart(int)` — Reads column span\_start of Expr at row. — fixture/snapshots/HirSnapshot.html#expr_spanStart(int)
+- `HirSnapshot.expr_StrLit_text(int)` — Reads string column text at row. — fixture/snapshots/HirSnapshot.html#expr_StrLit_text(int)
+- `HirSnapshot.expr_StrLit_textId(int)` — Returns the string-table ID of text at row. — fixture/snapshots/HirSnapshot.html#expr_StrLit_textId(int)
+- `HirSnapshot.exprCount()` — Returns the row count of table Expr. — fixture/snapshots/HirSnapshot.html#exprCount()
+- `HirSnapshot.ExprCursor` — Flyweight row cursor over table Expr. — fixture/snapshots/HirSnapshot.ExprCursor.html
+- `HirSnapshot.exprCursor()` — Creates a cursor positioned before row 0 of Expr. — fixture/snapshots/HirSnapshot.html#exprCursor()
+- `HirSnapshot.exprCursor(int)` — Creates a cursor positioned at row of Expr. — fixture/snapshots/HirSnapshot.html#exprCursor(int)
+- `HirSnapshot.ExprTag` — Discriminated variant tags of sum-table Expr. — fixture/snapshots/HirSnapshot.ExprTag.html
+- `HirSnapshot.exprTag(int)` — Returns the raw 16-bit variant tag of Expr at row. — fixture/snapshots/HirSnapshot.html#exprTag(int)
+- `HirSnapshot.exprTagEnum(int)` — Returns the typed variant tag of Expr at row. — fixture/snapshots/HirSnapshot.html#exprTagEnum(int)
+- `ConstsConstants.Packed.EXTERNAL` — Bit mask for flag external (bit 2). — fixture/constants/ConstsConstants.Packed.html#EXTERNAL
+- `ConstsConstants.Packed.external(int)` — True when flag external is set in flags. — fixture/constants/ConstsConstants.Packed.html#external(int)

@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>MynaFFM.LibraryBinding (Myna)</title><meta
+name=description content="Explicit library binding."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.generated.MynaFFM$LibraryBinding><meta
+name=apidocs:name content=dev.elide.myna.generated.MynaFFM.LibraryBinding><meta
+name=apidocs:package content=dev.elide.myna.generated><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="MynaFFM.LibraryBinding.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="MynaFFM.LibraryBinding.html#content" blocking=render></head><body
+><a class=skip href="MynaFFM.LibraryBinding.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: MynaFFM.LibraryBinding.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a><li
+><a href="index.html">dev.elide.myna.generated</a><li
+><a href="MynaFFM.html">MynaFFM</a><li
+><span aria-current=page>LibraryBinding</span></ol></nav><api-formats md=MynaFFM.LibraryBinding></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>MynaFFM.LibraryBinding</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>dev.elide.myna.generated</code></a></span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>MynaFFM.LibraryBinding</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>LibraryBinding</code></ol></div><div
+><dt>Enclosing type<dd><a href="MynaFFM.html"><code>MynaFFM</code></a></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Explicit library binding. The caller owns the lookup/library arena and must keep it alive for every call and any native values or callbacks that outlive a call. Closing that arena invalidates its symbol segments; FFM rejects subsequent calls. Missing symbols fail only when invoked, allowing import-only libraries.</div></div></div></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>2</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><b>LibraryBinding</b>(<a>Path</a><small> <var>path</var></small>, <a>Arena</a><small> <var>arena</var></small>)</code></h3><span
+data-lead=46></span></summary><div
+><header
+id="&lt;init>(java.nio.file.Path,java.lang.foreign.Arena)"><a aria-label="Link to LibraryBinding" href="MynaFFM.LibraryBinding.html#%3Cinit%3E(java.nio.file.Path,java.lang.foreign.Arena)">#</a></header><div
+class=prose><p
+>Opens the native library at <code>path</code> inside <code>arena</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>path</code><dd>the native library path</div><div
+class=fact><dt><code
+class=fact-name>arena</code><dd>the arena governing the loaded library</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><b>LibraryBinding</b>(<a>SymbolLookup</a><small> <var>lookup</var></small>)</code></h3><span
+data-lead=26></span></summary><div
+><header
+id="&lt;init>(java.lang.foreign.SymbolLookup)"><a aria-label="Link to LibraryBinding" href="MynaFFM.LibraryBinding.html#%3Cinit%3E(java.lang.foreign.SymbolLookup)">#</a></header><div
+class=prose><p
+>Binds symbols from <code>lookup</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>lookup</code><dd>the symbol lookup resolving library functions</div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>34</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>classify_address</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="classify_address()"><a aria-label="Link to classify_address" href="MynaFFM.LibraryBinding.html#classify_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_classify, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>echo_address</b>()</code></h3><span
+data-lead=73></span></summary><div
+><header
+id="echo_address()"><a aria-label="Link to echo_address" href="MynaFFM.LibraryBinding.html#echo_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_echo, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>exercise_address</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="exercise_address()"><a aria-label="Link to exercise_address" href="MynaFFM.LibraryBinding.html#exercise_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_exercise, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>forEach_address</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="forEach_address()"><a aria-label="Link to forEach_address" href="MynaFFM.LibraryBinding.html#forEach_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_for_each, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>inspect_address</b>()</code></h3><span
+data-lead=76></span></summary><div
+><header
+id="inspect_address()"><a aria-label="Link to inspect_address" href="MynaFFM.LibraryBinding.html#inspect_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_inspect, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>isHigh_address</b>()</code></h3><span
+data-lead=76></span></summary><div
+><header
+id="isHigh_address()"><a aria-label="Link to isHigh_address" href="MynaFFM.LibraryBinding.html#isHigh_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_is_high, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>lowSigned_address</b>()</code></h3><span
+data-lead=79></span></summary><div
+><header
+id="lowSigned_address()"><a aria-label="Link to lowSigned_address" href="MynaFFM.LibraryBinding.html#lowSigned_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_low_signed, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>lowUnsigned_address</b>()</code></h3><span
+data-lead=81></span></summary><div
+><header
+id="lowUnsigned_address()"><a aria-label="Link to lowUnsigned_address" href="MynaFFM.LibraryBinding.html#lowUnsigned_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_low_unsigned, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>reducer_address</b>()</code></h3><span
+data-lead=76></span></summary><div
+><header
+id="reducer_address()"><a aria-label="Link to reducer_address" href="MynaFFM.LibraryBinding.html#reducer_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_reducer, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>rotate_address</b>()</code></h3><span
+data-lead=75></span></summary><div
+><header
+id="rotate_address()"><a aria-label="Link to rotate_address" href="MynaFFM.LibraryBinding.html#rotate_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_rotate, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>scale_address</b>()</code></h3><span
+data-lead=83></span></summary><div
+><header
+id="scale_address()"><a aria-label="Link to scale_address" href="MynaFFM.LibraryBinding.html#scale_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_scale_myna_ref, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>spread_address</b>()</code></h3><span
+data-lead=84></span></summary><div
+><header
+id="spread_address()"><a aria-label="Link to spread_address" href="MynaFFM.LibraryBinding.html#spread_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_spread_myna_ref, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>structProbe_address</b>()</code></h3><span
+data-lead=81></span></summary><div
+><header
+id="structProbe_address()"><a aria-label="Link to structProbe_address" href="MynaFFM.LibraryBinding.html#structProbe_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_struct_probe, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>sum_address</b>()</code></h3><span
+data-lead=72></span></summary><div
+><header
+id="sum_address()"><a aria-label="Link to sum_address" href="MynaFFM.LibraryBinding.html#sum_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_sum, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>swapPair_address</b>()</code></h3><span
+data-lead=78></span></summary><div
+><header
+id="swapPair_address()"><a aria-label="Link to swapPair_address" href="MynaFFM.LibraryBinding.html#swapPair_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_swap_pair, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>visit_address</b>()</code></h3><span
+data-lead=74></span></summary><div
+><header
+id="visit_address()"><a aria-label="Link to visit_address" href="MynaFFM.LibraryBinding.html#visit_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_visit, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>widen_address</b>()</code></h3><span
+data-lead=74></span></summary><div
+><header
+id="widen_address()"><a aria-label="Link to widen_address" href="MynaFFM.LibraryBinding.html#widen_address()">#</a></header><div
+class=prose><p
+>The resolved address of seam_widen, valid while the library arena is open.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved symbol segment</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>byte</i> <b>classify</b>(<a>MemorySegment</a><small> <var>isolate_thread</var></small>, <i>short</i><small> <var>value</var></small>, <i>boolean</i><small> <var>strict</var></small>)<small>
+        <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=46></span></summary><div
+><header
+id="classify(java.lang.foreign.MemorySegment,short,boolean)"><a aria-label="Link to classify" href="MynaFFM.LibraryBinding.html#classify(java.lang.foreign.MemorySegment,short,boolean)">#</a></header><div
+class=prose><p
+>Invokes <code>classify</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>strict</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>byte</i> <b>echo</b>(<a>MemorySegment</a><small> <var>isolate_thread</var></small>, <i>byte</i><small> <var>value</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=42></span></summary><div
+><header
+id="echo(java.lang.foreign.MemorySegment,byte)"><a aria-label="Link to echo" href="MynaFFM.LibraryBinding.html#echo(java.lang.foreign.MemorySegment,byte)">#</a></header><div
+class=prose><p
+>Invokes <code>echo</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>exercise</b>(<a>MemorySegment</a><small> <var>isolate_thread</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=46></span></summary><div
+><header
+id="exercise(java.lang.foreign.MemorySegment)"><a aria-label="Link to exercise" href="MynaFFM.LibraryBinding.html#exercise(java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Invokes <code>exercise</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>forEach</b>(<a>MemorySegment</a><small> <var>visitor</var></small>, <a>MemorySegment</a><small> <var>isolate</var></small>, <i>long</i><small> <var>count</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=45></span></summary><div
+><header
+id="forEach(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,long)"><a aria-label="Link to forEach" href="MynaFFM.LibraryBinding.html#forEach(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,long)">#</a></header><div
+class=prose><p
+>Invokes <code>forEach</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>visitor</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>isolate</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>count</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>inspect</b>(<a>MemorySegment</a><small> <var>value</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=45></span></summary><div
+><header
+id="inspect(java.lang.foreign.MemorySegment)"><a aria-label="Link to inspect" href="MynaFFM.LibraryBinding.html#inspect(java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Invokes <code>inspect</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>boolean</i> <b>isHigh</b>(<a>MemorySegment</a><small> <var>isolate_thread</var></small>, <i>byte</i><small> <var>value</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=44></span></summary><div
+><header
+id="isHigh(java.lang.foreign.MemorySegment,byte)"><a aria-label="Link to isHigh" href="MynaFFM.LibraryBinding.html#isHigh(java.lang.foreign.MemorySegment,byte)">#</a></header><div
+class=prose><p
+>Invokes <code>isHigh</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>byte</i> <b>lowSigned</b>(<i>int</i><small> <var>value</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=47></span></summary><div
+><header
+id="lowSigned(int)"><a aria-label="Link to lowSigned" href="MynaFFM.LibraryBinding.html#lowSigned(int)">#</a></header><div
+class=prose><p
+>Invokes <code>lowSigned</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>byte</i> <b>lowUnsigned</b>(<i>int</i><small> <var>value</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=49></span></summary><div
+><header
+id="lowUnsigned(int)"><a aria-label="Link to lowUnsigned" href="MynaFFM.LibraryBinding.html#lowUnsigned(int)">#</a></header><div
+class=prose><p
+>Invokes <code>lowUnsigned</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>reducer</b>()<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=45></span></summary><div
+><header
+id="reducer()"><a aria-label="Link to reducer" href="MynaFFM.LibraryBinding.html#reducer()">#</a></header><div
+class=prose><p
+>Invokes <code>reducer</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>rotate</b>(<a>SegmentAllocator</a><small> <var>allocator</var></small>, <a>MemorySegment</a><small> <var>value</var></small>, <i>int</i><small> <var>times</var></small>)<small>
+        <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=44></span></summary><div
+><header
+id="rotate(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment,int)"><a aria-label="Link to rotate" href="MynaFFM.LibraryBinding.html#rotate(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment,int)">#</a></header><div
+class=prose><p
+>Invokes <code>rotate</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>allocator</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>times</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>scale</b>(<small>
+    </small><a>MemorySegment</a><small> <var>isolate_thread</var></small>,
+    <a>MemorySegment</a><small> <var>value</var></small>,
+    <i>int</i><small> <var>factor</var></small>,
+    <a>MemorySegment</a><small> <var>result</var>
+</small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=43></span></summary><div
+><header
+id="scale(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,int,java.lang.foreign.MemorySegment)"><a aria-label="Link to scale" href="MynaFFM.LibraryBinding.html#scale(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,int,java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Invokes <code>scale</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>factor</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>result</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>spread</b>(<a>MemorySegment</a><small> <var>isolate_thread</var></small>, <a>MemorySegment</a><small> <var>value</var></small>, <a>MemorySegment</a><small> <var>result</var></small>)<small>
+        <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=44></span></summary><div
+><header
+id="spread(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment)"><a aria-label="Link to spread" href="MynaFFM.LibraryBinding.html#spread(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Invokes <code>spread</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>result</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>structProbe</b>(<a>MemorySegment</a><small> <var>isolate_thread</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=49></span></summary><div
+><header
+id="structProbe(java.lang.foreign.MemorySegment)"><a aria-label="Link to structProbe" href="MynaFFM.LibraryBinding.html#structProbe(java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Invokes <code>structProbe</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>long</i> <b>sum</b>(<a>MemorySegment</a><small> <var>isolate_thread</var></small>, <a>MemorySegment</a><small> <var>data</var></small>, <i>long</i><small> <var>length</var></small>)<small>
+        <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=41></span></summary><div
+><header
+id="sum(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,long)"><a aria-label="Link to sum" href="MynaFFM.LibraryBinding.html#sum(java.lang.foreign.MemorySegment,java.lang.foreign.MemorySegment,long)">#</a></header><div
+class=prose><p
+>Invokes <code>sum</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>data</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>length</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>swapPair</b>(<a>SegmentAllocator</a><small> <var>allocator</var></small>, <a>MemorySegment</a><small> <var>value</var></small>)<small>
+        <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=46></span></summary><div
+><header
+id="swapPair(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment)"><a aria-label="Link to swapPair" href="MynaFFM.LibraryBinding.html#swapPair(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Invokes <code>swapPair</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>allocator</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>visit</b>(<a>MemorySegment</a><small> <var>isolate_thread</var></small>, <i>long</i><small> <var>value</var></small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=43></span></summary><div
+><header
+id="visit(java.lang.foreign.MemorySegment,long)"><a aria-label="Link to visit" href="MynaFFM.LibraryBinding.html#visit(java.lang.foreign.MemorySegment,long)">#</a></header><div
+class=prose><p
+>Invokes <code>visit</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>isolate_thread</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>widen</b>(<small>
+    </small><i>byte</i><small> <var>signedByte</var></small>,
+    <i>byte</i><small> <var>unsignedByte</var></small>,
+    <i>short</i><small> <var>signedShort</var></small>,
+    <i>short</i><small> <var>unsignedShort</var></small>,
+    <i>boolean</i><small> <var>flag</var>
+</small>)<small> <i>throws</i> <a>Throwable</a></small></code></h3><span
+data-lead=43></span></summary><div
+><header
+id="widen(byte,byte,short,short,boolean)"><a aria-label="Link to widen" href="MynaFFM.LibraryBinding.html#widen(byte,byte,short,short,boolean)">#</a></header><div
+class=prose><p
+>Invokes <code>widen</code> against this library binding.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>signedByte</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>unsignedByte</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>signedShort</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>unsignedShort</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>flag</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a>Throwable</a></code><dd>if the native downcall fails</div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

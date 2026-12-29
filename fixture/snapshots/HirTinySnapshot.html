@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang=en data-root=../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>HirTinySnapshot (Myna)</title><meta
+name=description content="Borrowed read-only view and cursors for arena snapshot HirTiny."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=fixture.snapshots.HirTinySnapshot><meta
+name=apidocs:name content=fixture.snapshots.HirTinySnapshot><meta
+name=apidocs:package content=fixture.snapshots><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="HirTinySnapshot.md"><link
+rel=index type=text/markdown href="../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../llms.txt"><link
+rel=describedby type=text/plain href="../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../contracts.ndjson"><link
+rel=stylesheet href="../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../assets/favicon.svg"><script
+src=../../assets/boot.js></script><script
+defer src=../../assets/apidocs.js></script><link
+rel=expect href="HirTinySnapshot.html#content" blocking=render></head><body
+><a class=skip href="HirTinySnapshot.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../index.html">All packages and types</a></section><script
+src=../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: HirTinySnapshot.md . Find a declaration by its name's first letter, with the address to cite: ../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../index.html">Myna</a><li
+><a href="index.html">fixture.snapshots</a></ol></nav><api-formats md=HirTinySnapshot></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>HirTinySnapshot</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>abstract class</span><span class=in-package>in <a href="index.html"><code>fixture.snapshots</code></a></span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>abstract</i> <i>class</i> <b>HirTinySnapshot</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>HirTinySnapshot</code></ol></div><div
+><dt>Known subtypes<dd><ul
+class=inline-list><li
+><a href="HirTinySnapshot.Bytes.html"><code>HirTinySnapshot.Bytes</code></a><li
+><a href="HirTinySnapshot.Segment.html"><code>HirTinySnapshot.Segment</code></a></ul></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Borrowed read-only view and cursors for arena snapshot <code>HirTiny</code>.</div></div></div></section><section
+id="nested-types" class=section><h2
+>Nested types</h2><ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="HirTinySnapshot.Bytes.html" title="public static final class HirTinySnapshot.Bytes extends HirTinySnapshot"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Bytes</b></code></a><p
+class=decl-summary>Zero-copy <code>byte[]</code> slice reader for <a href="HirTinySnapshot.html"><code>HirTinySnapshot</code></a>.</p><li
+class=decl-item><a class=decl href="HirTinySnapshot.Peek.html" title="public record HirTinySnapshot.Peek(int magic, int version, long fingerprint, int headerWord, int totalRows)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Peek</b>(…)</code></a><p
+class=decl-summary>Header summary inspected before full frame validation.</p><li
+class=decl-item><a class=decl href="HirTinySnapshot.Segment.html" title="public static final class HirTinySnapshot.Segment extends HirTinySnapshot"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Segment</b></code></a><p
+class=decl-summary>Zero-copy <code>MemorySegment</code> reader for <a href="HirTinySnapshot.html"><code>HirTinySnapshot</code></a>.</p><li
+class=decl-item><a class=decl href="HirTinySnapshot.TinyItemCursor.html" title="public final class HirTinySnapshot.TinyItemCursor"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>.TinyItemCursor</b></code></a><p
+class=decl-summary>Flyweight row cursor over table <code>TinyItem</code>.</p></ul></section><section
+id="field-details" class="section members"><h2
+class=members-heading data-expandable><span>Fields</span><span class=members-count>32</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WIRE_RULES</b></code></h3><span
+data-lead=40></span></summary><div
+><header
+id="WIRE_RULES"><a aria-label="Link to WIRE_RULES" href="HirTinySnapshot.html#WIRE_RULES">#</a></header><div
+class=prose><p
+>Wire-rule version of the snapshot codec.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>NO_REF</b></code></h3><span
+data-lead=49></span></summary><div
+><header
+id="NO_REF"><a aria-label="Link to NO_REF" href="HirTinySnapshot.html#NO_REF">#</a></header><div
+class=prose><p
+>Absent optional string or row reference sentinel.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>-1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>MAGIC</b></code></h3><span
+data-lead=38></span></summary><div
+><header
+id="MAGIC"><a aria-label="Link to MAGIC" href="HirTinySnapshot.html#MAGIC">#</a></header><div
+class=prose><p
+>Declared 32-bit magic word of <code>HirTiny</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>844253512</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>VERSION</b></code></h3><span
+data-lead=35></span></summary><div
+><header
+id="VERSION"><a aria-label="Link to VERSION" href="HirTinySnapshot.html#VERSION">#</a></header><div
+class=prose><p
+>Declared format version of <code>HirTiny</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>long</i> <b>FINGERPRINT</b></code></h3><span
+data-lead=44></span></summary><div
+><header
+id="FINGERPRINT"><a aria-label="Link to FINGERPRINT" href="HirTinySnapshot.html#FINGERPRINT">#</a></header><div
+class=prose><p
+>Pinned 64-bit layout fingerprint of <code>HirTiny</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>4221160348749279708L</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>MAX_BYTES</b></code></h3><span
+data-lead=36></span></summary><div
+><header
+id="MAX_BYTES"><a aria-label="Link to MAX_BYTES" href="HirTinySnapshot.html#MAX_BYTES">#</a></header><div
+class=prose><p
+>Maximum encoded frame size in bytes.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>256</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>MAX_ROWS</b></code></h3><span
+data-lead=37></span></summary><div
+><header
+id="MAX_ROWS"><a aria-label="Link to MAX_ROWS" href="HirTinySnapshot.html#MAX_ROWS">#</a></header><div
+class=prose><p
+>Maximum total rows across all tables.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>3</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>MAX_STRINGS</b></code></h3><span
+data-lead=49></span></summary><div
+><header
+id="MAX_STRINGS"><a aria-label="Link to MAX_STRINGS" href="HirTinySnapshot.html#MAX_STRINGS">#</a></header><div
+class=prose><p
+>Maximum deduplicated strings in the string table.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>TABLE_TINY_ITEM</b></code></h3><span
+data-lead=50></span></summary><div
+><header
+id="TABLE_TINY_ITEM"><a aria-label="Link to TABLE_TINY_ITEM" href="HirTinySnapshot.html#TABLE_TINY_ITEM">#</a></header><div
+class=prose><p
+>Table index of <code>TinyItem</code> in the snapshot directory.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>0</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>CLASS_INCOMPATIBLE</b></code></h3><span
+data-lead=73></span></summary><div
+><header
+id="CLASS_INCOMPATIBLE"><a aria-label="Link to CLASS_INCOMPATIBLE" href="HirTinySnapshot.html#CLASS_INCOMPATIBLE">#</a></header><div
+class=prose><p
+>Error class for incompatible magic, version, fingerprint, or header word.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>0</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>CLASS_LIMIT</b></code></h3><span
+data-lead=41></span></summary><div
+><header
+id="CLASS_LIMIT"><a aria-label="Link to CLASS_LIMIT" href="HirTinySnapshot.html#CLASS_LIMIT">#</a></header><div
+class=prose><p
+>Error class for exceeded resource limits.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>CLASS_CORRUPT</b></code></h3><span
+data-lead=52></span></summary><div
+><header
+id="CLASS_CORRUPT"><a aria-label="Link to CLASS_CORRUPT" href="HirTinySnapshot.html#CLASS_CORRUPT">#</a></header><div
+class=prose><p
+>Error class for malformed or corrupt snapshot bytes.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_TRUNCATED</b></code></h3><span
+data-lead=62></span></summary><div
+><header
+id="ERR_TRUNCATED"><a aria-label="Link to ERR_TRUNCATED" href="HirTinySnapshot.html#ERR_TRUNCATED">#</a></header><div
+class=prose><p
+>Error kind: frame is shorter than the 48-byte snapshot header.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>0</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_TOO_LARGE</b></code></h3><span
+data-lead=36></span></summary><div
+><header
+id="ERR_TOO_LARGE"><a aria-label="Link to ERR_TOO_LARGE" href="HirTinySnapshot.html#ERR_TOO_LARGE">#</a></header><div
+class=prose><p
+>Error kind: frame exceeds <a href="HirTinySnapshot.html#MAX_BYTES"><code>MAX_BYTES</code></a>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_MAGIC</b></code></h3><span
+data-lead=46></span></summary><div
+><header
+id="ERR_BAD_MAGIC"><a aria-label="Link to ERR_BAD_MAGIC" href="HirTinySnapshot.html#ERR_BAD_MAGIC">#</a></header><div
+class=prose><p
+>Error kind: header magic does not match <a href="HirTinySnapshot.html#MAGIC"><code>MAGIC</code></a>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_VERSION</b></code></h3><span
+data-lead=50></span></summary><div
+><header
+id="ERR_BAD_VERSION"><a aria-label="Link to ERR_BAD_VERSION" href="HirTinySnapshot.html#ERR_BAD_VERSION">#</a></header><div
+class=prose><p
+>Error kind: header version does not match <a href="HirTinySnapshot.html#VERSION"><code>VERSION</code></a>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>3</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_FINGERPRINT</b></code></h3><span
+data-lead=65></span></summary><div
+><header
+id="ERR_BAD_FINGERPRINT"><a aria-label="Link to ERR_BAD_FINGERPRINT" href="HirTinySnapshot.html#ERR_BAD_FINGERPRINT">#</a></header><div
+class=prose><p
+>Error kind: header layout fingerprint does not match <a href="HirTinySnapshot.html#FINGERPRINT"><code>FINGERPRINT</code></a>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>4</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_HEADER</b></code></h3><span
+data-lead=65></span></summary><div
+><header
+id="ERR_BAD_HEADER"><a aria-label="Link to ERR_BAD_HEADER" href="HirTinySnapshot.html#ERR_BAD_HEADER">#</a></header><div
+class=prose><p
+>Error kind: malformed header or non-zero reserved directory word.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>5</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_HEADER_REJECTED</b></code></h3><span
+data-lead=54></span></summary><div
+><header
+id="ERR_HEADER_REJECTED"><a aria-label="Link to ERR_HEADER_REJECTED" href="HirTinySnapshot.html#ERR_HEADER_REJECTED">#</a></header><div
+class=prose><p
+>Error kind: caller predicate rejected the header word.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>6</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_TOO_MANY_STRINGS</b></code></h3><span
+data-lead=45></span></summary><div
+><header
+id="ERR_TOO_MANY_STRINGS"><a aria-label="Link to ERR_TOO_MANY_STRINGS" href="HirTinySnapshot.html#ERR_TOO_MANY_STRINGS">#</a></header><div
+class=prose><p
+>Error kind: string count exceeds <a href="HirTinySnapshot.html#MAX_STRINGS"><code>MAX_STRINGS</code></a>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>7</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_TOO_MANY_ROWS</b></code></h3><span
+data-lead=45></span></summary><div
+><header
+id="ERR_TOO_MANY_ROWS"><a aria-label="Link to ERR_TOO_MANY_ROWS" href="HirTinySnapshot.html#ERR_TOO_MANY_ROWS">#</a></header><div
+class=prose><p
+>Error kind: total row count exceeds <a href="HirTinySnapshot.html#MAX_ROWS"><code>MAX_ROWS</code></a>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>8</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_LENGTH</b></code></h3><span
+data-lead=59></span></summary><div
+><header
+id="ERR_BAD_LENGTH"><a aria-label="Link to ERR_BAD_LENGTH" href="HirTinySnapshot.html#ERR_BAD_LENGTH">#</a></header><div
+class=prose><p
+>Error kind: frame byte length does not match section sizes.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>9</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_ROOT</b></code></h3><span
+data-lead=46></span></summary><div
+><header
+id="ERR_BAD_ROOT"><a aria-label="Link to ERR_BAD_ROOT" href="HirTinySnapshot.html#ERR_BAD_ROOT">#</a></header><div
+class=prose><p
+>Error kind: root table or root row is invalid.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>10</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_STRING_TABLE</b></code></h3><span
+data-lead=66></span></summary><div
+><header
+id="ERR_BAD_STRING_TABLE"><a aria-label="Link to ERR_BAD_STRING_TABLE" href="HirTinySnapshot.html#ERR_BAD_STRING_TABLE">#</a></header><div
+class=prose><p
+>Error kind: malformed string-end table or non-zero string padding.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>11</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_UTF8</b></code></h3><span
+data-lead=51></span></summary><div
+><header
+id="ERR_BAD_UTF8"><a aria-label="Link to ERR_BAD_UTF8" href="HirTinySnapshot.html#ERR_BAD_UTF8">#</a></header><div
+class=prose><p
+>Error kind: invalid UTF-8 sequence in string table.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>12</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_POOL</b></code></h3><span
+data-lead=70></span></summary><div
+><header
+id="ERR_BAD_POOL"><a aria-label="Link to ERR_BAD_POOL" href="HirTinySnapshot.html#ERR_BAD_POOL">#</a></header><div
+class=prose><p
+>Error kind: out-of-bounds, misaligned, or non-zero-padded pool region.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>13</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_TAG</b></code></h3><span
+data-lead=66></span></summary><div
+><header
+id="ERR_BAD_TAG"><a aria-label="Link to ERR_BAD_TAG" href="HirTinySnapshot.html#ERR_BAD_TAG">#</a></header><div
+class=prose><p
+>Error kind: unknown variant wire tag in a discriminated sum-table.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>14</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_ROW</b></code></h3><span
+data-lead=72></span></summary><div
+><header
+id="ERR_BAD_ROW"><a aria-label="Link to ERR_BAD_ROW" href="HirTinySnapshot.html#ERR_BAD_ROW">#</a></header><div
+class=prose><p
+>Error kind: non-zero reserved, alignment-gap, or trailing byte in a row.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>15</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_VALUE</b></code></h3><span
+data-lead=70></span></summary><div
+><header
+id="ERR_BAD_VALUE"><a aria-label="Link to ERR_BAD_VALUE" href="HirTinySnapshot.html#ERR_BAD_VALUE">#</a></header><div
+class=prose><p
+>Error kind: invalid boolean, unlisted enum value, or unknown flag bit.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>16</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_STRING</b></code></h3><span
+data-lead=39></span></summary><div
+><header
+id="ERR_BAD_STRING"><a aria-label="Link to ERR_BAD_STRING" href="HirTinySnapshot.html#ERR_BAD_STRING">#</a></header><div
+class=prose><p
+>Error kind: string ID is out of bounds.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>17</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_BAD_REF</b></code></h3><span
+data-lead=43></span></summary><div
+><header
+id="ERR_BAD_REF"><a aria-label="Link to ERR_BAD_REF" href="HirTinySnapshot.html#ERR_BAD_REF">#</a></header><div
+class=prose><p
+>Error kind: row reference is out of bounds.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>18</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>ERR_FIELD_TOO_LONG</b></code></h3><span
+data-lead=60></span></summary><div
+><header
+id="ERR_FIELD_TOO_LONG"><a aria-label="Link to ERR_FIELD_TOO_LONG" href="HirTinySnapshot.html#ERR_FIELD_TOO_LONG">#</a></header><div
+class=prose><p
+>Error kind: variable column exceeds its declared <code>max=</code> limit.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>19</code></div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>28</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>errorClass</b>(<i>int</i><small> <var>kind</var></small>)</code></h3><span
+data-lead=42></span></summary><div
+><header
+id="errorClass(int)"><a aria-label="Link to errorClass" href="HirTinySnapshot.html#errorClass(int)">#</a></header><div
+class=prose><p
+>Returns the error class (<code>CLASS_*</code>) of <code>kind</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>kind</code><dd>the <code>ERR_*</code> error code</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the error class constant</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>String</a> <b>errorName</b>(<i>int</i><small> <var>kind</var></small>)</code></h3><span
+data-lead=41></span></summary><div
+><header
+id="errorName(int)"><a aria-label="Link to errorName" href="HirTinySnapshot.html#errorName(int)">#</a></header><div
+class=prose><p
+>Returns the canonical error name of <code>kind</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>kind</code><dd>the <code>ERR_*</code> error code</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the canonical error name</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>HirTinySnapshot.Peek</a> <b>peekBytes</b>(<i>byte</i>[]<small> <var>bytes</var></small>)</code></h3><span
+data-lead=33></span></summary><div
+><header
+id="peekBytes(byte[])"><a aria-label="Link to peekBytes" href="HirTinySnapshot.html#peekBytes(byte[])">#</a></header><div
+class=prose><p
+>Peeks header metadata from <code>bytes</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><dd>the encoded snapshot bytes</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the header summary</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="HirTinyException.html">HirTinyException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if truncated or magic mismatches</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>HirTinySnapshot.Peek</a> <b>peekBytes</b>(<i>byte</i>[]<small> <var>bytes</var></small>, <i>int</i><small> <var>offset</var></small>, <i>int</i><small> <var>length</var></small>)</code></h3><span
+data-lead=44></span></summary><div
+><header
+id="peekBytes(byte[],int,int)"><a aria-label="Link to peekBytes" href="HirTinySnapshot.html#peekBytes(byte[],int,int)">#</a></header><div
+class=prose><p
+>Peeks header metadata from a slice of <code>bytes</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><dd>the backing byte array</div><div
+class=fact><dt><code
+class=fact-name>offset</code><dd>the slice start offset</div><div
+class=fact><dt><code
+class=fact-name>length</code><dd>the slice byte length</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the header summary</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="HirTinyException.html">HirTinyException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if truncated or magic mismatches</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>HirTinySnapshot.Peek</a> <b>peekSegment</b>(<a>MemorySegment</a><small> <var>segment</var></small>)</code></h3><span
+data-lead=35></span></summary><div
+><header
+id="peekSegment(java.lang.foreign.MemorySegment)"><a aria-label="Link to peekSegment" href="HirTinySnapshot.html#peekSegment(java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Peeks header metadata from <code>segment</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>segment</code><dd>the backing memory segment</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the header summary</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="HirTinyException.html">HirTinyException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if truncated or magic mismatches</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>byteLength</b>()</code></h3><span
+data-lead=57></span></summary><div
+><header
+id="byteLength()"><a aria-label="Link to byteLength" href="HirTinySnapshot.html#byteLength()">#</a></header><div
+class=prose><p
+>Returns the validated byte length of this snapshot frame.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the byte length</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>rootTable</b>()</code></h3><span
+data-lead=39></span></summary><div
+><header
+id="rootTable()"><a aria-label="Link to rootTable" href="HirTinySnapshot.html#rootTable()">#</a></header><div
+class=prose><p
+>Returns the root table index (<code>TABLE_*</code>).</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the root table index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>rootRow</b>()</code></h3><span
+data-lead=53></span></summary><div
+><header
+id="rootRow()"><a aria-label="Link to rootRow" href="HirTinySnapshot.html#rootRow()">#</a></header><div
+class=prose><p
+>Returns the zero-based root row index in <a href="HirTinySnapshot.html#rootTable()"><code>rootTable()</code></a>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the root row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>stringCount</b>()</code></h3><span
+data-lead=59></span></summary><div
+><header
+id="stringCount()"><a aria-label="Link to stringCount" href="HirTinySnapshot.html#stringCount()">#</a></header><div
+class=prose><p
+>Returns the number of interned strings in the string table.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the string count</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>string</b>(<i>int</i><small> <var>id</var></small>)</code></h3><span
+data-lead=49></span></summary><div
+><header
+id="string(int)"><a aria-label="Link to string" href="HirTinySnapshot.html#string(int)">#</a></header><div
+class=prose><p
+>Decodes interned string <code>id</code> from the string table.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>id</code><dd>the zero-based string ID</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>HirTinySnapshot.Bytes</a> <b>fromBytes</b>(<i>byte</i>[]<small> <var>bytes</var></small>)</code></h3><span
+data-lead=67></span></summary><div
+><header
+id="fromBytes(byte[])"><a aria-label="Link to fromBytes" href="HirTinySnapshot.html#fromBytes(byte[])">#</a></header><div
+class=prose><p
+>Validates a byte array and returns a zero-copy <a href="HirTinySnapshot.Bytes.html"><code>Bytes</code></a> snapshot view.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><dd>the encoded snapshot bytes</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the validated snapshot view</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="HirTinyException.html">HirTinyException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if validation fails</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>HirTinySnapshot.Bytes</a> <b>fromBytes</b>(<i>byte</i>[]<small> <var>bytes</var></small>, <i>int</i><small> <var>offset</var></small>, <i>int</i><small> <var>length</var></small>)</code></h3><span
+data-lead=73></span></summary><div
+><header
+id="fromBytes(byte[],int,int)"><a aria-label="Link to fromBytes" href="HirTinySnapshot.html#fromBytes(byte[],int,int)">#</a></header><div
+class=prose><p
+>Validates a byte-array slice and returns a zero-copy <a href="HirTinySnapshot.Bytes.html"><code>Bytes</code></a> snapshot view.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><dd>the backing byte array</div><div
+class=fact><dt><code
+class=fact-name>offset</code><dd>the slice start offset in <code>bytes</code></div><div
+class=fact><dt><code
+class=fact-name>length</code><dd>the slice byte length</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the validated snapshot view</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="HirTinyException.html">HirTinyException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if validation fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i>[] <b>checkBytes</b>(<i>byte</i>[]<small> <var>bytes</var></small>, <i>int</i><small> <var>offset</var></small>, <i>int</i><small> <var>length</var></small>)</code></h3><span
+data-lead=60></span></summary><div
+><header
+id="checkBytes(byte[],int,int)"><a aria-label="Link to checkBytes" href="HirTinySnapshot.html#checkBytes(byte[],int,int)">#</a></header><div
+class=prose><p
+>Checks a byte-array slice without throwing on format errors.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><dd>the backing byte array</div><div
+class=fact><dt><code
+class=fact-name>offset</code><dd>the slice start offset</div><div
+class=fact><dt><code
+class=fact-name>length</code><dd>the slice byte length</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd><code>null</code> when valid, or <code>int[] {kind, offset, row}</code> on error</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>HirTinySnapshot.Segment</a> <b>fromSegment</b>(<a>MemorySegment</a><small> <var>segment</var></small>)</code></h3><span
+data-lead=72></span></summary><div
+><header
+id="fromSegment(java.lang.foreign.MemorySegment)"><a aria-label="Link to fromSegment" href="HirTinySnapshot.html#fromSegment(java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Validates a <code>MemorySegment</code> and returns a read-only <a href="HirTinySnapshot.Segment.html"><code>Segment</code></a> snapshot view.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>segment</code><dd>the backing memory segment</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the validated snapshot view</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="HirTinyException.html">HirTinyException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if validation fails</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>HirTinySnapshot.Segment</a> <b>fromSegment</b>(<small>
+    </small><a>MemorySegment</a><small> <var>pointer</var></small>,
+    <i>long</i><small> <var>byteLength</var></small>,
+    <a>Arena</a><small> <var>scope</var>
+</small>)</code></h3><span
+data-lead=55></span></summary><div
+><header
+id="fromSegment(java.lang.foreign.MemorySegment,long,java.lang.foreign.Arena)"><a aria-label="Link to fromSegment" href="HirTinySnapshot.html#fromSegment(java.lang.foreign.MemorySegment,long,java.lang.foreign.Arena)">#</a></header><div
+class=prose><p
+>Scopes <code>pointer</code> to <code>byteLength</code> in <code>scope</code> and validates it.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>pointer</code><dd>the native address segment</div><div
+class=fact><dt><code
+class=fact-name>byteLength</code><dd>the snapshot byte length</div><div
+class=fact><dt><code
+class=fact-name>scope</code><dd>the arena governing the returned view lifetime</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the validated read-only segment view</div></dl></div><div
+class=facts><h4
+class=facts-title>Throws</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><code
+class=fact-type><a href="HirTinyException.html">HirTinyException</a></code><span class=badge title="Unchecked; not in the throws clause">unchecked</span><dd>if validation fails</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i>[] <b>checkSegment</b>(<a>MemorySegment</a><small> <var>segment</var></small>)</code></h3><span
+data-lead=57></span></summary><div
+><header
+id="checkSegment(java.lang.foreign.MemorySegment)"><a aria-label="Link to checkSegment" href="HirTinySnapshot.html#checkSegment(java.lang.foreign.MemorySegment)">#</a></header><div
+class=prose><p
+>Checks a <code>MemorySegment</code> without throwing on format errors.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>segment</code><dd>the backing memory segment</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd><code>null</code> when valid, or <code>int[] {kind, offset, row}</code> on error</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>tinyItemCount</b>()</code></h3><span
+data-lead=40></span></summary><div
+><header
+id="tinyItemCount()"><a aria-label="Link to tinyItemCount" href="HirTinySnapshot.html#tinyItemCount()">#</a></header><div
+class=prose><p
+>Returns the row count of table <code>TinyItem</code>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the number of rows</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>tinyItem_labelId</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=44></span></summary><div
+><header
+id="tinyItem_labelId(int)"><a aria-label="Link to tinyItem_labelId" href="HirTinySnapshot.html#tinyItem_labelId(int)">#</a></header><div
+class=prose><p
+>Returns the string-table ID of <code>label</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the string ID, or <a href="HirTinySnapshot.html#NO_REF"><code>NO_REF</code></a> when absent</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>String</a> <b>tinyItem_label</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=33></span></summary><div
+><header
+id="tinyItem_label(int)"><a aria-label="Link to tinyItem_label" href="HirTinySnapshot.html#tinyItem_label(int)">#</a></header><div
+class=prose><p
+>Reads string column <code>label</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the decoded string</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>byte</i>[] <b>tinyItem_payload</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=52></span></summary><div
+><header
+id="tinyItem_payload(int)"><a aria-label="Link to tinyItem_payload" href="HirTinySnapshot.html#tinyItem_payload(int)">#</a></header><div
+class=prose><p
+>Copies byte-slice column <code>payload</code> of <code>TinyItem</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>a copy of the byte slice</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>long</i> <b>tinyItem_payloadOffset</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=52></span></summary><div
+><header
+id="tinyItem_payloadOffset(int)"><a aria-label="Link to tinyItem_payloadOffset" href="HirTinySnapshot.html#tinyItem_payloadOffset(int)">#</a></header><div
+class=prose><p
+>Returns the blob-pool byte offset of <code>payload</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the absolute byte offset in the snapshot frame</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>tinyItem_payloadLength</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=42></span></summary><div
+><header
+id="tinyItem_payloadLength(int)"><a aria-label="Link to tinyItem_payloadLength" href="HirTinySnapshot.html#tinyItem_payloadLength(int)">#</a></header><div
+class=prose><p
+>Returns the byte length of <code>payload</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the byte length</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>tinyItem_numsCount</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=53></span></summary><div
+><header
+id="tinyItem_numsCount(int)"><a aria-label="Link to tinyItem_numsCount" href="HirTinySnapshot.html#tinyItem_numsCount(int)">#</a></header><div
+class=prose><p
+>Returns the element count of scalar-list <code>nums</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the element count</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>tinyItem_numsAt</b>(<i>int</i><small> <var>row</var></small>, <i>int</i><small> <var>index</var></small>)</code></h3><span
+data-lead=49></span></summary><div
+><header
+id="tinyItem_numsAt(int,int)"><a aria-label="Link to tinyItem_numsAt" href="HirTinySnapshot.html#tinyItem_numsAt(int,int)">#</a></header><div
+class=prose><p
+>Returns element <code>index</code> of scalar-list <code>nums</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div><div
+class=fact><dt><code
+class=fact-name>index</code><dd>the zero-based element index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the scalar element</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>tinyItem_peersCount</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=51></span></summary><div
+><header
+id="tinyItem_peersCount(int)"><a aria-label="Link to tinyItem_peersCount" href="HirTinySnapshot.html#tinyItem_peersCount(int)">#</a></header><div
+class=prose><p
+>Returns the element count of row-list <code>peers</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the element count</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><i>int</i> <b>tinyItem_peersAt</b>(<i>int</i><small> <var>row</var></small>, <i>int</i><small> <var>index</var></small>)</code></h3><span
+data-lead=47></span></summary><div
+><header
+id="tinyItem_peersAt(int,int)"><a aria-label="Link to tinyItem_peersAt" href="HirTinySnapshot.html#tinyItem_peersAt(int,int)">#</a></header><div
+class=prose><p
+>Returns element <code>index</code> of row-list <code>peers</code> at <code>row</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div><div
+class=fact><dt><code
+class=fact-name>index</code><dd>the zero-based element index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the referenced row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>HirTinySnapshot.TinyItemCursor</a> <b>tinyItemCursor</b>()</code></h3><span
+data-lead=53></span></summary><div
+><header
+id="tinyItemCursor()"><a aria-label="Link to tinyItemCursor" href="HirTinySnapshot.html#tinyItemCursor()">#</a></header><div
+class=prose><p
+>Creates a cursor positioned before row <code>0</code> of <code>TinyItem</code>.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>a new flyweight cursor</div></dl></div></div></details><details
+class="member is-overload"><summary
+><h3
+><code><small><i class=v>public</i> <i>final</i> </small><a>HirTinySnapshot.TinyItemCursor</a> <b>tinyItemCursor</b>(<i>int</i><small> <var>row</var></small>)</code></h3><span
+data-lead=47></span></summary><div
+><header
+id="tinyItemCursor(int)"><a aria-label="Link to tinyItemCursor" href="HirTinySnapshot.html#tinyItemCursor(int)">#</a></header><div
+class=prose><p
+>Creates a cursor positioned at <code>row</code> of <code>TinyItem</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>row</code><dd>the zero-based row index</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>a new flyweight cursor</div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

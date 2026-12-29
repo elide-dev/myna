@@ -1,0 +1,113 @@
+---
+title: "Index: H"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: H
+
+Declarations of Myna named with H, each with the address to cite.
+
+- `Seam.Resource.handle()` — dev/elide/myna/model/Seam.Resource.html#handle()
+- `Seam.Resource.handleField()` — The field holding the resource pointer, or null when the pointed-to struct is… — dev/elide/myna/model/Seam.Resource.html#handleField()
+- `Seam.Resource.handleParameter()` — The parameter the create function writes through, or null for a returned… — dev/elide/myna/model/Seam.Resource.html#handleParameter()
+- `Seam.Resource.handleParameter(String)` — A constructor may name its own output. — dev/elide/myna/model/Seam.Resource.html#handleParameter(java.lang.String)
+- `ValueTape.Utf8Key.hash()` — dev/elide/myna/values/ValueTape.Utf8Key.html#hash()
+- `DocWriter.Attr.hashCode()` — Returns a hash code computed from the record components. — fixture/formats/DocWriter.Attr.html#hashCode()
+- `DocWriter.Span.SpanBreak.hashCode()` — Returns a hash code computed from the record components. — fixture/formats/DocWriter.Span.SpanBreak.html#hashCode()
+- `DocWriter.Span.SpanStyled.hashCode()` — Returns a hash code computed from the record components. — fixture/formats/DocWriter.Span.SpanStyled.html#hashCode()
+- `DocWriter.Span.SpanText.hashCode()` — Returns a hash code computed from the record components. — fixture/formats/DocWriter.Span.SpanText.html#hashCode()
+- `HirSnapshot.Peek.hashCode()` — Returns a hash code computed from the record components. — fixture/snapshots/HirSnapshot.Peek.html#hashCode()
+- `HirTinySnapshot.Peek.hashCode()` — Returns a hash code computed from the record components. — fixture/snapshots/HirTinySnapshot.Peek.html#hashCode()
+- `JniAbi.Argument.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/backend/JniAbi.Argument.html#hashCode()
+- `JniAbi.Carrier.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/backend/JniAbi.Carrier.html#hashCode()
+- `JniAbi.Method.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/backend/JniAbi.Method.html#hashCode()
+- `NativePointer.hashCode()` — dev/elide/myna/truffle/NativePointer.html#hashCode()
+- `Persisted.Declarations.hashCode()` — dev/elide/myna/model/Persisted.Declarations.html#hashCode()
+- `Persisted.Element.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Persisted.Element.html#hashCode()
+- `Persisted.Family.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Persisted.Family.html#hashCode()
+- `Persisted.Format.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Persisted.Format.html#hashCode()
+- `Persisted.Kind.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Persisted.Kind.html#hashCode()
+- `Persisted.Limits.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Persisted.Limits.html#hashCode()
+- `Persisted.Member.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Persisted.Member.html#hashCode()
+- `Persisted.Node.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Persisted.Node.html#hashCode()
+- `Persisted.Union.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Persisted.Union.html#hashCode()
+- `RustFfi.Parts.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/backend/RustFfi.Parts.html#hashCode()
+- `Seam.BufferBorrow.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.BufferBorrow.html#hashCode()
+- `Seam.Constant.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.Constant.html#hashCode()
+- `Seam.EnumGroup.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.EnumGroup.html#hashCode()
+- `Seam.EnumValue.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.EnumValue.html#hashCode()
+- `Seam.Fact.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.Fact.html#hashCode()
+- `Seam.Field.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.Field.html#hashCode()
+- `Seam.FieldCase.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.FieldCase.html#hashCode()
+- `Seam.FlagBit.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.FlagBit.html#hashCode()
+- `Seam.FlagRange.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.FlagRange.html#hashCode()
+- `Seam.FlagSet.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.FlagSet.html#hashCode()
+- `Seam.Function.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.Function.html#hashCode()
+- `Seam.FunctionPointer.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.FunctionPointer.html#hashCode()
+- `Seam.GroupRef.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.GroupRef.html#hashCode()
+- `Seam.Module.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.Module.html#hashCode()
+- `Seam.Named.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.Named.html#hashCode()
+- `Seam.NativeConfig.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.NativeConfig.html#hashCode()
+- `Seam.Parameter.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.Parameter.html#hashCode()
+- `Seam.Pointer.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.Pointer.html#hashCode()
+- `Seam.Resource.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.Resource.html#hashCode()
+- `Seam.Signature.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.Signature.html#hashCode()
+- `Seam.Struct.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.Struct.html#hashCode()
+- `Seam.TargetAbi.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.TargetAbi.html#hashCode()
+- `Seam.TruffleConfig.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Seam.TruffleConfig.html#hashCode()
+- `SnapshotLayout.TableLayout.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/SnapshotLayout.TableLayout.html#hashCode()
+- `SnapshotLayout.VariantLayout.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/SnapshotLayout.VariantLayout.html#hashCode()
+- `Snapshots.Column.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Snapshots.Column.html#hashCode()
+- `Snapshots.Declarations.hashCode()` — dev/elide/myna/model/Snapshots.Declarations.html#hashCode()
+- `Snapshots.Limits.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Snapshots.Limits.html#hashCode()
+- `Snapshots.Snapshot.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Snapshots.Snapshot.html#hashCode()
+- `Snapshots.Table.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Snapshots.Table.html#hashCode()
+- `Snapshots.Variant.hashCode()` — Returns a hash code computed from the record components. — dev/elide/myna/model/Snapshots.Variant.html#hashCode()
+- `ValueTape.hashUtf8(byte[])` — dev/elide/myna/values/ValueTape.html#hashUtf8(byte[])
+- `ConstsConstants.Octet.hasUnknown(byte)` — True when flags has a bit no declared flag names. — fixture/constants/ConstsConstants.Octet.html#hasUnknown(byte)
+- `ConstsConstants.Packed.hasUnknown(int)` — True when flags has a bit no declared flag names. — fixture/constants/ConstsConstants.Packed.html#hasUnknown(int)
+- `ConstsConstants.Perms.hasUnknown(int)` — True when flags has a bit no declared flag names. — fixture/constants/ConstsConstants.Perms.html#hasUnknown(int)
+- `MynaNativeConstants.StyleFlags.hasUnknown(int)` — True when flags has a bit no declared flag names. — fixture/formats/MynaNativeConstants.StyleFlags.html#hasUnknown(int)
+- `OwnedConstants.Perms.hasUnknown(int)` — True when flags has a bit no declared flag names. — fixture/constants/owned/OwnedConstants.Perms.html#hasUnknown(int)
+- `ConstsConstants.Wide.hasUnknown(long)` — True when flags has a bit no declared flag names. — fixture/constants/ConstsConstants.Wide.html#hasUnknown(long)
+- `ConstsConstants.WriteFlags.hasUnknown(long)` — True when flags has a bit no declared flag names. — fixture/constants/ConstsConstants.WriteFlags.html#hasUnknown(long)
+- `MynaNativeConstants.Modifiers.hasUnknown(short)` — True when flags has a bit no declared flag names. — fixture/snapshots/MynaNativeConstants.Modifiers.html#hasUnknown(short)
+- `CHeader.header(Seam.Module, Fingerprint)` — seam.h for m, which abi must describe. — dev/elide/myna/backend/CHeader.html#header(dev.elide.myna.model.Seam.Module,dev.elide.myna.serialize.Fingerprint)
+- `Persisted.HEADER_BYTES` — The fixed header size in bytes. — dev/elide/myna/model/Persisted.html#HEADER_BYTES
+- `Snapshots.HEADER_BYTES` — Fixed snapshot frame header size in bytes. — dev/elide/myna/model/Snapshots.html#HEADER_BYTES
+- `DocNodes.HEADER_REJECTED` — The caller did not accept the header word. — fixture/formats/DocNodes.html#HEADER_REJECTED
+- `HirSnapshot.Peek.headerWord()` — the 32-bit header word — fixture/snapshots/HirSnapshot.Peek.html#headerWord()
+- `HirTinySnapshot.Peek.headerWord()` — the 32-bit header word — fixture/snapshots/HirTinySnapshot.Peek.html#headerWord()
+- `Persisted.Format.headerWord()` — dev/elide/myna/model/Persisted.Format.html#headerWord()
+- `Snapshots.Snapshot.headerWord()` — dev/elide/myna/model/Snapshots.Snapshot.html#headerWord()
+- `DocFileReader.headerWord(byte[], int)` — The header word of a validated file. — fixture/formats/DocFileReader.html#headerWord(byte[],int)
+- `DocFragmentReader.headerWord(byte[], int)` — The header word of a validated file. — fixture/formats/DocFragmentReader.html#headerWord(byte[],int)
+- `DocTinyReader.headerWord(byte[], int)` — The header word of a validated file. — fixture/formats/DocTinyReader.html#headerWord(byte[],int)
+- `HeapBytes` — A guest buffer over a Java byte\[\], for languages without native memory. — dev/elide/myna/truffle/HeapBytes.html
+- `HeapBytes(byte[], boolean)` — dev/elide/myna/truffle/HeapBytes.html#%3Cinit%3E(byte[],boolean)
+- `Seam.BufferBorrow.held()` — Whether the borrow outlives the call, held by the resource the function creates. — dev/elide/myna/model/Seam.BufferBorrow.html#held()
+- `HeldBytesCoercion` — Coerces a guest value to the read-only buffer of a lifetime=resource:NAME… — dev/elide/myna/truffle/HeldBytesCoercion.html
+- `HeldBytesCoercion(String, String, boolean)` — dev/elide/myna/truffle/HeldBytesCoercion.html#%3Cinit%3E(java.lang.String,java.lang.String,boolean)
+- `HeldBytesCoercion(String, String, boolean, long)` — dev/elide/myna/truffle/HeldBytesCoercion.html#%3Cinit%3E(java.lang.String,java.lang.String,boolean,long)
+- `Seam.Provenance.HEURISTIC` — dev/elide/myna/model/Seam.Provenance.html#HEURISTIC
+- `Consts.Level.HIGH` — Enum constant high. — fixture/constants/Consts.Level.html#HIGH
+- `ConstsConstants.Level.HIGH` — Value high of enum Level. — fixture/constants/ConstsConstants.Level.html#HIGH
+- `Seam.FlagRange.high()` — dev/elide/myna/model/Seam.FlagRange.html#high()
+- `ConstsConstants.Level.HIGH_KEY` — Switch key for high of enum Level. — fixture/constants/ConstsConstants.Level.html#HIGH_KEY
+- `ValueTape.Utf8Key.highWord()` — dev/elide/myna/values/ValueTape.Utf8Key.html#highWord()
+- `HirException` — Validation or encoding failure for arena snapshot Hir. — fixture/snapshots/HirException.html
+- `HirException(int)` — Creates a writer validation exception. — fixture/snapshots/HirException.html#%3Cinit%3E(int)
+- `HirException(int, long, int)` — Creates a reader validation exception. — fixture/snapshots/HirException.html#%3Cinit%3E(int,long,int)
+- `HirNativeSnapshot` — Zero-copy SubstrateVM Pointer view over arena snapshot Hir. — fixture/snapshots/HirNativeSnapshot.html
+- `HirSnapshot` — Borrowed read-only view and cursors for arena snapshot Hir. — fixture/snapshots/HirSnapshot.html
+- `HirTinyException` — Validation or encoding failure for arena snapshot HirTiny. — fixture/snapshots/HirTinyException.html
+- `HirTinyException(int)` — Creates a writer validation exception. — fixture/snapshots/HirTinyException.html#%3Cinit%3E(int)
+- `HirTinyException(int, long, int)` — Creates a reader validation exception. — fixture/snapshots/HirTinyException.html#%3Cinit%3E(int,long,int)
+- `HirTinySnapshot` — Borrowed read-only view and cursors for arena snapshot HirTiny. — fixture/snapshots/HirTinySnapshot.html
+- `HirTinyWriter` — Canonical arena writer and worker-shard merger for snapshot HirTiny. — fixture/snapshots/HirTinyWriter.html
+- `HirTinyWriter()` — Creates an empty HirTinyWriter. — fixture/snapshots/HirTinyWriter.html#%3Cinit%3E()
+- `HirWriter` — Canonical arena writer and worker-shard merger for snapshot Hir. — fixture/snapshots/HirWriter.html
+- `HirWriter()` — Creates an empty HirWriter. — fixture/snapshots/HirWriter.html#%3Cinit%3E()
+- `NativeResource.hold(Object...)` — Keeps every open resource among candidates from closing, for a native call that… — dev/elide/myna/truffle/NativeResource.html#hold(java.lang.Object...)

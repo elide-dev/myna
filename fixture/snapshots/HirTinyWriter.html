@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang=en data-root=../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>HirTinyWriter (Myna)</title><meta
+name=description content="Canonical arena writer and worker-shard merger for snapshot HirTiny."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=fixture.snapshots.HirTinyWriter><meta
+name=apidocs:name content=fixture.snapshots.HirTinyWriter><meta
+name=apidocs:package content=fixture.snapshots><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="HirTinyWriter.md"><link
+rel=index type=text/markdown href="../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../llms.txt"><link
+rel=describedby type=text/plain href="../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../contracts.ndjson"><link
+rel=stylesheet href="../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../assets/favicon.svg"><script
+src=../../assets/boot.js></script><script
+defer src=../../assets/apidocs.js></script><link
+rel=expect href="HirTinyWriter.html#content" blocking=render></head><body
+><a class=skip href="HirTinyWriter.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../index.html">All packages and types</a></section><script
+src=../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: HirTinyWriter.md . Find a declaration by its name's first letter, with the address to cite: ../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../index.html">Myna</a><li
+><a href="index.html">fixture.snapshots</a></ol></nav><api-formats md=HirTinyWriter></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>HirTinyWriter</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>fixture.snapshots</code></a></span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>HirTinyWriter</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>HirTinyWriter</code></ol></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Canonical arena writer and worker-shard merger for snapshot <code>HirTiny</code>.</div></div></div></section><section
+id="nested-types" class=section><h2
+>Nested types</h2><ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="HirTinyWriter.Remap.html" title="public static final class HirTinyWriter.Remap"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>static</i> <i>final</i> <i>class</i> <b>.Remap</b></code></a><p
+class=decl-summary>Relocated string and table row IDs returned by <a href="HirTinyWriter.html#merge(fixture.snapshots.HirTinyWriter)"><code>merge(HirTinyWriter)</code></a>.</p></ul></section><section
+id="field-details" class="section members"><h2
+class=members-heading data-expandable><span>Fields</span><span class=members-count>10</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>NO_REF</b></code></h3><span
+data-lead=49></span></summary><div
+><header
+id="NO_REF"><a aria-label="Link to NO_REF" href="HirTinyWriter.html#NO_REF">#</a></header><div
+class=prose><p
+>Absent optional string or row reference sentinel.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>-1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_TOO_LARGE</b></code></h3><span
+data-lead=51></span></summary><div
+><header
+id="WRITE_ERR_TOO_LARGE"><a aria-label="Link to WRITE_ERR_TOO_LARGE" href="HirTinyWriter.html#WRITE_ERR_TOO_LARGE">#</a></header><div
+class=prose><p
+>Writer error code: encoded frame exceeds <code>MAX_BYTES</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>0</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_TOO_MANY_STRINGS</b></code></h3><span
+data-lead=52></span></summary><div
+><header
+id="WRITE_ERR_TOO_MANY_STRINGS"><a aria-label="Link to WRITE_ERR_TOO_MANY_STRINGS" href="HirTinyWriter.html#WRITE_ERR_TOO_MANY_STRINGS">#</a></header><div
+class=prose><p
+>Writer error code: string count exceeds <code>MAX_STRINGS</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>1</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_TOO_MANY_ROWS</b></code></h3><span
+data-lead=52></span></summary><div
+><header
+id="WRITE_ERR_TOO_MANY_ROWS"><a aria-label="Link to WRITE_ERR_TOO_MANY_ROWS" href="HirTinyWriter.html#WRITE_ERR_TOO_MANY_ROWS">#</a></header><div
+class=prose><p
+>Writer error code: total row count exceeds <code>MAX_ROWS</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_FIELD_TOO_LONG</b></code></h3><span
+data-lead=48></span></summary><div
+><header
+id="WRITE_ERR_FIELD_TOO_LONG"><a aria-label="Link to WRITE_ERR_FIELD_TOO_LONG" href="HirTinyWriter.html#WRITE_ERR_FIELD_TOO_LONG">#</a></header><div
+class=prose><p
+>Writer error code: variable column exceeds <code>max=</code>.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>3</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_BAD_VALUE</b></code></h3><span
+data-lead=59></span></summary><div
+><header
+id="WRITE_ERR_BAD_VALUE"><a aria-label="Link to WRITE_ERR_BAD_VALUE" href="HirTinyWriter.html#WRITE_ERR_BAD_VALUE">#</a></header><div
+class=prose><p
+>Writer error code: unlisted enum value or unknown flag bit.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>4</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_BAD_STRING</b></code></h3><span
+data-lead=43></span></summary><div
+><header
+id="WRITE_ERR_BAD_STRING"><a aria-label="Link to WRITE_ERR_BAD_STRING" href="HirTinyWriter.html#WRITE_ERR_BAD_STRING">#</a></header><div
+class=prose><p
+>Writer error code: out-of-bounds string ID.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>5</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_BAD_REF</b></code></h3><span
+data-lead=40></span></summary><div
+><header
+id="WRITE_ERR_BAD_REF"><a aria-label="Link to WRITE_ERR_BAD_REF" href="HirTinyWriter.html#WRITE_ERR_BAD_REF">#</a></header><div
+class=prose><p
+>Writer error code: out-of-bounds row ID.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>6</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_UNFILLED_RESERVATION</b></code></h3><span
+data-lead=80></span></summary><div
+><header
+id="WRITE_ERR_UNFILLED_RESERVATION"><a aria-label="Link to WRITE_ERR_UNFILLED_RESERVATION" href="HirTinyWriter.html#WRITE_ERR_UNFILLED_RESERVATION">#</a></header><div
+class=prose><p
+>Writer error code: reserved row slot was never populated before finish or merge.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>7</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>WRITE_ERR_ALREADY_POPULATED</b></code></h3><span
+data-lead=59></span></summary><div
+><header
+id="WRITE_ERR_ALREADY_POPULATED"><a aria-label="Link to WRITE_ERR_ALREADY_POPULATED" href="HirTinyWriter.html#WRITE_ERR_ALREADY_POPULATED">#</a></header><div
+class=prose><p
+>Writer error code: reserved row slot was already populated.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>8</code></div></dl></div></div></details></section><section
+id="constructor-details" class="section members"><h2
+class=members-heading data-expandable><span>Constructors</span><span class=members-count>1</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><b>HirTinyWriter</b>()</code></h3><span
+data-lead=31></span></summary><div
+><header
+id="&lt;init>()"><a aria-label="Link to HirTinyWriter" href="HirTinyWriter.html#%3Cinit%3E()">#</a></header><div
+class=prose><p
+>Creates an empty <code>HirTinyWriter</code>.</div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>8</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>String</a> <b>writeErrorName</b>(<i>int</i><small> <var>kind</var></small>)</code></h3><span
+data-lead=49></span></summary><div
+><header
+id="writeErrorName(int)"><a aria-label="Link to writeErrorName" href="HirTinyWriter.html#writeErrorName(int)">#</a></header><div
+class=prose><p
+>Returns the canonical writer error name for <code>kind</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>kind</code><dd>the <code>WRITE_ERR_*</code> error code</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the canonical error name</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>string</b>(<a>String</a><small> <var>text</var></small>)</code></h3><span
+data-lead=54></span></summary><div
+><header
+id="string(java.lang.String)"><a aria-label="Link to string" href="HirTinyWriter.html#string(java.lang.String)">#</a></header><div
+class=prose><p
+>Interns <code>text</code> into the deduplicated UTF-8 string table.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>text</code><dd>the UTF-8 string to intern</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the zero-based string ID</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>HirTinyWriter.Remap</a> <b>merge</b>(<a>HirTinyWriter</a><small> <var>other</var></small>)</code></h3><span
+data-lead=75></span></summary><div
+><header
+id="merge(fixture.snapshots.HirTinyWriter)"><a aria-label="Link to merge" href="HirTinyWriter.html#merge(fixture.snapshots.HirTinyWriter)">#</a></header><div
+class=prose><p
+>Merges another populated worker shard into this writer, relocating all IDs.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>other</code><dd>the shard writer to append</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the ID relocation map for strings and rows from <code>other</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>reserveTinyItem</b>()</code></h3><span
+data-lead=84></span></summary><div
+><header
+id="reserveTinyItem()"><a aria-label="Link to reserveTinyItem" href="HirTinyWriter.html#reserveTinyItem()">#</a></header><div
+class=prose><p
+>Reserves an unpopulated row slot in table <code>TinyItem</code> for forward or cyclic references.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the reserved zero-based row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>int</i> <b>addTinyItem</b>(<i>int</i><small> <var>label</var></small>, <i>byte</i>[]<small> <var>payload</var></small>, <i>int</i>[]<small> <var>nums</var></small>, <i>int</i>[]<small> <var>peers</var></small>)</code></h3><span
+data-lead=23></span></summary><div
+><header
+id="addTinyItem(int,byte[],int[],int[])"><a aria-label="Link to addTinyItem" href="HirTinyWriter.html#addTinyItem(int,byte[],int[],int[])">#</a></header><div
+class=prose><p
+>Appends a <code>TinyItem</code> row.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>label</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>payload</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>nums</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>peers</code><dd>the column value</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the zero-based row index</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>void</i> <b>putTinyItem</b>(<i>int</i><small> <var>id</var></small>, <i>int</i><small> <var>label</var></small>, <i>byte</i>[]<small> <var>payload</var></small>, <i>int</i>[]<small> <var>nums</var></small>, <i>int</i>[]<small> <var>peers</var></small>)</code></h3><span
+data-lead=38></span></summary><div
+><header
+id="putTinyItem(int,int,byte[],int[],int[])"><a aria-label="Link to putTinyItem" href="HirTinyWriter.html#putTinyItem(int,int,byte[],int[],int[])">#</a></header><div
+class=prose><p
+>Populates reserved row <code>id</code> as <code>TinyItem</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>id</code><dd>the reserved zero-based row index</div><div
+class=fact><dt><code
+class=fact-name>label</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>payload</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>nums</code><dd>the column value</div><div
+class=fact><dt><code
+class=fact-name>peers</code><dd>the column value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>byte</i>[] <b>finish</b>(<i>int</i><small> <var>rootRow</var></small>)</code></h3><span
+data-lead=71></span></summary><div
+><header
+id="finish(int)"><a aria-label="Link to finish" href="HirTinyWriter.html#finish(int)">#</a></header><div
+class=prose><p
+>Encodes the canonical 8-byte-aligned snapshot frame rooted at <code>TinyItem</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>rootRow</code><dd>the zero-based root row index in <code>TinyItem</code></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the encoded snapshot bytes</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><a>MemorySegment</a> <b>finishSegment</b>(<a>Arena</a><small> <var>arena</var></small>, <i>int</i><small> <var>rootRow</var></small>)</code></h3><span
+data-lead=71></span></summary><div
+><header
+id="finishSegment(java.lang.foreign.Arena,int)"><a aria-label="Link to finishSegment" href="HirTinyWriter.html#finishSegment(java.lang.foreign.Arena,int)">#</a></header><div
+class=prose><p
+>Encodes the snapshot into an 8-byte-aligned read-only segment in <code>arena</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>arena</code><dd>the arena allocating the snapshot segment</div><div
+class=fact><dt><code
+class=fact-name>rootRow</code><dd>the zero-based root row index in <code>TinyItem</code></div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the read-only 8-byte-aligned memory segment</div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

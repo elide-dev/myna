@@ -1,0 +1,197 @@
+---
+title: "Index: R"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: R
+
+Declarations of Myna named with R, each with the address to cite.
+
+- `Ranges` — The value range of every integer carrier, shared by each rule that places a… — dev/elide/myna/validate/Ranges.html
+- `Seam.FlagSet.ranges()` — dev/elide/myna/model/Seam.FlagSet.html#ranges()
+- `Consts.Record.raw()` — Reads field raw. — fixture/constants/Consts.Record.html#raw()
+- `Consts.Record.raw(long)` — Writes field raw. — fixture/constants/Consts.Record.html#raw(long)
+- `CellApiFFM.LoaderHandles.rawLength()` — Returns the typed loader entry for rawLength. — fixture/cells/CellApiFFM.LoaderHandles.html#rawLength()
+- `CellApiTruffle.rawLength()` — Creates a fresh guest executable for rawLength. — fixture/cells/CellApiTruffle.html#rawLength()
+- `CellApiFFM.rawLength(MemorySegment)` — Invokes rawLength through the loader symbol lookup. — fixture/cells/CellApiFFM.html#rawLength(java.lang.foreign.MemorySegment)
+- `CellApiFFM.CriticalLibraryBinding.rawLength(MemorySegment)` — Invokes rawLength against this library binding. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#rawLength(java.lang.foreign.MemorySegment)
+- `CellApiFFM.LibraryBinding.rawLength(MemorySegment)` — Invokes rawLength against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#rawLength(java.lang.foreign.MemorySegment)
+- `CellApiFFM.rawLength(SymbolLookup)` — Links a downcall handle for rawLength. — fixture/cells/CellApiFFM.html#rawLength(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.rawLength(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#rawLength(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.rawLength(VoidPointer)` — Invokes native leaf cells\_raw\_length. — fixture/cells/CellApi.html#rawLength(org.graalvm.nativeimage.c.type.VoidPointer)
+- `CellApi.rawLength_address()` — The linked address of cells\_raw\_length, for a symbol handed to native code… — fixture/cells/CellApi.html#rawLength_address()
+- `CellApiFFM.CriticalLibraryBinding.rawLength_address()` — The resolved address of cells\_raw\_length, valid while the library arena is open. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#rawLength_address()
+- `CellApiFFM.LibraryBinding.rawLength_address()` — The resolved address of cells\_raw\_length, valid while the library arena is open. — fixture/cells/CellApiFFM.LibraryBinding.html#rawLength_address()
+- `CellApiTruffle.rawLength_Cell` — Leaf import cells\_raw\_length through the Native Image binding. — fixture/cells/CellApiTruffle.rawLength_Cell.html
+- `CellApiTruffle.rawLength_Cell()` — Initializes coercion child nodes for rawLength. — fixture/cells/CellApiTruffle.rawLength_Cell.html#%3Cinit%3E()
+- `CellApiFFM.rawLength_DESCRIPTOR` — FFM function descriptor of rawLength. — fixture/cells/CellApiFFM.html#rawLength_DESCRIPTOR
+- `CellApi.rawLength_Leaf` — Direct function-pointer type for native leaf cells\_raw\_length. — fixture/cells/CellApi.rawLength_Leaf.html
+- `CellApi.rawLengthLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/cells/CellApi.html#rawLengthLeafPointer()
+- `DocWriter.rawText(short[])` — Adds a RawText node. — fixture/formats/DocWriter.html#rawText(short[])
+- `DocNodes.RawText_units_at(byte[], int, int, int)` — Reads the selected item of RawText.units. — fixture/formats/DocNodes.html#RawText_units_at(byte[],int,int,int)
+- `DocNodes.RawText_units_count(byte[], int, int)` — Reads the number of items in RawText.units. — fixture/formats/DocNodes.html#RawText_units_count(byte[],int,int)
+- `DocNodes.RawText_units_offset(byte[], int, int)` — Reads the absolute offset of the first item of RawText.units. — fixture/formats/DocNodes.html#RawText_units_offset(byte[],int,int)
+- `Consts.NodeTag.READ` — Enum constant read. — fixture/constants/Consts.NodeTag.html#READ
+- `Seam.Access.READ` — dev/elide/myna/model/Seam.Access.html#READ
+- `ConstsConstants.NodeTag.READ` — Value read of enum NodeTag. — fixture/constants/ConstsConstants.NodeTag.html#READ
+- `ConstsConstants.Perms.READ` — Bit mask for flag read (bit 0). — fixture/constants/ConstsConstants.Perms.html#READ
+- `OwnedConstants.Perms.READ` — Bit mask for flag read (bit 0). — fixture/constants/owned/OwnedConstants.Perms.html#READ
+- `ConstsConstants.Perms.read(int)` — True when flag read is set in flags. — fixture/constants/ConstsConstants.Perms.html#read(int)
+- `OwnedConstants.Perms.read(int)` — True when flag read is set in flags. — fixture/constants/owned/OwnedConstants.Perms.html#read(int)
+- `DynamicCalls.read(String, Optional)` — dev/elide/myna/backend/DynamicCalls.html#read(java.lang.String,java.util.Optional)
+- `Seam.Access.READ_WRITE` — dev/elide/myna/model/Seam.Access.html#READ_WRITE
+- `NativeValueTape.readByte(long)` — dev/elide/myna/values/NativeValueTape.html#readByte(long)
+- `ValueTape.readByte(long)` — dev/elide/myna/values/ValueTape.html#readByte(long)
+- `NativeValueTape.readInt(long)` — dev/elide/myna/values/NativeValueTape.html#readInt(long)
+- `ValueTape.readInt(long)` — dev/elide/myna/values/ValueTape.html#readInt(long)
+- `NativeValueTape.readLong(long)` — dev/elide/myna/values/NativeValueTape.html#readLong(long)
+- `ValueTape.readLong(long)` — dev/elide/myna/values/ValueTape.html#readLong(long)
+- `NativeValueTape.readMetadata(long)` — dev/elide/myna/values/NativeValueTape.html#readMetadata(long)
+- `ValueTape.readMetadata(long)` — dev/elide/myna/values/ValueTape.html#readMetadata(long)
+- `NativeValueTape.readRegionByte(long, long)` — dev/elide/myna/values/NativeValueTape.html#readRegionByte(long,long)
+- `ValueTape.readRegionByte(long, long)` — dev/elide/myna/values/ValueTape.html#readRegionByte(long,long)
+- `NativeValueTape.rebind(Pointer)` — Reuse this thread-confined reader. — dev/elide/myna/values/NativeValueTape.html#rebind(org.graalvm.word.Pointer)
+- `Batch.recheck(Node)` — Validates, right before the call and after every element has been coerced, that… — dev/elide/myna/truffle/Batch.html#recheck(com.oracle.truffle.api.nodes.Node)
+- `Consts.Record` — Native C struct interface for Record. — fixture/constants/Consts.Record.html
+- `ConstsFFM.Record_LAYOUT` — Memory layout of struct Record. — fixture/constants/ConstsFFM.html#Record_LAYOUT
+- `ConstsFFM.Record_perms_OFFSET` — Byte offset of Record.perms. — fixture/constants/ConstsFFM.html#Record_perms_OFFSET
+- `ConstsFFM.Record_POINTER` — A pointer to one Record: a read or return through it is a 24-byte segment in… — fixture/constants/ConstsFFM.html#Record_POINTER
+- `ConstsFFM.Record_raw_OFFSET` — Byte offset of Record.raw. — fixture/constants/ConstsFFM.html#Record_raw_OFFSET
+- `ConstsFFM.Record_status_OFFSET` — Byte offset of Record.status. — fixture/constants/ConstsFFM.html#Record_status_OFFSET
+- `ConstsFFM.Record_wide_OFFSET` — Byte offset of Record.wide. — fixture/constants/ConstsFFM.html#Record_wide_OFFSET
+- `RustFfi.Parts.records()` — dev/elide/myna/backend/RustFfi.Parts.html#records()
+- `RustFfi.RECORDS_FILENAME` — Name of the records-only file written beside seam.rs for a module with imports. — dev/elide/myna/backend/RustFfi.html#RECORDS_FILENAME
+- `MynaNative.Reducer` — Function-pointer type for callback Reducer. — dev/elide/myna/generated/MynaNative.Reducer.html
+- `MynaFFM.reducer()` — Invokes reducer through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#reducer()
+- `MynaFFM.CriticalLibraryBinding.reducer()` — Invokes reducer against this library binding. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#reducer()
+- `MynaFFM.LibraryBinding.reducer()` — Invokes reducer against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#reducer()
+- `MynaFFM.LoaderHandles.reducer()` — Returns the typed loader entry for reducer. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html#reducer()
+- `MynaNative.reducer()` — Invokes native leaf seam\_reducer. — dev/elide/myna/generated/MynaNative.html#reducer()
+- `MynaFFM.reducer(SymbolLookup)` — Links a downcall handle for reducer. — dev/elide/myna/generated/MynaFFM.html#reducer(java.lang.foreign.SymbolLookup)
+- `MynaFFM.reducer(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#reducer(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.CriticalLibraryBinding.reducer_address()` — The resolved address of seam\_reducer, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#reducer_address()
+- `MynaFFM.LibraryBinding.reducer_address()` — The resolved address of seam\_reducer, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#reducer_address()
+- `MynaNative.reducer_address()` — The linked address of seam\_reducer, for a symbol handed to native code rather… — dev/elide/myna/generated/MynaNative.html#reducer_address()
+- `MynaFFM.Reducer_CALLBACK_DESCRIPTOR` — FFM function descriptor of callback Reducer. — dev/elide/myna/generated/MynaFFM.html#Reducer_CALLBACK_DESCRIPTOR
+- `MynaFFM.reducer_DESCRIPTOR` — FFM function descriptor of reducer. — dev/elide/myna/generated/MynaFFM.html#reducer_DESCRIPTOR
+- `MynaNative.reducer_Leaf` — Direct function-pointer type for native leaf seam\_reducer. — dev/elide/myna/generated/MynaNative.reducer_Leaf.html
+- `MynaFFM.ReducerCallback` — Functional target for callback Reducer. — dev/elide/myna/generated/MynaFFM.ReducerCallback.html
+- `MynaNative.reducerLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — dev/elide/myna/generated/MynaNative.html#reducerLeafPointer()
+- `MynaFFM.ReducerUpcalls` — Upcall stub factories for callback Reducer. — dev/elide/myna/generated/MynaFFM.ReducerUpcalls.html
+- `Persisted.MemberKind.REF` — One backward node reference. — dev/elide/myna/model/Persisted.MemberKind.html#REF
+- `ValueTape.REF` — dev/elide/myna/values/ValueTape.html#REF
+- `ValueTape.referenceTarget(long)` — Explicit reference access; never expands aliases or allocates a value tree. — dev/elide/myna/values/ValueTape.html#referenceTarget(long)
+- `Persisted.MemberKind.REFS` — A counted list of backward node references. — dev/elide/myna/model/Persisted.MemberKind.html#REFS
+- `ValueTape.REGION_TEXT` — dev/elide/myna/values/ValueTape.html#REGION_TEXT
+- `NativeValueTape.regionAddress(long)` — dev/elide/myna/values/NativeValueTape.html#regionAddress(long)
+- `NativeValueTape.regionLength(long)` — dev/elide/myna/values/NativeValueTape.html#regionLength(long)
+- `ValueTape.regionLength(long)` — dev/elide/myna/values/ValueTape.html#regionLength(long)
+- `NativeResource.registerCleanup(Cleaner)` — Registers release with a cleaner, for shared resources only: a cleaner thread… — dev/elide/myna/truffle/NativeResource.html#registerCleanup(java.lang.ref.Cleaner)
+- `ConstsConstants.WriteFlags.RELEASE` — Bit mask for flag release (bit 1). — fixture/constants/ConstsConstants.WriteFlags.html#RELEASE
+- `Batch.release()` — Ends the batch: unpins and frees its elements in reverse, then pops its scratch… — dev/elide/myna/truffle/Batch.html#release()
+- `Borrow.release()` — Ends the borrow: writes copies back, unpins, frees. — dev/elide/myna/truffle/Borrow.html#release()
+- `CellApiOwnership.NativeBuffer.release(boolean)` — Releases access acquired by acquire(boolean). — fixture/cells/CellApiOwnership.NativeBuffer.html#release(boolean)
+- `OwnedOwnership.NativeBuffer.release(boolean)` — Releases access acquired by acquire(boolean). — fixture/constants/owned/OwnedOwnership.NativeBuffer.html#release(boolean)
+- `ConstsConstants.WriteFlags.release(long)` — True when flag release is set in flags. — fixture/constants/ConstsConstants.WriteFlags.html#release(long)
+- `NativeResource.release(Object)` — Gives up a hold that no created resource took over. — dev/elide/myna/truffle/NativeResource.html#release(java.lang.Object)
+- `HirTinyWriter.Remap` — Relocated string and table row IDs returned by merge(HirTinyWriter). — fixture/snapshots/HirTinyWriter.Remap.html
+- `HirWriter.Remap` — Relocated string and table row IDs returned by merge(HirWriter). — fixture/snapshots/HirWriter.Remap.html
+- `DocFragmentReader.require(byte[], int, int)` — check, throwing on failure. — fixture/formats/DocFragmentReader.html#require(byte[],int,int)
+- `DocFileReader.require(byte[], int, int, int[])` — check, throwing on failure. — fixture/formats/DocFileReader.html#require(byte[],int,int,int[])
+- `DocTinyReader.require(byte[], int, int, int[])` — check, throwing on failure. — fixture/formats/DocTinyReader.html#require(byte[],int,int,int[])
+- `NativeResource.requiredThread()` — dev/elide/myna/truffle/NativeResource.html#requiredThread()
+- `Fingerprint.requireFor(Seam.Module)` — Throws unless this fingerprint was computed for exactly m. — dev/elide/myna/serialize/Fingerprint.html#requireFor(dev.elide.myna.model.Seam.Module)
+- `Persisted.Member.requireScalar()` — The declared scalar for a field or scalar list. — dev/elide/myna/model/Persisted.Member.html#requireScalar()
+- `Snapshots.Column.requireScalar()` — Returns the scalar of a ColumnKind.FIELD or ColumnKind.SCALAR\_LIST column. — dev/elide/myna/model/Snapshots.Column.html#requireScalar()
+- `Seam.NativeConfig.requireStatic()` — dev/elide/myna/model/Seam.NativeConfig.html#requireStatic()
+- `Persisted.Member.requireTarget()` — The referenced declaration for a reference or inline element list. — dev/elide/myna/model/Persisted.Member.html#requireTarget()
+- `Snapshots.Column.requireTarget()` — Returns the target table name of a ColumnKind.ROW or ColumnKind.ROWS. — dev/elide/myna/model/Snapshots.Column.html#requireTarget()
+- `HirWriter.reserveExpr()` — Reserves an unpopulated row slot in table Expr for forward or cyclic references. — fixture/snapshots/HirWriter.html#reserveExpr()
+- `HirWriter.reserveModuleUnit()` — Reserves an unpopulated row slot in table ModuleUnit for forward or cyclic… — fixture/snapshots/HirWriter.html#reserveModuleUnit()
+- `HirWriter.reserveSymbol()` — Reserves an unpopulated row slot in table Symbol for forward or cyclic… — fixture/snapshots/HirWriter.html#reserveSymbol()
+- `HirTinyWriter.reserveTinyItem()` — Reserves an unpopulated row slot in table TinyItem for forward or cyclic… — fixture/snapshots/HirTinyWriter.html#reserveTinyItem()
+- `ValueTape.resetDescriptor(long, long, int, int)` — Thread-confined rebinding: validate all descriptor fields before committing. — dev/elide/myna/values/ValueTape.html#resetDescriptor(long,long,int,int)
+- `Seam.Resource` — Explicit lifecycle contract for a unique native allocation. — dev/elide/myna/model/Seam.Resource.html
+- `Seam.BufferBorrow.resource()` — null for lifetime=call, a borrow valid only for the dynamic extent of one call;… — dev/elide/myna/model/Seam.BufferBorrow.html#resource()
+- `Seam.Resource(String, List, String, boolean, String, List)` — dev/elide/myna/model/Seam.Resource.html#%3Cinit%3E(java.lang.String,java.util.List,java.lang.String,boolean,java.lang.String,java.util.List)
+- `Seam.Resource(String, List, String, boolean, String, List, String)` — dev/elide/myna/model/Seam.Resource.html#%3Cinit%3E(java.lang.String,java.util.List,java.lang.String,boolean,java.lang.String,java.util.List,java.lang.String)
+- `Seam.Resource(String, List, String, boolean, String, List, String, Map)` — Creates a new Resource instance. — dev/elide/myna/model/Seam.Resource.html#%3Cinit%3E(java.lang.String,java.util.List,java.lang.String,boolean,java.lang.String,java.util.List,java.lang.String,java.util.Map)
+- `CellApiFFM.ResourceFactory` — On successful return, takes sole ownership and returns a non-null consumer… — fixture/cells/CellApiFFM.ResourceFactory.html
+- `CellApiOwnership.ResourceFactory` — Takes sole ownership on successful return. — fixture/cells/CellApiOwnership.ResourceFactory.html
+- `OwnedFFM.ResourceFactory` — On successful return, takes sole ownership and returns a non-null consumer… — fixture/constants/owned/OwnedFFM.ResourceFactory.html
+- `OwnedOwnership.ResourceFactory` — Takes sole ownership on successful return. — fixture/constants/owned/OwnedOwnership.ResourceFactory.html
+- `Seam.Module.resources()` — dev/elide/myna/model/Seam.Module.html#resources()
+- `ByValue.RESULT` — dev/elide/myna/backend/ByValue.html#RESULT
+- `Seam.Module.returnedResources()` — The resources every ownership API wraps: those whose create returns the pointer. — dev/elide/myna/model/Seam.Module.html#returnedResources()
+- `JniAbi.Method.returns()` — dev/elide/myna/backend/JniAbi.Method.html#returns()
+- `Seam.Function.returns()` — dev/elide/myna/model/Seam.Function.html#returns()
+- `Seam.Signature.returns()` — dev/elide/myna/model/Seam.Signature.html#returns()
+- `Seam.Function.returnsGroup()` — dev/elide/myna/model/Seam.Function.html#returnsGroup()
+- `Seam.Signature.returnsGroup()` — dev/elide/myna/model/Seam.Signature.html#returnsGroup()
+- `Seam.Resource.reuse()` — dev/elide/myna/model/Seam.Resource.html#reuse()
+- `MynaNativeConstants.Align.RIGHT` — Value right of enum Align. — fixture/formats/MynaNativeConstants.Align.html#RIGHT
+- `CellApi.Pair.right()` — Reads field right. — fixture/cells/CellApi.Pair.html#right()
+- `MynaNative.Pair.right()` — Reads field right. — dev/elide/myna/generated/MynaNative.Pair.html#right()
+- `MynaNative.Pair.right(int)` — Writes field right. — dev/elide/myna/generated/MynaNative.Pair.html#right(int)
+- `CellApi.Pair.right(long)` — Writes field right. — fixture/cells/CellApi.Pair.html#right(long)
+- `DocFileReader.root(byte[], int)` — The root node's index in a validated file. — fixture/formats/DocFileReader.html#root(byte[],int)
+- `DocFragmentReader.root(byte[], int)` — The root node's index in a validated file. — fixture/formats/DocFragmentReader.html#root(byte[],int)
+- `DocTinyReader.root(byte[], int)` — The root node's index in a validated file. — fixture/formats/DocTinyReader.html#root(byte[],int)
+- `Views.Program.rootCount()` — Reads field rootCount. — fixture/views/Views.Program.html#rootCount()
+- `Views.Program.rootCount(long)` — Writes field rootCount. — fixture/views/Views.Program.html#rootCount(long)
+- `HirSnapshot.rootRow()` — Returns the zero-based root row index in rootTable(). — fixture/snapshots/HirSnapshot.html#rootRow()
+- `HirTinySnapshot.rootRow()` — Returns the zero-based root row index in rootTable(). — fixture/snapshots/HirTinySnapshot.html#rootRow()
+- `Persisted.Format.roots()` — dev/elide/myna/model/Persisted.Format.html#roots()
+- `Snapshots.Snapshot.roots()` — dev/elide/myna/model/Snapshots.Snapshot.html#roots()
+- `Views.Program.roots()` — Reads field roots. — fixture/views/Views.Program.html#roots()
+- `PersistedLayout.roots(Persisted.Format)` — The node tags a format's root line admits, sorted. — dev/elide/myna/model/PersistedLayout.html#roots(dev.elide.myna.model.Persisted.Format)
+- `Views.Program.roots(PointerBase)` — Writes field roots. — fixture/views/Views.Program.html#roots(org.graalvm.word.PointerBase)
+- `HirSnapshot.rootTable()` — Returns the root table index (TABLE\_\*). — fixture/snapshots/HirSnapshot.html#rootTable()
+- `HirTinySnapshot.rootTable()` — Returns the root table index (TABLE\_\*). — fixture/snapshots/HirTinySnapshot.html#rootTable()
+- `SnapshotLayout.rootTableIndices()` — Sorted table indices allowed as the snapshot root. — dev/elide/myna/model/SnapshotLayout.html#rootTableIndices()
+- `MynaFFM.LoaderHandles.rotate()` — Returns the typed loader entry for rotate. — dev/elide/myna/generated/MynaFFM.LoaderHandles.html#rotate()
+- `MynaNative.rotate(MynaNative.Triple, int, MynaNative.Triple)` — Invokes native leaf seam\_rotate\_myna\_ref. — dev/elide/myna/generated/MynaNative.html#rotate(dev.elide.myna.generated.MynaNative.Triple,int,dev.elide.myna.generated.MynaNative.Triple)
+- `MynaFFM.rotate(SegmentAllocator, MemorySegment, int)` — Invokes rotate through the loader symbol lookup. — dev/elide/myna/generated/MynaFFM.html#rotate(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment,int)
+- `MynaFFM.CriticalLibraryBinding.rotate(SegmentAllocator, MemorySegment, int)` — Invokes rotate against this library binding. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#rotate(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment,int)
+- `MynaFFM.LibraryBinding.rotate(SegmentAllocator, MemorySegment, int)` — Invokes rotate against this library binding. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#rotate(java.lang.foreign.SegmentAllocator,java.lang.foreign.MemorySegment,int)
+- `MynaFFM.rotate(SymbolLookup)` — Links a downcall handle for rotate. — dev/elide/myna/generated/MynaFFM.html#rotate(java.lang.foreign.SymbolLookup)
+- `MynaFFM.rotate(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — dev/elide/myna/generated/MynaFFM.html#rotate(java.lang.foreign.SymbolLookup,boolean)
+- `MynaFFM.CriticalLibraryBinding.rotate_address()` — The resolved address of seam\_rotate, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.CriticalLibraryBinding.html#rotate_address()
+- `MynaFFM.LibraryBinding.rotate_address()` — The resolved address of seam\_rotate, valid while the library arena is open. — dev/elide/myna/generated/MynaFFM.LibraryBinding.html#rotate_address()
+- `MynaNative.rotate_address()` — The linked address of seam\_rotate, for a symbol handed to native code rather… — dev/elide/myna/generated/MynaNative.html#rotate_address()
+- `MynaFFM.rotate_DESCRIPTOR` — FFM function descriptor of rotate. — dev/elide/myna/generated/MynaFFM.html#rotate_DESCRIPTOR
+- `MynaNative.rotate_Leaf` — Direct function-pointer type for native leaf seam\_rotate\_myna\_ref. — dev/elide/myna/generated/MynaNative.rotate_Leaf.html
+- `MynaNative.rotateLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — dev/elide/myna/generated/MynaNative.html#rotateLeafPointer()
+- `Snapshots.ColumnKind.ROW` — Single row index into a target table of the same snapshot. — dev/elide/myna/model/Snapshots.ColumnKind.html#ROW
+- `HirException.row()` — Returns the zero-based row index of a row failure, or -1 otherwise. — fixture/snapshots/HirException.html#row()
+- `HirSnapshot.ExprCursor.row()` — Returns the current zero-based row index. — fixture/snapshots/HirSnapshot.ExprCursor.html#row()
+- `HirSnapshot.ModuleUnitCursor.row()` — Returns the current zero-based row index. — fixture/snapshots/HirSnapshot.ModuleUnitCursor.html#row()
+- `HirSnapshot.SymbolCursor.row()` — Returns the current zero-based row index. — fixture/snapshots/HirSnapshot.SymbolCursor.html#row()
+- `HirTinyException.row()` — Returns the zero-based row index of a row failure, or -1 otherwise. — fixture/snapshots/HirTinyException.html#row()
+- `HirTinySnapshot.TinyItemCursor.row()` — Returns the current zero-based row index. — fixture/snapshots/HirTinySnapshot.TinyItemCursor.html#row()
+- `Snapshots.ColumnKind.ROWS` — Slice of row indices in the row-reference pool. — dev/elide/myna/model/Snapshots.ColumnKind.html#ROWS
+- `Main.CommandRunner.run(List, PrintStream, PrintStream)` — Runs command; its stderr goes to err, merged into stdout when the same. — dev/elide/myna/cli/Main.CommandRunner.html#run(java.util.List,java.io.PrintStream,java.io.PrintStream)
+- `Main.run(String[], PrintStream, PrintStream)` — dev/elide/myna/cli/Main.html#run(java.lang.String[],java.io.PrintStream,java.io.PrintStream)
+- `Main.run(String[], PrintStream, PrintStream, Main.CommandRunner)` — dev/elide/myna/cli/Main.html#run(java.lang.String[],java.io.PrintStream,java.io.PrintStream,dev.elide.myna.cli.Main.CommandRunner)
+- `JniAbi.Carrier.rust()` — dev/elide/myna/backend/JniAbi.Carrier.html#rust()
+- `PersistedLayout.RUST_KEYWORDS` — Rust keywords, strict and reserved, through edition 2024. — dev/elide/myna/model/PersistedLayout.html#RUST_KEYWORDS
+- `Seam.RustBinding` — How Rust code that implements a module's imports is bound to them. — dev/elide/myna/model/Seam.RustBinding.html
+- `Seam.Module.rustBinding()` — dev/elide/myna/model/Seam.Module.html#rustBinding()
+- `Seam.Module.rustBindingType()` — The Rust type that binds an implementation of this module's imports at compile… — dev/elide/myna/model/Seam.Module.html#rustBindingType()
+- `Names.rustCaseAccessor(String, String)` — The Rust accessor of a tagged field's case: operand\_as\_binary\_op. — dev/elide/myna/model/Names.html#rustCaseAccessor(java.lang.String,java.lang.String)
+- `Seam.Module.rustEntriesType()` — The Rust table of a binding's entry points: the module name, then Entries. — dev/elide/myna/model/Seam.Module.html#rustEntriesType()
+- `PersistedLayout.rustEscape(String)` — A Rust name derived from a declared type name (a family module or a writer… — dev/elide/myna/model/PersistedLayout.html#rustEscape(java.lang.String)
+- `Seam.Resource.rustFailureType()` — The Rust type of a failed constructor's status, with rust\_implementation=const… — dev/elide/myna/model/Seam.Resource.html#rustFailureType()
+- `RustFfi` — dev/elide/myna/backend/RustFfi.html
+- `RustFfi()` — Creates a new RustFfi instance. — dev/elide/myna/backend/RustFfi.html#%3Cinit%3E()
+- `RustFormats` — formats.rs: one no\_std + alloc module per persisted-format family with a… — dev/elide/myna/backend/RustFormats.html
+- `RustFormats()` — Creates a new RustFormats instance. — dev/elide/myna/backend/RustFormats.html#%3Cinit%3E()
+- `Seam.Module.rustImplementation()` — Whether the module generates Rust implementer items, in either binding. — dev/elide/myna/model/Seam.Module.html#rustImplementation()
+- `Seam.Module.rustImplementationTrait()` — The Rust trait an implementation of this module's imports implements, with… — dev/elide/myna/model/Seam.Module.html#rustImplementationTrait()
+- `PersistedLayout.rustModule(String)` — The Rust module of a family. — dev/elide/myna/model/PersistedLayout.html#rustModule(java.lang.String)
+- `Seam.TargetAbi.rustOnly()` — Whether the Java, Native Image, LLVM and C header backends support this class. — dev/elide/myna/model/Seam.TargetAbi.html#rustOnly()
+- `RustSnapshots` — snapshots.rs: one no\_std + alloc module per declared Snapshot with… — dev/elide/myna/backend/RustSnapshots.html
+- `RustSnapshots()` — Creates a new RustSnapshots instance. — dev/elide/myna/backend/RustSnapshots.html#%3Cinit%3E()
+- `PersistedLayout.rustWriterMethod(String)` — The Rust writer method of a node. — dev/elide/myna/model/PersistedLayout.html#rustWriterMethod(java.lang.String)

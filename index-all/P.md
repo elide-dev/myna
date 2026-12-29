@@ -1,0 +1,192 @@
+---
+title: "Index: P"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: P
+
+Declarations of Myna named with P, each with the address to cite.
+
+- `ConstsConstants.Packed` — flags Packed: u32. — fixture/constants/ConstsConstants.Packed.html
+- `Consts.Node.packed()` — flags Packed: test with ConstsConstants.Packed.open(packed()). — fixture/constants/Consts.Node.html#packed()
+- `Consts.Node.packed(int)` — Writes field packed. — fixture/constants/Consts.Node.html#packed(int)
+- `Consts.Node.packedDepth()` — Reads bitfield packed.depth. — fixture/constants/Consts.Node.html#packedDepth()
+- `Consts.Node.packedDepth(int)` — Writes bitfield packed.depth. — fixture/constants/Consts.Node.html#packedDepth(int)
+- `Consts.Node.packedExternal()` — Reads bitfield packed.external. — fixture/constants/Consts.Node.html#packedExternal()
+- `Consts.Node.packedExternal(boolean)` — Writes bitfield packed.external. — fixture/constants/Consts.Node.html#packedExternal(boolean)
+- `Consts.Node.packedKind()` — Reads bitfield packed.kind. — fixture/constants/Consts.Node.html#packedKind()
+- `Consts.Node.packedKind(byte)` — Writes bitfield packed.kind. — fixture/constants/Consts.Node.html#packedKind(byte)
+- `Consts.Node.packedOpen()` — Reads bitfield packed.open. — fixture/constants/Consts.Node.html#packedOpen()
+- `Consts.Node.packedOpen(boolean)` — Writes bitfield packed.open. — fixture/constants/Consts.Node.html#packedOpen(boolean)
+- `PersistedLayout.pad4(long)` — dev/elide/myna/model/PersistedLayout.html#pad4(long)
+- `SnapshotLayout.pad8(long)` — dev/elide/myna/model/SnapshotLayout.html#pad8(long)
+- `MynaNative.Pair` — Native C struct interface for Pair. — dev/elide/myna/generated/MynaNative.Pair.html
+- `CellApi.Pair` — Native C struct interface for Pair. — fixture/cells/CellApi.Pair.html
+- `CellApiFFM.Pair_LAYOUT` — Memory layout of struct Pair. — fixture/cells/CellApiFFM.html#Pair_LAYOUT
+- `MynaFFM.Pair_LAYOUT` — Memory layout of struct Pair. — dev/elide/myna/generated/MynaFFM.html#Pair_LAYOUT
+- `CellApiFFM.Pair_left_OFFSET` — Byte offset of Pair.left. — fixture/cells/CellApiFFM.html#Pair_left_OFFSET
+- `MynaFFM.Pair_left_OFFSET` — Byte offset of Pair.left. — dev/elide/myna/generated/MynaFFM.html#Pair_left_OFFSET
+- `CellApiFFM.Pair_right_OFFSET` — Byte offset of Pair.right. — fixture/cells/CellApiFFM.html#Pair_right_OFFSET
+- `MynaFFM.Pair_right_OFFSET` — Byte offset of Pair.right. — dev/elide/myna/generated/MynaFFM.html#Pair_right_OFFSET
+- `DocWriter.paragraph(int, List, List)` — Adds a Paragraph node. — fixture/formats/DocWriter.html#paragraph(int,java.util.List,java.util.List)
+- `DocNodes.Paragraph_attrs_count(byte[], int, int)` — Reads the number of items in Paragraph.attrs. — fixture/formats/DocNodes.html#Paragraph_attrs_count(byte[],int,int)
+- `DocNodes.Paragraph_attrs_first(byte[], int, int)` — Reads the absolute offset of the first element of Paragraph.attrs, advanced… — fixture/formats/DocNodes.html#Paragraph_attrs_first(byte[],int,int)
+- `DocNodes.Paragraph_spans_count(byte[], int, int)` — Reads the number of items in Paragraph.spans. — fixture/formats/DocNodes.html#Paragraph_spans_count(byte[],int,int)
+- `DocNodes.Paragraph_spans_first(byte[], int, int)` — Reads the absolute offset of the first element of Paragraph.spans, advanced… — fixture/formats/DocNodes.html#Paragraph_spans_first(byte[],int,int)
+- `DocNodes.Paragraph_style(byte[], int, int)` — Reads the index of a Style for Paragraph.style. — fixture/formats/DocNodes.html#Paragraph_style(byte[],int,int)
+- `Seam.Parameter` — dev/elide/myna/model/Seam.Parameter.html
+- `Coercion.parameter` — dev/elide/myna/truffle/Coercion.html#parameter
+- `Seam.BufferBorrow.parameter()` — dev/elide/myna/model/Seam.BufferBorrow.html#parameter()
+- `Seam.Parameter(String, Seam.Type, boolean, Seam.Ownership, Seam.Access, SortedMap)` — dev/elide/myna/model/Seam.Parameter.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,boolean,dev.elide.myna.model.Seam.Ownership,dev.elide.myna.model.Seam.Access,java.util.SortedMap)
+- `Seam.Parameter(String, Seam.Type, boolean, Seam.Ownership, Seam.Access, SortedMap, Seam.GroupRef)` — Creates a new Parameter instance. — dev/elide/myna/model/Seam.Parameter.html#%3Cinit%3E(java.lang.String,dev.elide.myna.model.Seam.Type,boolean,dev.elide.myna.model.Seam.Ownership,dev.elide.myna.model.Seam.Access,java.util.SortedMap,dev.elide.myna.model.Seam.GroupRef)
+- `Coercion.parameterName()` — dev/elide/myna/truffle/Coercion.html#parameterName()
+- `Seam.Function.parameters()` — dev/elide/myna/model/Seam.Function.html#parameters()
+- `Seam.Signature.parameters()` — dev/elide/myna/model/Seam.Signature.html#parameters()
+- `Dsl.parse(Path)` — Parses the seam in file, resolving each include against its directory. — dev/elide/myna/frontend/Dsl.html#parse(java.nio.file.Path)
+- `Dsl.parse(Path, String)` — Parse an already read input with the same include base as parse(Path). — dev/elide/myna/frontend/Dsl.html#parse(java.nio.file.Path,java.lang.String)
+- `Dsl.parse(String)` — Parses a seam held in memory. — dev/elide/myna/frontend/Dsl.html#parse(java.lang.String)
+- `RustFfi.Parts` — seam.rs in two parts. — dev/elide/myna/backend/RustFfi.Parts.html
+- `RustFfi.parts(Seam.Module, Fingerprint)` — dev/elide/myna/backend/RustFfi.html#parts(dev.elide.myna.model.Seam.Module,dev.elide.myna.serialize.Fingerprint)
+- `RustFfi.Parts(String, String)` — Creates a new Parts instance. — dev/elide/myna/backend/RustFfi.Parts.html#%3Cinit%3E(java.lang.String,java.lang.String)
+- `HirTinySnapshot.TinyItemCursor.payload()` — Copies byte-slice column payload of the current row. — fixture/snapshots/HirTinySnapshot.TinyItemCursor.html#payload()
+- `HirSnapshot.Peek` — Header summary inspected before full frame validation. — fixture/snapshots/HirSnapshot.Peek.html
+- `HirTinySnapshot.Peek` — Header summary inspected before full frame validation. — fixture/snapshots/HirTinySnapshot.Peek.html
+- `CellApiFFM.LoaderHandles.peek()` — Returns the typed loader entry for peek. — fixture/cells/CellApiFFM.LoaderHandles.html#peek()
+- `CellApiTruffle.peek()` — Creates a fresh guest executable for peek. — fixture/cells/CellApiTruffle.html#peek()
+- `DocFileReader.peek(byte[], int, int)` — (version \<\< 32) \| headerWord when the input starts with this magic, else -1. — fixture/formats/DocFileReader.html#peek(byte[],int,int)
+- `DocFragmentReader.peek(byte[], int, int)` — (version \<\< 32) \| headerWord when the input starts with this magic, else -1. — fixture/formats/DocFragmentReader.html#peek(byte[],int,int)
+- `DocTinyReader.peek(byte[], int, int)` — (version \<\< 32) \| headerWord when the input starts with this magic, else -1. — fixture/formats/DocTinyReader.html#peek(byte[],int,int)
+- `CellApi.peek(CLongPointer)` — Invokes native leaf cells\_peek. — fixture/cells/CellApi.html#peek(org.graalvm.nativeimage.c.type.CLongPointer)
+- `HirSnapshot.Peek(int, int, long, int, int)` — Creates a new Peek instance. — fixture/snapshots/HirSnapshot.Peek.html#%3Cinit%3E(int,int,long,int,int)
+- `HirTinySnapshot.Peek(int, int, long, int, int)` — Creates a new Peek instance. — fixture/snapshots/HirTinySnapshot.Peek.html#%3Cinit%3E(int,int,long,int,int)
+- `CellApiFFM.peek(MemorySegment)` — Invokes peek through the loader symbol lookup. — fixture/cells/CellApiFFM.html#peek(java.lang.foreign.MemorySegment)
+- `CellApiFFM.CriticalLibraryBinding.peek(MemorySegment)` — Invokes peek against this library binding. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#peek(java.lang.foreign.MemorySegment)
+- `CellApiFFM.LibraryBinding.peek(MemorySegment)` — Invokes peek against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#peek(java.lang.foreign.MemorySegment)
+- `CellApiFFM.peek(SymbolLookup)` — Links a downcall handle for peek. — fixture/cells/CellApiFFM.html#peek(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.peek(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#peek(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.peek_address()` — The linked address of cells\_peek, for a symbol handed to native code rather… — fixture/cells/CellApi.html#peek_address()
+- `CellApiFFM.CriticalLibraryBinding.peek_address()` — The resolved address of cells\_peek, valid while the library arena is open. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#peek_address()
+- `CellApiFFM.LibraryBinding.peek_address()` — The resolved address of cells\_peek, valid while the library arena is open. — fixture/cells/CellApiFFM.LibraryBinding.html#peek_address()
+- `CellApiTruffle.peek_Cell` — Leaf import cells\_peek through the Native Image binding. — fixture/cells/CellApiTruffle.peek_Cell.html
+- `CellApiTruffle.peek_Cell()` — Initializes coercion child nodes for peek. — fixture/cells/CellApiTruffle.peek_Cell.html#%3Cinit%3E()
+- `CellApiFFM.peek_DESCRIPTOR` — FFM function descriptor of peek. — fixture/cells/CellApiFFM.html#peek_DESCRIPTOR
+- `CellApi.peek_Leaf` — Direct function-pointer type for native leaf cells\_peek. — fixture/cells/CellApi.peek_Leaf.html
+- `HirSnapshot.peekBytes(byte[])` — Peeks header metadata from bytes. — fixture/snapshots/HirSnapshot.html#peekBytes(byte[])
+- `HirTinySnapshot.peekBytes(byte[])` — Peeks header metadata from bytes. — fixture/snapshots/HirTinySnapshot.html#peekBytes(byte[])
+- `HirSnapshot.peekBytes(byte[], int, int)` — Peeks header metadata from a slice of bytes. — fixture/snapshots/HirSnapshot.html#peekBytes(byte[],int,int)
+- `HirTinySnapshot.peekBytes(byte[], int, int)` — Peeks header metadata from a slice of bytes. — fixture/snapshots/HirTinySnapshot.html#peekBytes(byte[],int,int)
+- `CellApi.peekLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/cells/CellApi.html#peekLeafPointer()
+- `HirSnapshot.peekSegment(MemorySegment)` — Peeks header metadata from segment. — fixture/snapshots/HirSnapshot.html#peekSegment(java.lang.foreign.MemorySegment)
+- `HirTinySnapshot.peekSegment(MemorySegment)` — Peeks header metadata from segment. — fixture/snapshots/HirTinySnapshot.html#peekSegment(java.lang.foreign.MemorySegment)
+- `HirTinySnapshot.TinyItemCursor.peersAt(int)` — Returns element index of peers on the current row. — fixture/snapshots/HirTinySnapshot.TinyItemCursor.html#peersAt(int)
+- `HirTinySnapshot.TinyItemCursor.peersCount()` — Returns the element count of peers on the current row. — fixture/snapshots/HirTinySnapshot.TinyItemCursor.html#peersCount()
+- `OwnedFFM.LoaderHandles.permissions()` — Returns the typed loader entry for permissions. — fixture/constants/owned/OwnedFFM.LoaderHandles.html#permissions()
+- `OwnedOwnership.permissions(byte[], int)` — Array convenience path; caller prevents conflicting concurrent array access. — fixture/constants/owned/OwnedOwnership.html#permissions(byte[],int)
+- `Owned.permissions(CCharPointer, long, int)` — Invokes native import owned\_permissions. — fixture/constants/owned/Owned.html#permissions(org.graalvm.nativeimage.c.type.CCharPointer,long,int)
+- `OwnedFFM.LibraryBinding.permissions(MemorySegment, int)` — Borrows the entire native segment for this call; length is in bytes. — fixture/constants/owned/OwnedFFM.LibraryBinding.html#permissions(java.lang.foreign.MemorySegment,int)
+- `OwnedFFM.permissions(MemorySegment, long, int)` — Invokes permissions through the loader symbol lookup. — fixture/constants/owned/OwnedFFM.html#permissions(java.lang.foreign.MemorySegment,long,int)
+- `OwnedFFM.LibraryBinding.permissions(MemorySegment, long, int)` — Invokes permissions against this library binding. — fixture/constants/owned/OwnedFFM.LibraryBinding.html#permissions(java.lang.foreign.MemorySegment,long,int)
+- `OwnedOwnership.permissions(OwnedOwnership.NativeBuffer, int)` — Lends off-heap buffers and strings for permissions. — fixture/constants/owned/OwnedOwnership.html#permissions(fixture.constants.owned.OwnedOwnership.NativeBuffer,int)
+- `OwnedFFM.permissions(SymbolLookup)` — Links a downcall handle for permissions. — fixture/constants/owned/OwnedFFM.html#permissions(java.lang.foreign.SymbolLookup)
+- `OwnedFFM.permissions(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/constants/owned/OwnedFFM.html#permissions(java.lang.foreign.SymbolLookup,boolean)
+- `Owned.permissions_address()` — The linked address of owned\_permissions, for a symbol handed to native code… — fixture/constants/owned/Owned.html#permissions_address()
+- `OwnedFFM.LibraryBinding.permissions_address()` — The resolved address of owned\_permissions, valid while the library arena is… — fixture/constants/owned/OwnedFFM.LibraryBinding.html#permissions_address()
+- `OwnedFFM.permissions_DESCRIPTOR` — FFM function descriptor of permissions. — fixture/constants/owned/OwnedFFM.html#permissions_DESCRIPTOR
+- `ConstsConstants.Perms` — flags Perms: u32. — fixture/constants/ConstsConstants.Perms.html
+- `OwnedConstants.Perms` — flags Perms: u32. — fixture/constants/owned/OwnedConstants.Perms.html
+- `Consts.Record.perms()` — flags Perms: test with ConstsConstants.Perms.read(perms()). — fixture/constants/Consts.Record.html#perms()
+- `Consts.Record.perms(int)` — Writes field perms. — fixture/constants/Consts.Record.html#perms(int)
+- `Persisted` — Persisted formats (myna#167): versioned byte layouts of tagged nodes with… — dev/elide/myna/model/Persisted.html
+- `Seam.Module.persisted()` — dev/elide/myna/model/Seam.Module.html#persisted()
+- `PersistedLayout` — The resolved byte layout of one family of a validated module: tags, offsets,… — dev/elide/myna/model/PersistedLayout.html
+- `NativeImageDirectives.PIECE` — The largest piece of seam.h held by one string constant, in UTF-8 bytes. — dev/elide/myna/backend/NativeImageDirectives.html#PIECE
+- `NativeImageDirectives.pieces(String, int)` — Splits text into pieces of at most limit UTF-8 bytes, at line ends where a line… — dev/elide/myna/backend/NativeImageDirectives.html#pieces(java.lang.String,int)
+- `Persisted.Format.pinned()` — dev/elide/myna/model/Persisted.Format.html#pinned()
+- `Snapshots.Snapshot.pinned()` — dev/elide/myna/model/Snapshots.Snapshot.html#pinned()
+- `Borrow.pinThreshold()` — Heap arrays at least this long are pinned rather than copied in a Native Image. — dev/elide/myna/truffle/Borrow.html#pinThreshold()
+- `Consts.Kind.PLAIN` — Enum constant plain. — fixture/constants/Consts.Kind.html#PLAIN
+- `ConstsConstants.Kind.PLAIN` — Value plain of enum Kind. — fixture/constants/ConstsConstants.Kind.html#PLAIN
+- `Seam.Pointer.pointee()` — dev/elide/myna/model/Seam.Pointer.html#pointee()
+- `Seam.Pointer` — dev/elide/myna/model/Seam.Pointer.html
+- `HirNativeSnapshot.pointer()` — Returns the underlying native base pointer of this snapshot. — fixture/snapshots/HirNativeSnapshot.html#pointer()
+- `Carriers.pointer(long)` — dev/elide/myna/truffle/Carriers.html#pointer(long)
+- `Seam.Pointer(Seam.Type)` — Creates a new Pointer instance. — dev/elide/myna/model/Seam.Pointer.html#%3Cinit%3E(dev.elide.myna.model.Seam.Type)
+- `HirNativeSnapshot.pointerAt(long)` — Returns the native pointer to absoluteOffset inside this snapshot. — fixture/snapshots/HirNativeSnapshot.html#pointerAt(long)
+- `NativeStruct.pointerAt(long)` — The pointer the create wrote at offset: the resource's handle. — dev/elide/myna/truffle/NativeStruct.html#pointerAt(long)
+- `Seam.TargetAbi.pointerBytes()` — The size of a pointer, a function pointer, usize and isize, in bytes. — dev/elide/myna/model/Seam.TargetAbi.html#pointerBytes()
+- `PointerCoercion` — Coerces an interop pointer (NativePointer, NativeBytes, or any other object… — dev/elide/myna/truffle/PointerCoercion.html
+- `PointerCoercion(String, String, boolean, boolean)` — dev/elide/myna/truffle/PointerCoercion.html#%3Cinit%3E(java.lang.String,java.lang.String,boolean,boolean)
+- `PointerCoercion(String, String, boolean, boolean, String)` — dev/elide/myna/truffle/PointerCoercion.html#%3Cinit%3E(java.lang.String,java.lang.String,boolean,boolean,java.lang.String)
+- `CellApiFFM.LoaderHandles.poke()` — Returns the typed loader entry for poke. — fixture/cells/CellApiFFM.LoaderHandles.html#poke()
+- `CellApiTruffle.poke()` — Creates a fresh guest executable for poke. — fixture/cells/CellApiTruffle.html#poke()
+- `CellApi.poke(CLongPointer, long)` — Invokes native leaf cells\_poke. — fixture/cells/CellApi.html#poke(org.graalvm.nativeimage.c.type.CLongPointer,long)
+- `CellApiFFM.poke(MemorySegment, long)` — Invokes poke through the loader symbol lookup. — fixture/cells/CellApiFFM.html#poke(java.lang.foreign.MemorySegment,long)
+- `CellApiFFM.CriticalLibraryBinding.poke(MemorySegment, long)` — Invokes poke against this library binding. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#poke(java.lang.foreign.MemorySegment,long)
+- `CellApiFFM.LibraryBinding.poke(MemorySegment, long)` — Invokes poke against this library binding. — fixture/cells/CellApiFFM.LibraryBinding.html#poke(java.lang.foreign.MemorySegment,long)
+- `CellApiFFM.poke(SymbolLookup)` — Links a downcall handle for poke. — fixture/cells/CellApiFFM.html#poke(java.lang.foreign.SymbolLookup)
+- `CellApiFFM.poke(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/cells/CellApiFFM.html#poke(java.lang.foreign.SymbolLookup,boolean)
+- `CellApi.poke_address()` — The linked address of cells\_poke, for a symbol handed to native code rather… — fixture/cells/CellApi.html#poke_address()
+- `CellApiFFM.CriticalLibraryBinding.poke_address()` — The resolved address of cells\_poke, valid while the library arena is open. — fixture/cells/CellApiFFM.CriticalLibraryBinding.html#poke_address()
+- `CellApiFFM.LibraryBinding.poke_address()` — The resolved address of cells\_poke, valid while the library arena is open. — fixture/cells/CellApiFFM.LibraryBinding.html#poke_address()
+- `CellApiTruffle.poke_Cell` — Leaf import cells\_poke through the Native Image binding. — fixture/cells/CellApiTruffle.poke_Cell.html
+- `CellApiTruffle.poke_Cell()` — Initializes coercion child nodes for poke. — fixture/cells/CellApiTruffle.poke_Cell.html#%3Cinit%3E()
+- `CellApiFFM.poke_DESCRIPTOR` — FFM function descriptor of poke. — fixture/cells/CellApiFFM.html#poke_DESCRIPTOR
+- `CellApi.poke_Leaf` — Direct function-pointer type for native leaf cells\_poke. — fixture/cells/CellApi.poke_Leaf.html
+- `CellApi.pokeLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/cells/CellApi.html#pokeLeafPointer()
+- `MynaNativeConstants.Polarity` — enum Polarity: i8. — fixture/snapshots/MynaNativeConstants.Polarity.html
+- `HirSnapshot.SymbolCursor.polarity()` — Reads column polarity of the current row. — fixture/snapshots/HirSnapshot.SymbolCursor.html#polarity()
+- `Views.Program` — Native C struct interface for Program. — fixture/views/Views.Program.html
+- `Views.program()` — Invokes native leaf views\_program. — fixture/views/Views.html#program()
+- `ViewsFFM.program()` — Invokes program through the loader symbol lookup. — fixture/views/ViewsFFM.html#program()
+- `ViewsFFM.CriticalLibraryBinding.program()` — Invokes program against this library binding. — fixture/views/ViewsFFM.CriticalLibraryBinding.html#program()
+- `ViewsFFM.LibraryBinding.program()` — Invokes program against this library binding. — fixture/views/ViewsFFM.LibraryBinding.html#program()
+- `ViewsFFM.LoaderHandles.program()` — Returns the typed loader entry for program. — fixture/views/ViewsFFM.LoaderHandles.html#program()
+- `ViewsFFM.program(SymbolLookup)` — Links a downcall handle for program. — fixture/views/ViewsFFM.html#program(java.lang.foreign.SymbolLookup)
+- `ViewsFFM.program(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/views/ViewsFFM.html#program(java.lang.foreign.SymbolLookup,boolean)
+- `Views.program_address()` — The linked address of views\_program, for a symbol handed to native code rather… — fixture/views/Views.html#program_address()
+- `ViewsFFM.CriticalLibraryBinding.program_address()` — The resolved address of views\_program, valid while the library arena is open. — fixture/views/ViewsFFM.CriticalLibraryBinding.html#program_address()
+- `ViewsFFM.LibraryBinding.program_address()` — The resolved address of views\_program, valid while the library arena is open. — fixture/views/ViewsFFM.LibraryBinding.html#program_address()
+- `ViewsFFM.program_DESCRIPTOR` — FFM function descriptor of program. — fixture/views/ViewsFFM.html#program_DESCRIPTOR
+- `ViewsFFM.Program_functionCount_OFFSET` — Byte offset of Program.functionCount. — fixture/views/ViewsFFM.html#Program_functionCount_OFFSET
+- `ViewsFFM.Program_functions(MemorySegment)` — The functionCount elements at functions, read-only; valid for as long as the… — fixture/views/ViewsFFM.html#Program_functions(java.lang.foreign.MemorySegment)
+- `ViewsFFM.Program_functions(MemorySegment, Arena)` — The functionCount elements at functions, read-only and alive while owner is… — fixture/views/ViewsFFM.html#Program_functions(java.lang.foreign.MemorySegment,java.lang.foreign.Arena)
+- `ViewsFFM.Program_functions(MemorySegment, long)` — Element i of Program.functions through one view; IndexOutOfBoundsException… — fixture/views/ViewsFFM.html#Program_functions(java.lang.foreign.MemorySegment,long)
+- `ViewsFFM.Program_functions(MemorySegment, long, Arena)` — Element i of Program.functions, read-only and alive while owner is (a confined… — fixture/views/ViewsFFM.html#Program_functions(java.lang.foreign.MemorySegment,long,java.lang.foreign.Arena)
+- `ViewsFFM.Program_functions_at(MemorySegment, long)` — Element i of a view of Program.functions taken once; IndexOutOfBoundsException… — fixture/views/ViewsFFM.html#Program_functions_at(java.lang.foreign.MemorySegment,long)
+- `ViewsFFM.Program_functions_count(MemorySegment)` — The count of Program.functions: functionCount, widened unsigned (above… — fixture/views/ViewsFFM.html#Program_functions_count(java.lang.foreign.MemorySegment)
+- `ViewsFFM.Program_functions_OFFSET` — Byte offset of Program.functions. — fixture/views/ViewsFFM.html#Program_functions_OFFSET
+- `Views.Program_functionsAt(Views.Program, long)` — Element i of Program.functions; asserts 0 \<= i \< functionCount. — fixture/views/Views.html#Program_functionsAt(fixture.views.Views.Program,long)
+- `ViewsFFM.Program_LAYOUT` — Memory layout of struct Program. — fixture/views/ViewsFFM.html#Program_LAYOUT
+- `Views.program_Leaf` — Direct function-pointer type for native leaf views\_program. — fixture/views/Views.program_Leaf.html
+- `ViewsFFM.Program_POINTER` — A pointer to one Program: a read or return through it is a 48-byte segment in… — fixture/views/ViewsFFM.html#Program_POINTER
+- `ViewsFFM.Program_rootCount_OFFSET` — Byte offset of Program.rootCount. — fixture/views/ViewsFFM.html#Program_rootCount_OFFSET
+- `ViewsFFM.Program_roots(MemorySegment)` — The rootCount elements at roots, read-only; valid for as long as the record is,… — fixture/views/ViewsFFM.html#Program_roots(java.lang.foreign.MemorySegment)
+- `ViewsFFM.Program_roots(MemorySegment, Arena)` — The rootCount elements at roots, read-only and alive while owner is (the… — fixture/views/ViewsFFM.html#Program_roots(java.lang.foreign.MemorySegment,java.lang.foreign.Arena)
+- `ViewsFFM.Program_roots(MemorySegment, long)` — Element i of Program.roots through one view; IndexOutOfBoundsException unless 0… — fixture/views/ViewsFFM.html#Program_roots(java.lang.foreign.MemorySegment,long)
+- `ViewsFFM.Program_roots(MemorySegment, long, Arena)` — Element i of Program.roots, the pointee read-only and bound to owner (see the… — fixture/views/ViewsFFM.html#Program_roots(java.lang.foreign.MemorySegment,long,java.lang.foreign.Arena)
+- `ViewsFFM.Program_roots_at(MemorySegment, long)` — Element i of a view of Program.roots taken once; IndexOutOfBoundsException… — fixture/views/ViewsFFM.html#Program_roots_at(java.lang.foreign.MemorySegment,long)
+- `ViewsFFM.Program_roots_at(MemorySegment, long, Arena)` — Element i of a view of Program.roots taken once; IndexOutOfBoundsException… — fixture/views/ViewsFFM.html#Program_roots_at(java.lang.foreign.MemorySegment,long,java.lang.foreign.Arena)
+- `ViewsFFM.Program_roots_count(MemorySegment)` — The count of Program.roots: rootCount, widened unsigned (above Long.MAX\_VALUE… — fixture/views/ViewsFFM.html#Program_roots_count(java.lang.foreign.MemorySegment)
+- `ViewsFFM.Program_roots_OFFSET` — Byte offset of Program.roots. — fixture/views/ViewsFFM.html#Program_roots_OFFSET
+- `Views.Program_rootsAt(Views.Program, long)` — Element i of Program.roots; asserts 0 \<= i \< rootCount. — fixture/views/Views.html#Program_rootsAt(fixture.views.Views.Program,long)
+- `ViewsFFM.Program_text(MemorySegment)` — The textLength elements at text, read-only; valid for as long as the record is,… — fixture/views/ViewsFFM.html#Program_text(java.lang.foreign.MemorySegment)
+- `ViewsFFM.Program_text(MemorySegment, Arena)` — The textLength elements at text, read-only and alive while owner is (the… — fixture/views/ViewsFFM.html#Program_text(java.lang.foreign.MemorySegment,java.lang.foreign.Arena)
+- `ViewsFFM.Program_text(MemorySegment, long)` — Element i of Program.text through one view; IndexOutOfBoundsException unless 0… — fixture/views/ViewsFFM.html#Program_text(java.lang.foreign.MemorySegment,long)
+- `ViewsFFM.Program_text_at(MemorySegment, long)` — Element i of a view of Program.text taken once; IndexOutOfBoundsException… — fixture/views/ViewsFFM.html#Program_text_at(java.lang.foreign.MemorySegment,long)
+- `ViewsFFM.Program_text_count(MemorySegment)` — The count of Program.text: textLength, widened unsigned. — fixture/views/ViewsFFM.html#Program_text_count(java.lang.foreign.MemorySegment)
+- `ViewsFFM.Program_text_OFFSET` — Byte offset of Program.text. — fixture/views/ViewsFFM.html#Program_text_OFFSET
+- `Views.Program_textAt(Views.Program, long)` — Element i of Program.text; asserts 0 \<= i \< textLength. — fixture/views/Views.html#Program_textAt(fixture.views.Views.Program,long)
+- `ViewsFFM.Program_textLength_OFFSET` — Byte offset of Program.textLength. — fixture/views/ViewsFFM.html#Program_textLength_OFFSET
+- `ViewsFFM.Program_version_OFFSET` — Byte offset of Program.version. — fixture/views/ViewsFFM.html#Program_version_OFFSET
+- `Views.programLeafPointer()` — Resolve before entering an uninterruptible caller; retain the linked library. — fixture/views/Views.html#programLeafPointer()
+- `Seam.Provenance` — dev/elide/myna/model/Seam.Provenance.html
+- `Seam.Fact.provenance()` — dev/elide/myna/model/Seam.Fact.html#provenance()
+- `HirWriter.putExpr_Binary(int, int, int, byte, int, int)` — Populates reserved row id as Expr.Binary. — fixture/snapshots/HirWriter.html#putExpr_Binary(int,int,int,byte,int,int)
+- `HirWriter.putExpr_Call(int, int, int, int, int[], double[])` — Populates reserved row id as Expr.Call. — fixture/snapshots/HirWriter.html#putExpr_Call(int,int,int,int,int[],double[])
+- `HirWriter.putExpr_IntLit(int, int, int, long, boolean)` — Populates reserved row id as Expr.IntLit. — fixture/snapshots/HirWriter.html#putExpr_IntLit(int,int,int,long,boolean)
+- `HirWriter.putExpr_StrLit(int, int, int, int)` — Populates reserved row id as Expr.StrLit. — fixture/snapshots/HirWriter.html#putExpr_StrLit(int,int,int,int)
+- `HirWriter.putModuleUnit(int, int, int[])` — Populates reserved row id as ModuleUnit. — fixture/snapshots/HirWriter.html#putModuleUnit(int,int,int[])
+- `HirWriter.putSymbol(int, int, int, short, int, int[], int[], byte[], byte, long)` — Populates reserved row id as Symbol. — fixture/snapshots/HirWriter.html#putSymbol(int,int,int,short,int,int[],int[],byte[],byte,long)
+- `HirTinyWriter.putTinyItem(int, int, byte[], int[], int[])` — Populates reserved row id as TinyItem. — fixture/snapshots/HirTinyWriter.html#putTinyItem(int,int,byte[],int[],int[])

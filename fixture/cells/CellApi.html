@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang=en data-root=../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>CellApi (Myna)</title><meta
+name=description content="Native Image C-interface bindings for seam truffle_demo."><meta
+name=apidocs:kind content=type><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=fixture.cells.CellApi><meta
+name=apidocs:name content=fixture.cells.CellApi><meta
+name=apidocs:package content=fixture.cells><meta
+name=apidocs:language content=java><link
+rel=alternate type=text/markdown href="CellApi.md"><link
+rel=index type=text/markdown href="../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../llms.txt"><link
+rel=describedby type=text/plain href="../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../contracts.ndjson"><link
+rel=stylesheet href="../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../assets/favicon.svg"><script
+src=../../assets/boot.js></script><script
+defer src=../../assets/apidocs.js></script><link
+rel=expect href="CellApi.html#content" blocking=render></head><body
+><a class=skip href="CellApi.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../index.html">All packages and types</a></section><script
+src=../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: CellApi.md . Find a declaration by its name's first letter, with the address to cite: ../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../index.html">Myna</a><li
+><a href="index.html">fixture.cells</a></ol></nav><api-formats md=CellApi></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+data-kind=class><i class=glyph-large data-tone=class></i>CellApi</h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>class</span><span class=in-package>in <a href="index.html"><code>fixture.cells</code></a></span></header><div
+class="sig sig-large"><pre><code><i class=v>public</i> <i>final</i> <i>class</i> <b>CellApi</b></code></pre></div><dl
+class=lineage><div
+><dt>Inheritance<dd><ol
+class=chain><li
+><code>Object</code><li
+aria-current=true><code>CellApi</code></ol></div></dl><section
+id="doc-description"><div
+class=fold data-fold><div
+class=fold-body><div
+class=prose><p
+>Native Image C-interface bindings for seam <code>truffle_demo</code>.</div></div></div></section><section
+id="nested-types" class=section><h2
+>Nested types</h2><ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="CellApi.Counter.html" title="public interface CellApi.Counter extends PointerBase"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.Counter</b></code></a><p
+class=decl-summary>Opaque pointer handle for <code>Counter</code>.</p><li
+class=decl-item><a class=decl href="CellApi.Pair.html" title="public interface CellApi.Pair extends PointerBase"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.Pair</b></code></a><p
+class=decl-summary>Native C struct interface for <code>Pair</code>.</p><li
+class=decl-item><a class=decl href="CellApi.add_Leaf.html" title="public interface CellApi.add_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.add_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>cells_add</code>.</p><li
+class=decl-item><a class=decl href="CellApi.checksum_Leaf.html" title="public interface CellApi.checksum_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.checksum_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>cells_checksum</code>.</p><li
+class=decl-item><a class=decl href="CellApi.counterNext_Leaf.html" title="public interface CellApi.counterNext_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.counterNext_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>cells_counter_next</code>.</p><li
+class=decl-item><a class=decl href="CellApi.fill_Leaf.html" title="public interface CellApi.fill_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.fill_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>cells_fill</code>.</p><li
+class=decl-item><a class=decl href="CellApi.lowByte_Leaf.html" title="public interface CellApi.lowByte_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.lowByte_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>cells_low_byte</code>.</p><li
+class=decl-item><a class=decl href="CellApi.peek_Leaf.html" title="public interface CellApi.peek_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.peek_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>cells_peek</code>.</p><li
+class=decl-item><a class=decl href="CellApi.poke_Leaf.html" title="public interface CellApi.poke_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.poke_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>cells_poke</code>.</p><li
+class=decl-item><a class=decl href="CellApi.rawLength_Leaf.html" title="public interface CellApi.rawLength_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.rawLength_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>cells_raw_length</code>.</p><li
+class=decl-item><a class=decl href="CellApi.scale_Leaf.html" title="public interface CellApi.scale_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.scale_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>cells_scale</code>.</p><li
+class=decl-item><a class=decl href="CellApi.strlen_Leaf.html" title="public interface CellApi.strlen_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.strlen_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>cells_strlen</code>.</p><li
+class=decl-item><a class=decl href="CellApi.swap_Leaf.html" title="public interface CellApi.swap_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.swap_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>cells_swap_myna_ref</code>.</p><li
+class=decl-item><a class=decl href="CellApi.widen_Leaf.html" title="public interface CellApi.widen_Leaf extends CFunctionPointer"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>interface</i> <b>.widen_Leaf</b></code></a><p
+class=decl-summary>Direct function-pointer type for native leaf <code>cells_widen</code>.</p></ul></section><section
+id="field-details" class="section members"><h2
+class=members-heading data-expandable><span>Fields</span><span class=members-count>2</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><a>String</a> <b>ABI_FINGERPRINT</b></code></h3><span
+data-lead=49></span></summary><div
+><header
+id="ABI_FINGERPRINT"><a aria-label="Link to ABI_FINGERPRINT" href="CellApi.html#ABI_FINGERPRINT">#</a></header><div
+class=prose><p
+>Canonical ABI fingerprint of the seam descriptor.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>&quot;a4a098a6652714ddc1025833d8bb0a7a8d425e03aacb572783ec7311caeb4e00&quot;</code></div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <small><i>final</i> </small><i>int</i> <b>BINDING_ABI_VERSION</b></code></h3><span
+data-lead=59></span></summary><div
+><header
+id="BINDING_ABI_VERSION"><a aria-label="Link to BINDING_ABI_VERSION" href="CellApi.html#BINDING_ABI_VERSION">#</a></header><div
+class=prose><p
+>Binding ABI version of the generated Native Image wrappers.</div><div
+class=facts><h4
+class=facts-title>Value</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>Constant: <code>2</code></div></dl></div></div></details></section><section
+id="method-details" class="section members"><h2
+class=members-heading data-expandable><span>Methods</span><span class=members-count>42</span></h2><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>add_address</b>()</code></h3><span
+data-lead=87></span></summary><div
+><header
+id="add_address()"><a aria-label="Link to add_address" href="CellApi.html#add_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_add, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>checksum_address</b>()</code></h3><span
+data-lead=92></span></summary><div
+><header
+id="checksum_address()"><a aria-label="Link to checksum_address" href="CellApi.html#checksum_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_checksum, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>counterCreate_address</b>()</code></h3><span
+data-lead=98></span></summary><div
+><header
+id="counterCreate_address()"><a aria-label="Link to counterCreate_address" href="CellApi.html#counterCreate_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_counter_create, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>counterDestroy_address</b>()</code></h3><span
+data-lead=99></span></summary><div
+><header
+id="counterDestroy_address()"><a aria-label="Link to counterDestroy_address" href="CellApi.html#counterDestroy_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_counter_destroy, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>counterNext_address</b>()</code></h3><span
+data-lead=96></span></summary><div
+><header
+id="counterNext_address()"><a aria-label="Link to counterNext_address" href="CellApi.html#counterNext_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_counter_next, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>fill_address</b>()</code></h3><span
+data-lead=88></span></summary><div
+><header
+id="fill_address()"><a aria-label="Link to fill_address" href="CellApi.html#fill_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_fill, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>lowByte_address</b>()</code></h3><span
+data-lead=92></span></summary><div
+><header
+id="lowByte_address()"><a aria-label="Link to lowByte_address" href="CellApi.html#lowByte_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_low_byte, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>peek_address</b>()</code></h3><span
+data-lead=88></span></summary><div
+><header
+id="peek_address()"><a aria-label="Link to peek_address" href="CellApi.html#peek_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_peek, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>poke_address</b>()</code></h3><span
+data-lead=88></span></summary><div
+><header
+id="poke_address()"><a aria-label="Link to poke_address" href="CellApi.html#poke_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_poke, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>rawLength_address</b>()</code></h3><span
+data-lead=94></span></summary><div
+><header
+id="rawLength_address()"><a aria-label="Link to rawLength_address" href="CellApi.html#rawLength_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_raw_length, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>scale_address</b>()</code></h3><span
+data-lead=89></span></summary><div
+><header
+id="scale_address()"><a aria-label="Link to scale_address" href="CellApi.html#scale_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_scale, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>sleepyAdd_address</b>()</code></h3><span
+data-lead=94></span></summary><div
+><header
+id="sleepyAdd_address()"><a aria-label="Link to sleepyAdd_address" href="CellApi.html#sleepyAdd_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_sleepy_add, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>strlen_address</b>()</code></h3><span
+data-lead=90></span></summary><div
+><header
+id="strlen_address()"><a aria-label="Link to strlen_address" href="CellApi.html#strlen_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_strlen, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>swap_address</b>()</code></h3><span
+data-lead=88></span></summary><div
+><header
+id="swap_address()"><a aria-label="Link to swap_address" href="CellApi.html#swap_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_swap, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CFunctionPointer</a> <b>widen_address</b>()</code></h3><span
+data-lead=89></span></summary><div
+><header
+id="widen_address()"><a aria-label="Link to widen_address" href="CellApi.html#widen_address()">#</a></header><div
+class=prose><p
+>The linked address of cells_widen, for a symbol handed to native code rather than called.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the linked symbol pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CellApi.add_Leaf</a> <b>addLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="addLeafPointer()"><a aria-label="Link to addLeafPointer" href="CellApi.html#addLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>int</i> <b>add</b>(<i>int</i><small> <var>left</var></small>, <i>int</i><small> <var>right</var></small>)</code></h3><span
+data-lead=30></span></summary><div
+><header
+id="add(int,int)"><a aria-label="Link to add" href="CellApi.html#add(int,int)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>cells_add</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>left</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>right</code><dd>the leaf argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the leaf return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CellApi.checksum_Leaf</a> <b>checksumLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="checksumLeafPointer()"><a aria-label="Link to checksumLeafPointer" href="CellApi.html#checksumLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>long</i> <b>checksum</b>(<a>CCharPointer</a><small> <var>bytes</var></small>, <i>long</i><small> <var>count</var></small>)</code></h3><span
+data-lead=35></span></summary><div
+><header
+id="checksum(org.graalvm.nativeimage.c.type.CCharPointer,long)"><a aria-label="Link to checksum" href="CellApi.html#checksum(org.graalvm.nativeimage.c.type.CCharPointer,long)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>cells_checksum</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>count</code><dd>the leaf argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the leaf return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CellApi.Counter</a> <b>counterCreate</b>(<i>long</i><small> <var>start</var></small>)</code></h3><span
+data-lead=43></span></summary><div
+><header
+id="counterCreate(long)"><a aria-label="Link to counterCreate" href="CellApi.html#counterCreate(long)">#</a></header><div
+class=prose><p
+>Invokes native import <code>cells_counter_create</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>start</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>void</i> <b>counterDestroy</b>(<a>CellApi.Counter</a><small> <var>counter</var></small>)</code></h3><span
+data-lead=44></span></summary><div
+><header
+id="counterDestroy(fixture.cells.CellApi.Counter)"><a aria-label="Link to counterDestroy" href="CellApi.html#counterDestroy(fixture.cells.CellApi.Counter)">#</a></header><div
+class=prose><p
+>Invokes native import <code>cells_counter_destroy</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>counter</code><dd>the call argument</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CellApi.counterNext_Leaf</a> <b>counterNextLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="counterNextLeafPointer()"><a aria-label="Link to counterNextLeafPointer" href="CellApi.html#counterNextLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>long</i> <b>counterNext</b>(<a>CellApi.Counter</a><small> <var>counter</var></small>)</code></h3><span
+data-lead=39></span></summary><div
+><header
+id="counterNext(fixture.cells.CellApi.Counter)"><a aria-label="Link to counterNext" href="CellApi.html#counterNext(fixture.cells.CellApi.Counter)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>cells_counter_next</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>counter</code><dd>the leaf argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the leaf return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CellApi.fill_Leaf</a> <b>fillLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="fillLeafPointer()"><a aria-label="Link to fillLeafPointer" href="CellApi.html#fillLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>void</i> <b>fill</b>(<a>CCharPointer</a><small> <var>bytes</var></small>, <i>int</i><small> <var>count</var></small>, <i>byte</i><small> <var>value</var></small>)</code></h3><span
+data-lead=31></span></summary><div
+><header
+id="fill(org.graalvm.nativeimage.c.type.CCharPointer,int,byte)"><a aria-label="Link to fill" href="CellApi.html#fill(org.graalvm.nativeimage.c.type.CCharPointer,int,byte)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>cells_fill</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>bytes</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>count</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the leaf argument</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CellApi.lowByte_Leaf</a> <b>lowByteLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="lowByteLeafPointer()"><a aria-label="Link to lowByteLeafPointer" href="CellApi.html#lowByteLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>byte</i> <b>lowByte</b>(<i>long</i><small> <var>value</var></small>)</code></h3><span
+data-lead=35></span></summary><div
+><header
+id="lowByte(long)"><a aria-label="Link to lowByte" href="CellApi.html#lowByte(long)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>cells_low_byte</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the leaf argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the leaf return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CellApi.peek_Leaf</a> <b>peekLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="peekLeafPointer()"><a aria-label="Link to peekLeafPointer" href="CellApi.html#peekLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>long</i> <b>peek</b>(<a>CLongPointer</a><small> <var>cell</var></small>)</code></h3><span
+data-lead=31></span></summary><div
+><header
+id="peek(org.graalvm.nativeimage.c.type.CLongPointer)"><a aria-label="Link to peek" href="CellApi.html#peek(org.graalvm.nativeimage.c.type.CLongPointer)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>cells_peek</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>cell</code><dd>the leaf argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the leaf return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CellApi.poke_Leaf</a> <b>pokeLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="pokeLeafPointer()"><a aria-label="Link to pokeLeafPointer" href="CellApi.html#pokeLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>void</i> <b>poke</b>(<a>CLongPointer</a><small> <var>cell</var></small>, <i>long</i><small> <var>value</var></small>)</code></h3><span
+data-lead=31></span></summary><div
+><header
+id="poke(org.graalvm.nativeimage.c.type.CLongPointer,long)"><a aria-label="Link to poke" href="CellApi.html#poke(org.graalvm.nativeimage.c.type.CLongPointer,long)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>cells_poke</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>cell</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the leaf argument</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CellApi.rawLength_Leaf</a> <b>rawLengthLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="rawLengthLeafPointer()"><a aria-label="Link to rawLengthLeafPointer" href="CellApi.html#rawLengthLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>long</i> <b>rawLength</b>(<a>VoidPointer</a><small> <var>text</var></small>)</code></h3><span
+data-lead=37></span></summary><div
+><header
+id="rawLength(org.graalvm.nativeimage.c.type.VoidPointer)"><a aria-label="Link to rawLength" href="CellApi.html#rawLength(org.graalvm.nativeimage.c.type.VoidPointer)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>cells_raw_length</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>text</code><dd>the leaf argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the leaf return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CellApi.scale_Leaf</a> <b>scaleLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="scaleLeafPointer()"><a aria-label="Link to scaleLeafPointer" href="CellApi.html#scaleLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>double</i> <b>scale</b>(<i>float</i><small> <var>value</var></small>, <i>double</i><small> <var>factor</var></small>)</code></h3><span
+data-lead=32></span></summary><div
+><header
+id="scale(float,double)"><a aria-label="Link to scale" href="CellApi.html#scale(float,double)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>cells_scale</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>factor</code><dd>the leaf argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the leaf return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>long</i> <b>sleepyAdd</b>(<i>long</i><small> <var>left</var></small>, <i>long</i><small> <var>right</var></small>)</code></h3><span
+data-lead=39></span></summary><div
+><header
+id="sleepyAdd(long,long)"><a aria-label="Link to sleepyAdd" href="CellApi.html#sleepyAdd(long,long)">#</a></header><div
+class=prose><p
+>Invokes native import <code>cells_sleepy_add</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>left</code><dd>the call argument</div><div
+class=fact><dt><code
+class=fact-name>right</code><dd>the call argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the native return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CellApi.strlen_Leaf</a> <b>strlenLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="strlenLeafPointer()"><a aria-label="Link to strlenLeafPointer" href="CellApi.html#strlenLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>long</i> <b>strlen</b>(<a>CCharPointer</a><small> <var>text</var></small>)</code></h3><span
+data-lead=33></span></summary><div
+><header
+id="strlen(org.graalvm.nativeimage.c.type.CCharPointer)"><a aria-label="Link to strlen" href="CellApi.html#strlen(org.graalvm.nativeimage.c.type.CCharPointer)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>cells_strlen</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>text</code><dd>the leaf argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the leaf return value</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CellApi.swap_Leaf</a> <b>swapLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="swapLeafPointer()"><a aria-label="Link to swapLeafPointer" href="CellApi.html#swapLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>void</i> <b>swap</b>(<a>CellApi.Pair</a><small> <var>value</var></small>, <a>CellApi.Pair</a><small> <var>result</var></small>)</code></h3><span
+data-lead=40></span></summary><div
+><header
+id="swap(fixture.cells.CellApi.Pair,fixture.cells.CellApi.Pair)"><a aria-label="Link to swap" href="CellApi.html#swap(fixture.cells.CellApi.Pair,fixture.cells.CellApi.Pair)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>cells_swap_myna_ref</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>value</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>result</code><dd>the leaf argument</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <a>CellApi.widen_Leaf</a> <b>widenLeafPointer</b>()</code></h3><span
+data-lead=77></span></summary><div
+><header
+id="widenLeafPointer()"><a aria-label="Link to widenLeafPointer" href="CellApi.html#widenLeafPointer()">#</a></header><div
+class=prose><p
+>Resolve before entering an uninterruptible caller; retain the linked library.</div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the resolved leaf function pointer</div></dl></div></div></details><details
+class=member><summary
+><h3
+><code><small><i class=v>public</i> </small><i>static</i> <i>long</i> <b>widen</b>(<i>byte</i><small> <var>small</var></small>, <i>short</i><small> <var>medium</var></small>, <i>int</i><small> <var>wide</var></small>, <i>boolean</i><small> <var>flag</var></small>)</code></h3><span
+data-lead=32></span></summary><div
+><header
+id="widen(byte,short,int,boolean)"><a aria-label="Link to widen" href="CellApi.html#widen(byte,short,int,boolean)">#</a></header><div
+class=prose><p
+>Invokes native leaf <code>cells_widen</code>.</div><div
+class=facts><h4
+class=facts-title>Parameters</h4><dl
+class=facts-list><div
+class=fact><dt><code
+class=fact-name>small</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>medium</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>wide</code><dd>the leaf argument</div><div
+class=fact><dt><code
+class=fact-name>flag</code><dd>the leaf argument</div></dl></div><div
+class=facts><h4
+class=facts-title>Returns</h4><dl
+class="facts-list facts-unnamed"><div
+class=fact><dt><dd>the leaf return value</div></dl></div></div></details></section><section
+id="inherited-members" class=section><h2
+>Inherited members</h2><div
+class=inherited><h3
+>From class <code>Object</code></h3><p
+class=inherited-list><span><code>clone</code></span><span>, <code>equals</code></span><span>, <code>finalize</code></span><span>, <code>getClass</code></span><span>, <code>hashCode</code></span><span>, <code>notify</code></span><span>, <code>notifyAll</code></span><span>, <code>toString</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span><span>, <code>wait</code></span></div></section></main></div></body></html>

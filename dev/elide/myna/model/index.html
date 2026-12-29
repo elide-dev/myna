@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang=en data-root=../../../../><head><meta
+charset=utf-8><meta
+name=viewport content="width=device-width, initial-scale=1"><title>dev.elide.myna.model (Myna)</title><meta
+name=description content="The dev.elide.myna.model package."><meta
+name=apidocs:kind content=package><meta
+name=apidocs:module content=Myna><meta
+name=apidocs:id content=dev.elide.myna.model><meta
+name=apidocs:name content=dev.elide.myna.model><meta
+name=apidocs:package content=dev.elide.myna.model><link
+rel=alternate type=text/markdown href="index.md"><link
+rel=index type=text/markdown href="../../../../index-all.md" title="Find a declaration in its first letter's file: index-all/G.md has generate"><link
+rel=help type=text/plain href="../../../../llms.txt"><link
+rel=describedby type=text/plain href="../../../../llms-full.txt"><link
+rel=describedby type=application/x-ndjson href="../../../../contracts.ndjson"><link
+rel=stylesheet href="../../../../assets/apidocs.css"><link
+rel=icon type=image/svg+xml href="../../../../assets/favicon.svg"><script
+src=../../../../assets/boot.js></script><script
+defer src=../../../../assets/apidocs.js></script><link
+rel=expect href="index.html#content" blocking=render></head><body
+><a class=skip href="index.html#content">Skip to content</a><header
+class=topbar><api-toggle></api-toggle><a class=brand href="../../../../index.html"><span class=product title=Myna>Myna</span></a><span class=module-version></span><div
+class=topbar-tools><a class=search-fallback href="../../../../index.html#all-types">All types</a><api-search></api-search><api-theme></api-theme></div></header><div
+class=layout><nav
+class=sidebar id="apidocs-nav" aria-label="Packages and types"><api-filter></api-filter><section
+class=nav-section data-nav-filterable><a class=nav-row href="../../../../index.html">All packages and types</a></section><script
+src=../../../../assets/nav.js></script></nav><main
+id="content" class=content><p
+class=visually-hidden aria-hidden=true data-agent-note>Machine-readable versions of this page. Markdown: index.md . Find a declaration by its name's first letter, with the address to cite: ../../../../index-all/&lt;LETTER>.md (generate: G.md) .<div
+class=page-tools><nav
+class="crumbs crumbs-symbols" aria-label=Breadcrumbs><ol
+><li
+><a href="../../../../index.html">Myna</a></ol></nav><api-formats md=index></api-formats></div><header
+class=page-head><div
+class=page-name><h1
+><code>dev.elide.myna.model</code></h1></div><p
+class=page-meta><span class=lang data-lang=java><i class="icon icon-java"></i><span>Java</span></span><span class=kind-word>package</span><span class="badge badge-annotation-null-marked" title=@NullMarked data-annotation=org.jspecify.annotations.NullMarked>null-marked</span></header><div
+class=sig><pre><code><span class=sig-annotation><a class=tk-a title=null-marked>@NullMarked</a>
+</span></code></pre></div><section
+id="classes" class=section><h2
+>Classes</h2><ul
+class=decls><li
+class=decl-item><a class=decl href="Names.html" title="public final class Names"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>Names</b></code></a><p
+class=decl-summary>Generated names for constants, enums and flag sets, shared by every backend.</p><li
+class=decl-item><a class=decl href="Persisted.html" title="public final class Persisted"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>Persisted</b></code></a><p
+class=decl-summary>Persisted formats (myna#167): versioned byte layouts of tagged nodes with backward references, declared as families of nodes and the formats over them.<ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="Persisted.Declarations.html" title="public record Persisted.Declarations(List families, List formats, List nodes, List elements, List kinds, List unions, Map lines)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Declarations</b>(…)</code></a><p
+class=decl-summary>Every persisted-format declaration of a module, each list sorted by name.</p><li
+class=decl-item><a class=decl href="Persisted.Element.html" title="public record Persisted.Element(String name, String family, Integer tag, List members)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Element</b>(…)</code></a><p
+class=decl-summary>An inline element; <code>tag</code> is null for an element used untagged through <code>element=</code>.</p><li
+class=decl-item><a class=decl href="Persisted.Family.html" title="public record Persisted.Family(String name)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Family</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Persisted.Format.html" title="public record Persisted.Format(String name, String family, long version, long magic, String pinned, boolean draft, Persisted.Limits limits, String headerWord, List roots)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Format</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Persisted.Kind.html" title="public record Persisted.Kind(String name, String family, List nodes)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Kind</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Persisted.Limits.html" title="public record Persisted.Limits(long maxBytes, long maxNodes, long maxStrings, long maxDepth, long maxWork)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Limits</b>(…)</code></a><p
+class=decl-summary>The five required format limits.</p><li
+class=decl-item><a class=decl href="Persisted.Member.html" title="public record Persisted.Member(String name, Persisted.MemberKind kind, Seam.Scalar scalar, Seam.GroupRef group, String target, boolean optional, Long max)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Member</b>(…)</code></a><p
+class=decl-summary>One member of a node or element, in wire order.</p><li
+class=decl-item><a class=decl href="Persisted.MemberKind.html" title="public enum Persisted.MemberKind"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.MemberKind</b></code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Persisted.Node.html" title="public record Persisted.Node(String name, String family, int tag, Persisted.Sharing sharing, List members)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Node</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Persisted.Sharing.html" title="public enum Persisted.Sharing"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.Sharing</b></code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Persisted.Union.html" title="public record Persisted.Union(String name, String family, List elements)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Union</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p></ul><li
+class=decl-item><a class=decl href="PersistedLayout.html" title="public final class PersistedLayout"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>PersistedLayout</b></code></a><p
+class=decl-summary>The resolved byte layout of one family of a validated module: tags, offsets, sizes, reference targets and the per-format layout fingerprint.</p><li
+class=decl-item><a class=decl href="Seam.html" title="public final class Seam"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>Seam</b></code></a><p
+class=decl-summary>Language-neutral, immutable ABI model.<ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="Seam.Access.html" title="public enum Seam.Access"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.Access</b></code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.BufferBorrow.html" title="public record Seam.BufferBorrow(String function, String parameter, String length, String resource, String count, boolean elementsNullable)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.BufferBorrow</b>(…)</code></a><p
+class=decl-summary>A byte-buffer borrow.</p><li
+class=decl-item><a class=decl href="Seam.Constant.html" title="public record Seam.Constant(String name, Seam.Scalar type, BigInteger value)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Constant</b>(…)</code></a><p
+class=decl-summary>A named integer constant: <code>const NAME type=u32 value=0x10</code>.</p><li
+class=decl-item><a class=decl href="Seam.Direction.html" title="public enum Seam.Direction"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.Direction</b></code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.EnumGroup.html" title="public record Seam.EnumGroup(String name, Seam.Scalar type, List values)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.EnumGroup</b>(…)</code></a><p
+class=decl-summary>A closed list of named values over an integer carrier; values are sorted by number.</p><li
+class=decl-item><a class=decl href="Seam.EnumValue.html" title="public record Seam.EnumValue(String name, BigInteger value)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.EnumValue</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.ErrorConvention.html" title="public enum Seam.ErrorConvention"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.ErrorConvention</b></code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.Fact.html" title="public record Seam.Fact(String value, Seam.Provenance provenance, String explanation)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Fact</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.Field.html" title="public record Seam.Field(String name, Seam.Type type, long offset, Seam.GroupRef group, String count, List cases)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Field</b>(…)</code></a><p
+class=decl-summary>A struct field; <code>group</code> names the enum or flag set annotating it, or is null.</p><li
+class=decl-item><a class=decl href="Seam.FieldCase.html" title="public record Seam.FieldCase(String tagField, String value, Seam.GroupRef group)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.FieldCase</b>(…)</code></a><p
+class=decl-summary><code>when TAG=VALUE enum=E</code>: while field <code>tagField</code> holds <code>value</code>, read as E.</p><li
+class=decl-item><a class=decl href="Seam.FlagBit.html" title="public record Seam.FlagBit(String name, int bit)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.FlagBit</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.FlagRange.html" title="public record Seam.FlagRange(String name, int low, int high, String enumName)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.FlagRange</b>(…)</code></a><p
+class=decl-summary>A multi-bit field of a flag word, bits <code>low..high</code> inclusive: <code>range kind = 8..15</code>.</p><li
+class=decl-item><a class=decl href="Seam.FlagSet.html" title="public record Seam.FlagSet(String name, Seam.Scalar type, List bits, boolean cBitfields, List ranges)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.FlagSet</b>(…)</code></a><p
+class=decl-summary>A set of named bit indices over an integer carrier; bits are sorted by index and ranges by their low bit.</p><li
+class=decl-item><a class=decl href="Seam.Function.html" title="public record Seam.Function(String name, String symbol, Seam.Direction direction, Seam.Type returns, List parameters, Seam.ErrorConvention error, String sentinel, String javaTarget, String include, String callback, Seam.Isolation isolation, SortedMap facts, Seam.GroupRef returnsGroup, String variadicAfter, String capture)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Function</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.FunctionPointer.html" title="public record Seam.FunctionPointer(String signature) implements Seam.Type"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.FunctionPointer</b>(…)</code></a><p
+class=decl-summary>A C function pointer whose signature is a declared <a href="Seam.Signature.html"><code>Signature</code></a>.</p><li
+class=decl-item><a class=decl href="Seam.GroupKind.html" title="public enum Seam.GroupKind"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.GroupKind</b></code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.GroupRef.html" title="public record Seam.GroupRef(Seam.GroupKind kind, String name)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.GroupRef</b>(…)</code></a><p
+class=decl-summary>A reference from a field, parameter or return to a declared enum or flag set.</p><li
+class=decl-item><a class=decl href="Seam.Isolate.html" title="public enum Seam.Isolate implements Seam.Type"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.Isolate</b></code></a><p
+class=decl-summary>The Native Image isolate thread, carried through native code as an opaque pointer.</p><li
+class=decl-item><a class=decl href="Seam.Isolation.html" title="public enum Seam.Isolation"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.Isolation</b></code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.Module.html" title="public record Seam.Module(String name, int abiVersion, String targetTriple, String javaPackage, String javaClass, List opaqueTypes, List structs, List callbacks, List functions, List resources, List borrows, Seam.NativeConfig nativeConfig, Seam.TruffleConfig truffleConfig, List constants, List enums, List flagSets, boolean abiDeclared, Seam.RustBinding rustBinding, Persisted.Declarations persisted, Snapshots.Declarations snapshots)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Module</b>(…)</code></a><p
+class=decl-summary><code>javaPackage</code>/<code>javaClass</code> are null unless the descriptor names them.</p><li
+class=decl-item><a class=decl href="Seam.Named.html" title="public record Seam.Named(String name) implements Seam.Type"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Named</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.NativeConfig.html" title="public record Seam.NativeConfig(String cContext, String cLibrary, boolean requireStatic, Seam.NativeStackValues stackValues)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.NativeConfig</b>(…)</code></a><p
+class=decl-summary>Optional Native Image build integration, without dependencies on hosted SDK classes.</p><li
+class=decl-item><a class=decl href="Seam.NativeStackValues.html" title="public enum Seam.NativeStackValues"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.NativeStackValues</b></code></a><p
+class=decl-summary>How the Native Image ownership wrappers (<code>native_stack_values</code>) allocate the out slots, empty-buffer dummies and batch arrays they lend to a native call.</p><li
+class=decl-item><a class=decl href="Seam.Ownership.html" title="public enum Seam.Ownership"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.Ownership</b></code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.Parameter.html" title="public record Seam.Parameter(String name, Seam.Type type, boolean nullable, Seam.Ownership ownership, Seam.Access access, SortedMap facts, Seam.GroupRef group)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Parameter</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.Pointer.html" title="public record Seam.Pointer(Seam.Type pointee) implements Seam.Type"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Pointer</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.Provenance.html" title="public enum Seam.Provenance"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.Provenance</b></code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.Resource.html" title="public record Seam.Resource(String name, List creates, String destroy, boolean shared, String handle, List success, String reuse, Map createHandles)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Resource</b>(…)</code></a><p
+class=decl-summary>Explicit lifecycle contract for a unique native allocation.</p><li
+class=decl-item><a class=decl href="Seam.RustBinding.html" title="public enum Seam.RustBinding"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.RustBinding</b></code></a><p
+class=decl-summary>How Rust code that implements a module's imports is bound to them.</p><li
+class=decl-item><a class=decl href="Seam.Scalar.html" title="public enum Seam.Scalar implements Seam.Type"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.Scalar</b></code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.Signature.html" title="public record Seam.Signature(String name, Seam.Type returns, List parameters, String javaType, String ffmTarget, String ffmSentinel, Seam.GroupRef returnsGroup, boolean truffleUpcall)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Signature</b>(…)</code></a><p
+class=decl-summary>A callback signature, referenced as <code>fn&lt;name></code>.</p><li
+class=decl-item><a class=decl href="Seam.Struct.html" title="public record Seam.Struct(String name, long size, int alignment, List fields)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Struct</b>(…)</code></a><p
+class=decl-summary><span class=undocumented></span></p><li
+class=decl-item><a class=decl href="Seam.TargetAbi.html" title="public record Seam.TargetAbi(String dataModel, String byteOrder, boolean charUnsigned)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.TargetAbi</b>(…)</code></a><p
+class=decl-summary>The target properties a seam's layouts and platform-neutral outputs depend on.</p><li
+class=decl-item><a class=decl href="Seam.TruffleBackend.html" title="public enum Seam.TruffleBackend"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.TruffleBackend</b></code></a><p
+class=decl-summary>Which generated binding a Truffle cell calls.</p><li
+class=decl-item><a class=decl href="Seam.TruffleCoercion.html" title="public enum Seam.TruffleCoercion"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.TruffleCoercion</b></code></a><p
+class=decl-summary>How cells treat integer arguments outside a carrier's range.</p><li
+class=decl-item><a class=decl href="Seam.TruffleConfig.html" title="public record Seam.TruffleConfig(Seam.TruffleBackend backend, Seam.TruffleCoercion coercion, Seam.TruffleTransitions transitions)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.TruffleConfig</b>(…)</code></a><p
+class=decl-summary>Opt-in Truffle cell generation for a module's imports.</p><li
+class=decl-item><a class=decl href="Seam.TruffleTransitions.html" title="public enum Seam.TruffleTransitions"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.TruffleTransitions</b></code></a><p
+class=decl-summary>How a cell over a transitioning Native Image binding reaches its AOT stub.</p><li
+class=decl-item><a class=decl href="Seam.Type.html" title="public sealed interface Seam.Type permits Seam.Scalar, Seam.Pointer, Seam.Named, Seam.FunctionPointer, Seam.Isolate"><i data-tone=interface></i><code
+class=decl-sig><i class=v>public</i> <i>sealed</i> <i>interface</i> <b>.Type</b></code></a><p
+class=decl-summary><span class=undocumented></span></p></ul><li
+class=decl-item><a class=decl href="SnapshotLayout.html" title="public final class SnapshotLayout"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>SnapshotLayout</b></code></a><p
+class=decl-summary>Resolved byte layout of one <a href="Snapshots.Snapshot.html"><code>Snapshot</code></a> in a validated module: table indices, natural member offsets, fixed 8-byte-aligned row strides, variant layouts, and the deterministic 64-bit layout fingerprint shared by Rust and Java readers and writers.<ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="SnapshotLayout.TableLayout.html" title="public record SnapshotLayout.TableLayout(Snapshots.Table table, int index, int[] commonOffsets, int commonEnd, List variants, int stride)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.TableLayout</b>(…)</code></a><p
+class=decl-summary>Resolved layout of one plain table or sum-table.</p><li
+class=decl-item><a class=decl href="SnapshotLayout.VariantLayout.html" title="public record SnapshotLayout.VariantLayout(Snapshots.Variant variant, int[] offsets, int end)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.VariantLayout</b>(…)</code></a><p
+class=decl-summary>Resolved layout of one variant inside a sum-table.</p></ul><li
+class=decl-item><a class=decl href="Snapshots.html" title="public final class Snapshots"><i data-tone=class></i><code
+class=decl-sig><i class=v>public</i> <i>final</i> <i>class</i> <b>Snapshots</b></code></a><p
+class=decl-summary>Arena snapshots and discriminated sum-tables: 8-byte-aligned columnar/row-arena byte layouts with O(1) indexed row access, exhaustive variant tags, zero-copy borrowed views and worker-parallel shard merging.<ul
+class="decls decls-nested"><li
+class=decl-item><a class=decl href="Snapshots.Column.html" title="public record Snapshots.Column(String name, Snapshots.ColumnKind kind, Seam.Scalar scalar, Seam.GroupRef group, String target, boolean optional, Long max)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Column</b>(…)</code></a><p
+class=decl-summary>One column of a table's common header or of a discriminated variant.</p><li
+class=decl-item><a class=decl href="Snapshots.ColumnKind.html" title="public enum Snapshots.ColumnKind"><i data-tone=enum></i><code
+class=decl-sig><i class=v>public</i> <i>enum</i> <b>.ColumnKind</b></code></a><p
+class=decl-summary>Kinds of columns carried in a plain record table or discriminated sum-table.</p><li
+class=decl-item><a class=decl href="Snapshots.Declarations.html" title="public record Snapshots.Declarations(List snapshots, List tables, Map lines)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Declarations</b>(…)</code></a><p
+class=decl-summary>All snapshot declarations of a module, sorted canonically by name.</p><li
+class=decl-item><a class=decl href="Snapshots.Limits.html" title="public record Snapshots.Limits(long maxBytes, long maxRows, long maxStrings)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Limits</b>(…)</code></a><p
+class=decl-summary>Required snapshot resource limits.</p><li
+class=decl-item><a class=decl href="Snapshots.Snapshot.html" title="public record Snapshots.Snapshot(String name, long version, long magic, String pinned, boolean draft, Boolean svm, Snapshots.Limits limits, String headerWord, List roots)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Snapshot</b>(…)</code></a><p
+class=decl-summary>One declared arena snapshot format.</p><li
+class=decl-item><a class=decl href="Snapshots.Table.html" title="public record Snapshots.Table(String name, String snapshot, List common, List variants)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Table</b>(…)</code></a><p
+class=decl-summary>A table of fixed-stride rows within a snapshot: a plain record table when <code>variants</code> is empty, or a discriminated sum-table with shared <code>common</code> columns and tagged <code>
+variants</code>.</p><li
+class=decl-item><a class=decl href="Snapshots.Variant.html" title="public record Snapshots.Variant(String name, int tag, List columns)"><i data-tone=record></i><code
+class=decl-sig><i class=v>public</i> <i>record</i> <b>.Variant</b>(…)</code></a><p
+class=decl-summary>One discriminated variant of a sum-table.</p></ul></ul></section></main></div></body></html>

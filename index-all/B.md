@@ -1,0 +1,130 @@
+---
+title: "Index: B"
+description: "Declarations by first letter."
+kind: "index"
+module: "Myna"
+---
+
+# Index: B
+
+Declarations of Myna named with B, each with the address to cite.
+
+- `MynaNative.Triple.b()` — Reads field b. — dev/elide/myna/generated/MynaNative.Triple.html#b()
+- `MynaNative.Triple.b(long)` — Writes field b. — dev/elide/myna/generated/MynaNative.Triple.html#b(long)
+- `MynaNativeConstants.SignedSentinel.BACK_1` — Value back\_1 of enum SignedSentinel. — fixture/snapshots/MynaNativeConstants.SignedSentinel.html#BACK_1
+- `MynaNativeConstants.SignedSentinel.BACK_20` — Value back\_20 of enum SignedSentinel. — fixture/snapshots/MynaNativeConstants.SignedSentinel.html#BACK_20
+- `Backend` — A pure projection of validated, normalized IR. — dev/elide/myna/backend/Backend.html
+- `Seam.TruffleConfig.backend()` — dev/elide/myna/model/Seam.TruffleConfig.html#backend()
+- `HirSnapshot.Bytes.backingArray()` — Returns the backing byte array. — fixture/snapshots/HirSnapshot.Bytes.html#backingArray()
+- `HirTinySnapshot.Bytes.backingArray()` — Returns the backing byte array. — fixture/snapshots/HirTinySnapshot.Bytes.html#backingArray()
+- `Owned.Status.BAD` — Enum constant bad. — fixture/constants/owned/Owned.Status.html#BAD
+- `OwnedConstants.Status.BAD` — Value bad of enum Status. — fixture/constants/owned/OwnedConstants.Status.html#BAD
+- `DocNodes.BAD_ELEMENT` — An inline element has an invalid encoding. — fixture/formats/DocNodes.html#BAD_ELEMENT
+- `DocNodes.BAD_FINGERPRINT` — The encoded layout fingerprint differs from the expected layout. — fixture/formats/DocNodes.html#BAD_FINGERPRINT
+- `DocNodes.BAD_HEADER` — The file header contains an invalid value. — fixture/formats/DocNodes.html#BAD_HEADER
+- `DocNodes.BAD_INDEX` — The node index contains an invalid offset. — fixture/formats/DocNodes.html#BAD_INDEX
+- `DocNodes.BAD_LENGTH` — An encoded length is inconsistent with the input. — fixture/formats/DocNodes.html#BAD_LENGTH
+- `DocNodes.BAD_MAGIC` — The magic word identifies a different format. — fixture/formats/DocNodes.html#BAD_MAGIC
+- `DocNodes.BAD_NODE` — A node has an invalid encoding. — fixture/formats/DocNodes.html#BAD_NODE
+- `DocNodes.BAD_REF` — A node reference is invalid. — fixture/formats/DocNodes.html#BAD_REF
+- `DocNodes.BAD_REF_KIND` — The referenced node has the wrong kind. — fixture/formats/DocNodes.html#BAD_REF_KIND
+- `DocNodes.BAD_ROOT` — The last node is not a permitted root. — fixture/formats/DocNodes.html#BAD_ROOT
+- `DocNodes.BAD_STRING` — A string reference does not identify a valid entry. — fixture/formats/DocNodes.html#BAD_STRING
+- `DocNodes.BAD_STRING_TABLE` — The string table has invalid offsets or padding. — fixture/formats/DocNodes.html#BAD_STRING_TABLE
+- `DocNodes.BAD_TAG` — The node tag is unknown or disallowed. — fixture/formats/DocNodes.html#BAD_TAG
+- `DocNodes.BAD_UTF8` — A string contains invalid UTF-8. — fixture/formats/DocNodes.html#BAD_UTF8
+- `DocNodes.BAD_VALUE` — A scalar field is outside its permitted range. — fixture/formats/DocNodes.html#BAD_VALUE
+- `DocNodes.BAD_VERSION` — The encoded format version is unsupported. — fixture/formats/DocNodes.html#BAD_VERSION
+- `HirSnapshot.Bytes.baseOffset()` — Returns the start offset of this snapshot slice in backingArray(). — fixture/snapshots/HirSnapshot.Bytes.html#baseOffset()
+- `HirTinySnapshot.Bytes.baseOffset()` — Returns the start offset of this snapshot slice in backingArray(). — fixture/snapshots/HirTinySnapshot.Bytes.html#baseOffset()
+- `Batch` — A batch of buffers lent to one call (borrow F SOURCES lengths=… count=…): the… — dev/elide/myna/truffle/Batch.html
+- `Seam.BufferBorrow.batch()` — Whether the borrow is a batch: an array of buffers with a parallel array of… — dev/elide/myna/model/Seam.BufferBorrow.html#batch()
+- `Seam.BufferBorrow.batch(String, String, String, String, boolean)` — A batch of buffers: parameter is a ptr\<ptr\<u8\>\> array of buffers, length an… — dev/elide/myna/model/Seam.BufferBorrow.html#batch(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean)
+- `BatchCoercion` — Coerces a guest array of byte buffers or strings to a batch: the pointer and… — dev/elide/myna/truffle/BatchCoercion.html
+- `BatchCoercion(String, String, boolean, boolean, long, boolean, boolean)` — dev/elide/myna/truffle/BatchCoercion.html#%3Cinit%3E(java.lang.String,java.lang.String,boolean,boolean,long,boolean,boolean)
+- `SimdNativeValueTape.batchEncoding(long)` — dev/elide/myna/values/SimdNativeValueTape.html#batchEncoding(long)
+- `SimdNativeValueTape.batchTextBytes()` — Required caller-buffer size for batch text conversion. — dev/elide/myna/values/SimdNativeValueTape.html#batchTextBytes()
+- `ConstsForeignFeature.beforeAnalysis(Feature.BeforeAnalysisAccess)` — Registers reachability handlers for receiver-bound direct upcalls. — fixture/constants/ConstsForeignFeature.html#beforeAnalysis(org.graalvm.nativeimage.hosted.Feature.BeforeAnalysisAccess)
+- `MynaFeature.beforeAnalysis(Feature.BeforeAnalysisAccess)` — dev/elide/myna/nativeimage/MynaFeature.html#beforeAnalysis(org.graalvm.nativeimage.hosted.Feature.BeforeAnalysisAccess)
+- `MynaForeignFeature.beforeAnalysis(Feature.BeforeAnalysisAccess)` — Registers reachability handlers for receiver-bound direct upcalls. — dev/elide/myna/generated/MynaForeignFeature.html#beforeAnalysis(org.graalvm.nativeimage.hosted.Feature.BeforeAnalysisAccess)
+- `NativeResource.beginReuse()` — Reserve a confined owner after argument coercion, immediately before native… — dev/elide/myna/truffle/NativeResource.html#beginReuse()
+- `Consts.NodeTag.BINARY` — Enum constant binary. — fixture/constants/Consts.NodeTag.html#BINARY
+- `HirSnapshot.ExprTag.BINARY` — Variant Binary (tag 2). — fixture/snapshots/HirSnapshot.ExprTag.html#BINARY
+- `ConstsConstants.NodeTag.BINARY` — Value binary of enum NodeTag. — fixture/constants/ConstsConstants.NodeTag.html#BINARY
+- `HirSnapshot.ExprCursor.binary_lhs()` — Returns the referenced Expr row index of lhs. — fixture/snapshots/HirSnapshot.ExprCursor.html#binary_lhs()
+- `HirSnapshot.ExprCursor.binary_op()` — Reads column op of the current row. — fixture/snapshots/HirSnapshot.ExprCursor.html#binary_op()
+- `HirSnapshot.ExprCursor.binary_rhs()` — Returns the referenced Expr row index of rhs. — fixture/snapshots/HirSnapshot.ExprCursor.html#binary_rhs()
+- `ConstsConstants.BinaryOp` — enum BinaryOp: u64. — fixture/constants/ConstsConstants.BinaryOp.html
+- `Consts.BinaryOp` — enum BinaryOp: u64. — fixture/constants/Consts.BinaryOp.html
+- `ConstsTruffle.BinaryOpNames` — Names of enum BinaryOp: u64. — fixture/constants/ConstsTruffle.BinaryOpNames.html
+- `CellApi.BINDING_ABI_VERSION` — Binding ABI version of the generated Native Image wrappers. — fixture/cells/CellApi.html#BINDING_ABI_VERSION
+- `Consts.BINDING_ABI_VERSION` — Binding ABI version of the generated Native Image wrappers. — fixture/constants/Consts.html#BINDING_ABI_VERSION
+- `MynaNative.BINDING_ABI_VERSION` — Binding ABI version of the generated Native Image wrappers. — dev/elide/myna/generated/MynaNative.html#BINDING_ABI_VERSION
+- `Owned.BINDING_ABI_VERSION` — Binding ABI version of the generated Native Image wrappers. — fixture/constants/owned/Owned.html#BINDING_ABI_VERSION
+- `Seam.BINDING_ABI_VERSION` — dev/elide/myna/model/Seam.html#BINDING_ABI_VERSION
+- `Views.BINDING_ABI_VERSION` — Binding ABI version of the generated Native Image wrappers. — fixture/views/Views.html#BINDING_ABI_VERSION
+- `MynaNativeConstants.BinOp` — enum BinOp: u8. — fixture/snapshots/MynaNativeConstants.BinOp.html
+- `Seam.FlagBit.bit()` — dev/elide/myna/model/Seam.FlagBit.html#bit()
+- `MynaNativeConstants.BinOp.BIT_XOR` — Value bit\_xor of enum BinOp. — fixture/snapshots/MynaNativeConstants.BinOp.html#BIT_XOR
+- `IntegerCoercion.bits()` — dev/elide/myna/truffle/IntegerCoercion.html#bits()
+- `Seam.FlagSet.bits()` — dev/elide/myna/model/Seam.FlagSet.html#bits()
+- `ValueTape.bits(long)` — dev/elide/myna/values/ValueTape.html#bits(long)
+- `ConstsFFM.LoaderHandles.blockingStatus()` — Returns the typed loader entry for blockingStatus. — fixture/constants/ConstsFFM.LoaderHandles.html#blockingStatus()
+- `ConstsTruffle.blockingStatus()` — Creates a fresh guest executable for blockingStatus. — fixture/constants/ConstsTruffle.html#blockingStatus()
+- `Consts.blockingStatus(Consts.Session)` — Invokes native import consts\_blocking\_status. — fixture/constants/Consts.html#blockingStatus(fixture.constants.Consts.Session)
+- `ConstsFFM.blockingStatus(MemorySegment)` — Invokes blockingStatus through the loader symbol lookup. — fixture/constants/ConstsFFM.html#blockingStatus(java.lang.foreign.MemorySegment)
+- `ConstsFFM.LibraryBinding.blockingStatus(MemorySegment)` — Invokes blockingStatus against this library binding. — fixture/constants/ConstsFFM.LibraryBinding.html#blockingStatus(java.lang.foreign.MemorySegment)
+- `ConstsFFM.blockingStatus(SymbolLookup)` — Links a downcall handle for blockingStatus. — fixture/constants/ConstsFFM.html#blockingStatus(java.lang.foreign.SymbolLookup)
+- `ConstsFFM.blockingStatus(SymbolLookup, boolean)` — Critical calls require the declared bounded, nonblocking, non-reentrant leaf… — fixture/constants/ConstsFFM.html#blockingStatus(java.lang.foreign.SymbolLookup,boolean)
+- `Consts.blockingStatus_address()` — The linked address of consts\_blocking\_status, for a symbol handed to native… — fixture/constants/Consts.html#blockingStatus_address()
+- `ConstsFFM.LibraryBinding.blockingStatus_address()` — The resolved address of consts\_blocking\_status, valid while the library arena… — fixture/constants/ConstsFFM.LibraryBinding.html#blockingStatus_address()
+- `ConstsTruffle.blockingStatus_Cell` — Transitioning import consts\_blocking\_status through the Native Image binding. — fixture/constants/ConstsTruffle.blockingStatus_Cell.html
+- `ConstsTruffle.blockingStatus_Cell()` — Initializes coercion child nodes for blockingStatus. — fixture/constants/ConstsTruffle.blockingStatus_Cell.html#%3Cinit%3E()
+- `ConstsFFM.blockingStatus_DESCRIPTOR` — FFM function descriptor of blockingStatus. — fixture/constants/ConstsFFM.html#blockingStatus_DESCRIPTOR
+- `Consts.blockingStatusEnum(Consts.Session)` — blockingStatus as enum Status: null for an unlisted value, which blockingStatus… — fixture/constants/Consts.html#blockingStatusEnum(fixture.constants.Consts.Session)
+- `HirSnapshot.SymbolCursor.body()` — Returns the referenced Expr row index of body. — fixture/snapshots/HirSnapshot.SymbolCursor.html#body()
+- `MynaNativeConstants.StyleFlags.BOLD` — Bit mask for flag bold (bit 0). — fixture/formats/MynaNativeConstants.StyleFlags.html#BOLD
+- `MynaNativeConstants.StyleFlags.bold(int)` — True when flag bold is set in flags. — fixture/formats/MynaNativeConstants.StyleFlags.html#bold(int)
+- `Seam.Scalar.BOOL` — dev/elide/myna/model/Seam.Scalar.html#BOOL
+- `ValueTape.BOOL` — dev/elide/myna/values/ValueTape.html#BOOL
+- `BooleanCoercion` — Coerces an interop boolean to the C bool carrier. — dev/elide/myna/truffle/BooleanCoercion.html
+- `BooleanCoercion(String, String)` — dev/elide/myna/truffle/BooleanCoercion.html#%3Cinit%3E(java.lang.String,java.lang.String)
+- `ValueTape.booleanValue(long)` — dev/elide/myna/values/ValueTape.html#booleanValue(long)
+- `Borrow` — Native bytes lent to one call: the address and byte length a cell passes, plus… — dev/elide/myna/truffle/Borrow.html
+- `Seam.Ownership.BORROWED` — dev/elide/myna/model/Seam.Ownership.html#BORROWED
+- `JniAbi.Method.borrows()` — dev/elide/myna/backend/JniAbi.Method.html#borrows()
+- `Seam.Module.borrows()` — dev/elide/myna/model/Seam.Module.html#borrows()
+- `Seam.TruffleTransitions.BOUNDARY` — The call sits behind a Truffle boundary, which any fork compiles, at a… — dev/elide/myna/model/Seam.TruffleTransitions.html#BOUNDARY
+- `Consts.Kind.BOXED` — Enum constant boxed. — fixture/constants/Consts.Kind.html#BOXED
+- `ConstsConstants.Kind.BOXED` — Value boxed of enum Kind. — fixture/constants/ConstsConstants.Kind.html#BOXED
+- `MynaNative.Buffer` — Opaque pointer handle for Buffer. — dev/elide/myna/generated/MynaNative.Buffer.html
+- `JniAbi.Method.buffer(Seam.Parameter)` — Whether p is the buffer of one of this method's borrows. — dev/elide/myna/backend/JniAbi.Method.html#buffer(dev.elide.myna.model.Seam.Parameter)
+- `BufferArray` — A read-only interop array of guest values, for host code that calls a cell with… — dev/elide/myna/truffle/BufferArray.html
+- `Seam.BufferBorrow` — A byte-buffer borrow. — dev/elide/myna/model/Seam.BufferBorrow.html
+- `Seam.BufferBorrow(String, String, String, String)` — dev/elide/myna/model/Seam.BufferBorrow.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String)
+- `Seam.BufferBorrow(String, String, String, String, String, boolean)` — Creates a new BufferBorrow instance. — dev/elide/myna/model/Seam.BufferBorrow.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean)
+- `MynaNative.BufferView` — Native C struct interface for BufferView. — dev/elide/myna/generated/MynaNative.BufferView.html
+- `MynaFFM.BufferView_data_OFFSET` — Byte offset of BufferView.data. — dev/elide/myna/generated/MynaFFM.html#BufferView_data_OFFSET
+- `MynaFFM.BufferView_flags_OFFSET` — Byte offset of BufferView.flags. — dev/elide/myna/generated/MynaFFM.html#BufferView_flags_OFFSET
+- `MynaFFM.BufferView_LAYOUT` — Memory layout of struct BufferView. — dev/elide/myna/generated/MynaFFM.html#BufferView_LAYOUT
+- `MynaFFM.BufferView_length_OFFSET` — Byte offset of BufferView.length. — dev/elide/myna/generated/MynaFFM.html#BufferView_length_OFFSET
+- `ValueTape.Utf8Key.byteAt(int)` — dev/elide/myna/values/ValueTape.Utf8Key.html#byteAt(int)
+- `ValueTape.byteCount()` — dev/elide/myna/values/ValueTape.html#byteCount()
+- `HirSnapshot.byteLength()` — Returns the validated byte length of this snapshot frame. — fixture/snapshots/HirSnapshot.html#byteLength()
+- `HirTinySnapshot.byteLength()` — Returns the validated byte length of this snapshot frame. — fixture/snapshots/HirTinySnapshot.html#byteLength()
+- `ValueTape.Utf8Key.byteLength()` — dev/elide/myna/values/ValueTape.Utf8Key.html#byteLength()
+- `Seam.TargetAbi.byteOrder()` — dev/elide/myna/model/Seam.TargetAbi.html#byteOrder()
+- `Persisted.MemberKind.BYTES` — A length-prefixed byte payload. — dev/elide/myna/model/Persisted.MemberKind.html#BYTES
+- `Snapshots.ColumnKind.BYTES` — Variable-length byte slice in the blob pool. — dev/elide/myna/model/Snapshots.ColumnKind.html#BYTES
+- `HirSnapshot.Bytes` — Zero-copy byte\[\] slice reader for HirSnapshot. — fixture/snapshots/HirSnapshot.Bytes.html
+- `HirTinySnapshot.Bytes` — Zero-copy byte\[\] slice reader for HirTinySnapshot. — fixture/snapshots/HirTinySnapshot.Bytes.html
+- `NativeValueTape.bytes` — dev/elide/myna/values/NativeValueTape.html#bytes
+- `Seam.Scalar.bytes` — dev/elide/myna/model/Seam.Scalar.html#bytes
+- `UpcallValues.bytes(long, long, Arena)` — dev/elide/myna/truffle/UpcallValues.html#bytes(long,long,java.lang.foreign.Arena)
+- `Seam.TargetAbi.bytes(Seam.Type)` — The size of a value of type on this target, in bytes. — dev/elide/myna/model/Seam.TargetAbi.html#bytes(dev.elide.myna.model.Seam.Type)
+- `BytesCoercion` — Coerces a guest value to borrowed bytes for a byte-pointer parameter: a… — dev/elide/myna/truffle/BytesCoercion.html
+- `BytesCoercion(String, String, boolean, boolean, boolean)` — dev/elide/myna/truffle/BytesCoercion.html#%3Cinit%3E(java.lang.String,java.lang.String,boolean,boolean,boolean)
+- `BytesCoercion(String, String, boolean, boolean, boolean, boolean)` — dev/elide/myna/truffle/BytesCoercion.html#%3Cinit%3E(java.lang.String,java.lang.String,boolean,boolean,boolean,boolean)
+- `CellApiOwnership.NativeBuffer.byteSize()` — Returns the byte length of the buffer. — fixture/cells/CellApiOwnership.NativeBuffer.html#byteSize()
+- `OwnedOwnership.NativeBuffer.byteSize()` — Returns the byte length of the buffer. — fixture/constants/owned/OwnedOwnership.NativeBuffer.html#byteSize()
+- `ByValue` — Native Image's C interface carries only primitives and words, so a by-value… — dev/elide/myna/backend/ByValue.html
