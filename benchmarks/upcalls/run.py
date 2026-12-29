@@ -59,7 +59,7 @@ def current_build():
 
 def build():
     jars = truffle_jars()
-    generator = ["java", "-cp", ROOT / ".dev/jvm/classes/main/java", "dev.elide.myna.cli.Main"]
+    generator = ["java", "-jar", ROOT / ".dev/artifacts/jar/myna/myna.jar"]
     app, library = build_upcall_fixture(WORK, generator, jars, benchmark=True)
     run(app, library, "reducer-cell-checks", "1")
 
