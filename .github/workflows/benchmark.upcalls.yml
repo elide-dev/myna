@@ -2,8 +2,6 @@ name: SVM upcall benchmarks
 
 "on":
   workflow_dispatch:
-  schedule:
-    - cron: '37 4 * * 1'
 
 permissions:
   contents: read
@@ -14,7 +12,7 @@ concurrency:
 
 jobs:
   upcalls:
-    runs-on: ${{ vars.MYNA_ARM_BENCH_RUNNER || 'ubuntu-24.04-arm' }}
+    runs-on: linux-amd64-hwbench
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,7 +32,7 @@ jobs:
             build/upcalls/summary.md
 
   truffledata-records:
-    runs-on: ${{ vars.MYNA_ARM_BENCH_RUNNER || 'ubuntu-24.04-arm' }}
+    runs-on: linux-amd64-hwbench
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -1,7 +1,8 @@
 self-hosted-runner:
-  # CodSpeed macro runners used by the benchmark workflow.
+  # Dedicated hardware benchmark runners.
   labels:
-    - codspeed-macro
+    - linux-amd64-hwbench
+    - macos-arm64-hwbench
 paths:
   '.github/workflows/*.{yml,yaml}':
     ignore:

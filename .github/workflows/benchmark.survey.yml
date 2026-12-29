@@ -13,7 +13,7 @@ jobs:
       matrix:
         arch: [amd64, arm64]
         suite: [floor, comparison, cells, upcalls]
-    runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+    runs-on: ${{ matrix.arch == 'amd64' && 'linux-amd64-hwbench' || 'macos-arm64-hwbench' }}
     timeout-minutes: 90
     env:
       SUITE: ${{ matrix.suite }}
@@ -30,7 +30,12 @@ jobs:
       - run: mise exec -- python3 "benchmarks/$SUITE/run.py" build
       - if: matrix.suite == 'floor'
         run: python3 benchmarks/comparison/inspect-floor.py build/floor build/floor/callsite-evidence
-      - run: mise exec -- python3 "benchmarks/$SUITE/run.py" run --forks 5
+      - shell: bash
+        run: |
+          flags=()
+          if [[ "$SUITE" == comparison ]]; then flags+=(--native-only); fi
+          if [[ "$SUITE" != upcalls ]]; then flags+=(--counters); else export MYNA_BENCH_PERF=1; fi
+          mise exec -- python3 "benchmarks/$SUITE/run.py" run --forks 5 "${flags[@]}"
       - run: python3 benchmarks/survey.py "build/$SUITE" > "build/$SUITE/survey.md"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

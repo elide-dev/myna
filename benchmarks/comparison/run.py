@@ -200,6 +200,8 @@ def measure(args):
         if digest(ROOT / name) != expected:
             raise RuntimeError(f"Binary changed since build: {name}")
     schedule = schedule_cases(args.native_only, args.static_only)
+    if args.generated_only:
+        schedule = [(mode, name) for mode, name in schedule if mode != "jvm" and name.startswith("generated-")]
     samples = []
     logs = args.output.parent / (args.output.stem + "-logs")
     logs.mkdir(parents=True, exist_ok=True)
@@ -260,7 +262,7 @@ def measure(args):
               "cpu": cpu},
               "counter_scope": ("darwin-process" if sys.platform == "darwin" else "linux-user-thread") if args.counters else None,
               "seed": args.seed, "forks": args.forks, "iterations": args.iterations,
-              "smoke": args.forks < 5 or args.iterations < 1_000_000, "results": samples}
+              "generated_only": args.generated_only, "smoke": args.generated_only or args.forks < 5 or args.iterations < 1_000_000, "results": samples}
     args.output.write_text(json.dumps(result, indent=2) + "\n")
     report(args.output)
 
@@ -300,6 +302,7 @@ if __name__ == "__main__":
     parser.add_argument("--iterations", type=int, default=1_000_000)
     parser.add_argument("--seed", type=int, default=1729)
     parser.add_argument("--static-only", action="store_true", help="Measure static Native Image calls and controls")
+    parser.add_argument("--generated-only", action="store_true", help="Track generated Native Image paths only")
     parser.add_argument("--native-only", action="store_true", help="Measure only Native Image executables")
     parser.add_argument("--counters", action="store_true", help="Read instructions and cycles around Native Image samples")
     args = parser.parse_args()

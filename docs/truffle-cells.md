@@ -756,7 +756,7 @@ GraalVM Maven repository and are verified against `tools/truffle.json`.
 
 [`benchmarks/cells`](../benchmarks/cells/README.md) measures cells from runtime-compiled Truffle
 code on a Native Image: `mise run bench:cells-build` then `mise run bench:cells`, or the `Truffle
-cell costs` workflow on the hosted ARM machine. Every case is one process running one compiled root
+cell costs` workflow on the dedicated Linux AMD64 machine. Every case is one process running one compiled root
 that must observe compiled code; it compares the generated cells (consumer glue and the generic
 interop wrapper) with plain Java calls to the same bindings, Truffle NFI as the dynamic-FFI
 baseline, and the three borrow strategies by size, retaining raw samples, hashes, commands and
@@ -932,7 +932,7 @@ Host Java `null` arguments follow the same nullable pointer and byte-buffer rule
 
 ## Virtual threads and generational Shenandoah
 
-On Linux AMD64 the Elide 25.7.0-elide.19 image runs compiled cells on continuation-backed
+On Linux AMD64 and macOS ARM64 the Elide 25.7.0-elide.19 image runs compiled cells on continuation-backed
 virtual threads with generational Shenandoah. The driver's experimental option help still
 mentions serial GC. Test the exact driver and target before deploying. After building the
 CLI and JARs, run the combined integration profile with

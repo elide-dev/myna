@@ -37,17 +37,41 @@ failure must fail the experiment rather than silently become an interpreter resu
 
 ## Continuous Myna benchmarks
 
-Build on PR #29's CodSpeed JMH wall-time generator benchmarks, retaining its pinned
-JMH fork and workloads. Add native simulation regions for Myna's boundary and
-value operations, using pinned CodSpeed instrumentation hooks. Keep setup,
-compilation, warmup, loading, allocation of reusable buffers, and isolate creation
-outside the measured regions unless a case explicitly measures those costs.
-An instrumentation-required invocation must fail outside the CodSpeed runner.
+Trusted same-repository PRs and main pushes run final Native Image binaries on
+`linux-amd64-hwbench` and `macos-arm64-hwbench`. Each label should identify one quiet physical
+runner. Reserve its cores during measurement and avoid overlapping jobs on sibling runners.
+There is no shared-host fallback. The series key includes the target and a digest of the
+runner name, CPU model and core count. Use stable runner names and start a fresh baseline
+after hardware changes. Compare only within the same series.
 
-Keep wall-time and simulation series distinct. Simulation instruction counts are
-useful regression signals; they are not elapsed nanoseconds. Wall-time regressions
-need repeated samples on a controlled runner, with noise visible. CI should always
-check workload results and optimizer invariants even where timing is advisory.
+The allowlist in `benchmarks/hardware.py` covers generated direct, JNI and FFM bindings,
+dynamic calls, batches, compiled Truffle cells and caller-thread upcalls. Generator JMH,
+standalone C++ simulations, registration, worker scheduling and cross-library controls
+stay outside automated regression reports. Use the standalone suites for those investigations.
+For a local run with the pinned tools and hardware counter access, use
+
+```sh
+mise run build:jvm
+for suite in comparison floor cells upcalls; do
+  mise exec -- python3 "benchmarks/$suite/run.py" build
+done
+CODSPEED_PROFILER_ENABLED=false mise exec -- codspeed run -m walltime -- python3 benchmarks/hardware.py comparison floor cells upcalls
+```
+
+CodSpeed receives five independent process medians per case. The x256 suffix denotes time
+for 256 operations to retain sub-nanosecond resolution with integer nanoseconds. The comparison
+suite uses 4,194,304 iterations per round. Fast scalar upcalls use 1,048,576 calls per
+round. CodSpeed displays the best process median in its CLI. GitHub summaries show ns/op,
+process range and median absolute deviation relative to the median. The
+`native-image-<runner label>` artifact retains raw rounds, hashes and host metadata.
+Inspect the spread and repeat against the same base before acting on a small change.
+Never trim rounds to achieve a target spread.
+
+Peak RSS covers each process including startup and warmup. Loop instruction and cycle deltas
+cover the process on macOS and the user thread on Linux. Upcalls have process totals only
+(Darwin time or Linux perf stat including the time wrapper). Linux requires GNU time, perf
+and access to the PMU. Missing counters or RSS fail the run. These metrics and available
+Java heap allocation counts are in the GitHub report alongside CodSpeed wall time.
 
 ## Comparison matrix
 
@@ -187,13 +211,6 @@ compiler/runtime, transition policy and hardware profiles.
 
 Comparison, floor and cell runs shuffle blocks separately for each fork. Each gated pair runs in adjacent processes, alternating which side starts. This limits exposure to host drift. The seed and the runner and gate hashes accompany the samples. The tolerance and separation tests are unchanged.
 
-CodSpeed's generator and backend JMH cases run three forks with 15 one-second warmup and eight measured iterations each. Each fork pre-touches a fixed 512 MiB heap to keep heap expansion out of the measured rounds. Earlier short warmups left Graal JIT convergence inside the measured rounds and produced 10–17% swings between identical commits. Treat the harness change as a new baseline. CodSpeed merges the three JMH shards into one report. Separate native
-wall and simulation jobs exercise inline, owned and borrowed value construction.
-These use its pinned instrument-hooks submodule and fail if instrumentation was
-requested but is absent. Native wall-time runs retain 30 raw measured rounds after
-10 warmup rounds (100,000 operations each), and emit the pinned integration's wall-time
-result schema. Hooks alone provide profiles, not wall-time result statistics. Cross-library comparison runs do not use those jobs.
-
 ## Sanitizer and coverage boundaries
 
 The sanitizer wrappers and Linux amd64 instrumented-library add-ons come from
@@ -287,7 +304,7 @@ pair calls the same native function under the same transition contract, in fresh
 interleaved on one host, so host speed and drift cancel out. A pair fails when the generated case's
 median of process medians exceeds its reference's by more than 2% (`--tolerance`), and the cases
 also separate: with each side's fastest and slowest process set aside, every remaining generated
-process is slower. A single outlier process can neither fail the gate nor hide a gap. The hosted
+process is slower. A single outlier process can neither fail the gate nor hide a gap. The manual
 CI benchmark workflows stay advisory and do not run the gate.
 
 Each reference has the same structure as the generated code it gates. A generated library
@@ -333,21 +350,6 @@ bindings and static JNI, including Java heap allocation counts. Matching
 [assembly evidence](../benchmarks/comparison/evidence/README.md) records which
 generated and handwritten paths are instruction-equivalent. These scalar results
 do not establish buffer, record, callback or resource-lifecycle performance.
-
-ARM binaries are built on hosted ARM builders and measured on `ubuntu-24.04-arm`
-by default. Set the repository variable `MYNA_ARM_BENCH_RUNNER` to a compatible,
-controlled ARM runner label for repeatable timing gates. Shared-host wall-time
-results remain advisory. CodSpeed's older `codspeed-macro` ARMv8.0 CPU cannot run
-the pinned compiler/runtime libraries: both native and JNI benchmarks failed with
-illegal instructions there. Compiling workload sources with `-march=armv8-a`
-does not lower the instruction requirements of prebuilt runtime libraries. The
-replacement runner must support ARMv8.2 and SVE for the current linked artifacts.
-
-C/C++ benchmark sources target ARMv8-A and Native Image uses
-`-march=compatibility`; execution-profile and hardware metadata prevent comparing
-incompatible profiles. Build and measurement provenance remain separate. The
-pinned CodSpeed JMH fork's x86-only native-library target is overridden by the
-checked-in Gradle initialization script when building ARM benchmark artifacts.
 
 See `benchmarks/comparison/evidence/` for the scalar direct-call instruction
 comparison and [operations](operations.md) for symbol-sidecar publication.
@@ -413,7 +415,7 @@ context entry in Komodo issue 125 is a separate operation.
 
 Setup cases time creating a batch of stubs and closing the owning arena. Registration is outside
 the timed loops in the invocation cases. CI publishes wall time to CodSpeed and retains the raw
-elapsed times and binary hashes in the svm-upcall-samples artifact.
+elapsed times and binary hashes in the dedicated runner artifact.
 
 In the [x86-64 baseline](../benchmarks/upcalls/baselines/linux-x86_64-before.json) and
 [direct void callback run](../benchmarks/upcalls/baselines/linux-x86_64-after.json), measurements
@@ -512,8 +514,8 @@ handwritten receiver-bound bridge split their pairs six each way.
 
 ### Upcall benchmark cycle
 
-CodSpeed runs a single process per Myna case on pull requests and pushes to main. The full uninstrumented run adds the NFI closure control using `run.py run --forks 5 --include-nfi`. The full
-[upcall workflow](../.github/workflows/benchmark.upcalls.yml) runs weekly and on demand.
+CodSpeed tracks five processes per selected caller case. The full uninstrumented run adds the NFI closure control using `run.py run --forks 5 --include-nfi`. The full
+[upcall workflow](../.github/workflows/benchmark.upcalls.yml) runs on demand.
 Run `mise run bench:upcalls` locally for the same build, five processes per case,
 raw JSON and Markdown summary. To publish a reviewed run, copy its `baseline.json` to
 `benchmarks/upcalls/baselines/readme.json`, update

@@ -28,7 +28,7 @@ Python integration tests run through Elide's Python component using standard-lib
 
 The checksum-pinned elide-dev/graal 25.7.0-elide.19 Native Image driver compiles Myna and integration fixtures. Builds invoke the pinned external driver explicitly. C/C++ and LLVM/LLD use elide-dev/toolchain 2026.12.5, including its sanitizer configurations. The SDK setup action caches verified distributions. Benchmark macro runners use host Python and pinned GraalVM directly because the Elide CLI currently faults on those ARM runners.
 
-CodSpeed maintains Myna simulation and wall-time workloads. The separate boundary-comparison workflow runs uninstrumented comparisons on dedicated hardware. SVM generated versus handwritten Native Image C calls is the primary performance target; JVM results are secondary. See [benchmarking](benchmarking.md) for rerun commands and measurement limits.
+CodSpeed tracks Native Image wall time on dedicated Linux AMD64 and macOS ARM64 runners. GitHub retains hardware counters and peak RSS. The separate boundary-comparison workflow runs uninstrumented comparisons on dedicated hardware. SVM generated versus handwritten Native Image C calls is the primary performance target; JVM results are secondary. See [benchmarking](benchmarking.md) for rerun commands and measurement limits.
 
 
 Markdown-only PRs and main pushes also skip CodSpeed and boundary benchmarks. Repository hygiene and dependency review remain active. Changes to charts, scripts, workflow files, or mixed code/documentation still receive full validation.

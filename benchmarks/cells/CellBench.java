@@ -97,6 +97,7 @@ public final class CellBench {
               pmu ? ",\"instructions\":" + ins + ",\"cycles\":" + ticks : ""));
         }
         java.nio.file.Files.writeString(java.nio.file.Path.of(System.getProperty("myna.bench.results")), output);
+        if (System.getenv("MYNA_BENCH_PID") != null) System.err.println("myna-bench-pid=" + ProcessHandle.current().pid());
       } finally {
         context.leave();
       }
