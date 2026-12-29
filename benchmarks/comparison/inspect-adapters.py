@@ -1,6 +1,6 @@
 # Copyright the Myna contributors.
 # SPDX-License-Identifier: Apache-2.0 OR MIT
-"""Extract named ARM64 scalar adapter call sites without rebuilding or remeasuring."""
+"""Extract named ARM64 and AMD64 scalar adapter call sites without rebuilding or remeasuring."""
 import argparse
 import hashlib
 import json
@@ -26,7 +26,7 @@ def functions(path, prefixes):
             line = line.rstrip("\n")
             if "file format " in line:
                 file_format = line.partition("file format ")[2].strip()
-                if file_format not in ("mach-o arm64", "elf64-littleaarch64"):
+                if file_format != expected_format:
                     raise RuntimeError("Unsupported objdump format: " + file_format)
                 format_seen = True
             header = re.fullmatch(r"([0-9a-f]+) <(.+)>:", line)
@@ -47,9 +47,9 @@ def functions(path, prefixes):
 def instructions(lines):
     result = []
     for line in lines:
-        instruction = re.match(r"\s*[0-9a-f]+:\s+[0-9a-f]{8}\s+(.+)", line)
+        instruction = decoder.match(line)
         if instruction and "<unknown>" not in instruction[1]:
-            result.append(instruction[1].split(";", 1)[0].strip())
+            result.append(instruction[1].split(comment, 1)[0].strip())
     return result
 
 
@@ -70,8 +70,19 @@ args = parser.parse_args()
 work = args.directory.resolve()
 root = work.parent.parent
 build = json.loads((work / "build.json").read_text())
-if not build["target"].startswith("aarch64-"):
-    raise RuntimeError("This instruction decoder currently requires ARM64 objdump output")
+formats = {"aarch64-apple-darwin": "mach-o arm64", "aarch64-unknown-linux-gnu": "elf64-littleaarch64",
+           "x86_64-unknown-linux-gnu": "elf64-x86-64"}
+expected_format = formats.get(build["target"])
+if not expected_format:
+    raise RuntimeError("Unsupported objdump target: " + build["target"])
+amd64 = expected_format == "elf64-x86-64"
+# LLVM prints one instruction word on ARM64 and a variable number of bytes on AMD64.
+encoding = r"(?:[0-9a-f]{2}\s+){1,15}" if amd64 else r"[0-9a-f]{8}\s+"
+decoder = re.compile(r"\s*[0-9a-f]+:\s+" + encoding + r"(.+)")
+comment = "#" if amd64 else ";"
+direct = re.compile(r"^(?:bl|callq?)\s+0x[0-9a-f]+ <([^>]+)>")
+indirect = re.compile(r"^(?:blr\s|callq?\s+\*)")
+nop = re.compile(r"^(?:data16\s+|cs\s+)*nop[lwq]?\b")
 for name, expected in build["assembly"].items():
     if digest(root / name) != expected:
         raise RuntimeError("Assembly changed since build: " + name)
@@ -127,16 +138,16 @@ for mode, cases in selectors.items():
         lines = blocks[symbol]
         code = instructions(lines)
         if not code:
-            raise RuntimeError(f"No decoded ARM64 instructions for {mode}/{case}")
+            raise RuntimeError(f"No decoded instructions for {mode}/{case}")
         key = f"{mode}/{case}"
         normalized_code[key] = normalized(symbol, lines)
         selection[key] = {
             "symbol": symbol,
             "instructions_including_nops": len(code),
-            "nops": sum(instruction == "nop" for instruction in code),
+            "nops": sum(bool(nop.match(line)) for line in code),
             "direct_call_targets": sorted(set(match[1] for line in code
-                if (match := re.search(r"^bl\s+0x[0-9a-f]+ <([^>]+)>", line)))),
-            "indirect_call_sites_including_cold_paths": sum(bool(re.match(r"blr\s", line)) for line in code),
+                if (match := direct.match(line)))),
+            "indirect_call_sites_including_cold_paths": sum(bool(indirect.match(line)) for line in code),
             "normalized_sha256": hashlib.sha256("\n".join(normalized_code[key]).encode()).hexdigest(),
         }
         assembly.extend([f"; {key}", *lines, ""])
@@ -155,7 +166,9 @@ for title, left, right in (
         continue
     equal = normalized_code[left] == normalized_code[right]
     pairs[title] = {"left": left, "right": right, "equal_after_target_normalization": equal}
-    if not equal:
+    # RIP-relative displacements and alignment may differ even for equivalent AMD64 loops.
+    # Preserve the literal operands and report differences for review on that target.
+    if not equal and not amd64:
         raise RuntimeError("Previously equivalent scalar instruction sequence changed: " + title)
 
 asm_path = args.output.with_suffix(".asm")
@@ -174,7 +187,7 @@ evidence = {
     "limits": [
         "Static instruction counts include cold paths and alignment nops; they are not dynamic instruction counts.",
         "Target normalization removes disassembly addresses, preserves target symbol names, and makes self-relative labels explicit.",
-        "Direct normal loops and JNI C wrappers match after only target normalization; other call sites are retained without an equivalence claim.",
+        "See normalized_pairs for exact matches. AMD64 RIP-relative displacements and alignment are preserved.",
         "Leaf and critical loops retain safepoint checks between bounded loop chunks; lack of a normal transition is not lack of GC cooperation.",
         "Allocation calls on cold error paths do not establish steady-state allocation; use per-sample allocation counters.",
     ],
