@@ -84,6 +84,8 @@ def build():
     cpu_flags = ["-march=armv8-a"] if sys.platform == "linux" and platform.machine() == "aarch64" else []
     flags = ["-O3", *cpu_flags, "-fPIC", "-I", home / "include", "-I", home / "include" / ("darwin" if sys.platform == "darwin" else "linux")]
     execute(os.environ["CC"], *flags, "-c", SOURCE / "kernel.c", "-o", WORK / "kernel.o")
+    counters = ROOT / "benchmarks/native/counters.c"
+    execute(os.environ["CC"], *flags, "-c", counters, "-o", WORK / "counters.o")
     library = WORK / ("libboundary.dylib" if sys.platform == "darwin" else "libboundary.so")
     execute(os.environ["CC"], "-shared", WORK / "kernel.o", "-o", library)
     # Both JNI wrappers use identical optimization and exception contracts. Keep
@@ -107,7 +109,7 @@ def build():
     shutil.copytree(generated / "META-INF", classes / "META-INF", dirs_exist_ok=True)
     # Record actual builder commands including its driver flags in build metadata.
     native_args = ["-O3", "-march=compatibility", "-cp", str(classes), "-H:+UnlockExperimentalVMOptions",
-                   f"-H:CLibraryPath={WORK}", "-H:-DeleteLocalSymbols", "-H:-UnlockExperimentalVMOptions",
+                   f"-H:NativeLinkerOption={WORK / 'counters.o'}", f"-H:CLibraryPath={WORK}", "-H:-DeleteLocalSymbols", "-H:-UnlockExperimentalVMOptions",
                    "--initialize-at-run-time=bench.ManualJNI",
                    "bench.Native", "-o", str(WORK / "native")]
     result = native_image(*native_args)
@@ -118,7 +120,7 @@ def build():
     ffm_args = ["-O3", "-march=compatibility", "--enable-native-access=ALL-UNNAMED", "-cp", str(classes),
                 "--initialize-at-run-time=bench.Jvm", "--initialize-at-build-time=bench.Jvm$Unbound,bench.Jvm$CriticalUnbound",
                 "--features=bench.GeneratedForeignFeature", "-H:+UnlockExperimentalVMOptions",
-                f"-H:CLibraryPath={WORK}", "-H:-DeleteLocalSymbols", "-H:-UnlockExperimentalVMOptions",
+                f"-H:NativeLinkerOption={WORK / 'counters.o'}", f"-H:CLibraryPath={WORK}", "-H:-DeleteLocalSymbols", "-H:-UnlockExperimentalVMOptions",
                 "bench.Jvm", "-o", str(WORK / "ffm-aot")]
     result = native_image(*ffm_args)
     (WORK / "ffm-build.log").write_text(result.stdout + result.stderr)
@@ -130,8 +132,8 @@ def build():
         path = WORK / f"{name}.asm"
         execute(llvm / "llvm-objdump", "--disassemble", WORK / name, output=path)
         assembly.append(path)
-    sources = [ROOT / "benchmarks/gate.py", ROOT / "benchmarks/process_metrics.py", *SOURCE.glob("*"), *generator_sources, ROOT / "tests/support.py", ROOT / "mise.lock", ROOT / "tools/graalvm.json"]
-    binaries = [WORK / "native", WORK / "ffm-aot", library, archive, symbols, WORK / "kernel.o", *wrappers,
+    sources = [counters, ROOT / "benchmarks/gate.py", ROOT / "benchmarks/process_metrics.py", *SOURCE.glob("*"), *generator_sources, ROOT / "tests/support.py", ROOT / "mise.lock", ROOT / "tools/graalvm.json"]
+    binaries = [WORK / "counters.o", WORK / "native", WORK / "ffm-aot", library, archive, symbols, WORK / "kernel.o", *wrappers,
                 *classes.rglob("*.class")]
     versions = {}
     for tool, command in {
@@ -180,6 +182,14 @@ def cpu_identity():
         return run("sysctl", "-n", "machdep.cpu.brand_string").stdout.strip()
     return linux_cpu_identity(Path("/proc/cpuinfo").read_text())
 
+def schedule_cases(native_only, static_only):
+    static_ffm = {"control", "generated-ffm", "manual-ffm", "generated-static-critical-ffm",
+                  "generated-loader-critical-ffm", "manual-unbound-critical-ffm"}
+    return [(mode, name) for mode, names in CASES.items()
+            if mode != "jvm" or not (native_only or static_only)
+            for name in names if not static_only or mode == "native" or name in static_ffm]
+
+
 def measure(args):
     cpu = cpu_identity()  # Fail before a long measurement if provenance is missing.
     metadata = json.loads((WORK / "build.json").read_text())
@@ -189,7 +199,7 @@ def measure(args):
     for name, expected in metadata["binaries"].items():
         if digest(ROOT / name) != expected:
             raise RuntimeError(f"Binary changed since build: {name}")
-    schedule = [(mode, name) for mode, names in CASES.items() for name in names]
+    schedule = schedule_cases(args.native_only, args.static_only)
     samples = []
     logs = args.output.parent / (args.output.stem + "-logs")
     logs.mkdir(parents=True, exist_ok=True)
@@ -213,6 +223,8 @@ def measure(args):
                     if name in ("generated-static-critical-ffm", "generated-loader-critical-ffm"):
                         options.append("-Dmyna.bench.zero-allocation=true")
                     command = [WORK / "ffm-aot", *options, name, args.iterations]
+            if args.counters and mode != "jvm":
+                command.insert(1, "-Dmyna.bench.counters=true")
             print(f"{fork + 1}/{args.forks}: {mode}/{name}", flush=True)
             result, process = measure_process(command)
             (logs / f"{fork}-{mode}-{name}.log").write_text(result.stdout + result.stderr)
@@ -224,6 +236,9 @@ def measure(args):
             for index, sample in enumerate(parsed):
                 if any(type(sample.get(key)) is not int for key in integer_metrics):
                     raise RuntimeError("Invalid integer sample metric")
+                if args.counters and mode != "jvm":
+                    if any(type(sample.get(k)) is not int or sample[k] <= 0 for k in ("instructions", "cycles")):
+                        raise RuntimeError("Invalid hardware counter sample")
                 if sample["sample"] != index or sample["case"] != name:
                     raise RuntimeError("Mismatched measurement sample")
                 if sample["ns"] <= 0 or sample["iterations"] != args.iterations:
@@ -243,6 +258,7 @@ def measure(args):
                             "command": list(map(str, command)), "process": process, "samples": parsed})
     result = {"build": metadata, "host": {"platform": platform.platform(), "machine": platform.machine(),
               "cpu": cpu},
+              "counter_scope": ("darwin-process" if sys.platform == "darwin" else "linux-user-thread") if args.counters else None,
               "seed": args.seed, "forks": args.forks, "iterations": args.iterations,
               "smoke": args.forks < 5 or args.iterations < 1_000_000, "results": samples}
     args.output.write_text(json.dumps(result, indent=2) + "\n")
@@ -283,6 +299,9 @@ if __name__ == "__main__":
     parser.add_argument("--forks", type=int, default=5)
     parser.add_argument("--iterations", type=int, default=1_000_000)
     parser.add_argument("--seed", type=int, default=1729)
+    parser.add_argument("--static-only", action="store_true", help="Measure static Native Image calls and controls")
+    parser.add_argument("--native-only", action="store_true", help="Measure only Native Image executables")
+    parser.add_argument("--counters", action="store_true", help="Read instructions and cycles around Native Image samples")
     args = parser.parse_args()
     if args.forks < 1 or args.iterations < 1:
         parser.error("forks and iterations must be positive")

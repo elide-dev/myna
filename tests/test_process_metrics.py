@@ -34,6 +34,27 @@ class ProcessMetricsTest(unittest.TestCase):
             metrics.measure_process([sys.executable, "-c", "raise SystemExit(1)"])
 
 
+class ComparisonScheduleTest(unittest.TestCase):
+    def test_native_image_subsets(self):
+        import runpy
+        paths = sys.path[:]
+        try:
+            module = runpy.run_path(str(Path(__file__).parents[1] / "benchmarks/comparison/run.py"))
+        finally:
+            sys.path[:] = paths
+        schedule = module["schedule_cases"]
+        full = schedule(False, False)
+        self.assertIn(("jvm", "control"), full)
+        self.assertEqual(schedule(True, False), [row for row in full if row[0] != "jvm"])
+        static = schedule(False, True)
+        self.assertEqual(static, schedule(True, True))
+        self.assertEqual({mode for mode, _ in static}, {"native", "ffm-aot"})
+        self.assertIn(("native", "generated-normal"), static)
+        self.assertIn(("native", "manual-leaf"), static)
+        self.assertIn(("ffm-aot", "generated-loader-critical-ffm"), static)
+        self.assertNotIn(("ffm-aot", "generated-critical-ffm"), static)
+
+
 class SurveyTest(unittest.TestCase):
     def test_process_medians_and_missing_counter(self):
         import json
@@ -52,6 +73,12 @@ class SurveyTest(unittest.TestCase):
             path.write_text(json.dumps(data))
             self.assertEqual(list(survey.summarize(path.parent))[-1],
                              "| svm | leaf | 3.000 | 2.00 | — | — |")
+            for row in rows:
+                for sample in row["samples"]:
+                    sample.update(instructions=sample["ns"] * 5, cycles=12, allocated_bytes=0)
+            path.write_text(json.dumps(data))
+            self.assertEqual(list(survey.summarize(path.parent))[-1],
+                             "| svm | leaf | 3.000 | 2.00 | — | — | 15.000 | 6.000 | 0.000 |")
             rows.pop()
             path.write_text(json.dumps(data))
             with self.assertRaisesRegex(ValueError, "Incomplete"):

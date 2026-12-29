@@ -126,6 +126,25 @@ mise run bench:comparison     # five fresh processes/case, 10 warmup + 10 measur
 mise exec -- scripts/python.sh benchmarks/comparison/run.py report --output build/comparison/results.json
 ```
 
+After `mise run bench:comparison-build`, isolate static Native Image calls and
+their handwritten controls with the following commands. Use a separate output
+directory so the full comparison and its paired gates keep their inputs.
+
+```sh
+mise exec -- python3 benchmarks/comparison/run.py run --static-only --counters \
+  --forks 5 --iterations 2097152 --output build/static/results.json
+python3 benchmarks/survey.py build/static
+```
+
+Use `--native-only` in place of `--static-only` to include runtime lookup and
+library cases in Native Image. Omit `--counters` for timing alone. The optional
+instruction and cycle snapshots bracket each sample outside the timer and heap
+measurement. They include the loop and native function, plus fixed measurement
+overhead. macOS counts the process and Linux counts user mode on the calling
+thread with a pinned perf group. Unavailable counters fail the requested run.
+The survey reports these per-operation values separately from process totals.
+The flags affect measurement only. They do not change the compiled call paths.
+
 The checked-in comparison measures dependent scalar call latency: generated/manual
 Native Image normal and leaf calls, ordinary and critical FFM on JVM and SVM,
 explicit FFM library bindings, generated/manual static JNI on SVM, JNI on JVM,
@@ -140,9 +159,9 @@ buffer, record, callback and resource timings remain gaps. BoltFFI is not requir
 for this primitive baseline and is not represented by invented estimates.
 
 Every sample records current-thread Java heap allocation bytes using an active
-allocation canary. The four direct SVM generated/manual normal/leaf cases enforce
-exactly zero measured bytes after warmup. Other adapters report allocation rather
-than assuming it is absent. Counters run outside the timed interval. This measures
+allocation canary. The four direct SVM generated/manual normal/leaf cases and the generated static
+critical and loader-handle AOT FFM cases enforce zero measured bytes after warmup.
+Other adapters report allocation. Counters run outside the timed interval. This measures
 the invoking thread's Java heap, not native malloc traffic or other threads.
 The report includes the maximum sample B/op as well as the median, so rare
 allocations are visible. Named loop classes make the retained SVM assembly easy

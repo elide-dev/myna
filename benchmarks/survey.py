@@ -32,10 +32,13 @@ def summarize(directory):
         groups[row.get("mode", ""), row["case"]].append(row)
     yield f"# {machine} at `{revision}`"
     yield ""
-    yield f"Medians across {forks} processes. Only ns/op uses timed rounds. RSS and counters include startup and warmup."
+    yield f"Medians across {forks} processes. Per-op metrics use measured rounds. Process totals include startup and warmup."
+    metrics = [("instructions", "Instructions/op"), ("cycles", "Cycles/op"), ("allocated_bytes", "Java heap B/op")]
+    metrics = [(key, label) for key, label in metrics
+               if any(key in sample for row in rows for sample in row.get("samples", []))]
     yield ""
-    yield "| Mode | Case | ns/op | Peak RSS MiB | Instructions/process | Cycles/process |"
-    yield "|---|---|---:|---:|---:|---:|"
+    yield "| Mode | Case | ns/op | Peak RSS MiB | Instructions/process | Cycles/process |" + "".join(f" {label} |" for _, label in metrics)
+    yield "|---|---|---:|---:|---:|---:|" + "---:|" * len(metrics)
     for (mode, case), group in sorted(groups.items()):
         if sorted(r["fork"] for r in group) != list(range(forks)):
             raise ValueError(f"Incomplete forks for {case}")
@@ -54,6 +57,12 @@ def summarize(directory):
                 totals.append(f"{median(values) / 2**20:.2f}")
             else:
                 totals.append(f"{median(values):,.0f}")
+        for key, _ in metrics:
+            if all(r.get("samples") and all(key in s for s in r["samples"]) for r in group):
+                values = [median(s[key] / s["iterations"] for s in r["samples"]) for r in group]
+                totals.append(f"{median(values):.3f}")
+            else:
+                totals.append("—")
         yield f"| {mode} | {case} | {median(times):.3f} | " + " | ".join(totals) + " |"
 
 
