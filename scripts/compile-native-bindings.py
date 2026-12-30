@@ -14,6 +14,13 @@ import subprocess
 def compile_bindings(output, generated, sources, classpath=(), options=()):
     home = Path(os.environ['GRAALVM_HOME'])
     sdk = [home / 'lib/svm' / name for name in ('svm-shared.jar', 'svm-guest-staging.jar', 'svm-guest.jar')]
+    # Scalar POSIX capture uses the same transition intrinsics as SVM's NFI.
+    # javac needs the builder and the compiler node supertypes only at compile time.
+    if any("com.oracle.svm.core.nodes.CFunctionPrologueNode" in Path(p).read_text() for p in sources):
+        sdk.append(home / 'lib/svm/builder/svm.jar')
+        packages = ("nodes", "nodes.spi", "nodes.memory", "nodes.debug", "core.common", "nodeinfo", "graph")
+        options = (*options, "--add-modules", "jdk.graal.compiler",
+                   *(f"--add-exports=jdk.graal.compiler/jdk.graal.compiler.{p}=ALL-UNNAMED" for p in packages))
     for jar in sdk:
         if not jar.is_file():
             raise RuntimeError('Myna binding ABI 2 requires the pinned Elide Graal SDK: missing ' + str(jar))

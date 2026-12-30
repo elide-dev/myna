@@ -24,6 +24,44 @@ class DynamicCallsTest {
       """;
 
   @Test
+  void scalarCaptureIsOptionalAndUsesOneNativeInterval() {
+    var plain = DynamicCalls.read(SOURCE, Optional.empty()).orElseThrow();
+    var files = plain.generate();
+    String metadata = "META-INF/native-image/fixture.DynCall/native-image.properties";
+    assertFalse(files.get("DynCall.java").contains("callCaptured"));
+    assertFalse(files.get("DynCall.java").contains("errnoLocation"));
+    assertFalse(files.get(metadata).contains("JavaArgs"));
+    for (String target :
+        List.of(
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu",
+            "x86_64-unknown-linux-musl")) {
+      var calls =
+          DynamicCalls.read(SOURCE.replace("abi=1", "capture=errno"), Optional.of(target))
+              .orElseThrow();
+      assertNotEquals(plain.fingerprint(), calls.fingerprint());
+      files = calls.generate();
+      assertFalse(files.containsKey("DynCall-helpers.c"));
+      assertTrue(files.get(metadata).contains("com.oracle.svm.core.nodes"));
+      String code = files.get("DynCall.java");
+      assertTrue(code.contains(target.contains("darwin") ? "__error" : "__errno_location"));
+      assertTrue(code.contains("public long callCaptured("));
+      assertEquals(
+          target.startsWith("x86_64") ? 15 : 17,
+          code.lines().filter(l -> l.contains("public long callWordsCaptured(")).count());
+      assertTrue(code.contains("case 4098 -> transition4098("));
+      assertTrue(code.contains("case 4099 -> inside4098("));
+      assertFalse(code.contains("case 33 -> inside32("));
+      int begin = code.indexOf("private static long transition4098(");
+      int enter = code.indexOf("CFunctionPrologueNode.", begin);
+      int call = code.indexOf("inside4098(", enter);
+      int exit = code.indexOf("CFunctionEpilogueNode.", call);
+      assertTrue(begin > 0 && begin < enter && enter < call && call < exit);
+    }
+  }
+
+  @Test
   void supportedShapes() {
     var seen = new java.util.HashSet<String>();
     for (String target :
@@ -143,7 +181,9 @@ class DynamicCallsTest {
     }
     assertThrows(
         IllegalArgumentException.class,
-        () -> DynamicCalls.read(SOURCE.replace("abi=1", "capture=errno"), Optional.empty()));
+        () ->
+            DynamicCalls.read(
+                SOURCE.replace("abi=1", "capture=errno"), Optional.of("x86_64-pc-windows-msvc")));
     assertThrows(
         IllegalArgumentException.class,
         () ->

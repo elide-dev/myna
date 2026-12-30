@@ -139,6 +139,42 @@ precompiled function-pointer calls. On Windows, include `helpers struct16`
 and link the generated C object to support variadic floating-point arguments.
 Modules without the helper reject those plans on Native Image.
 
+### Scalar error capture
+
+Set `capture=errno` on the module to enable these methods on the same
+decoded plan. For a fixed one-word function with a word result, use
+
+```java
+try (var arena = Arena.ofConfined()) {
+    var cell = arena.allocateFrom(ValueLayout.JAVA_INT, initialErrno);
+    long result = plan.callWordsCaptured(address, cell.address(), true, input);
+    int saved = cell.get(ValueLayout.JAVA_INT, 0);
+}
+```
+
+The array form is `plan.callCaptured(address, cell.address(), restore, raw, scratch)`.
+Both methods write exactly four bytes. Use `true` to seed the callee's error
+state from the same cell, or `false` to capture only. Supply an aligned,
+writable native int and keep it live for the whole call. Use separate cells for
+simultaneous calls. A null or unaligned cell, wrong arity or invalid frame
+fails before native entry. Plain `call` and `callWords` skip capture, even on
+the same plan.
+
+On Linux and macOS no C helper is required for scalar capture. Compile
+with [the binding compiler](../../scripts/compile-native-bindings.py) and
+retain the generated Native Image properties. With the pinned GraalVM,
+the compiler adds the builder jar and compiler node types at compile time.
+The image uses SVM's NFI transition intrinsics. The errno location is
+resolved on the calling thread, and restoration, call and copy-out run
+without a safepoint inside one normal transition or an explicit bounded leaf.
+On Windows link the generated helper for `errno`, `last_error` or `wsa`.
+Use the same CRT as the target for `errno`.
+
+HotSpot saves error state with FFM's `captureCallState`. A method-handle
+filter restores the value just before the downcall. HotSpot offers no
+atomic set-and-call primitive, so only Native Image guarantees that a VM
+transition cannot intervene between restoration and the call.
+
 After `mise run build`, run `mise run test:dyncall` on Linux x86-64 or
 arm64, or on Apple arm64. The integration fixture checks Rust descriptors
 and frames, JVM FFM, Native Image and compiled Truffle. A packed call
