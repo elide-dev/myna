@@ -8,7 +8,11 @@ runtime frames and executable. Pass `--count 0` for just the fixed cases.
 Each scalar callee checks every argument and returns the negative one-based position
 of the first mismatch. A typed C call supplies the reference. The
 [Rust planner](../../crates/myna-dyncall/README.md) supplies the descriptor
-and packs the input bits. The harness selects a maximal Native Image
+and packs the input bits. The generated Java encoder must reproduce every
+Rust descriptor byte for byte on the JVM and in Native Image. The image
+decodes each Java descriptor and also invokes a four-argument C function
+through a module with only the eight-word stack capacity. The harness
+selects a maximal Native Image
 prototype by register mask, stack capacity, result class and transition
 policy. Zero-stack cases exercise both transitions and native leaves.
 
@@ -48,17 +52,39 @@ Run `myna generate tests/dyncall/sites/sites.seam --out build/sites`. Use
 `--target` for a different triple. Keep the generated Native Image properties
 with the classes. The target, stack capacities, helper set, capture mode,
 slot count, Truffle setting and format version contribute to the module fingerprint. An increasing subset of
-`0 8 32` limits the emitted interfaces. K is the smallest supported capacity
-for the plan, even if the module omits that capacity.
+`0 8 32` limits the emitted interfaces. A Java descriptor uses the
+smallest declared capacity K that fits its arguments. For example, a
+module declaring only `8` uses K=8 even for register-only signatures.
+Encoding throws `IllegalArgumentException` if no capacity fits. The decoder
+checks K against the same rule. Rust's `Plan::encode()` always chooses from
+all three capacities. Include its selected K when consuming Rust descriptors.
 
-Encode an immutable scalar plan with Rust's `Plan::encode()`. Decode it
-once at runtime. Supply the native address at the point of use.
+### Building a signature in Java
+
+The generated `Scalar` enum and `Plan` factories work on both HotSpot and
+Native Image without a Rust dependency. Encode and decode once per
+signature, then supply the native address at the point of use.
 
 ```java
-var plan = DynCall.Plan.decode(bytes);
+import fixture.DynCall.Plan;
+import static fixture.DynCall.Scalar.*;
+
+// int64_t f(void *p, int32_t n)
+byte[] bytes = Plan.encode(I64, POINTER, I32);
+var plan = Plan.decode(bytes);
 long[] scratch = new long[plan.scratchWords()];
 long bits = plan.call(address, rawArguments, scratch);
+
+// void log(const char *format, ...) with a double and int in the tail
+var log = Plan.decode(Plan.encodeVariadic(VOID, 1, POINTER, F64, I32));
 ```
+
+The result type comes first. `VOID` is valid only there. For variadic
+calls pass the number of named parameters (1 through 254), then all
+argument types in declaration order. Keep the named count for an empty
+tail. Apply C default promotions before encoding. The encoder rejects
+narrow integers and `F32` in the tail, and rejects more than 255
+arguments. Encoding an MDC1 plan never selects a leaf transition.
 
 Each input word holds one argument in declaration order. Use raw IEEE bits
 for floats and doubles, the low bits for narrow integers, and native
@@ -141,7 +167,7 @@ These are ABI-specific indirect calls. A toolchain enforcing exact C function
 types can reject them. Keep all protections enabled and use typed bindings
 on such targets.
 
-Use Rust's [MDA1 encoder](../../crates/myna-dyncall/README.md#mda-version-1)
+MDA1 encoding remains Rust-only. Use Rust's [MDA1 encoder](../../crates/myna-dyncall/README.md#mda-version-1)
 for fixed prototypes and `aggregate::encode_with_fixed(abi, args, result,
 Some(named_count))` for variadic ones. Apply C default promotions to scalar
 tail arguments. For scalar signatures, including variadic tails,

@@ -480,6 +480,11 @@ helpers struct16 long_double
 end
 ```
 
+Use [`Plan.encode` or `Plan.encodeVariadic`](../tests/dyncall/README.md#building-a-signature-in-java)
+to build MDC1 descriptors for scalar and pointer signatures in Java. The
+encoder selects the smallest declared stack capacity that fits the signature.
+MDA1 encoding for by-value records remains Rust-only.
+
 `capture` sets the default error source for `RecordPlan` and requires helpers.
 Choose `none` (the default), `errno`, or on Windows `last_error` or `wsa`.
 See [dynamic calls](../tests/dyncall/README.md) for linking, lifetime and
