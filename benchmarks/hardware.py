@@ -13,6 +13,7 @@ from statistics import median
 import subprocess
 import sys
 
+from floor.cases import ERRNO_CASES
 from native.walltime import report
 from survey import load, summarize
 
@@ -28,7 +29,8 @@ CASES = {
                    "generated-static-critical-ffm", "generated-typed-critical-ffm",
                    "generated-loader-critical-ffm"),
     "floor": ("dyncall-k0", "dyncall-k0-leaf", "dyncall-k8", "dyncall-struct16",
-              "words-k0", "words-k0-leaf", "words-k8", "words-struct16", "batch-16", "batch-256"),
+              "words-k0", "words-k0-leaf", "words-k8", "words-struct16",
+              *ERRNO_CASES, "batch-16", "batch-256"),
     "cells": ("typed-leaf", "typed-step", "typed-ffm-leaf", "typed-ffm-step", "glue-leaf",
               "glue-step", "interop-leaf", "typed-sum-range-32", "bounded-sum-range-32",
               "typed-sum-range-64", "bounded-sum-range-64", "typed-ranges-256", "generic-ranges-256",

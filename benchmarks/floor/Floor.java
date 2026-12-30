@@ -62,6 +62,45 @@ public final class Floor {
     };
   }
 
+  @CFunction("myna_bench_errno_address") static native long errnoAddress();
+
+  static void errno(String name, int count) throws Throwable {
+    byte[] bytes=Dynamic.Plan.encode(Dynamic.Scalar.I64,Dynamic.Scalar.I64);
+    var plan=name.contains("-leaf") ? Dynamic.Plan.boundedLeaf(bytes) : Dynamic.Plan.decode(bytes);
+    long address=errnoAddress();
+    boolean capture=!name.endsWith("-control");
+    try(var arena=java.lang.foreign.Arena.ofConfined()) {
+      var error=arena.allocate(java.lang.foreign.ValueLayout.JAVA_INT);
+      long errorAddress=error.address();
+      Measure.Loop loop;
+      if (name.startsWith("words-")) {
+        loop=capture ? (n,x)-> {
+          for(int i=0;i<n;i++) x=plan.callWordsCaptured(address,errorAddress,true,x);
+          return x;
+        } : (n,x)-> {
+          for(int i=0;i<n;i++) x=plan.callWords(address,x);
+          return x;
+        };
+      } else {
+        long[] raw=new long[1], scratch=new long[plan.scratchWords()];
+        loop=capture ? (n,x)-> {
+          for(int i=0;i<n;i++) {
+            raw[0]=x;
+            x=plan.callCaptured(address,errorAddress,true,raw,scratch);
+          }
+          return x;
+        } : (n,x)-> {
+          for(int i=0;i<n;i++) {
+            raw[0]=x;
+            x=plan.call(address,raw,scratch);
+          }
+          return x;
+        };
+      }
+      FloorMeasure.run(name,count,loop,capture ? error : null);
+    }
+  }
+
   @CFunction("myna_bench_pair_address") static native long pairAddress();
   @CFunction("myna_bench_pair_manual")
   static native void manualPair(long address, long value, long check, long output);
@@ -138,6 +177,13 @@ public final class Floor {
     String name=args[0]; int count=Integer.parseInt(args[1]);
     if (count <= 0 || count % 256 != 0) throw new IllegalArgumentException("count must be a positive multiple of 256");
     if(name.equals("words-struct16") || name.equals("manual-struct16") || name.equals("dyncall-struct16")) { struct16(name,count); return; }
+    switch(name) {
+      case "dyncall-errno", "dyncall-errno-control", "dyncall-errno-leaf", "dyncall-errno-leaf-control",
+           "words-errno", "words-errno-control", "words-errno-leaf", "words-errno-leaf-control" -> {
+        errno(name,count);
+        return;
+      }
+    }
     defaultPointer=Generated.leafLeafPointer();
     pointer=name.startsWith("identity-") ? identityAddress() : LeafBindings.resolve();
     Measure.Loop loop = switch(name) {

@@ -9,6 +9,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
 import hardware
+from floor.cases import ERRNO_PAIRS
+from gate import fork_order
 
 
 class HardwareTest(unittest.TestCase):
@@ -73,6 +75,19 @@ class HardwareTest(unittest.TestCase):
         self.export("upcalls")
         stats = self.results["benchmarks"][0]["stats"]
         self.assertEqual(stats["median_ns"], 512)
+
+    def test_errno_pairs_use_counters_and_alternate_adjacent_processes(self):
+        command = hardware.command("floor")
+        self.assertIn("--counters", command)
+        cases = command[command.index("--svm-cases") + 1].split(",")
+        expected = [kind + "-errno" + leaf + control for kind in ("words", "dyncall")
+                    for leaf in ("", "-leaf") for control in ("", "-control")]
+        self.assertCountEqual([name for name in cases if "-errno" in name], expected)
+        schedule = [("svm", name) for name in cases]
+        order = [fork_order("floor", schedule, 1729, fork, ERRNO_PAIRS) for fork in range(2)]
+        for name in expected[::2]:
+            offsets = [run.index(("svm", name)) - run.index(("svm", name + "-control")) for run in order]
+            self.assertCountEqual(offsets, [-1, 1])
 
     def test_no_jvm_or_nfi(self):
         self.assertIn("--generated-only", hardware.command("comparison"))
