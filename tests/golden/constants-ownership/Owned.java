@@ -20,7 +20,7 @@ import org.graalvm.word.PointerBase;
 public final class Owned {
     private Owned() {}
     /** Canonical ABI fingerprint of the seam descriptor. */
-    public static final String ABI_FINGERPRINT = "639c9ba1b9c45cce0d4cbd03cc4cfe1dc6bd20770c8cdc2c9cbfde009ebae685";
+    public static final String ABI_FINGERPRINT = "1c9676b417eb1da029274992cdcbf3d1d880025e34898ed351b7e6eec7f91529";
     /** Binding ABI version of the generated Native Image wrappers. */
     public static final int BINDING_ABI_VERSION = 2;
     /**
@@ -28,7 +28,7 @@ public final class Owned {
      * C query resolves every @CConstant of this class, so mixing generations fails the build.
      * Never called; it costs the image nothing.
      */
-    @CConstant("CONSTANTS_OWNED_SEAM_ABI_639c9ba1b9c45cce0d4cbd03cc4cfe1dc6bd20770c8cdc2c9cbfde009ebae685") static native int seamHeaderCheck();
+    @CConstant("CONSTANTS_OWNED_SEAM_ABI_1c9676b417eb1da029274992cdcbf3d1d880025e34898ed351b7e6eec7f91529") static native int seamHeaderCheck();
     private static final class Myna$Annotations {
         /** A missing symbol or unlisted enum value is represented by Java null. */
         @java.lang.annotation.Target({java.lang.annotation.ElementType.FIELD, java.lang.annotation.ElementType.METHOD})

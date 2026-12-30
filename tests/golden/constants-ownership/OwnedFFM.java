@@ -8,7 +8,7 @@ import java.lang.invoke.MethodHandle;
 public final class OwnedFFM {
     private OwnedFFM() {}
     /** Canonical ABI fingerprint of the seam descriptor. */
-    public static final String ABI_FINGERPRINT = "639c9ba1b9c45cce0d4cbd03cc4cfe1dc6bd20770c8cdc2c9cbfde009ebae685";
+    public static final String ABI_FINGERPRINT = "1c9676b417eb1da029274992cdcbf3d1d880025e34898ed351b7e6eec7f91529";
     static {
         if (ValueLayout.ADDRESS.byteSize() != 8) throw new ExceptionInInitializerError("64-bit seam target required");
     }

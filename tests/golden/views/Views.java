@@ -25,7 +25,7 @@ import org.graalvm.word.WordFactory;
 public final class Views {
     private Views() {}
     /** Canonical ABI fingerprint of the seam descriptor. */
-    public static final String ABI_FINGERPRINT = "65aa0c25a89fa80092674861047ef74638c8e1d4e5e0473c27aa10c1acec8135";
+    public static final String ABI_FINGERPRINT = "788694191f5a01ff758a7e499798c0a5d6be0d975897c7e99c0256f3f16f0686";
     /** Binding ABI version of the generated Native Image wrappers. */
     public static final int BINDING_ABI_VERSION = 2;
     /**
@@ -33,7 +33,7 @@ public final class Views {
      * C query resolves every @CConstant of this class, so mixing generations fails the build.
      * Never called; it costs the image nothing.
      */
-    @CConstant("VIEWS_SEAM_ABI_65aa0c25a89fa80092674861047ef74638c8e1d4e5e0473c27aa10c1acec8135") static native int seamHeaderCheck();
+    @CConstant("VIEWS_SEAM_ABI_788694191f5a01ff758a7e499798c0a5d6be0d975897c7e99c0256f3f16f0686") static native int seamHeaderCheck();
     /** Direct function-pointer type for native leaf {@code views_empty}. */
     public interface empty_Leaf extends CFunctionPointer {
         /** Invokes native leaf {@code views_empty} without a thread-state transition.
