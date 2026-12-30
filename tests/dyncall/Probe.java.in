@@ -29,6 +29,7 @@ public class Probe {
     int calls = 0;
     try (var arena = Arena.ofConfined()) {
       var cell = arena.allocate(ValueLayout.JAVA_INT);
+      /*sparse*/
       for (int index = 0; index < inputs.size(); ++index) {
         String[] values = inputs.get(index).split(" ");
         byte[] bytes = HexFormat.of().parseHex(descriptors.get(index).split(" ")[2]);

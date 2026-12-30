@@ -20,7 +20,9 @@ of the first mismatch. A typed C call supplies the reference. The
 and packs the input bits. The generated Java encoder must reproduce every
 Rust descriptor byte for byte on the JVM and in Native Image. The image
 decodes each Java descriptor and also invokes a four-argument C function
-through a module with only the eight-word stack capacity. The harness
+through a module with only the eight-word stack capacity. On POSIX this
+second module also captures errno without a C companion, in the same
+image as the full module. The harness
 selects a maximal Native Image
 prototype by register mask, stack capacity, result class and transition
 policy. Zero-stack cases exercise both transitions and native leaves.

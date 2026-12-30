@@ -128,7 +128,7 @@ record DynamicCapture(int abi, List<Integer> sizes, String capture, int gp) {
           private static final class ErrnoCache {
             static final com.oracle.svm.guest.staging.core.threadlocal.FastThreadLocalWord<
                 org.graalvm.nativeimage.c.type.CIntPointer> SLOT =
-                com.oracle.svm.guest.staging.core.threadlocal.FastThreadLocalFactory.createWord("Myna errno");
+                com.oracle.svm.guest.staging.core.threadlocal.FastThreadLocalFactory.createWord("Myna errno " + ABI_FINGERPRINT);
           }
 
           @com.oracle.svm.shared.AlwaysInline("Load the current carrier's errno address")

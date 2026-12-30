@@ -160,7 +160,16 @@ double probe_expected(int i) {{ switch (i) {{ {refs} default: return 0; }} }}
     sites = [site(abi, m, k, f, leaf) for m in range(16 if abi == "win" else 1)
              for k in (0, 8, 32) for f in (0, 1) for leaf in range(2 if not k else 1)]
     interfaces, calls = ("\n".join(group) for group in zip(*sites))
-    (out / "Probe.java").write_text((HERE / "Probe.java.in").read_text().replace("/*interfaces*/", interfaces).replace("/*calls*/", calls))
+    java = (HERE / "Probe.java.in").read_text().replace("/*interfaces*/", interfaces).replace("/*calls*/", calls)
+    # On POSIX, also exercise a second module that has no C companion or K=0 sites.
+    sparse = """
+      var word = fixture.Sparse.Scalar.I64;
+      var sparse = fixture.Sparse.Plan.decode(fixture.Sparse.Plan.encode(word, word, word, word, word));
+      if (sparse.callCaptured(target(0), cell.address(), true, new long[]{-1,-2,-3,-4},
+              new long[sparse.scratchWords()]) != 4294967337L || cell.get(ValueLayout.JAVA_INT, 0) != 1)
+        throw new AssertionError("helper-free K=8 capture");
+    """
+    (out / "Probe.java").write_text(java.replace("/*sparse*/", "" if abi == "win" else sparse))
 
 
 def main():
@@ -177,7 +186,7 @@ def main():
         subprocess.run(cmd, cwd=WORK, check=True)
     # Compile the actual generated Java and C helper code on all five hosts.
     sys.path.insert(0, str(HERE.parent))
-    from support import compile_native, jspecify_jar
+    from support import jspecify_jar
     source = HERE.parents[1] / "src/main/java"
     run(home / "bin/javac", "-cp", jspecify_jar(), "-d", "compiler", *sorted(source.rglob("*.java")))
     target = {"apple": "aarch64-apple-darwin", "aapcs": "aarch64-unknown-linux-gnu",
@@ -186,8 +195,9 @@ def main():
     (WORK / "records.seam").write_text((HERE / "sites/sites.seam").read_text().replace("truffle_cells=true truffle_coercion=strict", ""))
     run(home / "bin/java", "-cp", "compiler", "dev.elide.myna.cli.Main", "generate",
         "records.seam", "--target", target, "--out", "generated")
+    capture = "" if abi == "win" else " capture=errno"
     (WORK / "sparse.seam").write_text(
-        f"module sparse kind=dyncall target={target} java_package=fixture java_class=Sparse abi=1\nstack_words 8\nend\n")
+        f"module sparse kind=dyncall target={target} java_package=fixture java_class=Sparse abi=1{capture}\nstack_words 8\nend\n")
     run(home / "bin/java", "-cp", "compiler", "dev.elide.myna.cli.Main", "generate",
         "sparse.seam", "--out", "sparse")
     records.generate(("sysv", "aapcs", "apple", "win").index(abi), WORK, args.count)
@@ -202,9 +212,9 @@ def main():
         run(os.environ.get("CC", "cc"), "-fPIC", "-Werror", "-c", "targets.c", "-o", obj)
         run(os.environ.get("CC", "cc"), "-std=c11", "-O2", "-fPIC", "-Werror", "-c", *helpers)
     os.environ["PATH"] = str(home / "bin") + os.pathsep + os.environ["PATH"]
-    compile_native(WORK, WORK / "generated", WORK / "Probe.java", HERE / "Encoder.java",
-                   HERE / "sites/Records.java", HERE / "fuzz/DescriptorFuzz.java",
-                   WORK / "generated/DynCall.java", WORK / "sparse/Sparse.java")
+    run(sys.executable, HERE.parents[1] / "scripts/compile-native-bindings.py",
+        "--out", ".", "--generated", "generated", "--generated", "sparse",
+        "Probe.java", HERE / "Encoder.java", HERE / "sites/Records.java", HERE / "fuzz/DescriptorFuzz.java")
     run(home / "bin/java", "--enable-native-access=ALL-UNNAMED", "-cp", ".", "Encoder")
     helper_objects = [(WORK / Path(name).stem).with_suffix(obj.suffix) for name in helpers]
     run(home / ("bin/native-image.cmd" if win else "bin/native-image"), "-Ob",
