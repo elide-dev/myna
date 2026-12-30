@@ -1,0 +1,595 @@
+{
+  "native": {
+    "full_disassembly_sha256": "69c2c5d202d81a5948cb9c257d1b076b9b1d8271d02d12ad72b384ef20c99b33",
+    "functions": [
+      {
+        "symbol": "direct",
+        "instructions": 13
+      },
+      {
+        "symbol": "indirect",
+        "instructions": 18
+      },
+      {
+        "symbol": "identity_direct",
+        "instructions": 13
+      },
+      {
+        "symbol": "identity_indirect",
+        "instructions": 18
+      },
+      {
+        "symbol": "identity_direct_unrolled4",
+        "instructions": 25
+      },
+      {
+        "symbol": "identity_indirect_unrolled4",
+        "instructions": 37
+      },
+      {
+        "symbol": "myna_bench_identity",
+        "instructions": 3
+      },
+      {
+        "symbol": "myna_bench_identity_address",
+        "instructions": 3
+      }
+    ]
+  },
+  "svm": {
+    "full_disassembly_sha256": "86c6b93fda33ccda3d681aa97d14ec68f91eec429ac5819f03aa1faff237b866",
+    "functions": [
+      {
+        "symbol": "Dynamic$Site1_call_IHnI5kzmwR8NOEcKDWP2kJ",
+        "instructions": 36
+      },
+      {
+        "symbol": "Dynamic$Site3_call_if7RtCVXiSJSpx2tOUaseD",
+        "instructions": 36
+      },
+      {
+        "symbol": "Dynamic_invokeSpill_IxnjUI55srCjQMKeTb58u5",
+        "instructions": 619
+      },
+      {
+        "symbol": "Floor$$L6890045a_run_7bMlpdYNZCF0GJF0ColMB3",
+        "instructions": 188
+      },
+      {
+        "symbol": "Floor$$L924f6c7f_run_D3TSeaTCQ9IuqgqLIwSrCF",
+        "instructions": 79
+      },
+      {
+        "symbol": "Floor$$Lc5944b3a_run_UrLcW4qCm1JFmmGzSERORF",
+        "instructions": 188
+      },
+      {
+        "symbol": "Floor$$Lcb40b4e9_run_ApdYT7SoRK12lbK6dfDODD",
+        "instructions": 188
+      },
+      {
+        "symbol": "Floor$$L2b6f8c75_run_SzO5rb7eWg3v0JfZ4bHhGB",
+        "instructions": 67
+      },
+      {
+        "symbol": "Floor$$Lccddba88_run_ueMxfdPhPZIyqWsHHge6q0",
+        "instructions": 92
+      },
+      {
+        "symbol": "Floor$$Ldae66b92_run_VnVkvrN4qc7chll02Z0uB0",
+        "instructions": 146
+      },
+      {
+        "symbol": "Floor$$L04a4d3c1_run_SX26Vjakx3Jo4WtiWt0ztE",
+        "instructions": 188
+      },
+      {
+        "symbol": "Floor$$L7c05cb87_run_vvnCicl2848Zj1bVUPMLIL",
+        "instructions": 60
+      },
+      {
+        "symbol": "Floor$$L928f72fe_run_9CxCI4kBrkKKcKRVNR6GeF",
+        "instructions": 95
+      },
+      {
+        "symbol": "Floor$$La39b9746_run_oKgOG3RGyr3mgmPRnHUvj2",
+        "instructions": 57
+      },
+      {
+        "symbol": "Floor$$Ld4202bf9_run_qCpA0Am9IZ5utBUWm5fQdC",
+        "instructions": 86
+      },
+      {
+        "symbol": "Floor$$Le2abf69d_run_Ac3xAzPypu4n3pVbC9SVr4",
+        "instructions": 192
+      },
+      {
+        "symbol": "Floor$$Lec30f17f_run_XCRHqEW8sV2MR1MVo9aKHD",
+        "instructions": 67
+      },
+      {
+        "symbol": "Floor$$L5891fd26_run_B6INJfYco1LpbqNvas8Ys5",
+        "instructions": 799
+      },
+      {
+        "symbol": "Floor$$L59837c59_run_RgzODfdyEY7oSamM7pYKIJ",
+        "instructions": 178
+      },
+      {
+        "symbol": "Floor$$L7d85f2bf_run_wp5VZ2chfn2ilXnSB6DEW0",
+        "instructions": 79
+      },
+      {
+        "symbol": "Floor$$L8438cc4f_run_MTxuDcYtajCBUdzZz2rYB2",
+        "instructions": 197
+      },
+      {
+        "symbol": "Floor$$Lcdf8c505_run_Lfq0xzpTqwEsR4Edh3bW5G",
+        "instructions": 131
+      },
+      {
+        "symbol": "Floor$$L3ccfe231_run_IgXnZzYA4X9iMsSHUI6pvC",
+        "instructions": 186
+      },
+      {
+        "symbol": "Floor$$L78a8a022_run_bbe0oFsVNi6cAfruS8V5lI",
+        "instructions": 304
+      },
+      {
+        "symbol": "Floor$$L26c286e4_run_4V8sahpEtU2ecV92MFnOC6",
+        "instructions": 131
+      },
+      {
+        "symbol": "Floor$$L0f087d51_run_MTPJjilDiFE5rWBHmuljm6",
+        "instructions": 60
+      },
+      {
+        "symbol": "Floor$$L2a677758_run_ERCVnfKwxDHRMDsKEjLBmD",
+        "instructions": 92
+      },
+      {
+        "symbol": "Floor$$Lf78a0c6b_run_adTDAdBn5XKEeW8GFChkyC",
+        "instructions": 79
+      },
+      {
+        "symbol": "Floor$$L4db0d34c_run_TG8BHBnXvb1Sd1vlKHWzw1",
+        "instructions": 60
+      },
+      {
+        "symbol": "Floor$$Lc9e03824_run_fiH2F8KODUJG6Q7IZnWYDC",
+        "instructions": 146
+      },
+      {
+        "symbol": "Floor$$L41b88c0e_run_EfFik784XIJnNPBgoWr3ML",
+        "instructions": 60
+      },
+      {
+        "symbol": "Floor_identity_RGfigO1fJmId7IgDqMOKbC",
+        "instructions": 46
+      },
+      {
+        "symbol": "Floor_javaBatch16_8LIcqghlXl80Dft9xk6yUA",
+        "instructions": 130
+      },
+      {
+        "symbol": "Floor_javaBatch256_sBLMR8Ztqr8TxvWCU9C5E1",
+        "instructions": 179
+      },
+      {
+        "symbol": "Floor_javaBatch4_wasvmklIr2I1bT69W7y2vI",
+        "instructions": 74
+      },
+      {
+        "symbol": "Floor_javaBatch64_K1Yw1tcLJ64AWpNsVkdWbK",
+        "instructions": 346
+      },
+      {
+        "symbol": "Floor_leaf_xl8tBddbMc9N8Nhe5l1Y8G",
+        "instructions": 46
+      }
+    ]
+  },
+  "build": {
+    "workload": "leaf-floor-v2",
+    "binding_abi": 2,
+    "revision": "15825ae24ffb5473bd7a80965a678f6b5da6fa97",
+    "dirty": "",
+    "target": "x86_64-unknown-linux-gnu",
+    "commands": [
+      [
+        "javac",
+        "-cp",
+        "/home/ci-agent/.cache/trufflecheck/jspecify-1.0.1.jar",
+        "-d",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generator-classes",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/Generator.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/AttachExports.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/Backend.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/ByValue.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/CHeader.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/CallBorrows.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/CapturedImports.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/DynamicCalls.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/DynamicHelpers.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/FfmCallbacks.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/JavaConstants.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/JavaFfm.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/JavaFormats.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/JavaSnapshots.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/JniAbi.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/Llvm.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/NativeImage.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/NativeImageDirectives.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/NativeImageForeign.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/NativeImageProperties.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/NativeOwnership.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/RustFfi.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/RustFormats.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/RustImplementation.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/RustOwnership.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/RustSnapshots.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/StaticJni.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/TruffleCells.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/TruffleRanges.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/TruffleUpcalls.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/Types.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/Views.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/backend/package-info.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/cli/Main.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/cli/package-info.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/frontend/Dsl.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/frontend/PersistedDsl.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/frontend/SnapshotDsl.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/frontend/package-info.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/model/Names.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/model/Persisted.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/model/PersistedLayout.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/model/Seam.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/model/SnapshotLayout.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/model/Snapshots.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/model/package-info.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/package-info.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/serialize/Fingerprint.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/serialize/SeamJson.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/serialize/package-info.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/validate/ConstantsValidator.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/validate/OwnershipValidator.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/validate/PersistedValidator.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/validate/Ranges.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/validate/SnapshotValidator.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/validate/Validator.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/validate/ViewsValidator.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/src/main/java/dev/elide/myna/validate/package-info.java"
+      ],
+      [
+        "java",
+        "-cp",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generator-classes",
+        "dev.elide.myna.cli.Main",
+        "generate",
+        "/home/ci-agent/actions-runner/_work/myna/myna/benchmarks/comparison/boundary.seam",
+        "--out",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/boundary",
+        "--target",
+        "x86_64-unknown-linux-gnu"
+      ],
+      [
+        "java",
+        "-cp",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generator-classes",
+        "dev.elide.myna.cli.Main",
+        "generate",
+        "/home/ci-agent/actions-runner/_work/myna/myna/benchmarks/floor/batch.seam",
+        "--out",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/batch",
+        "--target",
+        "x86_64-unknown-linux-gnu"
+      ],
+      [
+        "java",
+        "-cp",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generator-classes",
+        "dev.elide.myna.cli.Main",
+        "generate",
+        "/home/ci-agent/actions-runner/_work/myna/myna/benchmarks/floor/identity.seam",
+        "--out",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/identity",
+        "--target",
+        "x86_64-unknown-linux-gnu"
+      ],
+      [
+        "java",
+        "-cp",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generator-classes",
+        "dev.elide.myna.cli.Main",
+        "generate",
+        "/home/ci-agent/actions-runner/_work/myna/myna/benchmarks/floor/dynamic.seam",
+        "--out",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/dynamic",
+        "--target",
+        "x86_64-unknown-linux-gnu"
+      ],
+      [
+        "java",
+        "-cp",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generator-classes",
+        "dev.elide.myna.cli.Main",
+        "generate",
+        "/home/ci-agent/actions-runner/_work/myna/myna/examples/leaf-pointer/leaf-pointer.seam",
+        "--out",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/leaf-pointer",
+        "--target",
+        "x86_64-unknown-linux-gnu"
+      ],
+      [
+        "/home/ci-agent/actions-runner/_work/myna/myna/scripts/native-cc",
+        "-O3",
+        "-fPIC",
+        "-I",
+        "/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/include",
+        "-I",
+        "/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/include/linux",
+        "-c",
+        "/home/ci-agent/actions-runner/_work/myna/myna/benchmarks/native/counters.c",
+        "-o",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/counters.o"
+      ],
+      [
+        "/home/ci-agent/actions-runner/_work/myna/myna/scripts/native-cc",
+        "-O3",
+        "-fPIC",
+        "-I",
+        "/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/include",
+        "-I",
+        "/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/include/linux",
+        "-c",
+        "/home/ci-agent/actions-runner/_work/myna/myna/benchmarks/comparison/kernel.c",
+        "-o",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/kernel.o"
+      ],
+      [
+        "/home/ci-agent/actions-runner/_work/myna/myna/scripts/native-cc",
+        "-O3",
+        "-fPIC",
+        "-I",
+        "/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/include",
+        "-I",
+        "/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/include/linux",
+        "-c",
+        "/home/ci-agent/actions-runner/_work/myna/myna/benchmarks/floor/batch.c",
+        "-o",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/batch.o"
+      ],
+      [
+        "/home/ci-agent/actions-runner/_work/myna/myna/scripts/native-cc",
+        "-O3",
+        "-fPIC",
+        "-I",
+        "/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/include",
+        "-I",
+        "/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/include/linux",
+        "-c",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/dynamic/Dynamic-helpers.c",
+        "-o",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/helpers.o"
+      ],
+      [
+        "/home/ci-agent/actions-runner/_work/myna/myna/scripts/native-cc",
+        "-O3",
+        "-fPIC",
+        "-I",
+        "/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/include",
+        "-I",
+        "/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/include/linux",
+        "-c",
+        "/home/ci-agent/actions-runner/_work/myna/myna/benchmarks/floor/native.c",
+        "-o",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/caller.o"
+      ],
+      [
+        "/home/ci-agent/actions-runner/_work/myna/myna/scripts/native-cc",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/caller.o",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/kernel.o",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/batch.o",
+        "-o",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/native"
+      ],
+      [
+        "javac",
+        "-cp",
+        "/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/lib/svm/svm-shared.jar:/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/lib/svm/svm-guest-staging.jar:/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/lib/svm/svm-guest.jar",
+        "-d",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/classes",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/dynamic/Dynamic.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/benchmarks/floor/Floor.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/benchmarks/floor/FloorMeasure.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/benchmarks/comparison/Measure.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/boundary/Generated.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/batch/Batch.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/identity/Identity.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/leaf-pointer/LeafBindings.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/boundary/GeneratedDirectives.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/batch/BatchDirectives.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/identity/IdentityDirectives.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/generated/leaf-pointer/LeafBindingsDirectives.java",
+        "/home/ci-agent/actions-runner/_work/myna/myna/examples/leaf-pointer/LongLeaf.java"
+      ],
+      [
+        "/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/bin/native-image",
+        "-J--enable-native-access=ALL-UNNAMED",
+        "-H:+UnlockExperimentalVMOptions",
+        "-H:-CheckToolchain",
+        "-H:CCompilerPath=/home/ci-agent/actions-runner/_work/myna/myna/scripts/native-cc",
+        "-H:-UnlockExperimentalVMOptions",
+        "-O3",
+        "-march=compatibility",
+        "--initialize-at-build-time=bench.Generated",
+        "-cp",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/classes",
+        "-H:+UnlockExperimentalVMOptions",
+        "-H:-DeleteLocalSymbols",
+        "-H:NativeLinkerOption=/home/ci-agent/actions-runner/_work/myna/myna/build/floor/counters.o",
+        "-H:NativeLinkerOption=/home/ci-agent/actions-runner/_work/myna/myna/build/floor/kernel.o",
+        "-H:NativeLinkerOption=/home/ci-agent/actions-runner/_work/myna/myna/build/floor/batch.o",
+        "-H:NativeLinkerOption=/home/ci-agent/actions-runner/_work/myna/myna/build/floor/helpers.o",
+        "-H:-UnlockExperimentalVMOptions",
+        "bench.Floor",
+        "-o",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/svm"
+      ],
+      [
+        "llvm-objdump",
+        "--disassemble",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/native"
+      ],
+      [
+        "llvm-objdump",
+        "--disassemble",
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/svm"
+      ],
+      [
+        "/home/ci-agent/actions-runner/_work/myna/myna/build/floor/svm",
+        "stress"
+      ],
+      [
+        "/home/ci-agent/actions-runner/_work/myna/myna/scripts/native-cc",
+        "--version"
+      ],
+      [
+        "/home/ci-agent/actions-runner/_work/myna/myna/.dev/toolchains/graalvm/bin/native-image",
+        "--version"
+      ],
+      [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      [
+        "git",
+        "status",
+        "--porcelain"
+      ]
+    ],
+    "versions": {
+      "clang": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /home/ci-agent/.local/share/mise/installs/github-elide-dev-toolchain/2026.12.5/elide-toolchain/bin\nConfiguration file: /home/ci-agent/.local/share/mise/installs/github-elide-dev-toolchain/2026.12.5/elide-toolchain/bin/x86_64-unknown-linux-gnu.cfg\n",
+      "graalvm": "native-image 25.0.5.1 2026-11-17\nGraalVM Runtime Environment GraalVM CE 25.7.0-dev+2.1 (build 25.0.5.1+2-jvmci-25.7-b28)\nSubstrate VM GraalVM CE 25.7.0-dev+2.1 (build 25.0.5.1+2, serial gc, compressed references)\n"
+    },
+    "sources": {
+      "benchmarks/native/counters.c": "cdbfb6cb54b5fcf510c0a05dd5a7a9196c0c321cc9f672eb709c44d022166d31",
+      "benchmarks/floor/native.c": "0d485e7ef6984401507f009bc4a42cc058270751780bcddfbba02d10ab97bd97",
+      "benchmarks/floor/README.md": "0fc4e8681cab996842161cf4b64c1a6b5418512abf07d977dcb6b977f3669960",
+      "benchmarks/floor/dynamic.seam": "7c63205c1a926e8070a2985a27658294a7468a43df3470eb26e426c8329c9c13",
+      "benchmarks/floor/batch.c": "d120f05191b69f4c531610a412f46d73c0306bf79592d9dcb3437d362a94b0ad",
+      "benchmarks/floor/identity.seam": "ec51618a060bc68893c3cc1721acb54b8449d8fae1a9cfa239743db2dbfed511",
+      "benchmarks/floor/batch.seam": "db3bdec9723f1c6da1a0f7f3ed266fb7ee0b1720b4cbf3a74e1c8f446a9d83c3",
+      "benchmarks/floor/run.py": "9edaa8648c5c546088f703eaef0d117dc69911fa784a580a5a87b51d40c07817",
+      "benchmarks/floor/Floor.java": "2c37a47c6782753c949997b8a313b9fdf0a8554183d3488f255ed75b3e59a17a",
+      "benchmarks/floor/FloorMeasure.java": "62bb0028a8a81b664e03080b4702cf70ab280897e81d81803236b5fbd355b155",
+      "examples/leaf-pointer/LongLeaf.java": "c219a78e08b76d427dfd7178dc4f815c0421baf82ec90e7864b239ef4c9c6120",
+      "examples/leaf-pointer/README.md": "d3fc456fc113a981c52296b7604ec8be6f30e78367086dd3f93879248bb83908",
+      "examples/leaf-pointer/leaf-pointer.seam": "51ae272ae866fccc1962765cb88a60f120fe319e4656baa2df14cb91a79d6ed4",
+      "benchmarks/comparison/kernel.c": "7211fd916e723f529d78146942f3058fc8bd74713ead986a88e74fff8b2a2133",
+      "benchmarks/comparison/Measure.java": "dcb1814a124b82d638237b1dd41ffb2bdeec37d90238c81f5c606a68d1b0af9e",
+      "benchmarks/comparison/boundary.seam": "a32fef2761b47af7efd232f80a1471a6f35339693932fe1e0fccd6ca2fdcf0fe",
+      "benchmarks/comparison/run.py": "9925bf59345bbd55fcdb5c4c68d98c750cb8838da421eb7e4b9b13f934e6104c",
+      "tests/support.py": "e71b805f60c0b897bdb33a851ca4f2457a3bd488a9fc12eda876590e1601dd3d",
+      "mise.lock": "e71760af5a220ad2fbd5dc0c290a3daf880e21deebec0cde99cf6be84e767c12",
+      "tools/graalvm.json": "9c3c59f2a5a63bf2824264e20826d8c7ead264fb525cf1e315ae309cdbdcf351",
+      "benchmarks/gate.py": "a7e1fad1ffd9e75621e9cb3749d388119793238edd7d113a113e2a3d1f3ee662",
+      "benchmarks/process_metrics.py": "906063fdcdbc87e5973643b518b5e6b95f045665da6f7f3d4294dcc425ac8731",
+      "src/main/java/dev/elide/myna/Generator.java": "5e1c02165169153f0d7ce7a5582cf9d662844e1f015bbf5554bbda39af656118",
+      "src/main/java/dev/elide/myna/backend/AttachExports.java": "cbccee5b652ddeecf092a1d76783385c2957d9fe2cf4cdaaec61b9afb1ae5ed4",
+      "src/main/java/dev/elide/myna/backend/Backend.java": "2d7ed0135dc4bedd9542d7acd75d77e33a1c9fda80ded33a7504ddeca5fbcb3d",
+      "src/main/java/dev/elide/myna/backend/ByValue.java": "d6db44df76ec06275752257f668540a459561095882cc8d723e6d57dda0c0443",
+      "src/main/java/dev/elide/myna/backend/CHeader.java": "8050a77379c9633abf5753dbe0d7a2e963973484baeffe1a00749a5cf6e68011",
+      "src/main/java/dev/elide/myna/backend/CallBorrows.java": "01e9ab13fd5798202ea6cfe3ccd97bd844ce897f9e4a5bf42d41c5b5c3c5e9f7",
+      "src/main/java/dev/elide/myna/backend/CapturedImports.java": "b8838fa70916158c7386bbdfd727a469c219c8b7f39addb425ac2bbcb4d47941",
+      "src/main/java/dev/elide/myna/backend/DynamicCalls.java": "e3fab68bcc2bba9ae6ad1fccdacfee0243bf25e13a5300410a7699a9b89bb3db",
+      "src/main/java/dev/elide/myna/backend/DynamicHelpers.java": "282c41fc7f10538ecd06bc61ce18bf557c84877e83b14c9b508d888f5254836c",
+      "src/main/java/dev/elide/myna/backend/FfmCallbacks.java": "a7058903e34829c98e837b834bfeca5d0535783602ba63c6961a38ee8d68e542",
+      "src/main/java/dev/elide/myna/backend/JavaConstants.java": "5787ba3620d5ac76f82f32d5924559d9da12e3b90f93f02eadfd8af07d926086",
+      "src/main/java/dev/elide/myna/backend/JavaFfm.java": "f4526ee342fdd4f923039d42578d1c1525aa579424ee680935ec1c69934c5c16",
+      "src/main/java/dev/elide/myna/backend/JavaFormats.java": "fb3d9566657bf95c882db8d8a106a10c033d9f7383e7507fd9c692ef7e16dfef",
+      "src/main/java/dev/elide/myna/backend/JavaSnapshots.java": "b3793f35eb6c2c596b8fef7b7f1f8b013b09194b44127867723c3a724e91be17",
+      "src/main/java/dev/elide/myna/backend/JniAbi.java": "051fcf7cbc82fb9a818de71cfe940857e9a9f1ee033871d7d8cf5e539a46da9f",
+      "src/main/java/dev/elide/myna/backend/Llvm.java": "99e8550ac75d836abd72e4225d81f3b75b73bf777c962a4a352e89f5e4fdf2cd",
+      "src/main/java/dev/elide/myna/backend/NativeImage.java": "2342ccb8f15c954a33d200136ffdeb2dd3fe9516d1690db5bd8fc6e9e5d2ee70",
+      "src/main/java/dev/elide/myna/backend/NativeImageDirectives.java": "19c125a5c9e217b47d6620b8473932dc09214c20ce6b41a11076a84797251626",
+      "src/main/java/dev/elide/myna/backend/NativeImageForeign.java": "0bf067d19563d379c5f8ba2978f9ee4244b03b476a0bbf7305f91315258201de",
+      "src/main/java/dev/elide/myna/backend/NativeImageProperties.java": "90f6aff12f8a091fc3b979c2305b1c84ad7f5561e409ddb5b4ed537909c97aec",
+      "src/main/java/dev/elide/myna/backend/NativeOwnership.java": "e90e7d76382fb6c8c4dcde70c7f59868b5ba08232ea4b23affa3b0a5edefef20",
+      "src/main/java/dev/elide/myna/backend/RustFfi.java": "a41d882f3a52b51cb89fe0f5049912b86bc720387510b61f4ff5771a23200ef0",
+      "src/main/java/dev/elide/myna/backend/RustFormats.java": "6478ace0b4c890149c95003c7d558b61068319eaf4d3007a84d26166a4720842",
+      "src/main/java/dev/elide/myna/backend/RustImplementation.java": "d8f7d5609f0aff0fd3dc892172ab895f5301193b2b929328d078e01ba37b78eb",
+      "src/main/java/dev/elide/myna/backend/RustOwnership.java": "c25bbf2f005f235e24033302f7ef2e40a15b211888012c9b4bb7c17f0395af95",
+      "src/main/java/dev/elide/myna/backend/RustSnapshots.java": "ebb473e47f5ab2f76bc44b06d2c1e8ad5230a98b115494e3b6eac2b65048b1d4",
+      "src/main/java/dev/elide/myna/backend/StaticJni.java": "c8115ff68fc054955cae29695b0638e8e2911e359a92303dcdb0816a42dc65f3",
+      "src/main/java/dev/elide/myna/backend/TruffleCells.java": "1958d894fcc6c43eaecc42ea6f71cbd97ccf091261bc9828b7252271841679d6",
+      "src/main/java/dev/elide/myna/backend/TruffleRanges.java": "bb070d5e2050566215f04a0b8e37c8e2efe7d1b13b0583a5e5e508f34a6e3cbc",
+      "src/main/java/dev/elide/myna/backend/TruffleUpcalls.java": "541a13e86388d00d4c4349e5612ad8b29c46b90fa667f650ee5d2fdcdea8a1f5",
+      "src/main/java/dev/elide/myna/backend/Types.java": "d5aff2d6ba5b2f4612514e86c46879582191c7e45af602bcf741ff07879a275f",
+      "src/main/java/dev/elide/myna/backend/Views.java": "6a177e165309a624d3c3c0a7b580194d2aa315ab39367fd25d96133726ae0719",
+      "src/main/java/dev/elide/myna/backend/package-info.java": "cc20ef5fefcc4b99a1e1981cafc4d425eaca172f3656d08ea11a3ea084703ef0",
+      "src/main/java/dev/elide/myna/cli/Main.java": "edeb0d451b8af83398fcbbbcb5cd849280a0074c7080cb8e4bacfb216c66102e",
+      "src/main/java/dev/elide/myna/cli/package-info.java": "53406911bd52feb6230325e28f59672ddf8f7da19db16016e32907f47ef92979",
+      "src/main/java/dev/elide/myna/frontend/Dsl.java": "b76e9c13ff42993d1b255c438417287e861c9c80ced96c7e9af23b02fd3e5a05",
+      "src/main/java/dev/elide/myna/frontend/PersistedDsl.java": "280223a3c11d44353cd91ca8e6a112325c974587d0c7d96aad34bd5fbb43bde4",
+      "src/main/java/dev/elide/myna/frontend/SnapshotDsl.java": "f18609404d53d51864e94d9b108d12576ddbef7a99fdee3c02dc963208619c12",
+      "src/main/java/dev/elide/myna/frontend/package-info.java": "94562af1df09471bd3deeb94c9650fbc89e33070779d8e3369e103f77cfb2cd2",
+      "src/main/java/dev/elide/myna/model/Names.java": "c35b7ddc2d1fd9d5c26e60e3fe5f4b558da1a11418dd8799c97248a3c8e89eec",
+      "src/main/java/dev/elide/myna/model/Persisted.java": "1224431666240aa54d71459c99fdcb6a0ba67f1e93646d8677fa444e65ada4a7",
+      "src/main/java/dev/elide/myna/model/PersistedLayout.java": "74b36f8ded387855916c7bbe6ca630ea301f4293f4e21af1cdf3d0e114fd8b75",
+      "src/main/java/dev/elide/myna/model/Seam.java": "ad958bd7dce659447ade40ad09b7bbf1ea1d6424dab2d4252e17a6144f0b4aa9",
+      "src/main/java/dev/elide/myna/model/SnapshotLayout.java": "38c98b7de1a63ba1ae036923bba3df388a045b49e968b793517db807a462e0a2",
+      "src/main/java/dev/elide/myna/model/Snapshots.java": "7d897b98746feab03a9e0c3568e785719552278eb43fec72790188405910ac4b",
+      "src/main/java/dev/elide/myna/model/package-info.java": "0d25cf2091cd00351bd5b592071cd57c29977a8002ae811ad9141453d21dd429",
+      "src/main/java/dev/elide/myna/package-info.java": "8a8bbce59affffb98b6520a504d80e0f572a8bc39fee2e0917b0fa07bcc1f390",
+      "src/main/java/dev/elide/myna/serialize/Fingerprint.java": "cd873507be37e235a57eb56e01f5ab6478cc255144db276b6565a7ace8b45a24",
+      "src/main/java/dev/elide/myna/serialize/SeamJson.java": "150df3e22f4e64d6fc7f344dfc91dc3e3308f8640b8f6a4ed6bfc2917d6f77cf",
+      "src/main/java/dev/elide/myna/serialize/package-info.java": "74e8d4f4285020e8f5ddc8e1699151bceba7d0db9c2fb530a23ff4f50d99f63c",
+      "src/main/java/dev/elide/myna/validate/ConstantsValidator.java": "f6871bdd49dda451ea7bbe71edbbd3f775d99f7bd69f8ad741d0e9f6c401eb22",
+      "src/main/java/dev/elide/myna/validate/OwnershipValidator.java": "bdfbed26ef4496320b6b4f08ede7486c93016906a6fec253e59cfd269e6de500",
+      "src/main/java/dev/elide/myna/validate/PersistedValidator.java": "b7f7a89d7c3811c589dd315ba3f2200a864f29ba955fd6529a7d9835ee1bf2a9",
+      "src/main/java/dev/elide/myna/validate/Ranges.java": "fb41e7336a45b773e19c9f9ac70b20bc152a9e6d8fec410e20ab060e2c0f66c6",
+      "src/main/java/dev/elide/myna/validate/SnapshotValidator.java": "f752c2a51e093abfa1e46b5a0e16208bbf201f94510909e602b5763cd234e503",
+      "src/main/java/dev/elide/myna/validate/Validator.java": "f9a01689893aafbcb78df82da4b7e05e30ef0daf099b9a0a4b23b8908e1b5a49",
+      "src/main/java/dev/elide/myna/validate/ViewsValidator.java": "c31ea9b0c94137602cef0950fa7326ef0a9c53ea7a3eec2eca20df555f54b793",
+      "src/main/java/dev/elide/myna/validate/package-info.java": "d595a43009cd3c44f912bf3c414e8ab0fec68e450fda615fddb5a669842c3adc"
+    },
+    "binaries": {
+      "build/floor/native": "9d34fdbc96bcf4b2c91306d8fb3b3eb5b460d6d8b0cca269a5abda546b010e98",
+      "build/floor/svm": "bc765554a18c87e3a64875ae15efd7675e4579aaa1be476175cc8ccc276a7884",
+      "build/floor/kernel.o": "cc34e5be131b748d5336b3b12fa92dc45ef2ebcdd716ca3ccc0dc0eb769f60f9",
+      "build/floor/batch.o": "fb2918803d911bd9036673b02fc486260ceda5417216a139684fed8c280c5cb4",
+      "build/floor/helpers.o": "35529e94865d3ce80bad72bf9fe334b3fb0fe0618c4a7a7ae9fdbb57cc0036bc",
+      "build/floor/caller.o": "66bf5a36bd4a382325373ddac0b8b4587cceb57f88456a35c6d678a3f6c3d1bf",
+      "build/floor/counters.o": "3762673ebe9a44b63bc9c94a9a6e1ec4dc32572ba9fdf6e9a1dcc52799187c40"
+    },
+    "annotation_jar_sha256": "8fbb0047ba3854c7ff8e5ff750f1d4a98d07af81f5653a1cb8a7539c9376678e",
+    "graalvm": {
+      "version": "25.7.0-elide.19",
+      "edition": "ce",
+      "windowsSha256": "e0c5c7d52e5b704e0fce291eb428dc0d2f066a5153421f397537fba30ed3fcba",
+      "platforms": {
+        "Darwin-arm64": {
+          "archive": "macos-aarch64",
+          "sha256": "4fd29f1b7cdc18a0b9b76d3b0b685a38813430d056c30800f2d2a0130896f3fc"
+        },
+        "Linux-x86_64": {
+          "archive": "linux-amd64",
+          "sha256": "f5b43c42b890e9c81b2152a2aae710e458562024721ba9eb1e4fcd535c75c54c"
+        },
+        "Linux-aarch64": {
+          "archive": "linux-aarch64",
+          "sha256": "556a70c0e18211841531a5a518736d29befde5ebb45432c0909fd5e73b829a7d"
+        }
+      }
+    },
+    "execution_profile": {
+      "native_image_cpu": "compatibility",
+      "c_cpu_flags": [],
+      "lto": false
+    }
+  },
+  "retained_disassembly_sha256": "13e861b0f5dcd135688d8838bec95c8e3245c0dbc635dfc2b0f98149d408e9ce"
+}
