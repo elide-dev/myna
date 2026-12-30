@@ -28,7 +28,7 @@ import org.graalvm.word.PointerBase;
 public final class MynaNative {
     private MynaNative() {}
     /** Canonical ABI fingerprint of the seam descriptor. */
-    public static final String ABI_FINGERPRINT = "a0dfa3744578c73f31bd64bcb6b46a64feeb524fdf5bf81acc285101a7ea8b7d";
+    public static final String ABI_FINGERPRINT = "aea67f28aed7eefdc2a3dcc80e44796c6b07983e33232bc13ee70263e6012333";
     /** Binding ABI version of the generated Native Image wrappers. */
     public static final int BINDING_ABI_VERSION = 2;
     /**
@@ -36,7 +36,7 @@ public final class MynaNative {
      * C query resolves every @CConstant of this class, so mixing generations fails the build.
      * Never called; it costs the image nothing.
      */
-    @CConstant("BUFFER_SEAM_ABI_a0dfa3744578c73f31bd64bcb6b46a64feeb524fdf5bf81acc285101a7ea8b7d") static native int seamHeaderCheck();
+    @CConstant("BUFFER_SEAM_ABI_aea67f28aed7eefdc2a3dcc80e44796c6b07983e33232bc13ee70263e6012333") static native int seamHeaderCheck();
     /** Direct function-pointer type for native leaf {@code seam_inspect}. */
     public interface inspect_Leaf extends CFunctionPointer {
         /** Invokes native leaf {@code seam_inspect} without a thread-state transition.

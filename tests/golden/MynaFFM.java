@@ -8,7 +8,7 @@ import java.lang.invoke.MethodHandle;
 public final class MynaFFM {
     private MynaFFM() {}
     /** Canonical ABI fingerprint of the seam descriptor. */
-    public static final String ABI_FINGERPRINT = "a0dfa3744578c73f31bd64bcb6b46a64feeb524fdf5bf81acc285101a7ea8b7d";
+    public static final String ABI_FINGERPRINT = "aea67f28aed7eefdc2a3dcc80e44796c6b07983e33232bc13ee70263e6012333";
     static {
         if (ValueLayout.ADDRESS.byteSize() != 8) throw new ExceptionInInitializerError("64-bit seam target required");
     }

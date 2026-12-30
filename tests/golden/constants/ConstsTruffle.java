@@ -16,7 +16,7 @@ import org.graalvm.word.WordFactory;
 public final class ConstsTruffle {
     private ConstsTruffle() {}
     /** Canonical ABI fingerprint of the seam descriptor. */
-    public static final String ABI_FINGERPRINT = "c6372a0eb9c21070fdc822f137cf16ae10417925b9d020a60e340040b46bd400";
+    public static final String ABI_FINGERPRINT = "8fb24cdd95fb3e9c3a92b2636db236dd21e127548cd6df44f4a4d97bec119e64";
     /** Logical names of every generated cell, in symbol order. */
     public static final java.util.List<String> CELLS = java.util.List.of("blockingStatus", "setLevel", "status");
     /** A fresh executable per call: a cell holds call-site profiles and is adopted once.

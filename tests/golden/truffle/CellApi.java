@@ -23,7 +23,7 @@ import org.graalvm.word.PointerBase;
 public final class CellApi {
     private CellApi() {}
     /** Canonical ABI fingerprint of the seam descriptor. */
-    public static final String ABI_FINGERPRINT = "5fbd4517d8ef2f61822ad00f0b3bec1b10c3023cc5fbb031c01468ad6029defc";
+    public static final String ABI_FINGERPRINT = "62f86562f42070b5a503d64430ec3de3bfaf8f99e5f71f4b379ad7e3a9d2c4b6";
     /** Binding ABI version of the generated Native Image wrappers. */
     public static final int BINDING_ABI_VERSION = 2;
     /**
@@ -31,7 +31,7 @@ public final class CellApi {
      * C query resolves every @CConstant of this class, so mixing generations fails the build.
      * Never called; it costs the image nothing.
      */
-    @CConstant("TRUFFLE_DEMO_SEAM_ABI_5fbd4517d8ef2f61822ad00f0b3bec1b10c3023cc5fbb031c01468ad6029defc") static native int seamHeaderCheck();
+    @CConstant("TRUFFLE_DEMO_SEAM_ABI_62f86562f42070b5a503d64430ec3de3bfaf8f99e5f71f4b379ad7e3a9d2c4b6") static native int seamHeaderCheck();
     /** Direct function-pointer type for native leaf {@code cells_add}. */
     public interface add_Leaf extends CFunctionPointer {
         /** Invokes native leaf {@code cells_add} without a thread-state transition.

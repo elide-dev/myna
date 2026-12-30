@@ -8,7 +8,7 @@ import "elide:Testing.pkl" as Testing
 import "elide:Coverage.pkl" as Coverage
 
 name = "myna"
-version = "0.31.0"
+version = "0.32.0"
 jvm {
   main = "dev.elide.myna.cli.Main"
   target = 25
