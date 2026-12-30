@@ -26,6 +26,16 @@ class ProcessMetricsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 metrics.parse_perf(invalid)
 
+    def test_user_space_counters(self):
+        report = ("5268987;;instructions:u;12195945;100.00;1.13;insn per cycle\n"
+                  "4642982;;cycles:u;12195945;100.00;;")
+        self.assertEqual(metrics.parse_perf(report), {"instructions": 5268987, "cycles": 4642982,
+                                                       "counter_scope": "linux-user-process"})
+        for invalid in (report.replace("cycles:u", "cycles"), report.replace(":u", ":k"),
+                        report.replace("100.00", "80.00")):
+            with self.assertRaises(ValueError):
+                metrics.parse_perf(invalid)
+
     def test_child(self):
         result, totals = metrics.measure_process([sys.executable, "-c", "print(123)"])
         self.assertEqual(result.stdout, "123\n")
