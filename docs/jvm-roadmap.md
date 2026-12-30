@@ -20,6 +20,15 @@ The canonical seam remains producer-neutral. FFM descriptors project the C ABI; 
 
 ## FFM
 
+The generated Native Image feature registers ordinary and critical downcalls, generic
+upcalls and declared static targets through the SDK's `ForeignAccess` in
+`afterRegistration`, with an unconditional access condition. A hosted-only
+capability check keeps generated source compatible with SDKs that lack
+`getForeignAccess()`. Those SDKs use `RuntimeForeignAccess` in `duringSetup`.
+On either SDK, receiver-bound direct stubs register only when analysis reaches the
+corresponding `createDirect` method. The feature never retains the registration
+access object for analysis.
+
 Generated FFM APIs provide:
 
 - Loader-scoped typed static calls and `SymbolLookup` method-handle factories. A static call to a native leaf (the binding ABI 2 default) is a critical downcall: like the direct Native Image leaf, it skips the thread-state transition. On HotSpot a critical call also holds off garbage collection until it returns, so the leaf contract (bounded, nonblocking, never re-entering Java) matters on both runtimes. Declare `native_leaf=false@explicit_contract` for any import that can block or call back. Static calls pass the `loaderLookup` address as a global-scope segment; that library stays loaded while the binding class's loader is reachable.
@@ -53,7 +62,7 @@ callback Reducer return=i64 ffm_java=fixture.CallbackOps.reduce ffm_sentinel=-1
 end
 ```
 
-This emits `ReducerUpcalls.create(arena)` and registers its static exception-translating method handle with `RuntimeForeignAccess.registerForDirectUpcall`. Static targets support `i32` and `i64` status returns, or `void` with no sentinel. For a fixed notification hook, declare `ffm_java` and use `create(arena)` to select the direct stub. Adapter method handles initialize at image build time; library addresses and upcall segments are created at runtime. No process address enters the image heap.
+This emits `ReducerUpcalls.create(arena)` and registers its static exception-translating method handle as a direct upcall. Static targets support `i32` and `i64` status returns, or `void` with no sentinel. For a fixed notification hook, declare `ffm_java` and use `create(arena)` to select the direct stub. Adapter method handles initialize at image build time; library addresses and upcall segments are created at runtime. No process address enters the image heap.
 
 An ordinary JVM downcall uses the raw C ABI. Calling a Native Image export still requires that export's isolate-thread argument. FFM does not create or erase isolate setup requirements. See the [JDK FFM upcall guide](https://docs.oracle.com/en/java/javase/25/core/upcalls-passing-java-code-function-pointer-foreign-function.html) and [Native Image FFM registration requirements](https://docs.oracle.com/en/graalvm/jdk/25/docs/reference-manual/native-image/native-code-interoperability/ffm-api/).
 

@@ -91,16 +91,21 @@ class NativeImageIntegrationTests(unittest.TestCase):
                        classpath=[classes, foreign / "svm-foreign.jar", foreign / "svm.jar"])
         options = ["-O1", "--enable-native-access=ALL-UNNAMED", "-cp", classes,
                    "--features=fixture.callbacks.CallbackApiForeignFeature",
-                   "-H:+UnlockExperimentalVMOptions", f"-H:CLibraryPath={work}", "-H:-DeleteLocalSymbols",
+                   "-H:+UnlockExperimentalVMOptions", "-H:+TrackDeprecatedRegistrationUsage",
+                   f"-H:CLibraryPath={work}", "-H:-DeleteLocalSymbols",
                    "-H:-UnlockExperimentalVMOptions"]
         full = work / "callback-app"
-        native_image(*options, "-J--add-exports=org.graalvm.nativeimage.foreign/com.oracle.svm.core.foreign=ALL-UNNAMED",
-                     "fixture.callbacks.SvmCallbackMain", "-o", full)
+        result = native_image(*options,
+                              "-J--add-exports=org.graalvm.nativeimage.foreign/com.oracle.svm.core.foreign=ALL-UNNAMED",
+                              "fixture.callbacks.SvmCallbackMain", "-o", full)
+        # Method-triggered receiver handles still register in beforeAnalysis.
+        self.assertNotIn("CallbackApiForeignFeature.duringSetup", result.stdout + result.stderr)
         output = run(full, library, "jni").stdout
         self.assertIn("Scoped callbacks, native threads and exception status passed", output)
         self.assertIn("Receiver-bound direct upcall selection passed", output)
         generic = work / "generic-callback-app"
-        native_image(*options, "fixture.callbacks.GenericCallbackMain", "-o", generic)
+        result = native_image(*options, "fixture.callbacks.GenericCallbackMain", "-o", generic)
+        self.assertNotIn("RuntimeForeignAccess", result.stdout + result.stderr)
         run(generic, library)
         for app, uses_receivers in ((full, True), (generic, False)):
             stubs = [line for line in run(LLVM / "llvm-nm", app).stdout.splitlines()
@@ -161,9 +166,12 @@ class NativeImageIntegrationTests(unittest.TestCase):
         from ffm_binding import build_binding_fixture
         work, classes, library = build_binding_fixture()
         self.assertEqual(list(classes.rglob("*Directives.class")), [])  # FFM images need no C context
-        native_image("-O1", "--enable-native-access=ALL-UNNAMED", "-cp", classes,
-                     "--features=fixture.owned.NativeApiForeignFeature,fixture.owned.ConfinedApiForeignFeature", "FfmBindingMain",
-                     "-o", work / "binding-app")
+        result = native_image("-O1", "--enable-native-access=ALL-UNNAMED", "-cp", classes,
+                              "-H:+UnlockExperimentalVMOptions", "-H:+TrackDeprecatedRegistrationUsage",
+                              "-H:-UnlockExperimentalVMOptions",
+                              "--features=fixture.owned.NativeApiForeignFeature,fixture.owned.ConfinedApiForeignFeature",
+                              "FfmBindingMain", "-o", work / "binding-app")
+        self.assertNotIn("RuntimeForeignAccess", result.stdout + result.stderr)
         self.assertIn("Explicit FFM library lifetime and buffer borrowing passed",
                       run(work / "binding-app", library).stdout)
 

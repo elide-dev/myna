@@ -9,25 +9,58 @@ import org.graalvm.nativeimage.hosted.RuntimeForeignAccess;
 public final class ConstsForeignFeature implements Feature {
     /** Creates the Native Image feature. */
     public ConstsForeignFeature() {}
-    /** Registers FFM downcalls, upcalls and initialization rules.
+    // Resolve the hosted API by capability so this source also compiles against older SDKs.
+    private boolean registered;
+
+    /** Registers unconditional FFM calls while ForeignAccess is available.
+     * @param access the hosted registration access
+     */
+    @Override public void afterRegistration(AfterRegistrationAccess access) {
+        final java.lang.reflect.Method getter;
+        try {
+            getter = AfterRegistrationAccess.class.getMethod("getForeignAccess");
+        } catch (NoSuchMethodException legacySdk) {
+            return;
+        }
+        try {
+            var foreign = getter.invoke(access);
+            var api = getter.getReturnType();
+            var condition = Class.forName("org.graalvm.nativeimage.dynamicaccess.AccessCondition");
+            var always = condition.getMethod("unconditional").invoke(null);
+            var noOptions = new Object[0];
+            var downcall = api.getMethod("registerForDowncall", condition, Object.class, Object[].class);
+            var upcall = api.getMethod("registerForUpcall", condition, Object.class, Object[].class);
+            downcall.invoke(foreign, always, ConstsFFM.blockingStatus_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, ConstsFFM.setLevel_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, ConstsFFM.setLevel_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, ConstsFFM.status_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, ConstsFFM.status_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            upcall.invoke(foreign, always, ConstsFFM.Listener_CALLBACK_DESCRIPTOR, noOptions);
+            registered = true;
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Cannot register Native Image foreign calls", failure);
+        }
+    }
+    /** Configures class initialization and registers FFM calls on legacy SDKs.
      * @param access the hosted setup access
      */
     @Override public void duringSetup(DuringSetupAccess access) {
         RuntimeClassInitialization.initializeAtBuildTime("fixture.constants.ConstsFFM");
-        RuntimeForeignAccess.registerForDowncall(ConstsFFM.blockingStatus_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("fixture.constants.ConstsFFM$blockingStatus_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.constants.ConstsFFM$blockingStatus_Binding");
-        RuntimeForeignAccess.registerForDowncall(ConstsFFM.setLevel_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(ConstsFFM.setLevel_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.constants.ConstsFFM$setLevel_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.constants.ConstsFFM$setLevel_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.constants.ConstsFFM$setLevel_Binding");
-        RuntimeForeignAccess.registerForDowncall(ConstsFFM.status_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(ConstsFFM.status_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.constants.ConstsFFM$status_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.constants.ConstsFFM$status_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.constants.ConstsFFM$status_Binding");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.constants.ConstsFFM$ListenerUpcalls");
+        if (registered) return;
+        RuntimeForeignAccess.registerForDowncall(ConstsFFM.blockingStatus_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(ConstsFFM.setLevel_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(ConstsFFM.setLevel_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(ConstsFFM.status_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(ConstsFFM.status_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeForeignAccess.registerForUpcall(ConstsFFM.Listener_CALLBACK_DESCRIPTOR);
     }
     /** Registers reachability handlers for receiver-bound direct upcalls.

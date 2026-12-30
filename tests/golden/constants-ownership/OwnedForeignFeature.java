@@ -9,22 +9,52 @@ import org.graalvm.nativeimage.hosted.RuntimeForeignAccess;
 public final class OwnedForeignFeature implements Feature {
     /** Creates the Native Image feature. */
     public OwnedForeignFeature() {}
-    /** Registers FFM downcalls, upcalls and initialization rules.
+    // Resolve the hosted API by capability so this source also compiles against older SDKs.
+    private boolean registered;
+
+    /** Registers unconditional FFM calls while ForeignAccess is available.
+     * @param access the hosted registration access
+     */
+    @Override public void afterRegistration(AfterRegistrationAccess access) {
+        final java.lang.reflect.Method getter;
+        try {
+            getter = AfterRegistrationAccess.class.getMethod("getForeignAccess");
+        } catch (NoSuchMethodException legacySdk) {
+            return;
+        }
+        try {
+            var foreign = getter.invoke(access);
+            var api = getter.getReturnType();
+            var condition = Class.forName("org.graalvm.nativeimage.dynamicaccess.AccessCondition");
+            var always = condition.getMethod("unconditional").invoke(null);
+            var noOptions = new Object[0];
+            var downcall = api.getMethod("registerForDowncall", condition, Object.class, Object[].class);
+            downcall.invoke(foreign, always, OwnedFFM.check_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, OwnedFFM.permissions_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, OwnedFFM.ticketCreate_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, OwnedFFM.ticketDestroy_DESCRIPTOR, noOptions);
+            registered = true;
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Cannot register Native Image foreign calls", failure);
+        }
+    }
+    /** Configures class initialization and registers FFM calls on legacy SDKs.
      * @param access the hosted setup access
      */
     @Override public void duringSetup(DuringSetupAccess access) {
         RuntimeClassInitialization.initializeAtBuildTime("fixture.constants.owned.OwnedFFM");
-        RuntimeForeignAccess.registerForDowncall(OwnedFFM.check_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("fixture.constants.owned.OwnedFFM$check_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.constants.owned.OwnedFFM$check_Binding");
-        RuntimeForeignAccess.registerForDowncall(OwnedFFM.permissions_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("fixture.constants.owned.OwnedFFM$permissions_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.constants.owned.OwnedFFM$permissions_Binding");
-        RuntimeForeignAccess.registerForDowncall(OwnedFFM.ticketCreate_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("fixture.constants.owned.OwnedFFM$ticketCreate_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.constants.owned.OwnedFFM$ticketCreate_Binding");
-        RuntimeForeignAccess.registerForDowncall(OwnedFFM.ticketDestroy_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("fixture.constants.owned.OwnedFFM$ticketDestroy_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.constants.owned.OwnedFFM$ticketDestroy_Binding");
+        if (registered) return;
+        RuntimeForeignAccess.registerForDowncall(OwnedFFM.check_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(OwnedFFM.permissions_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(OwnedFFM.ticketCreate_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(OwnedFFM.ticketDestroy_DESCRIPTOR);
     }
 }

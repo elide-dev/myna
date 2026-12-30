@@ -9,79 +9,132 @@ import org.graalvm.nativeimage.hosted.RuntimeForeignAccess;
 public final class CellApiForeignFeature implements Feature {
     /** Creates the Native Image feature. */
     public CellApiForeignFeature() {}
-    /** Registers FFM downcalls, upcalls and initialization rules.
+    // Resolve the hosted API by capability so this source also compiles against older SDKs.
+    private boolean registered;
+
+    /** Registers unconditional FFM calls while ForeignAccess is available.
+     * @param access the hosted registration access
+     */
+    @Override public void afterRegistration(AfterRegistrationAccess access) {
+        final java.lang.reflect.Method getter;
+        try {
+            getter = AfterRegistrationAccess.class.getMethod("getForeignAccess");
+        } catch (NoSuchMethodException legacySdk) {
+            return;
+        }
+        try {
+            var foreign = getter.invoke(access);
+            var api = getter.getReturnType();
+            var condition = Class.forName("org.graalvm.nativeimage.dynamicaccess.AccessCondition");
+            var always = condition.getMethod("unconditional").invoke(null);
+            var noOptions = new Object[0];
+            var downcall = api.getMethod("registerForDowncall", condition, Object.class, Object[].class);
+            downcall.invoke(foreign, always, CellApiFFM.add_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.add_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, CellApiFFM.checksum_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.checksum_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, CellApiFFM.counterCreate_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.counterDestroy_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.counterNext_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.counterNext_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, CellApiFFM.fill_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.fill_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, CellApiFFM.lowByte_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.lowByte_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, CellApiFFM.peek_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.peek_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, CellApiFFM.poke_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.poke_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, CellApiFFM.rawLength_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.rawLength_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, CellApiFFM.scale_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.scale_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, CellApiFFM.sleepyAdd_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.strlen_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.strlen_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, CellApiFFM.swap_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.swap_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, CellApiFFM.widen_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, CellApiFFM.widen_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            registered = true;
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Cannot register Native Image foreign calls", failure);
+        }
+    }
+    /** Configures class initialization and registers FFM calls on legacy SDKs.
      * @param access the hosted setup access
      */
     @Override public void duringSetup(DuringSetupAccess access) {
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.add_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.add_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$add_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$add_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$add_Binding");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.checksum_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.checksum_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$checksum_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$checksum_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$checksum_Binding");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.counterCreate_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$counterCreate_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$counterCreate_Binding");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.counterDestroy_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$counterDestroy_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$counterDestroy_Binding");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.counterNext_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.counterNext_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$counterNext_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$counterNext_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$counterNext_Binding");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.fill_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.fill_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$fill_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$fill_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$fill_Binding");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.lowByte_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.lowByte_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$lowByte_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$lowByte_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$lowByte_Binding");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.peek_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.peek_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$peek_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$peek_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$peek_Binding");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.poke_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.poke_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$poke_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$poke_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$poke_Binding");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.rawLength_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.rawLength_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$rawLength_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$rawLength_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$rawLength_Binding");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.scale_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.scale_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$scale_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$scale_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$scale_Binding");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.sleepyAdd_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$sleepyAdd_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$sleepyAdd_Binding");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.strlen_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.strlen_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$strlen_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$strlen_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$strlen_Binding");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.swap_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.swap_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$swap_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$swap_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$swap_Binding");
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.widen_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(CellApiFFM.widen_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$widen_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.cells.CellApiFFM$widen_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.cells.CellApiFFM$widen_Binding");
+        if (registered) return;
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.add_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.add_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.checksum_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.checksum_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.counterCreate_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.counterDestroy_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.counterNext_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.counterNext_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.fill_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.fill_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.lowByte_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.lowByte_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.peek_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.peek_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.poke_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.poke_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.rawLength_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.rawLength_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.scale_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.scale_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.sleepyAdd_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.strlen_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.strlen_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.swap_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.swap_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.widen_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(CellApiFFM.widen_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
     }
 }

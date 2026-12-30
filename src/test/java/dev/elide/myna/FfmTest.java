@@ -32,7 +32,31 @@ class FfmTest {
         ffm.substring(ffm.indexOf("public static final class CriticalLibraryBinding"));
     assertTrue(critical.contains("leaf_CriticalDowncall.HANDLE.invokeExact"));
     assertFalse(critical.contains("slow"));
-    assertTrue(output.get("MynaForeignFeature.java").contains("MynaFFM$leaf_CriticalDowncall"));
+    String feature = output.get("MynaForeignFeature.java");
+    assertTrue(feature.contains("MynaFFM$leaf_CriticalDowncall"));
+    int setup = feature.indexOf("@Override public void duringSetup");
+    String registration = feature.substring(0, setup);
+    assertTrue(registration.contains("@Override public void afterRegistration("));
+    assertTrue(
+        registration.contains("AfterRegistrationAccess.class.getMethod(\"getForeignAccess\")"));
+    assertTrue(registration.contains("condition.getMethod(\"unconditional\")"));
+    assertTrue(
+        registration.contains(
+            "downcall.invoke(foreign, always, MynaFFM.leaf_DESCRIPTOR, noOptions)"));
+    assertTrue(
+        registration.contains(
+            "downcall.invoke(foreign, always, MynaFFM.leaf_DESCRIPTOR, new"
+                + " Object[]{java.lang.foreign.Linker.Option.critical(false)})"));
+    assertTrue(
+        registration.contains(
+            "downcall.invoke(foreign, always, MynaFFM.slow_DESCRIPTOR, noOptions)"));
+    assertFalse(registration.contains("MynaFFM.slow_DESCRIPTOR, new Object"));
+    String legacy = feature.substring(setup);
+    assertTrue(legacy.indexOf("if (registered) return;") > legacy.indexOf("initializeAtRunTime"));
+    assertTrue(
+        legacy.contains(
+            "RuntimeForeignAccess.registerForDowncall(MynaFFM.leaf_DESCRIPTOR,"
+                + " java.lang.foreign.Linker.Option.critical(false))"));
     assertThrows(
         IllegalArgumentException.class, () -> generate(MODULE + "opaque CriticalLibraryBinding\n"));
     assertThrows(
@@ -73,9 +97,22 @@ class FfmTest {
             .contains("return fixture.callbacks.CallbackOps.reduce(arg0, arg1)"));
     assertTrue(
         out.get("CallbackApiFFM.java").contains("catch (Throwable failure) { return -1L; }"));
+    String feature = out.get("CallbackApiForeignFeature.java");
+    assertEquals(
+        7, feature.lines().filter(line -> line.contains("upcall.invoke(foreign, always,")).count());
+    assertEquals(
+        2, feature.lines().filter(line -> line.contains("direct.invoke(foreign, always,")).count());
+    for (String callback : java.util.List.of("Reducer", "Notify")) {
+      assertTrue(
+          feature.contains(
+              "direct.invoke(foreign, always, CallbackApiFFM."
+                  + callback
+                  + "Upcalls.STATIC_HANDLE, CallbackApiFFM."
+                  + callback
+                  + "_CALLBACK_DESCRIPTOR, noOptions)"));
+    }
     assertTrue(
-        out.get("CallbackApiForeignFeature.java")
-            .contains("registerForDirectUpcall(CallbackApiFFM.ReducerUpcalls.STATIC_HANDLE"));
+        feature.contains("registerForDirectUpcall(CallbackApiFFM.ReducerUpcalls.STATIC_HANDLE"));
     assertTrue(
         out.get("CallbackApiForeignFeature.java")
             .contains("registerForDirectUpcall(CallbackApiFFM.NotifyUpcalls.STATIC_HANDLE"));

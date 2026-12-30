@@ -9,79 +9,132 @@ import org.graalvm.nativeimage.hosted.RuntimeForeignAccess;
 public final class MynaForeignFeature implements Feature {
     /** Creates the Native Image feature. */
     public MynaForeignFeature() {}
-    /** Registers FFM downcalls, upcalls and initialization rules.
+    // Resolve the hosted API by capability so this source also compiles against older SDKs.
+    private boolean registered;
+
+    /** Registers unconditional FFM calls while ForeignAccess is available.
+     * @param access the hosted registration access
+     */
+    @Override public void afterRegistration(AfterRegistrationAccess access) {
+        final java.lang.reflect.Method getter;
+        try {
+            getter = AfterRegistrationAccess.class.getMethod("getForeignAccess");
+        } catch (NoSuchMethodException legacySdk) {
+            return;
+        }
+        try {
+            var foreign = getter.invoke(access);
+            var api = getter.getReturnType();
+            var condition = Class.forName("org.graalvm.nativeimage.dynamicaccess.AccessCondition");
+            var always = condition.getMethod("unconditional").invoke(null);
+            var noOptions = new Object[0];
+            var downcall = api.getMethod("registerForDowncall", condition, Object.class, Object[].class);
+            var upcall = api.getMethod("registerForUpcall", condition, Object.class, Object[].class);
+            downcall.invoke(foreign, always, MynaFFM.classify_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.echo_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.exercise_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.forEach_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.inspect_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.inspect_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, MynaFFM.isHigh_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.lowSigned_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.lowSigned_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, MynaFFM.lowUnsigned_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.lowUnsigned_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, MynaFFM.reducer_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.reducer_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, MynaFFM.rotate_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.rotate_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, MynaFFM.scale_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.spread_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.structProbe_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.sum_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.swapPair_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.swapPair_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, MynaFFM.visit_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.widen_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, MynaFFM.widen_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            upcall.invoke(foreign, always, MynaFFM.Reducer_CALLBACK_DESCRIPTOR, noOptions);
+            upcall.invoke(foreign, always, MynaFFM.Visitor_CALLBACK_DESCRIPTOR, noOptions);
+            registered = true;
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Cannot register Native Image foreign calls", failure);
+        }
+    }
+    /** Configures class initialization and registers FFM calls on legacy SDKs.
      * @param access the hosted setup access
      */
     @Override public void duringSetup(DuringSetupAccess access) {
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.classify_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$classify_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$classify_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.echo_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$echo_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$echo_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.exercise_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$exercise_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$exercise_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.forEach_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$forEach_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$forEach_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.inspect_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.inspect_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$inspect_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$inspect_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$inspect_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.isHigh_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$isHigh_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$isHigh_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.lowSigned_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.lowSigned_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$lowSigned_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$lowSigned_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$lowSigned_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.lowUnsigned_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.lowUnsigned_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$lowUnsigned_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$lowUnsigned_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$lowUnsigned_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.reducer_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.reducer_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$reducer_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$reducer_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$reducer_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.rotate_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.rotate_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$rotate_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$rotate_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$rotate_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.scale_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$scale_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$scale_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.spread_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$spread_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$spread_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.structProbe_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$structProbe_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$structProbe_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.sum_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$sum_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$sum_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.swapPair_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.swapPair_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$swapPair_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$swapPair_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$swapPair_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.visit_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$visit_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$visit_Binding");
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.widen_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(MynaFFM.widen_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$widen_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$widen_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("dev.elide.myna.generated.MynaFFM$widen_Binding");
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$ReducerUpcalls");
-        RuntimeForeignAccess.registerForUpcall(MynaFFM.Reducer_CALLBACK_DESCRIPTOR);
         RuntimeClassInitialization.initializeAtBuildTime("dev.elide.myna.generated.MynaFFM$VisitorUpcalls");
+        if (registered) return;
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.classify_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.echo_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.exercise_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.forEach_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.inspect_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.inspect_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.isHigh_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.lowSigned_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.lowSigned_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.lowUnsigned_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.lowUnsigned_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.reducer_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.reducer_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.rotate_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.rotate_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.scale_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.spread_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.structProbe_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.sum_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.swapPair_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.swapPair_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.visit_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.widen_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(MynaFFM.widen_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForUpcall(MynaFFM.Reducer_CALLBACK_DESCRIPTOR);
         RuntimeForeignAccess.registerForUpcall(MynaFFM.Visitor_CALLBACK_DESCRIPTOR);
     }
     /** Registers reachability handlers for receiver-bound direct upcalls.

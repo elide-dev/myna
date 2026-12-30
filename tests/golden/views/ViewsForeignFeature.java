@@ -9,20 +9,50 @@ import org.graalvm.nativeimage.hosted.RuntimeForeignAccess;
 public final class ViewsForeignFeature implements Feature {
     /** Creates the Native Image feature. */
     public ViewsForeignFeature() {}
-    /** Registers FFM downcalls, upcalls and initialization rules.
+    // Resolve the hosted API by capability so this source also compiles against older SDKs.
+    private boolean registered;
+
+    /** Registers unconditional FFM calls while ForeignAccess is available.
+     * @param access the hosted registration access
+     */
+    @Override public void afterRegistration(AfterRegistrationAccess access) {
+        final java.lang.reflect.Method getter;
+        try {
+            getter = AfterRegistrationAccess.class.getMethod("getForeignAccess");
+        } catch (NoSuchMethodException legacySdk) {
+            return;
+        }
+        try {
+            var foreign = getter.invoke(access);
+            var api = getter.getReturnType();
+            var condition = Class.forName("org.graalvm.nativeimage.dynamicaccess.AccessCondition");
+            var always = condition.getMethod("unconditional").invoke(null);
+            var noOptions = new Object[0];
+            var downcall = api.getMethod("registerForDowncall", condition, Object.class, Object[].class);
+            downcall.invoke(foreign, always, ViewsFFM.empty_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, ViewsFFM.empty_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            downcall.invoke(foreign, always, ViewsFFM.program_DESCRIPTOR, noOptions);
+            downcall.invoke(foreign, always, ViewsFFM.program_DESCRIPTOR, new Object[]{java.lang.foreign.Linker.Option.critical(false)});
+            registered = true;
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Cannot register Native Image foreign calls", failure);
+        }
+    }
+    /** Configures class initialization and registers FFM calls on legacy SDKs.
      * @param access the hosted setup access
      */
     @Override public void duringSetup(DuringSetupAccess access) {
         RuntimeClassInitialization.initializeAtBuildTime("fixture.views.ViewsFFM");
-        RuntimeForeignAccess.registerForDowncall(ViewsFFM.empty_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(ViewsFFM.empty_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.views.ViewsFFM$empty_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.views.ViewsFFM$empty_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.views.ViewsFFM$empty_Binding");
-        RuntimeForeignAccess.registerForDowncall(ViewsFFM.program_DESCRIPTOR);
-        RuntimeForeignAccess.registerForDowncall(ViewsFFM.program_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
         RuntimeClassInitialization.initializeAtBuildTime("fixture.views.ViewsFFM$program_CriticalDowncall");
         RuntimeClassInitialization.initializeAtBuildTime("fixture.views.ViewsFFM$program_Downcall");
         RuntimeClassInitialization.initializeAtRunTime("fixture.views.ViewsFFM$program_Binding");
+        if (registered) return;
+        RuntimeForeignAccess.registerForDowncall(ViewsFFM.empty_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(ViewsFFM.empty_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
+        RuntimeForeignAccess.registerForDowncall(ViewsFFM.program_DESCRIPTOR);
+        RuntimeForeignAccess.registerForDowncall(ViewsFFM.program_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));
     }
 }
