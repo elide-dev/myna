@@ -1,6 +1,6 @@
 # Copyright the Myna contributors.
 # SPDX-License-Identifier: Apache-2.0 OR MIT
-"""Exercise generated Windows sites with and without an empty variadic tail."""
+"""Exercise Windows scalar error capture, record adapters and variadic argument duplication."""
 import os
 from pathlib import Path
 import shutil
@@ -33,20 +33,26 @@ def main():
     run("cl", "/nologo", "/MD", "/O2", "/std:c11", "/Icapture", "capture/seam-capture.c",
         capture / "windows.c", "Ws2_32.lib", "/Fe:capture-probe.exe")
     run(WORK / "capture-probe.exe")
-    (WORK / "windows.seam").write_text(
-        "module dc target=x86_64-pc-windows-msvc java_package=fixture java_class=DynCall kind=dyncall\n"
-        "stack_words 0\nhelpers struct16 long_double\nend\n")
-    run(JDK / "java", "-cp", "compiler", "dev.elide.myna.cli.Main", "generate",
-        "windows.seam", "--out", "generated")
-    run(JDK / "javac", "-cp", JDK.parent / "lib/svm/svm-shared.jar", "-d", "classes", "generated/DynCall.java", HERE / "NamedDouble.java")
+    modules = {"DynCall": ("last_error", "0 8 32"), "ErrnoCall": ("errno", "0"),
+               "SocketCall": ("wsa", "0")}
+    for name, (channel, sizes) in modules.items():
+        (WORK / "windows.seam").write_text(
+            f"module dc target=x86_64-pc-windows-msvc java_package=fixture java_class={name} "
+            f"kind=dyncall capture={channel}\nstack_words {sizes}\nhelpers struct16 long_double\nend\n")
+        run(JDK / "java", "-cp", "compiler", "dev.elide.myna.cli.Main", "generate",
+            "windows.seam", "--out", name)
+    run(JDK / "javac", "-cp", JDK.parent / "lib/svm/svm-shared.jar", "-d", "classes",
+        *(f"{name}/{name}.java" for name in modules), HERE / "NamedDouble.java")
     run("ml64", "/nologo", "/c", HERE.parent / "registers.asm")
-    run("cl", "/nologo", "/c", "/MD", "/O2", "/std:c11", "generated/DynCall-helpers.c")
-    run("cl", "/nologo", "/LD", "/MD", "/O2", HERE / "named.c", "registers.obj", "/link", "/EXPORT:dc_fixed", "/EXPORT:dc_variadic")
+    run("cl", "/nologo", "/c", "/MD", "/O2", "/std:c11",
+        *(f"{name}/{name}-helpers.c" for name in modules))
+    run("cl", "/nologo", "/LD", "/MD", "/O2", "/std:c11", HERE / "named.c", "registers.obj", "/link", "/EXPORT:dc_fixed", "/EXPORT:dc_variadic")
     run(JDK / "java", "--enable-native-access=ALL-UNNAMED", "-cp", "classes",
         "fixture.NamedDouble", FIXTURE, WORK / "named.dll")
     run(JDK / "native-image.cmd", "-Ob", "-H:+UnlockExperimentalVMOptions",
         f"-H:NativeLinkerOption={WORK / 'named.obj'}", f"-H:NativeLinkerOption={WORK / 'registers.obj'}",
-        f"-H:NativeLinkerOption={WORK / 'DynCall-helpers.obj'}", "-H:-UnlockExperimentalVMOptions",
+        *(f"-H:NativeLinkerOption={WORK / name}-helpers.obj" for name in modules),
+        "-H:-UnlockExperimentalVMOptions",
         "-cp", "classes", "fixture.NamedDouble", "-o", "named-double")
     run(WORK / "named-double.exe", FIXTURE)
 
