@@ -1,5 +1,9 @@
 // Copyright the Myna contributors.
 // SPDX-License-Identifier: Apache-2.0 OR MIT
+import fixture.DynCall.Plan;
+import java.lang.foreign.Arena;
+import java.lang.foreign.ValueLayout;
+import java.util.HexFormat;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.graalvm.nativeimage.c.function.*;
@@ -18,8 +22,38 @@ public class Probe {
     }
   }
 
+  // Execute only the original signatures paired with their typed C fixtures.
+  static void scalarCapture() throws Exception {
+    var inputs = Files.readAllLines(Path.of("inputs"));
+    var descriptors = Files.readAllLines(Path.of("descriptors"));
+    int calls = 0;
+    try (var arena = Arena.ofConfined()) {
+      var cell = arena.allocate(ValueLayout.JAVA_INT);
+      for (int index = 0; index < inputs.size(); ++index) {
+        String[] values = inputs.get(index).split(" ");
+        byte[] bytes = HexFormat.of().parseHex(descriptors.get(index).split(" ")[2]);
+        long[] raw = new long[values.length - 2];
+        for (int i = 0; i < raw.length; i++) raw[i] = Long.parseUnsignedLong(values[i+2]);
+        long address = target(index);
+        double reference = expected(index);
+        for (int mode = 0; mode < (bytes[5] == 0 ? 2 : 1); mode++) {
+          Plan plan = mode == 0 ? Plan.decode(bytes) : Plan.boundedLeaf(bytes);
+          cell.set(ValueLayout.JAVA_INT, 0, -1);
+          long bits = plan.callCaptured(address, cell.address(), true, raw, new long[plan.scratchWords()]);
+          double value = bytes[10] == 11 ? Double.longBitsToDouble(bits) : bits;
+          if (reference < 0 || value != reference || cell.get(ValueLayout.JAVA_INT, 0) != index + 1)
+            throw new AssertionError("capture mismatch " + index + " " + inputs.get(index));
+          calls++;
+        }
+      }
+    }
+    System.out.println(calls + " scalar captures passed");
+  }
+
   public static void main(String[] args) throws Exception {
     Encoder.main(args);
+    DescriptorFuzz.run();
+    scalarCapture();
     fixture.Records.probe(Path.of("records"));
     int failures = 0;
     var frames = Files.readAllLines(Path.of("frames"));

@@ -8,6 +8,9 @@ on:
       - 'tests/capture/**'
       - 'src/main/java/dev/elide/myna/backend/CapturedImports.java'
       - 'src/main/java/dev/elide/myna/backend/DynamicCalls.java'
+      - 'src/main/java/dev/elide/myna/backend/DynamicCapture.java'
+      - 'scripts/compile-native-bindings.py'
+      - 'tests/fuzz/canary.cpp'
       - 'src/main/java/dev/elide/myna/backend/DynamicHelpers.java'
       - 'tests/support.py'
       - 'scripts/trufflecheck.py'
@@ -69,6 +72,9 @@ jobs:
           echo "CC=musl-gcc" >> "$GITHUB_ENV"
       - if: runner.os != 'Windows'
         run: python3 tests/dyncall/probe.py ${{ matrix.target == 'linux-amd64-musl' && '--musl' || '' }}
+      - name: Check generated C helpers under ASan and UBSan
+        if: runner.os != 'Windows' && matrix.target != 'linux-amd64-musl'
+        run: python3 tests/dyncall/sanitize.py
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
