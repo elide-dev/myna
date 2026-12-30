@@ -40,6 +40,7 @@ jobs:
       - run: python3 -m unittest discover -s tests -p test_generated_code_rules.py
       - run: python3 -m unittest discover -s tests -p test_hardening_matrix.py
       - run: python3 -m unittest discover -s tests -p test_gate.py
+      - run: python3 -m unittest discover -s tests -p test_process_metrics.py
       - run: python3 -m unittest discover -s tests -p test_hardware_benchmarks.py
       - run: python3 -m unittest discover -s tests -p test_upcall_records.py
       - run: python3 -m unittest discover -s tests -p test_trufflecheck.py
@@ -52,6 +53,13 @@ jobs:
           build/charts-venv/bin/python benchmarks/comparison/chart.py benchmarks/comparison/baselines/scalar-2026-11-10-linux-x86_64.json --host "$host" --date 2026-11-10 --output build/charts/svm-boundaries
           build/charts-venv/bin/python benchmarks/cells/chart.py benchmarks/cells/baselines/unclemax-linux-x86_64-2026-11-10.json --host "$host" --date 2026-11-10 --output build/charts/truffle-cells
           build/charts-venv/bin/python benchmarks/comparison/floor-chart.py --output build/charts/leaf-floor
+      - name: Verify release benchmark cards against retained measurements
+        run: |
+          python3 -m venv build/cards-venv
+          build/cards-venv/bin/pip install --require-hashes -r benchmarks/charts/requirements.txt
+          build/cards-venv/bin/python benchmarks/charts/test_cards.py
+          build/cards-venv/bin/python benchmarks/charts/render.py --output build/charts
+          diff -u docs/charts/native.manifest.json build/charts/native.manifest.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: performance-charts
