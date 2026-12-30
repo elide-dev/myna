@@ -129,6 +129,7 @@ record DynamicHelpers(
                 };
               }
             """);
+    if (abi == 3 && !capture.equals("none")) windowsCapture(source);
     String direct = "";
     String pair = "";
     if (abi != 3 && sizes.contains(0)) {
@@ -211,16 +212,72 @@ record DynamicHelpers(
     return c.toString();
   }
 
+  // Bits 0..31 retain the record convention. A marked call returns its result bits directly
+  // and uses out for the caller's error word. Only K=0 can have a no-transition site.
+  private void windowsCapture(StringBuilder source) {
+    source.append(
+        """
+          private static long scalarFlags(boolean restore) {
+            return (1L << 32) | (restore ? 1L << 33 : 0);
+          }
+          private static long captureWindows(int k,boolean leaf,long address,long errorAddress,
+              boolean restore,int mask,int result,long[] a) {
+            long shape=scalarFlags(restore) | (mask<<8) | (result>=10?2:1);
+            return switch(k) {
+        """);
+    for (int k : sizes)
+      source
+          .append("      case ")
+          .append(k)
+          .append(" -> ")
+          .append(windowsCall(k, -1))
+          .append(";\n");
+    source.append(
+        """
+              default -> throw new IllegalArgumentException("unsupported K");
+            };
+          }
+        """);
+    for (int n = 0; n <= 12; n++) {
+      int k = n <= 4 ? 0 : 8;
+      if (!sizes.contains(k)) continue;
+      source.append(
+          "  private static long captureWindowsWords(boolean leaf,long address,long errorAddress,"
+              + "boolean restore");
+      for (int i = 0; i < n; i++) source.append(",long p").append(i);
+      source
+          .append(") {\n    long shape=scalarFlags(restore) | 1;\n    return ")
+          .append(windowsCall(k, n))
+          .append(";\n  }\n");
+    }
+  }
+
+  private static String windowsCall(int k, int arity) {
+    var args = new StringBuilder("(address,shape,errorAddress");
+    for (int i = 0; i < 4 + k; i++) {
+      if (arity < 0) args.append(",a.length>").append(i).append("?a[").append(i).append("]:0L");
+      else args.append(i < arity ? ",p" + i : ",0L");
+    }
+    args.append(')');
+    return (k == 0 ? "leaf ? invokeHelperLeaf" + args + " : " : "") + "invokeHelper" + k + args;
+  }
+
   private void emit(StringBuilder c, int k, int mask, int result) {
     // Hidden sret consumes positional slot zero on x86, but x8 on ARM.
     int first = result == 9 && (abi == 0 || abi == 3) ? 1 : 0;
+    boolean scalar = abi == 3 && !capture.equals("none") && (result == 1 || result == 2);
     var types = new StringJoiner(", ");
     var args = new StringJoiner(", ");
+    c.append("    case ").append(mask * 256 + result).append(": {\n      ");
     for (int i = first; i < registers() + k; i++) {
       boolean fp = i < registers() && (abi == 3 ? (mask & 1 << i) != 0 : i >= (abi == 0 ? 6 : 8));
       boolean quad = fp && abi == 1;
       types.add(quad ? "long double" : fp ? "double" : "uint64_t");
-      args.add(quad ? "quad(a" + i + ",a" + (i + 1) + ")" : fp ? "fp(a" + i + ")" : "a" + i);
+      if (scalar && fp) {
+        // Complete the bit casts before restoring the thread's error state.
+        c.append("double f").append(i).append(" = fp(a").append(i).append(");\n      ");
+        args.add("f" + i);
+      } else args.add(quad ? "quad(a" + i + ",a" + (i + 1) + ")" : fp ? "fp(a" + i + ")" : "a" + i);
       if (quad) i++;
     }
     // MSVC duplicates each FP value into its GP slot for a variadic prototype,
@@ -230,7 +287,20 @@ record DynamicHelpers(
             ? ((mask & 1 << first) != 0 ? "double" : "uint64_t") + ", ..."
             : types.toString();
     String type = RESULTS.get(result);
-    c.append("    case ").append(mask * 256 + result).append(": {\n      ");
+    if (scalar) {
+      String restore =
+          switch (capture) {
+            case "errno" -> "errno = prior";
+            case "last_error" -> "SetLastError((DWORD)prior)";
+            case "wsa" -> "WSASetLastError(prior)";
+            default -> throw new IllegalArgumentException(capture);
+          };
+      c.append("if ((shape >> 32) == 3) {\n")
+          .append("        int32_t prior; memcpy(&prior, (const void *)out, sizeof(prior));\n")
+          .append("        ")
+          .append(restore)
+          .append(";\n      }\n      ");
+    }
     if (result != 0) c.append(type).append(" value = ");
     c.append("((")
         .append(type)
@@ -238,8 +308,23 @@ record DynamicHelpers(
         .append(prototype)
         .append("))target)(")
         .append(args)
-        .append(");\n")
-        .append("      uint64_t capture = shape >> 24;\n      uint64_t error = ");
+        .append(");\n");
+    if (scalar) {
+      String read =
+          switch (capture) {
+            case "errno" -> "errno";
+            case "last_error" -> "GetLastError()";
+            case "wsa" -> "WSAGetLastError()";
+            default -> throw new IllegalArgumentException(capture);
+          };
+      c.append("      if (shape & (UINT64_C(1) << 32)) {\n")
+          .append("        uint32_t code = (uint32_t)")
+          .append(read)
+          .append(";\n")
+          .append("        uint64_t bits; memcpy((void *)out, &code, sizeof(code));\n")
+          .append("        memcpy(&bits, &value, sizeof(bits)); return bits;\n      }\n");
+    }
+    c.append("      uint64_t capture = shape >> 24;\n      uint64_t error = ");
     if (abi == 3)
       c.append("capture == 2 ? GetLastError() : capture == 3 ? (uint32_t)WSAGetLastError() : ");
     c.append("capture == 1 ? (uint32_t)errno : 0;\n");
