@@ -38,7 +38,7 @@ public final class DynamicCalls {
         || !simple(name)
         || !simple(api)
         || api.matches(
-            "Math|java|com|record|yield|var|sealed|permits|RecordPlan|RecordCallNode|SymbolLookup|Plan|Scalar|Shape|Adapter|RawCallback|CallbackContext|Callback|CallbackLimitException|Arena|AutoCloseable|OutOfMemoryError|Site[0-9]+|SuppressWarnings|Object|Long|Integer|Double|Float|String|System|Node|Arrays|DynCallNode|CFunctionPointer|CFunction|InvokeCFunctionPointer|WordFactory|ImageInfo|MethodHandle|Linker|MemorySegment|MemoryLayout|ValueLayout|FunctionDescriptor|IllegalArgumentException|IllegalStateException|UnsupportedOperationException|Throwable|RuntimeException|Error|AssertionError"))
+            "Math|java|com|record|yield|var|sealed|permits|RecordPlan|RecordCallNode|SymbolLookup|Plan|Scalar|Shape|Adapter|RawCallback|CallbackContext|Callback|CallbackLimitException|Arena|AutoCloseable|OutOfMemoryError|Site[0-9]+|Native[0-9]+|JvmState|SuppressWarnings|Object|Long|Integer|Double|Float|String|System|Node|Arrays|DynCallNode|CFunctionPointer|CFunction|InvokeCFunctionPointer|WordFactory|ImageInfo|MethodHandle|Linker|MemorySegment|MemoryLayout|ValueLayout|FunctionDescriptor|IllegalArgumentException|IllegalStateException|UnsupportedOperationException|Throwable|RuntimeException|Error|AssertionError"))
       throw new IllegalArgumentException("invalid dyncall name, java_package or java_class");
     if (!Set.of("true", "false").contains(options.getOrDefault("truffle_cells", "false"))
         || !options.getOrDefault("abi", "1").equals("1")
@@ -59,11 +59,11 @@ public final class DynamicCalls {
           "truffle_coercion requires truffle_cells=true and strict or wrap");
     capture = options.getOrDefault("capture", "none");
     if (!capture.equals("none")
-        && (helpers.isEmpty()
-            || !(capture.equals("errno")
-                || (abi == 3 && Set.of("last_error", "wsa").contains(capture)))))
+        && (abi == 3
+            ? helpers.isEmpty() || !Set.of("errno", "last_error", "wsa").contains(capture)
+            : !capture.equals("errno")))
       throw new IllegalArgumentException(
-          "capture requires helpers and an error source for this target");
+          "unsupported error source for target or missing Windows helpers");
     this.sizes = List.copyOf(sizes);
   }
 
@@ -175,11 +175,16 @@ public final class DynamicCalls {
     String options = String.join(", ", sizes.stream().map(String::valueOf).toList());
     String boundary = truffle ? "@com.oracle.truffle.api.CompilerDirectives.TruffleBoundary" : "";
     boolean windowsAdapter = abi == 3 && !helpers.isEmpty();
+    boolean capturing = !capture.equals("none");
+    var errors = new DynamicCapture(abi, sizes, capture, gpRegisters());
     source.append(CALLBACKS.replace("@BOUNDARY@", boundary));
     source.append(
         PLAN.replace("@SIZES@", options)
             .replace("@WORD_CALL@", wordCall())
-            .replace("@WORD_OVERLOADS@", wordOverloads())
+            .replace(
+                "@WORD_OVERLOADS@", wordOverloads(false) + (capturing ? wordOverloads(true) : ""))
+            .replace("@CAPTURE_METHODS@", capturing ? errors.methods() : "")
+            .replace("@CAPTURE_HANDLE@", capturing ? "jvmFixed=fixed;" : "")
             .replace(
                 "@REJECT_DUPLICATE@",
                 windowsAdapter
@@ -236,7 +241,8 @@ public final class DynamicCalls {
                 : " -H:+UnlockExperimentalVMOptions -H:ForeignUpcallSlots="
                     + slots
                     + " -H:-UnlockExperimentalVMOptions")
-            + "\n");
+            + "\n"
+            + (capturing && abi != 3 ? DynamicCapture.BUILDER_EXPORT : ""));
     var dispatch = dispatcher("invoke");
     var words = dispatcher("invokeWords");
     // Keep the register-only switch small enough for Native Image to inline. Combining
@@ -293,7 +299,7 @@ public final class DynamicCalls {
 
   // An exact site encodes both arity and transition policy. Keep the site check
   // even for a fixed Java signature: the plan itself is supplied at runtime.
-  private String wordOverloads() {
+  private String wordOverloads(boolean captured) {
     var out = new StringBuilder();
     int gp = gpRegisters();
     for (int n = 0; n <= gp + 8; n++) {
@@ -304,6 +310,11 @@ public final class DynamicCalls {
               "    /** Fixed word arguments and word result. The caller keeps all addresses"
                   + " live.\n")
           .append("     * @param address the target function address\n");
+      if (captured)
+        out.append(
+                "     * @param errorAddress caller-owned aligned writable native int for error"
+                    + " state\n")
+            .append("     * @param restore seed the native error from this int before calling\n");
       for (int i = 0; i < n; i++)
         out.append("     * @param p")
             .append(i)
@@ -311,7 +322,11 @@ public final class DynamicCalls {
             .append(i)
             .append("\n");
       out.append("     * @return the result word\n     */\n")
-          .append("    public long callWords(long address");
+          .append("    public long callWords")
+          .append(
+              captured
+                  ? "Captured(long address,long errorAddress,boolean restore"
+                  : "(long address");
       for (int i = 0; i < n; i++) {
         out.append(", long p").append(i);
         args.add("p" + i);
@@ -320,27 +335,40 @@ public final class DynamicCalls {
           ") {\n"
               + "      if(address==0) throw new IllegalArgumentException(\"null address\");\n"
               + "      ");
+      if (captured) out.append("checkError(errorAddress);\n      ");
       if (n <= gp)
         out.append("if(site==")
             .append(key + 1)
-            .append(") {\n        if(ImageInfo.inImageCode()) return ((Site")
-            .append(key + 1)
-            .append(") WordFactory.pointer(address)).call(")
-            .append(args)
-            .append(");\n      } else ");
+            .append(") {\n        if(ImageInfo.inImageCode()) return ")
+            .append(wordInvocation(key, true, args, captured))
+            .append(";\n      } else ");
       out.append("if(site!=")
           .append(key)
           .append(") throw new IllegalArgumentException(\"bad word call\");\n")
-          .append("      if(!ImageInfo.inImageCode()) return jvmCall(address,new long[]{")
+          .append("      if(!ImageInfo.inImageCode()) return ")
+          .append(captured ? "jvmCaptured(address,errorAddress,restore," : "jvmCall(address,")
+          .append("new long[]{")
           .append(args)
-          .append("});\n");
-      out.append("      return ((Site")
-          .append(key)
-          .append(") WordFactory.pointer(address)).call(")
-          .append(args)
-          .append(");\n    }\n");
+          .append("});\n")
+          .append("      return ")
+          .append(wordInvocation(key, false, args, captured))
+          .append(";\n    }\n");
     }
     return out.toString();
+  }
+
+  private String wordInvocation(int key, boolean leaf, StringJoiner args, boolean captured) {
+    if (!captured)
+      return "((Site"
+          + (key + (leaf ? 1 : 0))
+          + ") WordFactory.pointer(address)).call("
+          + args
+          + ")";
+    String method =
+        abi == 3
+            ? "captureWindowsWords(" + leaf + ","
+            : (leaf ? "inside" : "transition") + key + "(";
+    return method + "address,errorAddress,restore" + (args.length() == 0 ? "" : "," + args) + ")";
   }
 
   private String wordCall() {
@@ -736,6 +764,7 @@ public final class DynamicCalls {
             stackUsed=(shape.stack+7)>>>3;
             callbackEligible=!leaf && fixed==255;
             jvm=ImageInfo.inImageCode()?null:handle(fixed);
+            @CAPTURE_HANDLE@
           }
 
           private record Shape(int gp, int fp, int stack, boolean direct) {}
@@ -829,6 +858,7 @@ public final class DynamicCalls {
            */
           public int arity() {return arity;}
 
+      @CAPTURE_METHODS@
       @WORD_OVERLOADS@
           /** Address, raw arguments and per-invocation scratch belong to the caller.
            * @param address the target function address
@@ -844,9 +874,15 @@ public final class DynamicCalls {
             return callFrame(address,raw,scratch);
           }
 
-          @UNROLL@
           private long callFrame(long address,long[] raw,long[] scratch) {
             if(words==0) return extend(result,invokeWords(site,address,raw));
+            pack(raw,scratch);
+            @DUPLICATE@
+            return extend(result,invoke(site,address,scratch));
+          }
+
+          @UNROLL@
+          private void pack(long[] raw,long[] scratch) {
             // Moves overwrite all used words. Padding must not leak stale scratch contents.
             for(int i=gpUsed;i<GP;i++) scratch[i]=0;
             for(int i=GP+fpUsed;i<REGISTERS;i++) scratch[i]=0;
@@ -859,8 +895,6 @@ public final class DynamicCalls {
               if(shift==0) scratch[dest]=value;
               else scratch[dest] |= value << shift;
             }
-            @DUPLICATE@
-            return extend(result,invoke(site,address,scratch));
           }
 
           private static MemoryLayout layout(int t) {
@@ -880,8 +914,7 @@ public final class DynamicCalls {
             int type=move&255;
             return (move>>>8&255)<REGISTERS && (type==2 || type==4) ? 5 : type;
           }
-          @SuppressWarnings("restricted")
-          private MethodHandle handle(int fixed) {
+          private FunctionDescriptor descriptor() {
             var args=new MemoryLayout[moves.length];
             // Apple can pack more byte arguments on the stack than a JVM handle accepts.
             int slots=1; // target address
@@ -891,7 +924,11 @@ public final class DynamicCalls {
               args[i]=layout(type);
             }
             if(slots>254) throw new UnsupportedOperationException("JVM method handle arity limit");
-            var descriptor=result==0 ? FunctionDescriptor.ofVoid(args) : FunctionDescriptor.of(layout(result),args);
+            return result==0 ? FunctionDescriptor.ofVoid(args) : FunctionDescriptor.of(layout(result),args);
+          }
+          @SuppressWarnings("restricted")
+          private MethodHandle handle(int fixed) {
+            var descriptor=descriptor();
             var linker=Linker.nativeLinker();
             return fixed==255 ? linker.downcallHandle(descriptor)
                 : linker.downcallHandle(descriptor,Linker.Option.firstVariadicArg(fixed));

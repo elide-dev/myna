@@ -174,7 +174,7 @@ def main():
         subprocess.run(cmd, cwd=WORK, check=True)
     # Compile the actual generated Java and C helper code on all five hosts.
     sys.path.insert(0, str(HERE.parent))
-    from support import jspecify_jar
+    from support import compile_native, jspecify_jar
     source = HERE.parents[1] / "src/main/java"
     run(home / "bin/javac", "-cp", jspecify_jar(), "-d", "compiler", *sorted(source.rglob("*.java")))
     target = {"apple": "aarch64-apple-darwin", "aapcs": "aarch64-unknown-linux-gnu",
@@ -198,8 +198,9 @@ def main():
     else:
         run(os.environ.get("CC", "cc"), "-fPIC", "-Werror", "-c", "targets.c", "-o", obj)
         run(os.environ.get("CC", "cc"), "-std=c11", "-O2", "-fPIC", "-Werror", "-c", *helpers)
-    run(home / "bin/javac", "-cp", home / "lib/svm/svm-shared.jar", "-d", ".", "Probe.java",
-        HERE / "Encoder.java", HERE / "sites/Records.java", "generated/DynCall.java", "sparse/Sparse.java")
+    os.environ["PATH"] = str(home / "bin") + os.pathsep + os.environ["PATH"]
+    compile_native(WORK, WORK / "generated", WORK / "Probe.java", HERE / "Encoder.java",
+                   HERE / "sites/Records.java", WORK / "generated/DynCall.java", WORK / "sparse/Sparse.java")
     run(home / "bin/java", "--enable-native-access=ALL-UNNAMED", "-cp", ".", "Encoder")
     helper_objects = [(WORK / Path(name).stem).with_suffix(obj.suffix) for name in helpers]
     run(home / ("bin/native-image.cmd" if win else "bin/native-image"), "-Ob",

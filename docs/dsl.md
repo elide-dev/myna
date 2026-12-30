@@ -470,7 +470,7 @@ A `kind=dyncall` module emits precompiled call sites for runtime signatures.
 Declare `stack_words` as an increasing subset of `0 8 32`. The optional
 `slots` directive configures the image-wide linked callback pool. The
 optional `helpers` directive emits a C companion for aggregate results,
-Windows variadic floating-point calls and error capture.
+Windows variadic floating-point calls and Windows error capture.
 
 ```text
 module dc kind=dyncall target=aarch64-apple-darwin java_package=fixture java_class=DynCall abi=1 truffle_cells=true capture=errno
@@ -485,8 +485,11 @@ to build MDC1 descriptors for scalar and pointer signatures in Java. The
 encoder selects the smallest declared stack capacity that fits the signature.
 MDA1 encoding for by-value records remains Rust-only.
 
-`capture` sets the default error source for `RecordPlan` and requires helpers.
-Choose `none` (the default), `errno`, or on Windows `last_error` or `wsa`.
+`capture` defaults to `none`. Selecting `errno` adds `Plan.callCaptured` and
+`Plan.callWordsCaptured` on both normal and bounded leaf plans. Linux and
+macOS scalar plans need no C companion. Windows also supports `last_error`
+and `wsa`, and requires `helpers struct16` for all three modes. With helpers
+enabled the same option selects the default error source for `RecordPlan`.
 See [dynamic calls](../tests/dyncall/README.md) for linking, lifetime and
 transition requirements.
 
