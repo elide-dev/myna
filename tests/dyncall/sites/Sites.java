@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.concurrent.FutureTask;
 import org.graalvm.nativeimage.ImageInfo;
 import org.graalvm.nativeimage.c.function.CFunction;
 import org.graalvm.polyglot.Context;
@@ -163,6 +164,70 @@ public final class Sites {
     throw new AssertionError("invalid input accepted");
   }
 
+  static void captureWords(DynCall.Plan plan, long target, int seed) {
+    try (var arena = Arena.ofConfined()) {
+      // The slot is int-aligned but not word-aligned. Guard both neighbors against overwrites.
+      var cell = arena.allocate(12, 8).fill((byte) 0x5a);
+      long error = cell.address() + 4;
+      cell.set(ValueLayout.JAVA_INT, 4, seed);
+      if (plan.callWordsCaptured(target, error, true, seed + 1) != seed
+          || cell.get(ValueLayout.JAVA_INT, 4) != seed + 1)
+        throw new AssertionError("first word call did not restore and capture errno");
+
+      long[] raw = {seed + 2}, scratch = new long[plan.scratchWords()];
+      for (int i = 0; i < 64; i++) {
+        cell.set(ValueLayout.JAVA_INT, 4, seed + i);
+        if (plan.callCaptured(target, error, true, raw, scratch) != seed + i
+            || cell.get(ValueLayout.JAVA_INT, 4) != raw[0])
+          throw new AssertionError("scalar errno round trip");
+      }
+      // Without restoration only the outgoing errno is defined.
+      plan.callWordsCaptured(target, error, false, seed + 3);
+      if (cell.get(ValueLayout.JAVA_INT, 4) != seed + 3)
+        throw new AssertionError("word errno capture");
+      plan.callCaptured(target, error, false, raw, scratch);
+      if (cell.get(ValueLayout.JAVA_INT, 4) != raw[0])
+        throw new AssertionError("scalar errno capture");
+
+      cell.set(ValueLayout.JAVA_INT, 4, seed);
+      reject(() -> plan.callWordsCaptured(0, error, true, 1));
+      reject(() -> plan.callWordsCaptured(target, 0, true, 1));
+      reject(() -> plan.callWordsCaptured(target, error + 1, false, 1));
+      reject(() -> plan.callWordsCaptured(target, error, true));
+      reject(() -> plan.callWordsCaptured(target, error, true, 1, 2));
+      reject(() -> plan.callCaptured(0, error, true, raw, scratch));
+      reject(() -> plan.callCaptured(target, 0, false, raw, scratch));
+      reject(() -> plan.callCaptured(target, error + 1, true, raw, scratch));
+      reject(() -> plan.callCaptured(target, error, true, new long[0], scratch));
+      reject(() -> plan.callCaptured(target, error, true, raw, raw));
+      if (cell.get(ValueLayout.JAVA_INT, 0) != 0x5a5a5a5a
+          || cell.get(ValueLayout.JAVA_INT, 4) != seed
+          || cell.get(ValueLayout.JAVA_INT, 8) != 0x5a5a5a5a)
+        throw new AssertionError("errno slot extent or rejected call wrote errno");
+    }
+  }
+
+  static void captureThreads(DynCall.Plan plan, long target) throws Exception {
+    var other = new FutureTask<Void>(() -> captureWords(plan, target, 0x1234567), null);
+    Thread.ofPlatform().start(other);
+    captureWords(plan, target, 0x7654321);
+    other.get();
+  }
+
+  static void captureMixed(DynCall.Plan plan, long target, long[] raw) {
+    try (var arena = Arena.ofConfined()) {
+      var cell = arena.allocateFrom(ValueLayout.JAVA_INT, 37);
+      long error = cell.address();
+      long[] scratch = new long[plan.scratchWords()];
+      Arrays.fill(scratch, -1);
+      if (plan.callCaptured(target, error, true, raw, scratch)
+              != Double.doubleToRawLongBits(37 + 3.75)
+          || cell.get(ValueLayout.JAVA_INT, 0) != 0x10203)
+        throw new AssertionError("mixed arguments, floating result or errno");
+      reject(() -> plan.callCaptured(target, error, true, raw, new long[scratch.length - 1]));
+    }
+  }
+
   static void invalid(byte[] descriptor, long address) {
     for (int i = 0; i < descriptor.length; i++) {
       byte[] malformed = descriptor.clone();
@@ -256,6 +321,11 @@ public final class Sites {
       long[] raw = new long[count];
       for (int j = 0; j < count; j++) raw[j] = Long.parseUnsignedLong(parts[3 + j]);
       long expected = Long.parseUnsignedLong(parts[2]);
+      if (name.equals("inc")) {
+        long swap = image ? address(-1) : lookup.find("dc_swap_errno").orElseThrow().address();
+        captureThreads(plan, swap);
+        captureThreads(DynCall.Plan.boundedLeaf(descriptor), swap);
+      }
       if (name.equals("reenter")) {
         // Stay out of the leaf matrix even if this signature changes.
         reject(() -> DynCall.Plan.boundedLeaf(descriptor));
@@ -307,6 +377,9 @@ public final class Sites {
       long[] scratch = new long[plan.scratchWords()];
       if (name.equals("mixed")) {
         mixed = descriptor;
+        long swap = image ? address(-2) : lookup.find("dc_mixed_errno").orElseThrow().address();
+        captureMixed(plan, swap, raw);
+        captureMixed(DynCall.Plan.boundedLeaf(descriptor), swap, raw);
         reject(() -> plan.call(target, raw, new long[scratch.length - 1]));
       }
       boolean direct =

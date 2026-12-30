@@ -32,6 +32,21 @@ double dc_mixed(int8_t a, uint8_t b, int16_t c, uint16_t d, int32_t e, uint32_t 
   return g + h;
 }
 
+// Report the errno observed on entry independently of the value captured on return.
+int64_t dc_swap_errno(int64_t next) {
+  int previous = errno;
+  errno = (int)next;
+  return previous;
+}
+
+double dc_mixed_errno(int8_t a, uint8_t b, int16_t c, uint16_t d, int32_t e, uint32_t f,
+                      double g, float h) {
+  int previous = errno;
+  double result = dc_mixed(a, b, c, d, e, f, g, h);
+  errno = 0x10203;
+  return result + previous;
+}
+
 float dc_single(float x) { return -x; }
 void *dc_echo(void *x) { return x; }
 void dc_nothing(void) {}
@@ -133,6 +148,11 @@ int64_t dc_conformance(int (*compare)(const void *, const void *), struct triple
 // The executable and shared library use identical C callees. Resolve only at runtime.
 uintptr_t dc_address(int index) {
   switch (index) {
+  // Additional targets sharing descriptors with the numbered cases.
+  case -1:
+    return (uintptr_t)&dc_swap_errno;
+  case -2:
+    return (uintptr_t)&dc_mixed_errno;
   case 0:
     return (uintptr_t)&dc_inc;
   case 1:
