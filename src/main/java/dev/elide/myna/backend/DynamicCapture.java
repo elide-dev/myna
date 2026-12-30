@@ -38,6 +38,15 @@ record DynamicCapture(int abi, List<Integer> sizes, String capture, int gp) {
             if(address==0 || (address&3)!=0) throw new IllegalArgumentException("bad error address");
           }
 
+          // Exact sites encode 4096 + 2*arity + leaf and never need scratch words.
+          // All other sites are below 4096, so the signed shift cannot match a length.
+          private boolean checkCaptureFrame(long address,long[] raw,long[] scratch) {
+            if(address==0 || raw==scratch) throw new IllegalArgumentException("bad dynamic call frame");
+            if(((site-4096)>>1)==raw.length && scratch!=null) return true;
+            if(raw.length!=arity || scratch.length<words) throw new IllegalArgumentException("bad dynamic call frame");
+            return false;
+          }
+
           /** Invoke and save the module's native error state in a caller-owned int.
            * @param address the target function address
            * @param errorAddress aligned native address of four writable bytes live throughout the call
@@ -47,8 +56,7 @@ record DynamicCapture(int abi, List<Integer> sizes, String capture, int gp) {
            * @return the encoded result word
            */
           public long callCaptured(long address,long errorAddress,boolean restore,long[] raw,long[] scratch) {
-            if(address==0 || raw.length!=arity || scratch.length<words || raw==scratch)
-              throw new IllegalArgumentException("bad dynamic call frame");
+            boolean exact=checkCaptureFrame(address,raw,scratch);
             checkError(errorAddress);
             if(!ImageInfo.inImageCode()) return jvmCaptured(address,errorAddress,restore,raw);
             @CALL@
@@ -56,7 +64,6 @@ record DynamicCapture(int abi, List<Integer> sizes, String capture, int gp) {
 
   private static final String WINDOWS =
       """
-            boolean exact=site>=4096;
             int k=exact ? (arity<=GP?0:8) : (site/4)%33;
             if(words!=0) pack(raw,scratch);
             return extend(result,captureWindows(k,(site&1)!=0,address,errorAddress,restore,
@@ -67,18 +74,32 @@ record DynamicCapture(int abi, List<Integer> sizes, String capture, int gp) {
   private String posix(String errno) {
     var code = new StringBuilder();
     var stubs = new StringBuilder();
-    // Separate the small exact-word switch from the much larger general ABI frames.
+    // A validated exact plan already checked raw.length against arity. Switching
+    // on that length proves all the loads in bounds, including spilled arguments.
     if (sizes.contains(0) || sizes.contains(8)) {
-      code.append("if(site>=4096) return switch(site) {\n");
+      code.append("if(exact) return capturedWords(address,errorAddress,restore,raw);\n");
+      var words =
+          new StringBuilder(
+              """
+                private long capturedWords(long address,long errorAddress,boolean restore,long[] raw) {
+                  return switch(raw.length) {
+              """);
+      var args = new StringJoiner(",");
       for (int n = 0; n <= gp + 8; n++) {
+        if (n > 0) args.add("raw[" + (n - 1) + "]");
         if (!sizes.contains(n <= gp ? 0 : 8)) continue;
         int key = 4096 + 2 * n;
-        var args = new StringBuilder();
-        for (int i = 0; i < n; i++) args.append(",raw[").append(i).append("]");
         stub(stubs, key, n, -1, false);
-        dispatch(code, key, false, args.toString(), n <= gp);
+        words.append("        case ").append(n).append(" -> ");
+        if (n <= gp)
+          words
+              .append("(site&1)!=0 ? ")
+              .append(invocation(key, true, args.toString()))
+              .append(" : ");
+        words.append(invocation(key, false, args.toString())).append(";\n");
       }
-      endSwitch(code);
+      endSwitch(words);
+      stubs.append(words).append("    }\n");
     }
     code.append(
         """

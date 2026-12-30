@@ -27,6 +27,11 @@ def cases(count):
     yield from ("", "i", "d:dld", "ld:lddl", "l:dddddddddl", "l" * 8 + "iifil",
                 "d" * 8 + "ffdf", "bBhHiIlL", "l" * 8 + "bHbHi:dl", "l" * 8 + "bBHhl",
                 "l" * 12, "l" * 36, "d" * 36, "lfdi" * 9)
+    # Every exact-word arity through eight spills on AArch64, plus the first
+    # wide-frame fallback. The mask corpus already includes four words.
+    for n in range(1, 18):
+        if n not in (4, 12):
+            yield "l" * n
     rng = random.Random(264)
     for _ in range(count):
         fixed = "".join(rng.choices("bBhHiIlLffd", k=rng.randint(1, 20)))

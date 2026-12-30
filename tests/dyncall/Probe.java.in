@@ -39,10 +39,12 @@ public class Probe {
         double reference = expected(index);
         for (int mode = 0; mode < (bytes[5] == 0 ? 2 : 1); mode++) {
           Plan plan = mode == 0 ? Plan.decode(bytes) : Plan.boundedLeaf(bytes);
+          long[] scratch = new long[plan.scratchWords()];
+          long plain = plan.call(address, raw, scratch);
           cell.set(ValueLayout.JAVA_INT, 0, -1);
-          long bits = plan.callCaptured(address, cell.address(), true, raw, new long[plan.scratchWords()]);
+          long bits = plan.callCaptured(address, cell.address(), true, raw, scratch);
           double value = bytes[10] == 11 ? Double.longBitsToDouble(bits) : bits;
-          if (reference < 0 || value != reference || cell.get(ValueLayout.JAVA_INT, 0) != index + 1)
+          if (reference < 0 || bits != plain || value != reference || cell.get(ValueLayout.JAVA_INT, 0) != index + 1)
             throw new AssertionError("capture mismatch " + index + " " + inputs.get(index));
           calls++;
         }

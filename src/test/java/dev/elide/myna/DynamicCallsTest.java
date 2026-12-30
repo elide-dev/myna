@@ -50,8 +50,14 @@ class DynamicCallsTest {
       assertEquals(
           target.startsWith("x86_64") ? 15 : 17,
           code.lines().filter(l -> l.contains("public long callWordsCaptured(")).count());
-      assertTrue(code.contains("case 4098 -> transition4098("));
-      assertTrue(code.contains("case 4099 -> inside4098("));
+      assertTrue(code.contains("if(exact) return capturedWords("));
+      assertTrue(code.contains("switch(raw.length)"));
+      assertTrue(
+          code.contains(
+              "case 1 -> (site&1)!=0 ? inside4098(raw[0],address,errorAddress,restore) :"
+                  + " transition4098("));
+      int spill = target.startsWith("x86_64") ? 7 : 9;
+      assertTrue(code.contains("case " + spill + " -> transition" + (4096 + 2 * spill) + "("));
       assertFalse(code.contains("case 33 -> inside32("));
       int begin = code.indexOf("private static long transition4098(");
       int enter = code.indexOf("CFunctionPrologueNode.", begin);
