@@ -1,49 +1,54 @@
 {
   "metadata": {
-    "revision": "ea9a14d395dd70ff92d2e9cf4163e9dfbc84f298",
+    "revision": "15825ae24ffb5473bd7a80965a678f6b5da6fa97",
     "dirty": "",
-    "machine": "Linux-7.3.3-elide-wsl-native+-x86_64-with-glibc2.43",
+    "machine": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
     "build_flags": {
       "native_image": "-O3 --macro:truffle-svm -H:-DeleteLocalSymbols",
       "kernel": "-O3 -shared -fPIC -pthread"
     },
-    "compiler": "clang version 23.1.4 (https://github.com/llvm/llvm-project.git)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /home/sam/.local/share/mise/installs/github-elide-dev-toolchain/2026.11.7/elide-toolchain/bin\nConfiguration file: /home/sam/.local/share/mise/installs/github-elide-dev-toolchain/2026.11.7/elide-toolchain/bin/x86_64-unknown-linux-gnu.cfg",
-    "graalvm": "native-image 25.0.4.1.1 2026-08-18\nGraalVM Runtime Environment GraalVM CE 25.5.5-dev+1.1 (build 25.0.4.1.1+1-jvmci-25.5-b24)\nSubstrate VM GraalVM CE 25.5.5-dev+1.1 (build 25.0.4.1.1+1, serial gc, compressed references)",
+    "compiler": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /home/ci-agent/.local/share/mise/installs/github-elide-dev-toolchain/2026.12.5/elide-toolchain/bin\nConfiguration file: /home/ci-agent/.local/share/mise/installs/github-elide-dev-toolchain/2026.12.5/elide-toolchain/bin/x86_64-unknown-linux-gnu.cfg",
+    "graalvm": "native-image 25.0.5.1 2026-11-17\nGraalVM Runtime Environment GraalVM CE 25.7.0-dev+2.1 (build 25.0.5.1+2-jvmci-25.7-b28)\nSubstrate VM GraalVM CE 25.7.0-dev+2.1 (build 25.0.5.1+2, serial gc, compressed references)",
     "binaries": {
-      "measure": "d03275b846b63002260a2e2001d8bd163deeb27de65f1855980ec85fbc8c526d",
-      "libbench.so": "47f112f33f69badef0b49f7554507c409ca89a8dee7fafa653af07a42f265af1"
+      "measure": "83ccd102c4b3875d3d43754459149544040120bb8684f0efc078851223cd5c4e",
+      "libbench.so": "75538265e14c2a7a279509ecbc6bbb80fcfb83f717ab9850a32611498ae53eb2"
     },
     "sources": {
-      "ReducerBench.java": "9d402a50e021c38655577a4d268a8a450e30562ea46af13851573007519e1f1b",
-      "upcalls.seam": "2e55a9f2a9ebf7ebcadc1bc732b02b55552ce2feae2e16bfe63ea8a4ded18569",
-      "HookLanguage.java": "11766d51e5b6fde9ee81d8e1b7d6a0727c7371b94c20ca0d15b3f1ffb432db9e",
-      "Measure.java": "f46aa4b13eaee9263c63d4b092218ac02e84be9e1f48b2269dddfa82f8edd25c",
       "ReducerCellChecks.java": "af287235ea9ef492b49a0956eb0aac022b13dc47fa651c716e083bb5b90a2de7",
+      "Measure.java": "54946d3d0676bb727b321131c0f5588e4e6789c00e00cb2e7c7c8407b74cc9a3",
+      "report.py": "eb13346d90b974feaea6b38ac4b1267de5bd705b5fbf9add1ee6a3ae58b61c40",
+      "upcalls.seam": "2e55a9f2a9ebf7ebcadc1bc732b02b55552ce2feae2e16bfe63ea8a4ded18569",
+      "stock.py": "557630df4344b08f04cb44eb3e8c7dad9bf229031f9169444233fd089320d860",
       "kernel.c": "ed3b41be5c413350ad9f7c4b68db22a89c33f9f4522720125d8edc89dbe46f15",
+      "run.py": "62e63d3398199468782e5a1f57a7f6119ab3698348a4c2ae395ce7bc67868701",
+      "HookLanguage.java": "11766d51e5b6fde9ee81d8e1b7d6a0727c7371b94c20ca0d15b3f1ffb432db9e",
+      "ReducerBench.java": "9d402a50e021c38655577a4d268a8a450e30562ea46af13851573007519e1f1b",
       "Guest.java": "1140fc138ef641af8cfea06b9d0c2e291066ed316aa1e145fba9a3aae486b9c9"
     },
+    "process_metrics_sha256": "906063fdcdbc87e5973643b518b5e6b95f045665da6f7f3d4294dcc425ac8731",
+    "fixture_sha256": "6f627f52146836fef28334deb2fc219aa9ff0682450bdc9b1d888efe173a75cd",
     "nfi_shim_sha256": "33ed732001a02b24434b19d503525bafa42a7e1bb88f5fb16d13614f1bf81989",
     "dependencies": {
-      "myna-truffle": "c39a0e49968363ffe2f9676140a05a73843e19f7c82e9940be5c05431b8eebee",
-      "truffle-api": "bb00e7eceb458168365bd777e5d1fcc511ce43541ca069bc2f2cb55ee9271bb6",
-      "truffle-runtime": "8081ad5ebdb5dcd51735820070cc9f28aee3d57cb2038bbbf536c77c90429cdf",
-      "truffle-compiler": "5fa659e13955af04a09c20204e4b08a89487f590ecfd1fc68d6f39825266ce44",
-      "polyglot": "a6858ddb0582fc9246b0ff8959382caf2d93ab73043e27b56e20c6f1fcb72bfd",
-      "collections": "62bb1f6080f51c6a76a689571a1827c987d37c12791f45c666a1b1b7eeff632f",
-      "nativeimage": "885a16a34324b5eea218e3300b441d0f56db9cdfdcb83b58676c4edad8303e2e",
-      "word": "3244e0bf551e2a241d524569561d79020c2106736f0416b8dcae127b6d552971",
-      "jniutils": "62e381177bdcbb4376462d5357cf915d43f42014b3eeb2a136d90b318f9e5ac4",
-      "nativebridge": "3464d00d3c10481acc89ce8c306e16a4a61ea499a42c900d020a221f4678dec6",
-      "truffle-nfi": "bd2690bc2c18193f30ad4d52067cc672d1a6c1a4cfd90ca967ca035deb3e2a71",
-      "truffle-nfi-libffi": "e618437f9189bcae3922ee3be08e70eab16c973906f13099a68153ba60f3ce0a",
-      "truffle-dsl-processor": "c579dbcbb4b309ab7f7d4b85b8b058724375f0894d873969448f3c6cb55ba4eb"
+      "myna-truffle": "20b782775d3b4f480dd6f914ba9f97325ae75dd3f1b9b461dbebcf27212e5644",
+      "truffle-api": "0d0d6dfcdd057a3165eb81bc3e047786d8e64c776190b8cf63ff7664cccb74df",
+      "truffle-runtime": "89e0f3f8f4a2f9556affe20d4c9b719e2b5952a5efd2e1ce4f472220a96c620d",
+      "truffle-compiler": "2050e3461d56910d21f62b7f3480206bd90db414429717478714512756ca5b88",
+      "polyglot": "4543adc6e80b196fc95ab1fc294bc7f602a5155b534e097f9792c2aaed1787a7",
+      "collections": "04281f0236433df54adbf8787dd369d528d5ba56338edfc3897ca05fe29e8bdf",
+      "nativeimage": "71ea8272e5794e90bc2ac8d002dfd251aa16a97437597b30e550ec58b357bd53",
+      "word": "10bb5bbc1e3d95d5c51302eb7b7b2f91561b27f5a4418f6148d4a28b460364cc",
+      "jniutils": "3416973c5159d3f5f6fe07aaedd5dd099af9e4c14a037187c71c22a85e86b70b",
+      "nativebridge": "f20d8219b3de5cc5cca88b7370db0c2da71e7cd1bcd2c2a49299c5e674274cd5",
+      "truffle-nfi": "646f18335bc6ecf2eced2520ae18cf2a1982d805bb9dd7c08cde2ab85edacc8e",
+      "truffle-nfi-libffi": "55c99d198572f93fa45ac4cb74502f8c6a06c695e0a9ca15199fcead7a282102",
+      "truffle-dsl-processor": "ce77c8dbae65426e02e51abf1cad86224308dccae137a613d89bd9e2094cbe78"
     },
     "generated": {
-      "Upcalls.java": "33d0868772dce530840be2e8426d45b2e37a32996403870da969913367d5d63c",
-      "UpcallsDirectives.java": "3a44819384b2104458a3fbcd1d3b67908f0345df4ae46cffc94c0499ac4dcee6",
-      "UpcallsFFM.java": "3b93131130166c60c8938a63d29f0697b71a3bc11ed81a6de12a69197639beb0",
-      "UpcallsForeignFeature.java": "83645163f486d1a94ba23c3b9dcea90aa17007401fa442b01127f10ca8100ad1",
-      "UpcallsTruffle.java": "5bc3f2d3e0b48c0261ccf68121291f844bdea9657849ab044cd264b1c4598f13"
+      "Upcalls.java": "f234daffdbd95cfafa0570baa3c5e33a229e704c695642ace9f1e2bd1b6476af",
+      "UpcallsDirectives.java": "638cb2fcd833206fca39ba6d2d4702c0053f6ffaacc4d9136830ea2d0ff9c3b8",
+      "UpcallsFFM.java": "80808b3e3d2b13fd201383e43736c8859f49a9c6db9ca9aaa8574398feebcc1e",
+      "UpcallsForeignFeature.java": "1326219d272c4bf85333b58280c4b5babbfaadeada0bf58a8785038d5171b647",
+      "UpcallsTruffle.java": "0917d176c672690af82572cb0091625fab617eba61c2c3baccf6889f10b1e996"
     },
     "cases": [
       "control-caller",
@@ -79,3436 +84,3761 @@
       "reducer-nfi-caller",
       "reducer-nfi-worker"
     ],
-    "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  32\nOn-line CPU(s) list:                     0-31\nVendor ID:                               AuthenticAMD\nModel name:                              AMD Ryzen 9 9950X3D2 16-Core Processor\nCPU family:                              26\nModel:                                   68\nThread(s) per core:                      2\nCore(s) per socket:                      16\nSocket(s):                               1\nStepping:                                0\nMicrocode version:                       0xffffffff\nBogoMIPS:                                8583.72\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext perfctr_core ssbd ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 clzero xsaveerptr arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm avx512_vp2intersect\nVirtualization:                          AMD-V\nHypervisor vendor:                       Microsoft\nVirtualization type:                     full\nL1d cache:                               768 KiB (16 instances)\nL1i cache:                               512 KiB (16 instances)\nL2 cache:                                16 MiB (16 instances)\nL3 cache:                                96 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-31\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Vulnerable: Safe RET, no microcode\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; IBPB conditional; IBRS_FW; STIBP always-on; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected",
+    "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           52 bits physical, 57 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  6\nOn-line CPU(s) list:                     0-5\nVendor ID:                               AuthenticAMD\nModel name:                              AMD Ryzen Threadripper PRO 9965WX 24-Cores\nCPU family:                              26\nModel:                                   8\nThread(s) per core:                      1\nCore(s) per socket:                      6\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                8387.40\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw perfctr_core ssbd perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 clzero xsaveerptr wbnoinvd arat npt lbrv nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload vgif vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid movdiri movdir64b overflow_recov succor fsrm avx512_vp2intersect flush_l1d srso_user_kernel_no\nVirtualization:                          AMD-V\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               384 KiB (6 instances)\nL1i cache:                               384 KiB (6 instances)\nL2 cache:                                3 MiB (6 instances)\nL3 cache:                                96 MiB (6 instances)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-5\nVulnerability Gather data sampling:      Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; STIBP disabled; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected",
     "cpu_affinity": [
-      9
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
     ],
     "forks": 5,
-    "campaign": "c9382530c3bd42c1931ede3b5a47d447"
+    "campaign": "173e53649677454abcc03539298d3a5a"
   },
   "samples": {
     "control-caller": [
       {
         "case": "control-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          21891,
-          21290,
-          22562,
-          22423,
-          22122,
-          21370,
-          22943,
-          23124,
-          20930,
-          19777,
-          22001,
-          21892
+          19499,
+          19520,
+          19509,
+          30585,
+          19540,
+          19509,
+          19529,
+          19529,
+          19529,
+          19509,
+          19520,
+          19509
         ],
-        "pid": 683312
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       },
       {
         "case": "control-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          22623,
-          20850,
-          19397,
-          19166,
-          19537,
-          19357,
-          19998,
-          19597,
-          19296,
-          20248,
-          20118,
-          20348
+          19511,
+          19539,
+          19549,
+          19529,
+          19559,
+          19519,
+          19519,
+          19529,
+          19529,
+          19510,
+          19559,
+          19540
         ],
-        "pid": 686811
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       },
       {
         "case": "control-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          18766,
-          18786,
-          18795,
-          18795,
-          18805,
-          18836,
-          18816,
-          18796,
-          18826,
-          18806,
-          18796,
-          18805
+          19480,
+          19510,
+          19529,
+          19529,
+          19499,
+          19509,
+          19519,
+          19509,
+          19509,
+          19540,
+          19510,
+          19520
         ],
-        "pid": 686814
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       },
       {
         "case": "control-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          18555,
-          18575,
-          18585,
-          18535,
-          18535,
-          30348,
-          15469,
-          15470,
-          15460,
-          15440,
-          15459,
-          15459
+          19500,
+          19520,
+          19519,
+          19520,
+          19499,
+          19500,
+          19509,
+          19490,
+          19500,
+          19498,
+          19499,
+          19510
         ],
-        "pid": 689488
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       },
       {
         "case": "control-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          18595,
-          18585,
-          18595,
-          18585,
-          18585,
-          18596,
-          18605,
-          18585,
-          18575,
-          18595,
-          18605,
-          18586
+          19498,
+          19538,
+          19529,
+          19510,
+          19529,
+          19530,
+          19518,
+          19519,
+          19509,
+          19530,
+          19530,
+          19520
         ],
-        "pid": 689491
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       }
     ],
     "control-worker": [
       {
         "case": "control-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          23384,
-          22353,
-          18044,
-          50326,
-          20799,
-          19136,
-          20568,
-          18565,
-          21090,
-          58250,
-          19066,
-          18816
+          19590,
+          19549,
+          19559,
+          19570,
+          19569,
+          19559,
+          19559,
+          19569,
+          19549,
+          19560,
+          19560,
+          19570
         ],
-        "pid": 683315
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       },
       {
         "case": "control-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          18785,
-          18796,
-          18786,
-          18785,
-          18775,
-          18785,
-          18776,
-          18776,
-          18805,
-          23184,
-          20769,
-          18815
+          19700,
+          19699,
+          19660,
+          19740,
+          19580,
+          19550,
+          19650,
+          19560,
+          19560,
+          19560,
+          19569,
+          19559
         ],
-        "pid": 686793
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       },
       {
         "case": "control-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          18826,
-          18806,
-          18806,
-          20769,
-          20770,
-          18796,
-          20770,
-          20359,
-          20769,
-          20779,
-          18815,
-          20769
+          19650,
+          19569,
+          19509,
+          19510,
+          19510,
+          19649,
+          19629,
+          19599,
+          19529,
+          19520,
+          19521,
+          19529
         ],
-        "pid": 686818
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       },
       {
         "case": "control-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          18525,
-          24606,
-          26701,
-          18875,
-          17883,
-          17874,
-          17884,
-          17965,
-          17964,
-          18936,
-          17974,
-          19187
+          19630,
+          19570,
+          19519,
+          19529,
+          19610,
+          19670,
+          19530,
+          26090,
+          19529,
+          19540,
+          19509,
+          19500
         ],
-        "pid": 689470
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       },
       {
         "case": "control-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          18535,
-          18565,
-          18575,
-          18585,
-          18556,
-          18555,
-          20569,
-          18595,
-          18565,
-          18585,
-          20509,
-          20509
+          19660,
+          19650,
+          19600,
+          19650,
+          19539,
+          19529,
+          19540,
+          19529,
+          19539,
+          19529,
+          19539,
+          19530
         ],
-        "pid": 689494
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       }
     ],
     "static-caller": [
       {
         "case": "static-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          232830,
-          261014,
-          232520,
-          234473,
-          234614,
-          238412,
-          237530,
-          228513,
-          249532,
-          274830,
-          240957,
-          234754
+          204748,
+          208664,
+          204748,
+          210557,
+          204797,
+          204817,
+          208433,
+          245710,
+          204776,
+          204799,
+          204837,
+          207892
         ],
-        "pid": 683334
+        "process": {
+          "peak_rss_bytes": 20971520
+        }
       },
       {
         "case": "static-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          203044,
-          203005,
-          229004,
-          203014,
-          203054,
-          203195,
-          209346,
-          203645,
-          215628,
-          203525,
-          210989,
-          203165
+          204748,
+          204788,
+          221602,
+          215284,
+          204647,
+          204608,
+          210115,
+          204567,
+          234332,
+          204627,
+          204619,
+          220270
         ],
-        "pid": 686789
+        "process": {
+          "peak_rss_bytes": 21102592
+        }
       },
       {
         "case": "static-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          203215,
-          202954,
-          227241,
-          203796,
-          203656,
-          216159,
-          203666,
-          203465,
-          203305,
-          203405,
-          203385,
-          218564
+          210686,
+          204737,
+          204768,
+          208352,
+          204698,
+          209304,
+          204728,
+          204747,
+          208193,
+          232158,
+          204606,
+          204628
         ],
-        "pid": 686836
+        "process": {
+          "peak_rss_bytes": 20971520
+        }
       },
       {
         "case": "static-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          201472,
-          201812,
-          201561,
-          225978,
-          201421,
-          201582,
-          201642,
-          213885,
-          210027,
-          202603,
-          202423,
-          236297
+          204597,
+          204628,
+          207511,
+          204677,
+          219409,
+          204698,
+          204758,
+          218329,
+          204627,
+          209645,
+          204687,
+          204668
         ],
-        "pid": 689467
+        "process": {
+          "peak_rss_bytes": 20971520
+        }
       },
       {
         "case": "static-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          205489,
-          202914,
-          215999,
-          226990,
-          203034,
-          202723,
-          316790,
-          202684,
-          202433,
-          202574,
-          211340,
-          214986
+          210356,
+          204497,
+          204516,
+          208103,
+          209185,
+          204847,
+          204759,
+          204807,
+          207542,
+          208782,
+          204818,
+          204777
         ],
-        "pid": 689512
+        "process": {
+          "peak_rss_bytes": 21102592
+        }
       }
     ],
     "static-worker": [
       {
         "case": "static-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          247258,
-          268468,
-          256245,
-          230065,
-          238131,
-          328022,
-          243821,
-          244122,
-          247489,
-          267026,
-          235656,
-          227310
+          205058,
+          204888,
+          208804,
+          210486,
+          204747,
+          204678,
+          207180,
+          209374,
+          231108,
+          204647,
+          204628,
+          207531
         ],
-        "pid": 683337
+        "process": {
+          "peak_rss_bytes": 21102592
+        }
       },
       {
         "case": "static-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          203696,
-          216570,
-          207864,
-          221099,
-          206611,
-          202904,
-          218053,
-          240205,
-          220898,
-          237049,
-          211761,
-          235907
+          205678,
+          208784,
+          210296,
+          204628,
+          204606,
+          207772,
+          209565,
+          204737,
+          204617,
+          204576,
+          208514,
+          209604
         ],
-        "pid": 686770
+        "process": {
+          "peak_rss_bytes": 21102592
+        }
       },
       {
         "case": "static-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          263849,
-          238211,
-          222782,
-          255954,
-          208544,
-          218584,
-          243030,
-          236287,
-          248601,
-          243471,
-          217662,
-          244183
+          209063,
+          204699,
+          205288,
+          205329,
+          204638,
+          210075,
+          215093,
+          204687,
+          204748,
+          208553,
+          209065,
+          204658
         ],
-        "pid": 686839
+        "process": {
+          "peak_rss_bytes": 20971520
+        }
       },
       {
         "case": "static-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          216871,
-          218043,
-          210288,
-          202533,
-          202353,
-          203725,
-          220537,
-          202463,
-          202283,
-          201903,
-          230376,
-          213655
+          224638,
+          207482,
+          204737,
+          210155,
+          204768,
+          204787,
+          207512,
+          209576,
+          204758,
+          204808,
+          221281,
+          205799
         ],
-        "pid": 689449
+        "process": {
+          "peak_rss_bytes": 21102592
+        }
       },
       {
         "case": "static-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          219175,
-          212252,
-          203455,
-          201772,
-          214065,
-          203095,
-          235917,
-          261104,
-          204046,
-          209416,
-          202754,
-          203115
+          220823,
+          210276,
+          204957,
+          205379,
+          207832,
+          213591,
+          204538,
+          204497,
+          204537,
+          204537,
+          208705,
+          204586
         ],
-        "pid": 689515
+        "process": {
+          "peak_rss_bytes": 21102592
+        }
       }
     ],
     "dynamic-caller": [
       {
         "case": "dynamic-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          66226034,
-          58565852,
-          56384890,
-          65222484,
-          56793944,
-          58269112,
-          65419762,
-          62699803,
-          74244716,
-          72596550,
-          75489260,
-          70450989
+          33956126,
+          34160143,
+          34336846,
+          33893411,
+          34168713,
+          34387664,
+          34035544,
+          34272440,
+          34111129,
+          34202175,
+          34087061,
+          34065450
         ],
-        "pid": 683355
+        "process": {
+          "peak_rss_bytes": 73007104
+        }
       },
       {
         "case": "dynamic-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          43224115,
-          44350678,
-          61979538,
-          56742021,
-          50810254,
-          44895990,
-          37845570,
-          40006207,
-          39302358,
-          55005963,
-          50719883,
-          41722572
+          34181613,
+          34421152,
+          34404719,
+          33997427,
+          34406231,
+          34491319,
+          33897888,
+          34147071,
+          34045470,
+          34337918,
+          34261824,
+          34241554
         ],
-        "pid": 686728
+        "process": {
+          "peak_rss_bytes": 73007104
+        }
       },
       {
         "case": "dynamic-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          89177071,
-          57008035,
-          64392239,
-          41318513,
-          39368683,
-          40925850,
-          47196588,
-          55529964,
-          38311760,
-          37980945,
-          37501933,
-          39760204
+          34052881,
+          34203156,
+          34378740,
+          33846812,
+          34247523,
+          34398670,
+          34007070,
+          34206100,
+          33928504,
+          34103948,
+          34144759,
+          34078769
         ],
-        "pid": 686860
+        "process": {
+          "peak_rss_bytes": 73138176
+        }
       },
       {
         "case": "dynamic-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          53702578,
-          44979376,
-          49052256,
-          55524628,
-          39804900,
-          43866960,
-          50685707,
-          52526232,
-          55507796,
-          69068350,
-          59165805,
-          38209740
+          37361250,
+          37176814,
+          37574740,
+          37215081,
+          37243884,
+          37301210,
+          37163553,
+          37217634,
+          37189813,
+          36800697,
+          36889712,
+          36904625
         ],
-        "pid": 689388
+        "process": {
+          "peak_rss_bytes": 73007104
+        }
       },
       {
         "case": "dynamic-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          38393289,
-          39282711,
-          48393930,
-          47893357,
-          41511795,
-          39294494,
-          42463273,
-          40028032,
-          38510240,
-          49027384,
-          40482273,
-          40665013
+          37308761,
+          36941289,
+          37206717,
+          36928190,
+          37087730,
+          37082732,
+          37057194,
+          37193427,
+          37290433,
+          36803602,
+          36933417,
+          37032316
         ],
-        "pid": 689533
+        "process": {
+          "peak_rss_bytes": 73007104
+        }
       }
     ],
     "dynamic-worker": [
       {
         "case": "dynamic-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          85369450,
-          89927007,
-          102314788,
-          80872126,
-          82655673,
-          97819127,
-          101766578,
-          95887639,
-          95202303,
-          75408905,
-          71321478,
-          61555140
+          37412066,
+          34087843,
+          37495110,
+          33855493,
+          37448390,
+          34169306,
+          37289323,
+          34460434,
+          34119229,
+          34133821,
+          34360063,
+          37314310
         ],
-        "pid": 684005
+        "process": {
+          "peak_rss_bytes": 73138176
+        }
       },
       {
         "case": "dynamic-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          38767350,
-          42344860,
-          40394487,
-          39089385,
-          39034932,
-          38510018,
-          38231752,
-          39866127,
-          38842541,
-          43828790,
-          38653891,
-          41107938
+          34188173,
+          34239521,
+          34292470,
+          34526432,
+          34465310,
+          34217718,
+          34313211,
+          37507100,
+          33974163,
+          34662598,
+          34230677,
+          34136657
         ],
-        "pid": 686697
+        "process": {
+          "peak_rss_bytes": 73138176
+        }
       },
       {
         "case": "dynamic-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          39200615,
-          37738798,
-          39529901,
-          40443516,
-          40820831,
-          40581805,
-          37910322,
-          39778036,
-          37943339,
-          38503786,
-          38431538,
-          38832127
+          37536793,
+          34334203,
+          37847230,
+          33892919,
+          37490483,
+          34203096,
+          34162013,
+          37333158,
+          34094883,
+          37213307,
+          34091096,
+          37309532
         ],
-        "pid": 687513
+        "process": {
+          "peak_rss_bytes": 73138176
+        }
       },
       {
         "case": "dynamic-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          63027782,
-          74709904,
-          42607416,
-          46610267,
-          39125444,
-          44124807,
-          40682090,
-          39122458,
-          42043488,
-          42665579,
-          45520095,
-          54139926
+          34123366,
+          34905432,
+          34740393,
+          34493792,
+          34228665,
+          34395294,
+          34720024,
+          34407833,
+          34767884,
+          34807284,
+          34180632,
+          34345680
         ],
-        "pid": 689362
+        "process": {
+          "peak_rss_bytes": 73007104
+        }
       },
       {
         "case": "dynamic-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          39003713,
-          38657258,
-          39368644,
-          38997201,
-          38569652,
-          41818956,
-          40941318,
-          51399909,
-          56927632,
-          43700774,
-          39480706,
-          41411781
+          34619482,
+          34296056,
+          35572184,
+          34741595,
+          34298779,
+          34459492,
+          34507323,
+          34945542,
+          34472672,
+          34271109,
+          34211618,
+          34444288
         ],
-        "pid": 689538
+        "process": {
+          "peak_rss_bytes": 73007104
+        }
       }
     ],
     "bound-caller": [
       {
         "case": "bound-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          209447,
-          257768,
-          214196,
-          209787,
-          209957,
-          225196,
-          230176,
-          209817,
-          229184,
-          209637,
-          209417,
-          209256
+          207952,
+          212439,
+          208013,
+          207992,
+          211748,
+          213850,
+          208093,
+          208101,
+          208113,
+          210907,
+          211579,
+          208063
         ],
-        "pid": 685328
+        "process": {
+          "peak_rss_bytes": 20316160
+        }
       },
       {
         "case": "bound-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          246698,
-          243732,
-          269861,
-          265493,
-          239954,
-          244363,
-          257017,
-          285851,
-          292614,
-          277956,
-          280742,
-          276504
+          208023,
+          225969,
+          217857,
+          207992,
+          208073,
+          213531,
+          207953,
+          213280,
+          207923,
+          207922,
+          211528,
+          213101
         ],
-        "pid": 686694
+        "process": {
+          "peak_rss_bytes": 20185088
+        }
       },
       {
         "case": "bound-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          208314,
-          208495,
-          208345,
-          226619,
-          209166,
-          231478,
-          208916,
-          208935,
-          208985,
-          208876,
-          208645,
-          208896
+          211819,
+          212649,
+          208023,
+          207983,
+          207903,
+          210647,
+          211938,
+          208013,
+          207862,
+          210577,
+          207831,
+          211639
         ],
-        "pid": 687573
+        "process": {
+          "peak_rss_bytes": 20316160
+        }
       },
       {
         "case": "bound-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          206992,
-          207853,
+          208011,
           208053,
-          233973,
-          207824,
-          219666,
-          236759,
-          216660,
-          218333,
-          209526,
-          209186,
-          208835
+          211217,
+          231038,
+          208072,
+          208053,
+          208052,
+          211358,
+          212600,
+          212318,
+          208113,
+          210346
         ],
-        "pid": 689359
+        "process": {
+          "peak_rss_bytes": 20316160
+        }
       },
       {
         "case": "bound-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          209537,
-          224966,
-          209477,
-          240235,
-          208655,
-          208575,
-          208655,
-          217772,
-          214566,
-          209306,
-          233162,
-          245274
+          212659,
+          214523,
+          208023,
+          208021,
+          211288,
+          208021,
+          213310,
+          207961,
+          207922,
+          210525,
+          207904,
+          212719
         ],
-        "pid": 689568
+        "process": {
+          "peak_rss_bytes": 20316160
+        }
       }
     ],
     "bound-worker": [
       {
         "case": "bound-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          217291,
-          259912,
-          228693,
-          213454,
-          219636,
-          215147,
-          232891,
-          210419,
-          209687,
-          222441,
-          242760,
-          215438
+          209203,
+          224117,
+          218447,
+          208744,
+          208063,
+          212990,
+          213121,
+          208092,
+          208104,
+          215863,
+          207902,
+          214241
         ],
-        "pid": 685331
+        "process": {
+          "peak_rss_bytes": 20316160
+        }
       },
       {
         "case": "bound-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          271173,
-          262026,
-          258008,
-          290490,
-          246496,
-          270242,
-          277245,
-          281082,
-          288576,
-          308725,
-          295469,
-          269250
+          213421,
+          216015,
+          208082,
+          207893,
+          211247,
+          213411,
+          208713,
+          207972,
+          211819,
+          212789,
+          208044,
+          208042
         ],
-        "pid": 686676
+        "process": {
+          "peak_rss_bytes": 20185088
+        }
       },
       {
         "case": "bound-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          205138,
-          205198,
-          207683,
-          205188,
-          218273,
-          228733,
-          206131,
-          226950,
-          206240,
-          205890,
-          205660,
-          204918
+          208723,
+          225317,
+          215975,
+          208164,
+          208092,
+          210797,
+          214742,
+          208043,
+          207982,
+          210667,
+          226921,
+          216976
         ],
-        "pid": 687576
+        "process": {
+          "peak_rss_bytes": 20185088
+        }
       },
       {
         "case": "bound-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          213123,
-          212743,
-          235436,
-          229915,
-          325786,
-          207503,
-          207132,
-          207082,
-          221078,
-          212132,
-          215788,
-          219275
+          212740,
+          218568,
+          208041,
+          207992,
+          212470,
+          207783,
+          216435,
+          207832,
+          207823,
+          211248,
+          212159,
+          207881
         ],
-        "pid": 689341
+        "process": {
+          "peak_rss_bytes": 20185088
+        }
       },
       {
         "case": "bound-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          260212,
-          215007,
-          210008,
-          209968,
-          209777,
-          210158,
-          221459,
-          210999,
-          227120,
-          210879,
-          210328,
-          231779
+          224918,
+          215153,
+          282284,
+          207953,
+          213471,
+          216987,
+          207882,
+          208945,
+          223657,
+          215694,
+          208044,
+          208464
         ],
-        "pid": 689571
+        "process": {
+          "peak_rss_bytes": 20054016
+        }
       }
     ],
     "static-hook-caller": [
       {
         "case": "static-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          263689,
-          272666,
-          259462,
-          270041,
-          259511,
-          274559,
-          270732,
-          283817,
-          259762,
-          265853,
-          259962,
-          288215
+          259910,
+          262885,
+          264457,
+          259781,
+          262954,
+          259710,
+          263947,
+          259870,
+          262936,
+          266621,
+          259909,
+          259831
         ],
-        "pid": 685349
+        "process": {
+          "peak_rss_bytes": 20709376
+        }
       },
       {
         "case": "static-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          362256,
-          305528,
-          298535,
-          276203,
-          274600,
-          279108,
-          296532,
-          283637,
-          280361,
-          293215,
-          286974,
-          280701
+          267042,
+          259869,
+          263045,
+          271558,
+          260071,
+          265619,
+          267161,
+          260011,
+          259951,
+          264357,
+          265668,
+          259751
         ],
-        "pid": 686673
+        "process": {
+          "peak_rss_bytes": 20709376
+        }
       },
       {
         "case": "static-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          255263,
-          255914,
-          279178,
-          256205,
-          255865,
-          268237,
-          255634,
-          268178,
-          255143,
-          254712,
-          254793,
-          255243
+          263556,
+          264346,
+          259790,
+          259730,
+          263475,
+          263646,
+          259630,
+          259650,
+          262445,
+          264377,
+          259981,
+          259951
         ],
-        "pid": 687594
+        "process": {
+          "peak_rss_bytes": 20709376
+        }
       },
       {
         "case": "static-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          282184,
-          283918,
-          276844,
-          259010,
-          258820,
-          271124,
-          275030,
-          257898,
-          265853,
-          257908,
-          257437,
-          257868
+          259640,
+          259660,
+          263306,
+          264727,
+          259950,
+          263256,
+          264278,
+          260009,
+          260020,
+          263296,
+          272539,
+          259940
         ],
-        "pid": 689338
+        "process": {
+          "peak_rss_bytes": 20709376
+        }
       },
       {
         "case": "static-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          275211,
-          298485,
-          260103,
-          260293,
-          281964,
-          284960,
-          270442,
-          293326,
-          2718927,
-          764688,
-          299938,
-          753957
+          266059,
+          259780,
+          262385,
+          259780,
+          264868,
+          259789,
+          262624,
+          266852,
+          259780,
+          259819,
+          261744,
+          264247
         ],
-        "pid": 689589
+        "process": {
+          "peak_rss_bytes": 20709376
+        }
       }
     ],
     "static-hook-worker": [
       {
         "case": "static-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          262407,
-          266845,
-          262527,
-          262556,
-          292594,
-          263378,
-          262497,
-          268528,
-          266795,
-          262747,
-          273828,
-          262737
+          268563,
+          263055,
+          270987,
+          274063,
+          263125,
+          263085,
+          266451,
+          267091,
+          263496,
+          266071,
+          266881,
+          263004
         ],
-        "pid": 685352
+        "process": {
+          "peak_rss_bytes": 20578304
+        }
       },
       {
         "case": "static-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          283687,
-          286543,
-          303494,
-          269731,
-          276153,
-          262016,
-          266054,
-          278918,
-          272927,
-          303625,
-          282625,
-          291101
+          272129,
+          263375,
+          266771,
+          269375,
+          263236,
+          263265,
+          266280,
+          268243,
+          263256,
+          265809,
+          267572,
+          263216
         ],
-        "pid": 686655
+        "process": {
+          "peak_rss_bytes": 20578304
+        }
       },
       {
         "case": "static-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          259311,
-          276473,
-          259822,
-          259010,
-          271054,
-          263629,
-          271844,
-          258689,
-          258239,
-          257968,
-          261055,
-          269491
+          263315,
+          264125,
+          267182,
+          263536,
+          266391,
+          267241,
+          271819,
+          263286,
+          262914,
+          268914,
+          262916,
+          263226
         ],
-        "pid": 687597
+        "process": {
+          "peak_rss_bytes": 20709376
+        }
       },
       {
         "case": "static-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          272005,
-          260032,
-          277104,
-          259261,
-          258930,
-          259351,
-          263629,
-          271414,
-          279880,
-          293645,
-          294968,
-          280631
+          264068,
+          266942,
+          268654,
+          263335,
+          265909,
+          273381,
+          263224,
+          263196,
+          266641,
+          267732,
+          263184,
+          265749
         ],
-        "pid": 689320
+        "process": {
+          "peak_rss_bytes": 20709376
+        }
       },
       {
         "case": "static-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          263779,
-          264140,
-          263689,
-          276023,
-          276293,
-          263930,
-          278557,
-          264220,
-          264400,
-          276534,
-          268058,
-          263980
+          263306,
+          267201,
+          268382,
+          263876,
+          266781,
+          267532,
+          263656,
+          262935,
+          265838,
+          269424,
+          263066,
+          265609
         ],
-        "pid": 689592
+        "process": {
+          "peak_rss_bytes": 20709376
+        }
       }
     ],
     "dynamic-hook-caller": [
       {
         "case": "dynamic-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          16803487,
-          15140391,
-          13461332,
-          13478163,
-          13851611,
-          16163136,
-          15708505,
-          16314172,
-          21065905,
-          20585588,
-          20139752,
-          19538175
+          13546369,
+          13824074,
+          13366297,
+          13507900,
+          13291966,
+          13609323,
+          13480548,
+          13604044,
+          13436314,
+          13602062,
+          13612817,
+          13426707
         ],
-        "pid": 685370
+        "process": {
+          "peak_rss_bytes": 72220672
+        }
       },
       {
         "case": "dynamic-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          13000306,
-          16488020,
-          13198977,
-          13786795,
-          14243074,
-          13168084,
-          14844558,
-          23858305,
-          20507662,
-          13601632,
-          14025499,
-          17608993
+          11253744,
+          11607055,
+          11249238,
+          11358582,
+          11206894,
+          11395957,
+          11252854,
+          11486734,
+          11333775,
+          11479423,
+          11364760,
+          11458873
         ],
-        "pid": 686628
+        "process": {
+          "peak_rss_bytes": 72220672
+        }
       },
       {
         "case": "dynamic-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          15698647,
-          13531700,
-          13333520,
-          13335514,
-          16104313,
-          13276302,
-          13168827,
-          13088285,
-          12910890,
-          13132007,
-          13462043,
-          13182332
+          11242868,
+          11652183,
+          11242478,
+          11383007,
+          11211060,
+          11382368,
+          11214845,
+          11422919,
+          11188446,
+          11434265,
+          11258841,
+          11412692
         ],
-        "pid": 687615
+        "process": {
+          "peak_rss_bytes": 72220672
+        }
       },
       {
         "case": "dynamic-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          13019496,
-          22933403,
-          15333135,
-          16256903,
-          15099343,
-          13211559,
-          16890233,
-          14893143,
-          14066824,
-          13475339,
-          13374127,
-          16296740
+          11151479,
+          11602818,
+          11182767,
+          11349178,
+          11244069,
+          11408426,
+          11202557,
+          11418653,
+          11165161,
+          11366364,
+          11215176,
+          11404250
         ],
-        "pid": 689317
+        "process": {
+          "peak_rss_bytes": 72220672
+        }
       },
       {
         "case": "dynamic-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          15608937,
-          14569025,
-          13401780,
-          13211267,
-          13133221,
-          17571002,
-          15815749,
-          13884663,
-          13724299,
-          13200859,
-          12992685,
-          15957627
+          11142266,
+          11590318,
+          11140534,
+          11327615,
+          11139333,
+          11306884,
+          11181716,
+          11416057,
+          11182247,
+          11372172,
+          11189218,
+          11377280
         ],
-        "pid": 689610
+        "process": {
+          "peak_rss_bytes": 72220672
+        }
       }
     ],
     "dynamic-hook-worker": [
       {
         "case": "dynamic-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          20788285,
-          21737144,
-          22222114,
-          22401445,
-          18421870,
-          20815544,
-          23417417,
-          17231469,
-          22112888,
-          18843766,
-          15982998,
-          16829107
+          11285052,
+          11815408,
+          11334495,
+          11443369,
+          11241966,
+          11430810,
+          11243780,
+          11531813,
+          11476991,
+          11517039,
+          11320584,
+          11515957
         ],
-        "pid": 685396
+        "process": {
+          "peak_rss_bytes": 72482816
+        }
       },
       {
         "case": "dynamic-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          17690086,
-          18491534,
-          17141999,
-          14956380,
-          15488396,
-          14226238,
-          14691879,
-          15424678,
-          13170848,
-          14041047,
-          16833875,
-          14913709
+          11301585,
+          11936951,
+          11499384,
+          11388727,
+          11404452,
+          11653836,
+          11258451,
+          11491420,
+          11405681,
+          11741476,
+          11390480,
+          11434936
         ],
-        "pid": 686486
+        "process": {
+          "peak_rss_bytes": 72613888
+        }
       },
       {
         "case": "dynamic-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          12850796,
-          14110078,
-          13856440,
-          13425328,
-          13445341,
-          12793759,
-          14198536,
-          12886875,
-          12633924,
-          14019860,
-          12770985,
-          12897021
+          11424871,
+          12066775,
+          11294717,
+          11420844,
+          11321005,
+          11573636,
+          13217584,
+          11644040,
+          13390684,
+          11559194,
+          11637090,
+          11439633
         ],
-        "pid": 687648
+        "process": {
+          "peak_rss_bytes": 72613888
+        }
       },
       {
         "case": "dynamic-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          14526824,
-          14115109,
-          13227008,
-          13998969,
-          13006351,
-          16160537,
-          15363833,
-          17205750,
-          14538993,
-          16014926,
-          17524273,
-          15256110
+          11245612,
+          11806985,
+          11384841,
+          11634667,
+          11467785,
+          11771241,
+          11566905,
+          11554897,
+          13503935,
+          11497370,
+          11453324,
+          11612964
         ],
-        "pid": 689298
+        "process": {
+          "peak_rss_bytes": 72482816
+        }
       },
       {
         "case": "dynamic-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          13940479,
-          16016930,
-          14100890,
-          13845289,
-          12783338,
-          13196611,
-          12940185,
-          13874474,
-          12949763,
-          13572541,
-          19428377,
-          19503890
+          11290960,
+          11945744,
+          11303770,
+          11530239,
+          11257240,
+          11454215,
+          11256738,
+          13819969,
+          11260904,
+          13612096,
+          11270119,
+          13426357
         ],
-        "pid": 689616
+        "process": {
+          "peak_rss_bytes": 72482816
+        }
       }
     ],
     "bound-hook-caller": [
       {
         "case": "bound-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          277225,
-          280872,
-          269040,
-          290900,
-          288416,
-          296472,
-          291873,
-          333802,
-          294969,
-          290400,
-          296090,
-          291562
+          279359,
+          263095,
+          263085,
+          266030,
+          268012,
+          263075,
+          263016,
+          266020,
+          280482,
+          263114,
+          263205,
+          265990
         ],
-        "pid": 685501
+        "process": {
+          "peak_rss_bytes": 19398656
+        }
       },
       {
         "case": "bound-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          282946,
-          264881,
-          260082,
-          266775,
-          280251,
-          277385,
-          273658,
-          268819,
-          263740,
-          263058,
-          262968,
-          263339
+          269205,
+          263034,
+          263106,
+          270646,
+          268463,
+          263215,
+          263035,
+          265949,
+          267301,
+          263055,
+          263206,
+          266740
         ],
-        "pid": 686483
+        "process": {
+          "peak_rss_bytes": 19398656
+        }
       },
       {
         "case": "bound-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          257928,
-          260754,
-          255774,
-          266274,
-          283136,
-          269790,
-          257758,
-          279108,
-          258439,
-          265512,
-          268950,
-          262397
+          272699,
+          262945,
+          262995,
+          268423,
+          269333,
+          262895,
+          266721,
+          267672,
+          263226,
+          263287,
+          266640,
+          267471
         ],
-        "pid": 687669
+        "process": {
+          "peak_rss_bytes": 19398656
+        }
       },
       {
         "case": "bound-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          270502,
-          274330,
-          301531,
-          275642,
-          283767,
-          276995,
-          278728,
-          276233,
-          310477,
-          275000,
-          281984,
-          271023
+          272839,
+          263296,
+          263085,
+          268343,
+          268212,
+          262935,
+          262925,
+          266460,
+          267553,
+          262934,
+          263256,
+          267342
         ],
-        "pid": 689295
+        "process": {
+          "peak_rss_bytes": 19398656
+        }
       },
       {
         "case": "bound-hook-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          321569,
-          307642,
-          303033,
-          313804,
-          302733,
-          302833,
-          318964,
-          306360,
-          303565,
-          306670,
-          305348,
-          370932
+          267210,
+          268684,
+          262996,
+          265820,
+          269275,
+          262946,
+          262975,
+          265649,
+          267793,
+          263205,
+          263264,
+          265408
         ],
-        "pid": 689643
+        "process": {
+          "peak_rss_bytes": 19398656
+        }
       }
     ],
     "bound-hook-worker": [
       {
         "case": "bound-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          328121,
-          297964,
-          307342,
-          318533,
-          311400,
-          302623,
-          288186,
-          284419,
-          327314,
-          314615,
-          331677,
-          354617
+          266450,
+          269645,
+          271639,
+          267121,
+          269695,
+          270836,
+          270506,
+          266371,
+          273881,
+          270835,
+          266441,
+          266311
         ],
-        "pid": 685504
+        "process": {
+          "peak_rss_bytes": 19398656
+        }
       },
       {
         "case": "bound-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          300329,
-          291562,
-          291191,
-          264632,
-          280822,
-          269159,
-          264831,
-          265112,
-          266024,
-          290870,
-          295931,
-          264431
+          270787,
+          273470,
+          266520,
+          266500,
+          269274,
+          270325,
+          266280,
+          268984,
+          270627,
+          266330,
+          266311,
+          285019
         ],
-        "pid": 686465
+        "process": {
+          "peak_rss_bytes": 19398656
+        }
       },
       {
         "case": "bound-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          261425,
-          265152,
-          272857,
-          261084,
-          260934,
-          264791,
-          261034,
-          261906,
-          262097,
-          276633,
-          262537,
-          323593
+          266520,
+          270827,
+          277346,
+          266460,
+          266391,
+          281053,
+          280511,
+          269465,
+          270016,
+          270427,
+          266480,
+          270127
         ],
-        "pid": 687691
+        "process": {
+          "peak_rss_bytes": 19398656
+        }
       },
       {
         "case": "bound-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          264991,
-          279078,
-          271173,
-          266425,
-          284388,
-          275332,
-          297213,
-          300619,
-          296942,
-          279409,
-          288837,
-          282825
+          267252,
+          269396,
+          277957,
+          266371,
+          268915,
+          271008,
+          266399,
+          266420,
+          270397,
+          275012,
+          266229,
+          270387
         ],
-        "pid": 689277
+        "process": {
+          "peak_rss_bytes": 19398656
+        }
       },
       {
         "case": "bound-hook-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          280631,
-          308825,
-          320066,
-          318613,
-          312381,
-          330155,
-          320396,
-          314014,
-          333060,
-          317090,
-          310809,
-          321369
+          267001,
+          267602,
+          272019,
+          276575,
+          266360,
+          268934,
+          272901,
+          266980,
+          268754,
+          270676,
+          271777,
+          266331
         ],
-        "pid": 689648
+        "process": {
+          "peak_rss_bytes": 19398656
+        }
       }
     ],
     "isolate-caller": [
       {
         "case": "isolate-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          162898,
-          167086,
-          167196,
-          179310,
-          167657,
-          164000,
-          180592,
-          204787,
-          168148,
-          168149,
-          170914,
-          170112
+          162364,
+          162364,
+          162344,
+          162315,
+          166610,
+          178940,
+          162444,
+          162434,
+          162505,
+          162544,
+          162544,
+          166900
         ],
-        "pid": 685522
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       },
       {
         "case": "isolate-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          171595,
-          186754,
-          166816,
-          181183,
-          166675,
-          165975,
-          169781,
-          169651,
-          232600,
-          163910,
-          172858,
-          171154
+          162334,
+          162445,
+          167030,
+          168834,
+          162463,
+          162496,
+          162573,
+          162574,
+          165389,
+          167061,
+          162564,
+          162555
         ],
-        "pid": 686462
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       },
       {
         "case": "isolate-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          155084,
-          179370,
-          155094,
-          155394,
-          155314,
-          160123,
-          155244,
-          155424,
-          170803,
-          165874,
-          168429,
-          182406
+          162423,
+          162495,
+          165739,
+          162483,
+          167712,
+          162424,
+          162384,
+          162433,
+          166630,
+          162424,
+          167100,
+          162625
         ],
-        "pid": 687709
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       },
       {
         "case": "isolate-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          168328,
-          159863,
-          161947,
-          162006,
-          156135,
-          157869,
-          155955,
-          156026,
-          156146,
-          168950,
-          188868,
-          155915
+          162363,
+          162425,
+          168543,
+          162405,
+          168002,
+          162445,
+          162493,
+          162514,
+          167061,
+          162463,
+          167493,
+          162484
         ],
-        "pid": 689274
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       },
       {
         "case": "isolate-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 16384,
         "warmup_iters": 49152,
         "samples_ns": [
-          185271,
-          167738,
-          169962,
-          168790,
-          179210,
-          168749,
-          179830,
-          175091,
-          210809,
-          174601,
-          173959,
-          176394
+          162374,
+          162383,
+          162475,
+          165598,
+          162434,
+          189725,
+          162544,
+          162533,
+          162584,
+          166170,
+          162533,
+          166841
         ],
-        "pid": 689668
+        "process": {
+          "peak_rss_bytes": 15335424
+        }
       }
     ],
     "static-setup": [
       {
         "case": "static-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          8331290,
-          3917034,
-          2525821,
-          2556970,
-          2479604,
-          4377087,
-          3691127,
-          2721441,
-          2878900,
-          3492651,
-          3552425,
-          2060860
+          1200994,
+          1207133,
+          1269747,
+          1166802,
+          1223417,
+          1259363,
+          1157699,
+          1253683,
+          1174134,
+          1257880,
+          1151851,
+          1240834
         ],
-        "pid": 685525
+        "process": {
+          "peak_rss_bytes": 54394880
+        }
       },
       {
         "case": "static-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          2107451,
-          2451021,
-          2106338,
-          1918764,
-          2038059,
-          1715919,
-          2514531,
-          1709066,
-          1785791,
-          2749957,
-          1822762,
-          2335001
+          1205430,
+          1200283,
+          1222627,
+          1215025,
+          1205181,
+          1220843,
+          1198391,
+          1203247,
+          1235345,
+          1197569,
+          1196357,
+          1226713
         ],
-        "pid": 686459
+        "process": {
+          "peak_rss_bytes": 54263808
+        }
       },
       {
         "case": "static-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          1668568,
-          1625938,
-          1883055,
-          1683577,
-          1786211,
-          1680582,
-          1724524,
-          1714776,
-          1667096,
-          1809014,
-          1763287,
-          1767485
+          1230508,
+          1299671,
+          1209898,
+          1194795,
+          1197208,
+          1202897,
+          1291569,
+          1245691,
+          1211239,
+          1279783,
+          1188595,
+          1194394
         ],
-        "pid": 687712
+        "process": {
+          "peak_rss_bytes": 54394880
+        }
       },
       {
         "case": "static-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          2583671,
-          2290556,
-          1990888,
-          1888806,
-          2152294,
-          2095907,
-          1965260,
-          1788305,
-          1891872,
-          2430902,
-          2244128,
-          1793585
+          1276637,
+          1210989,
+          1203087,
+          1263488,
+          1343648,
+          1320954,
+          1165481,
+          1265640,
+          1194535,
+          1317078,
+          1183377,
+          1198831
         ],
-        "pid": 689271
+        "process": {
+          "peak_rss_bytes": 54394880
+        }
       },
       {
         "case": "static-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          2838783,
-          2615552,
-          1997842,
-          1854250,
-          1870020,
-          1963527,
-          1782875,
-          1906058,
-          1781042,
-          1793966,
-          1821167,
-          1797012
+          1171361,
+          1164218,
+          1165691,
+          1170247,
+          1159593,
+          1173754,
+          1168856,
+          1193843,
+          1242896,
+          1208996,
+          1266863,
+          1197219
         ],
-        "pid": 689673
+        "process": {
+          "peak_rss_bytes": 54394880
+        }
       }
     ],
     "dynamic-setup": [
       {
         "case": "dynamic-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          1367518,
-          1579480,
-          1471565,
-          1525978,
-          1759340,
-          3571671,
-          4417913,
-          2289354,
-          2235402,
-          2263946,
-          1882764,
-          1900107
+          779831,
+          798310,
+          780612,
+          776756,
+          796226,
+          794323,
+          805950,
+          795715,
+          797728,
+          802085,
+          802555,
+          836626
         ],
-        "pid": 685528
+        "process": {
+          "peak_rss_bytes": 39583744
+        }
       },
       {
         "case": "dynamic-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          1348103,
-          1348774,
-          1236441,
-          1775803,
-          1857898,
-          1398237,
-          1387296,
-          1411994,
-          1363071,
-          1642300,
-          2067866,
-          1565394
+          825500,
+          828305,
+          823998,
+          823778,
+          820623,
+          830608,
+          824718,
+          821723,
+          827494,
+          836217,
+          822275,
+          824959
         ],
-        "pid": 686456
+        "process": {
+          "peak_rss_bytes": 39583744
+        }
       },
       {
         "case": "dynamic-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          1319007,
-          1173661,
-          1218597,
-          1271166,
-          1189142,
-          1166689,
-          1605715,
-          1372283,
-          1446844,
-          1437251,
-          1160437,
-          1280497
+          820953,
+          819740,
+          808734,
+          815375,
+          835144,
+          836546,
+          811429,
+          816376,
+          870267,
+          875485,
+          811248,
+          846141
         ],
-        "pid": 687716
+        "process": {
+          "peak_rss_bytes": 39583744
+        }
       },
       {
         "case": "dynamic-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          1773868,
-          1957085,
-          1761505,
-          1616089,
-          1298278,
-          1265135,
-          1526930,
-          1392727,
-          1322163,
-          1407284,
-          7764438,
-          3731003
+          819731,
+          824048,
+          841935,
+          816878,
+          826491,
+          831408,
+          818019,
+          838159,
+          810788,
+          809976,
+          800572,
+          790447
         ],
-        "pid": 689268
+        "process": {
+          "peak_rss_bytes": 39583744
+        }
       },
       {
         "case": "dynamic-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          2088643,
-          1967975,
-          1978435,
-          2983247,
-          2223860,
-          1966593,
-          2327676,
-          1868236,
-          1879308,
-          1802422,
-          1720036,
-          1849181
+          824599,
+          829056,
+          919441,
+          830367,
+          909947,
+          927453,
+          834032,
+          890378,
+          866221,
+          852400,
+          829957,
+          849376
         ],
-        "pid": 689686
+        "process": {
+          "peak_rss_bytes": 39583744
+        }
       }
     ],
     "bound-setup": [
       {
         "case": "bound-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          3060764,
-          2995670,
-          2947890,
-          3320916,
-          3206380,
-          3161154,
-          4347624,
-          6369685,
-          3143010,
-          3334422,
-          3008585,
-          3000359
+          1396768,
+          1337299,
+          1327105,
+          1395846,
+          1325352,
+          1370327,
+          1401816,
+          1301785,
+          1377579,
+          1394514,
+          1292372,
+          1357959
         ],
-        "pid": 685531
+        "process": {
+          "peak_rss_bytes": 56360960
+        }
       },
       {
         "case": "bound-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          3287275,
-          5551511,
-          5161644,
-          3468267,
-          2883751,
-          2684012,
-          2438808,
-          2135664,
-          2629119,
-          1993545,
-          2065591,
-          2654797
+          1280423,
+          1282758,
+          1279190,
+          1327353,
+          1391980,
+          1325131,
+          1327153,
+          1304439,
+          1300695,
+          1350048,
+          1310749,
+          1303098
         ],
-        "pid": 686443
+        "process": {
+          "peak_rss_bytes": 56360960
+        }
       },
       {
         "case": "bound-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          1943389,
-          2323709,
-          2477860,
-          2036706,
-          1883896,
-          2402728,
-          1997411,
-          2367271,
-          1938910,
-          2355097,
-          2172001,
-          2413946
+          1288315,
+          1277608,
+          1307665,
+          1278229,
+          1270337,
+          1342837,
+          1313262,
+          1316128,
+          1335355,
+          1323808,
+          1320624,
+          1332891
         ],
-        "pid": 687721
+        "process": {
+          "peak_rss_bytes": 56492032
+        }
       },
       {
         "case": "bound-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          2351091,
-          1979857,
-          4989405,
-          1954069,
-          1909245,
-          2169417,
-          3041908,
-          2757199,
-          3273221,
-          2852459,
-          2912844,
-          2987836
+          1312131,
+          1325472,
+          1317919,
+          1344198,
+          1455727,
+          1359462,
+          1360403,
+          1327204,
+          1322216,
+          1345692,
+          1325822,
+          1359081
         ],
-        "pid": 689265
+        "process": {
+          "peak_rss_bytes": 56492032
+        }
       },
       {
         "case": "bound-setup",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 256,
         "warmup_iters": 768,
         "samples_ns": [
-          2117328,
-          2350028,
-          2262974,
-          2937230,
-          9463404,
-          4544603,
-          5227906,
-          4644201,
-          2707526,
-          2736670,
-          2593380,
-          2493009
+          1485622,
+          1353785,
+          1329265,
+          1335265,
+          1390529,
+          1330167,
+          1330809,
+          1387223,
+          1276318,
+          1367594,
+          1265842,
+          1293794
         ],
-        "pid": 689707
+        "process": {
+          "peak_rss_bytes": 56492032
+        }
       }
     ],
     "guest-each-caller": [
       {
         "case": "guest-each-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          24279705,
-          25022708,
-          24940180,
-          19308251,
-          19499681,
-          21341429,
-          23320924,
-          20359378,
-          22259998,
-          20711546,
-          20400196,
-          20843726
+          19927452,
+          19939090,
+          20246382,
+          18308401,
+          18318346,
+          18300368,
+          18305197,
+          18313569,
+          18767921,
+          18298306,
+          18323904,
+          18319348
         ],
-        "pid": 685547
+        "process": {
+          "peak_rss_bytes": 106561536
+        }
       },
       {
         "case": "guest-each-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          21604157,
-          21323316,
-          21414559,
-          18792854,
-          18597775,
-          19732793,
-          18671624,
-          18552580,
-          19565317,
-          18795629,
-          18820778,
-          20567914
+          19714624,
+          19756997,
+          20023626,
+          18307179,
+          18319027,
+          18307179,
+          18311706,
+          18313389,
+          18793279,
+          18313558,
+          18323833,
+          18378786
         ],
-        "pid": 686426
+        "process": {
+          "peak_rss_bytes": 106561536
+        }
       },
       {
         "case": "guest-each-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          24160996,
-          20523188,
-          20992808,
-          18169754,
-          20443637,
-          20809211,
-          20779273,
-          20786807,
-          22275327,
-          20424291,
-          18854099,
-          17938958
+          19895144,
+          19937108,
+          20119521,
+          18333459,
+          18318926,
+          18316573,
+          18306888,
+          18348160,
+          18779930,
+          18326508,
+          18300870,
+          18298446
         ],
-        "pid": 687724
+        "process": {
+          "peak_rss_bytes": 106561536
+        }
       },
       {
         "case": "guest-each-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          24499206,
-          23438359,
-          23188165,
-          21074254,
-          21344866,
-          22069588,
-          21628151,
-          20825373,
-          22203000,
-          22074200,
-          24081732,
-          22517319
+          19924709,
+          19829004,
+          20120753,
+          18317785,
+          18557265,
+          18561782,
+          18568220,
+          18349574,
+          18780040,
+          18543585,
+          18561251,
+          18368152
         ],
-        "pid": 689249
+        "process": {
+          "peak_rss_bytes": 106430464
+        }
       },
       {
         "case": "guest-each-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          20773002,
-          24740091,
-          24533953,
-          18036062,
-          18646466,
-          18358922,
-          18056911,
-          17874576,
-          20335745,
-          17975217,
-          18565823,
-          18137645
+          19887243,
+          19910707,
+          20126082,
+          18300810,
+          18325998,
+          18307840,
+          18300889,
+          18313818,
+          18781372,
+          18296173,
+          18311446,
+          18295361
         ],
-        "pid": 689719
+        "process": {
+          "peak_rss_bytes": 106561536
+        }
       }
     ],
     "guest-each-worker": [
       {
         "case": "guest-each-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          25569515,
-          26837571,
-          27794740,
-          21167513,
-          23218683,
-          23100768,
-          23483342,
-          23106430,
-          24510788,
-          23290507,
-          22410552,
-          22664844
+          20040794,
+          20094774,
+          20229156,
+          18644596,
+          18541199,
+          18432828,
+          18522644,
+          18418896,
+          18923846,
+          18539939,
+          18562342,
+          18478355
         ],
-        "pid": 685681
+        "process": {
+          "peak_rss_bytes": 106037248
+        }
       },
       {
         "case": "guest-each-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          24435358,
-          31156565,
-          26680729,
-          25776087,
-          19848523,
-          26339353,
-          23650762,
-          18877645,
-          20464530,
-          19358976,
-          18571520,
-          18254820
+          19951048,
+          20109526,
+          20386863,
+          18448021,
+          18586869,
+          18440369,
+          18384075,
+          18425727,
+          19323505,
+          18497095,
+          18661261,
+          18477164
         ],
-        "pid": 686399
+        "process": {
+          "peak_rss_bytes": 106168320
+        }
       },
       {
         "case": "guest-each-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          25048635,
-          25756706,
-          22848531,
-          18189150,
-          19354487,
-          19239589,
-          18652266,
-          18487277,
-          19204481,
-          19149830,
-          18671223,
-          18344596
+          19965491,
+          20093070,
+          20355144,
+          18461621,
+          18530764,
+          18850135,
+          18479968,
+          18389502,
+          18966760,
+          18427180,
+          18402762,
+          18422202
         ],
-        "pid": 687790
+        "process": {
+          "peak_rss_bytes": 106037248
+        }
       },
       {
         "case": "guest-each-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          21256354,
-          21421431,
-          22442788,
-          17963385,
-          18654603,
-          18010173,
-          18077821,
-          18089484,
-          20215849,
-          18194271,
-          18271573,
-          18117126
+          19911529,
+          20264768,
+          20233702,
+          18616102,
+          18426808,
+          18507560,
+          18820119,
+          18530034,
+          19041433,
+          18489133,
+          18533118,
+          18473919
         ],
-        "pid": 689218
+        "process": {
+          "peak_rss_bytes": 106168320
+        }
       },
       {
         "case": "guest-each-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          21161658,
-          21302045,
-          22382307,
-          19180097,
-          20214305,
-          20967239,
-          19598518,
-          18811981,
-          18711510,
-          18110512,
-          18183611,
-          18180864
+          20065039,
+          19970168,
+          20216838,
+          18603565,
+          18495473,
+          18550804,
+          18597174,
+          18411506,
+          18887972,
+          18421330,
+          18516063,
+          18462552
         ],
-        "pid": 690278
+        "process": {
+          "peak_rss_bytes": 106168320
+        }
       }
     ],
     "guest-batch-caller": [
       {
         "case": "guest-batch-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          11409147,
-          11185364,
-          10902448,
-          10465962,
-          11063072,
-          11206604,
-          10845130,
-          10832414,
-          11826045,
-          10724366,
-          10475074,
-          10719752
+          7608540,
+          7604942,
+          7605875,
+          7611033,
+          7631512,
+          7612455,
+          7620216,
+          7616801,
+          7584602,
+          7581538,
+          7589369,
+          7585234
         ],
-        "pid": 685711
+        "process": {
+          "peak_rss_bytes": 86114304
+        }
       },
       {
         "case": "guest-batch-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          8488228,
-          8494053,
-          7890641,
-          7919075,
-          9042162,
-          8612297,
-          8812046,
-          9655332,
-          9558780,
-          9978425,
-          9801389,
-          9602753
+          7581108,
+          7593887,
+          7587857,
+          7597923,
+          7599535,
+          7596782,
+          7611763,
+          7611914,
+          7617452,
+          7633837,
+          7635300,
+          7637852
         ],
-        "pid": 686391
+        "process": {
+          "peak_rss_bytes": 86114304
+        }
       },
       {
         "case": "guest-batch-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          9559216,
-          9490685,
-          9642894,
-          9388472,
-          9472742,
-          9146362,
-          8337984,
-          9514691,
-          9363152,
-          12806021,
-          9282081,
-          8949040
+          7655609,
+          7643832,
+          7762810,
+          7675720,
+          7892035,
+          7769110,
+          7675258,
+          7678915,
+          7678563,
+          7682420,
+          7658473,
+          7668610
         ],
-        "pid": 687875
+        "process": {
+          "peak_rss_bytes": 86114304
+        }
       },
       {
         "case": "guest-batch-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          10589169,
-          10240315,
-          8038046,
-          8015017,
-          7873745,
-          8280845,
-          14735795,
-          12281860,
-          9714911,
-          10219395,
-          9881635,
-          9890933
+          7633246,
+          7860156,
+          7631783,
+          7648369,
+          7644623,
+          7873256,
+          7637293,
+          7641326,
+          7643622,
+          7854478,
+          7639346,
+          7634988
         ],
-        "pid": 689209
+        "process": {
+          "peak_rss_bytes": 86114304
+        }
       },
       {
         "case": "guest-batch-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          7906717,
-          7958694,
-          7852254,
-          8125351,
-          7981670,
-          7827768,
-          7876841,
-          7961000,
-          7936343,
-          7904993,
-          7834401,
-          8164115
+          7650512,
+          7638814,
+          7656280,
+          7682560,
+          7736281,
+          7853497,
+          7609440,
+          7621328,
+          7636912,
+          7855128,
+          7657552,
+          7625734
         ],
-        "pid": 690318
+        "process": {
+          "peak_rss_bytes": 86114304
+        }
       }
     ],
     "guest-batch-worker": [
       {
         "case": "guest-batch-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          11498336,
-          10506203,
-          11203581,
-          11228020,
-          10984248,
-          10575518,
-          11228184,
-          11227733,
-          10891709,
-          11317743,
-          10465700,
-          10577984
+          7774408,
+          7689501,
+          7823612,
+          7704032,
+          7764794,
+          7726596,
+          7962830,
+          7861639,
+          7760197,
+          7717051,
+          7763671,
+          7723822
         ],
-        "pid": 685741
+        "process": {
+          "peak_rss_bytes": 86114304
+        }
       },
       {
         "case": "guest-batch-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          8840228,
-          9960891,
-          9409927,
-          9014710,
-          9387636,
-          8981757,
-          9207364,
-          8579646,
-          8365019,
-          8983550,
-          7990700,
-          8313473
+          7744113,
+          7768729,
+          7782601,
+          7831193,
+          7844714,
+          7749431,
+          7799847,
+          7768168,
+          7689802,
+          7773416,
+          7812414,
+          7756231
         ],
-        "pid": 686367
+        "process": {
+          "peak_rss_bytes": 86114304
+        }
       },
       {
         "case": "guest-batch-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          10659639,
-          8064334,
-          8362700,
-          9873851,
-          9873360,
-          10235865,
-          9165596,
-          8206845,
-          7959035,
-          8203478,
-          7884816,
-          7890647
+          7751254,
+          7751884,
+          7729511,
+          7745064,
+          7779275,
+          7713698,
+          7762610,
+          7736061,
+          7775760,
+          7757762,
+          7716752,
+          7742089
         ],
-        "pid": 687903
+        "process": {
+          "peak_rss_bytes": 86245376
+        }
       },
       {
         "case": "guest-batch-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          7969406,
-          7858887,
-          8897392,
-          8605699,
-          8578259,
-          8075046,
-          8135992,
-          8291050,
-          8039899,
-          8112182,
-          8110263,
-          8590562
+          7727696,
+          7809190,
+          7754869,
+          7984965,
+          7776651,
+          7814609,
+          7892635,
+          7903983,
+          7739686,
+          7781849,
+          7757232,
+          7944432
         ],
-        "pid": 689186
+        "process": {
+          "peak_rss_bytes": 85983232
+        }
       },
       {
         "case": "guest-batch-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          7917398,
-          8025322,
-          8029870,
-          8064396,
-          7999112,
-          7850670,
-          7809975,
-          7924281,
-          7811197,
-          8059837,
-          8036663,
-          8882525
+          7706626,
+          7885504,
+          7747247,
+          7720297,
+          8001869,
+          7690252,
+          7696171,
+          7717072,
+          7721248,
+          7892715,
+          7763982,
+          7687808
         ],
-        "pid": 690327
+        "process": {
+          "peak_rss_bytes": 85983232
+        }
       }
     ],
     "guest-bound-each-caller": [
       {
         "case": "guest-bound-each-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          28697694,
-          29167390,
-          28562338,
-          23493031,
-          23755407,
-          22337228,
-          21774694,
-          22363803,
-          24060667,
-          22338525,
-          23382081,
-          23503381
+          20004168,
+          19985369,
+          20243367,
+          18254420,
+          18246699,
+          18275502,
+          18251315,
+          18255161,
+          18707189,
+          18241721,
+          18254449,
+          18249422
         ],
-        "pid": 685776
+        "process": {
+          "peak_rss_bytes": 105250816
+        }
       },
       {
         "case": "guest-bound-each-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          24661551,
-          24555105,
-          24905118,
-          20276555,
-          19443855,
-          20476732,
-          18891001,
-          19725601,
-          20854298,
-          18993553,
-          18412073,
-          18990600
+          19823036,
+          19972690,
+          20229757,
+          18253749,
+          18274440,
+          18252346,
+          18265688,
+          18267570,
+          18785768,
+          18358376,
+          18304185,
+          18264545
         ],
-        "pid": 686354
+        "process": {
+          "peak_rss_bytes": 105250816
+        }
       },
       {
         "case": "guest-bound-each-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          21801669,
-          22897605,
-          25462784,
-          21212057,
-          22842311,
-          21729481,
-          22124410,
-          21699435,
-          21223655,
-          19542091,
-          21344525,
-          21872282
+          19718008,
+          19820052,
+          20045841,
+          18262661,
+          18269142,
+          18257855,
+          18269312,
+          18261341,
+          18762844,
+          18255541,
+          18260148,
+          18252898
         ],
-        "pid": 687968
+        "process": {
+          "peak_rss_bytes": 105250816
+        }
       },
       {
         "case": "guest-bound-each-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          22503679,
-          24115860,
-          22049360,
-          20293942,
-          20884400,
-          19726151,
-          19588281,
-          21593376,
-          20247648,
-          19389103,
-          19922303,
-          18315210
+          19769386,
+          19823877,
+          20036998,
+          18259277,
+          18243373,
+          18246648,
+          18260500,
+          18267689,
+          18781452,
+          18283083,
+          18260039,
+          18267520
         ],
-        "pid": 689177
+        "process": {
+          "peak_rss_bytes": 105250816
+        }
       },
       {
         "case": "guest-bound-each-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          21287026,
-          20955356,
-          21504392,
-          18719546,
-          18126021,
-          19422397,
-          18648219,
-          18542752,
-          20089023,
-          18788565,
-          18075677,
-          23494065
+          19790496,
+          19823607,
+          20077637,
+          18268772,
+          18265256,
+          18252777,
+          18253659,
+          18257304,
+          18762783,
+          18248571,
+          18257153,
+          18248171
         ],
-        "pid": 690395
+        "process": {
+          "peak_rss_bytes": 105250816
+        }
       }
     ],
     "guest-bound-each-worker": [
       {
         "case": "guest-bound-each-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          28597685,
-          29321430,
-          29935435,
-          23419252,
-          23413882,
-          23567381,
-          23399254,
-          23382522,
-          24543811,
-          24736665,
-          23501177,
-          24797199
+          19980752,
+          19900742,
+          20183898,
+          18804356,
+          18603945,
+          18397886,
+          18496864,
+          18430384,
+          19164708,
+          18475061,
+          18412288,
+          18444015
         ],
-        "pid": 685790
+        "process": {
+          "peak_rss_bytes": 105250816
+        }
       },
       {
         "case": "guest-bound-each-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          22877979,
-          21464041,
-          21732681,
-          18359063,
-          19263692,
-          19526769,
-          19937261,
-          20829731,
-          23348491,
-          21520399,
-          19574715,
-          19656639
+          19939801,
+          20048985,
+          20275296,
+          18415081,
+          18413229,
+          18400929,
+          18460420,
+          18419017,
+          18900881,
+          18525586,
+          18427991,
+          18469011
         ],
-        "pid": 686309
+        "process": {
+          "peak_rss_bytes": 105119744
+        }
       },
       {
         "case": "guest-bound-each-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          24403854,
-          25541909,
-          26512192,
-          23245311,
-          22513807,
-          19560577,
-          21872032,
-          21301291,
-          22097500,
-          19192689,
-          23095257,
-          22770529
+          20026891,
+          20180903,
+          20272210,
+          18403374,
+          18878747,
+          18611146,
+          18390824,
+          18373549,
+          18855823,
+          18356753,
+          18362282,
+          18336323
         ],
-        "pid": 688098
+        "process": {
+          "peak_rss_bytes": 105119744
+        }
       },
       {
         "case": "guest-bound-each-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          24227653,
-          25140321,
-          25787426,
-          20882751,
-          21230373,
-          18860974,
-          18784854,
-          21243704,
-          21221496,
-          21226227,
-          20965157,
-          21939250
+          20041945,
+          20053230,
+          20285210,
+          18872537,
+          18485876,
+          18368392,
+          18416243,
+          18489814,
+          18971678,
+          18410154,
+          18340118,
+          18385316
         ],
-        "pid": 689152
+        "process": {
+          "peak_rss_bytes": 105119744
+        }
       },
       {
         "case": "guest-bound-each-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          21376505,
-          21117232,
-          22802815,
-          22607897,
-          21861953,
-          19832032,
-          18248433,
-          18086137,
-          19015927,
-          18242622,
-          17911916,
-          18134269
+          19959570,
+          20007463,
+          20290518,
+          18534261,
+          18441822,
+          18500609,
+          18408250,
+          18537265,
+          18966490,
+          18383874,
+          18336784,
+          18359709
         ],
-        "pid": 690403
+        "process": {
+          "peak_rss_bytes": 105119744
+        }
       }
     ],
     "guest-bound-batch-caller": [
       {
         "case": "guest-bound-batch-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          10726723,
-          10760023,
-          11073963,
-          10263688,
-          10962732,
-          11143143,
-          11262980,
-          10622854,
-          10425007,
-          12146975,
-          11051245,
-          11277990
+          7686837,
+          7566926,
+          7803592,
+          7571274,
+          7581297,
+          7593076,
+          7826856,
+          7568418,
+          7576761,
+          7585774,
+          7803882,
+          7568199
         ],
-        "pid": 685833
+        "process": {
+          "peak_rss_bytes": 85196800
+        }
       },
       {
         "case": "guest-bound-batch-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          9043514,
-          9341538,
-          9106343,
-          9171714,
-          8049843,
-          8121247,
-          8079719,
-          8508861,
-          9551485,
-          9952320,
-          9620676,
-          9196704
+          7557882,
+          7781698,
+          7539396,
+          7553486,
+          7539717,
+          7783801,
+          7535919,
+          7542339,
+          7531984,
+          7781439,
+          7532324,
+          7549630
         ],
-        "pid": 686290
+        "process": {
+          "peak_rss_bytes": 85196800
+        }
       },
       {
         "case": "guest-bound-batch-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          9979801,
-          10370831,
-          9799881,
-          9775785,
-          10016490,
-          12503128,
-          9888088,
-          10171904,
-          10016150,
-          9086160,
-          10655499,
-          10742015
+          7598844,
+          7589170,
+          7596711,
+          7586596,
+          7606525,
+          7589030,
+          7592154,
+          7593356,
+          7589440,
+          7592044,
+          7589740,
+          7597643
         ],
-        "pid": 688182
+        "process": {
+          "peak_rss_bytes": 85196800
+        }
       },
       {
         "case": "guest-bound-batch-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          10397557,
-          8323376,
-          8381706,
-          8933802,
-          9984741,
-          9875584,
-          9751750,
-          9174607,
-          8918172,
-          10032435,
-          9407199,
-          9432796
+          7595739,
+          7587518,
+          7587877,
+          7605374,
+          7579415,
+          7603352,
+          7581328,
+          7588379,
+          7585584,
+          7599255,
+          7581487,
+          7585965
         ],
-        "pid": 689144
+        "process": {
+          "peak_rss_bytes": 85196800
+        }
       },
       {
         "case": "guest-bound-batch-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          8060438,
-          8046412,
-          8032224,
-          8180204,
-          8029710,
-          8070738,
-          7960800,
-          8093351,
-          8305171,
-          8106686,
-          8057301,
-          8048805
+          7580106,
+          7580266,
+          7592034,
+          7648540,
+          7668689,
+          7565485,
+          7797052,
+          7556800,
+          7570662,
+          7579865,
+          7815420,
+          7565563
         ],
-        "pid": 690428
+        "process": {
+          "peak_rss_bytes": 85196800
+        }
       }
     ],
     "guest-bound-batch-worker": [
       {
         "case": "guest-bound-batch-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          11616004,
-          11347315,
-          10968231,
-          10929338,
-          11164639,
-          10697139,
-          10951420,
-          11382937,
-          10958144,
-          10479918,
-          10701216,
-          9430862
+          7699486,
+          7749901,
+          7628298,
+          7939135,
+          7958334,
+          7950202,
+          7701518,
+          7726926,
+          7682881,
+          8178585,
+          7842971,
+          8152816
         ],
-        "pid": 685842
+        "process": {
+          "peak_rss_bytes": 85065728
+        }
       },
       {
         "case": "guest-bound-batch-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          8873758,
-          8742620,
-          8162732,
-          9261519,
-          9906553,
-          8861976,
-          9083656,
-          8440572,
-          8279768,
-          8471611,
-          8689528,
-          8823197
+          7761078,
+          7717403,
+          7806426,
+          7648700,
+          7742119,
+          7695870,
+          7831143,
+          7674908,
+          7699986,
+          7776392,
+          7674949,
+          7679855
         ],
-        "pid": 686264
+        "process": {
+          "peak_rss_bytes": 85065728
+        }
       },
       {
         "case": "guest-bound-batch-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          10012153,
-          9678151,
-          9641461,
-          10884254,
-          10101472,
-          9806484,
-          9374435,
-          9332808,
-          9552503,
-          10862842,
-          8331402,
-          8463442
+          7876762,
+          7670651,
+          7662190,
+          7688369,
+          7693407,
+          7944132,
+          7685133,
+          7734668,
+          7674598,
+          7679546,
+          7670682,
+          7658884
         ],
-        "pid": 688234
+        "process": {
+          "peak_rss_bytes": 85065728
+        }
       },
       {
         "case": "guest-bound-batch-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          9907324,
-          12356181,
-          9763883,
-          9909228,
-          9225795,
-          8992864,
-          9132157,
-          9182061,
-          9121377,
-          9441573,
-          9799911,
-          9371340
+          7961969,
+          7638635,
+          7693657,
+          7681599,
+          7754989,
+          7637392,
+          7719956,
+          7676250,
+          7672385,
+          7684352,
+          7806716,
+          7927869
         ],
-        "pid": 689121
+        "process": {
+          "peak_rss_bytes": 85065728
+        }
       },
       {
         "case": "guest-bound-batch-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          9820741,
-          8122795,
-          8134178,
-          8156841,
-          8464804,
-          8094843,
-          8147081,
-          8156560,
-          8872235,
-          9531032,
-          8562589,
-          8141743
+          7802600,
+          7679245,
+          7692214,
+          7853126,
+          7846687,
+          7799977,
+          7649471,
+          7649971,
+          7771002,
+          7877783,
+          7675069,
+          7702731
         ],
-        "pid": 690436
+        "process": {
+          "peak_rss_bytes": 85065728
+        }
       }
     ],
     "reducer-bound-caller": [
       {
         "case": "reducer-bound-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          17244984,
-          9102781,
-          9395515,
-          9373944,
-          10151943,
-          9296221,
-          8617102,
-          9659032,
-          10683255,
-          9517556,
-          12921470,
-          11423993
+          9383876,
+          6991592,
+          6992343,
+          6998342,
+          7460596,
+          7000495,
+          6991691,
+          6995348,
+          7231802,
+          6978242,
+          6983119,
+          6967836
         ],
-        "pid": 685866
+        "process": {
+          "peak_rss_bytes": 106823680
+        }
       },
       {
         "case": "reducer-bound-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          13065787,
-          7379654,
-          7608383,
-          7759534,
-          9428837,
-          7904478,
-          8198534,
-          7923521,
-          8777415,
-          8294270,
-          7219947,
-          7317040
+          9806199,
+          7017201,
+          6988438,
+          6977090,
+          7520687,
+          7005924,
+          6985413,
+          6981006,
+          7269048,
+          6976310,
+          7064271,
+          6988017
         ],
-        "pid": 686247
+        "process": {
+          "peak_rss_bytes": 106692608
+        }
       },
       {
         "case": "reducer-bound-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          13672182,
-          8590541,
-          8640907,
-          8491564,
-          9910992,
-          8416522,
-          7923413,
-          7903290,
-          8177385,
-          7216290,
-          6980704,
-          7095201
+          9410896,
+          7007406,
+          6990470,
+          6977392,
+          7729501,
+          6986524,
+          6992694,
+          6981756,
+          7264072,
+          6984281,
+          7002869,
+          6997040
         ],
-        "pid": 688371
+        "process": {
+          "peak_rss_bytes": 106692608
+        }
       },
       {
         "case": "reducer-bound-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          14436708,
-          8176117,
-          8161199,
-          8058435,
-          7823200,
-          7033769,
-          7546917,
-          7085933,
-          7508273,
-          7033935,
-          6934787,
-          7271195
+          9390496,
+          6921857,
+          6938021,
+          6910188,
+          7468460,
+          6915908,
+          6915037,
+          6906935,
+          7221828,
+          6929307,
+          6906755,
+          6904502
         ],
-        "pid": 689113
+        "process": {
+          "peak_rss_bytes": 106692608
+        }
       },
       {
         "case": "reducer-bound-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          14718072,
-          7675479,
-          7079431,
-          7040909,
-          8747549,
-          7798101,
-          7878853,
-          7123355,
-          7495248,
-          6881537,
-          7239805,
-          7058001
+          9643976,
+          6929108,
+          6929028,
+          6924391,
+          7424683,
+          6922959,
+          6925503,
+          6911422,
+          7188717,
+          6907667,
+          6908638,
+          6925543
         ],
-        "pid": 690459
+        "process": {
+          "peak_rss_bytes": 106823680
+        }
       }
     ],
     "reducer-bound-worker": [
       {
         "case": "reducer-bound-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          19983840,
-          10047609,
-          8815245,
-          9272703,
-          11442542,
-          9092603,
-          15464733,
-          9505824,
-          10065790,
-          9288122,
-          9020775,
-          9489723
+          9556925,
+          7001887,
+          7177643,
+          6991672,
+          7496820,
+          6956819,
+          6976159,
+          6938692,
+          7445804,
+          7098933,
+          7132093,
+          7264652
         ],
-        "pid": 685891
+        "process": {
+          "peak_rss_bytes": 106561536
+        }
       },
       {
         "case": "reducer-bound-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          15482494,
-          7881430,
-          7017349,
-          6937001,
-          7926914,
-          7985771,
-          8808585,
-          9028611,
-          8605830,
-          7752133,
-          8639634,
-          7588820
+          9452047,
+          7021788,
+          7265783,
+          6948437,
+          7535019,
+          6949058,
+          7010810,
+          7266686,
+          7468208,
+          6954135,
+          7067987,
+          6985493
         ],
-        "pid": 686186
+        "process": {
+          "peak_rss_bytes": 106692608
+        }
       },
       {
         "case": "reducer-bound-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          13199396,
-          7089952,
-          7324216,
-          8581464,
-          9747452,
-          8817220,
-          7822718,
-          7078204,
-          7659630,
-          6906263,
-          7216380,
-          6924999
+          10913442,
+          8090763,
+          7795249,
+          8041319,
+          8568391,
+          7809070,
+          7745846,
+          7817984,
+          8082681,
+          7808349,
+          8000246,
+          7888398
         ],
-        "pid": 688458
+        "process": {
+          "peak_rss_bytes": 106430464
+        }
       },
       {
         "case": "reducer-bound-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          16939141,
-          15018475,
-          9740428,
-          8720618,
-          9704971,
-          12542609,
-          12198983,
-          15618205,
-          14105192,
-          7210189,
-          6869253,
-          6931020
+          9763156,
+          6958541,
+          6985202,
+          6944671,
+          7530902,
+          6967966,
+          7081016,
+          6928307,
+          7312565,
+          6961918,
+          6938602,
+          6919545
         ],
-        "pid": 689089
+        "process": {
+          "peak_rss_bytes": 106561536
+        }
       },
       {
         "case": "reducer-bound-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          11335278,
-          6853744,
-          6836862,
-          6868856,
-          8964430,
-          7868705,
-          6898188,
-          7415692,
-          7293846,
-          6918437,
-          6822815,
-          6903478
+          9777467,
+          6973745,
+          6947696,
+          6948737,
+          7555739,
+          6963259,
+          7150021,
+          6931421,
+          7244711,
+          7000415,
+          7044862,
+          6925352
         ],
-        "pid": 690475
+        "process": {
+          "peak_rss_bytes": 106692608
+        }
       }
     ],
     "reducer-cell-caller": [
       {
         "case": "reducer-cell-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          15256105,
-          9295462,
-          8817883,
-          9153160,
-          10052825,
-          9277802,
-          8873848,
-          9272222,
-          9907703,
-          9197932,
-          9802136,
-          8972454
+          9790186,
+          7308758,
+          7309239,
+          7313666,
+          7859286,
+          7303210,
+          7290971,
+          7289741,
+          7591243,
+          7300185,
+          7323501,
+          7290151
         ],
-        "pid": 685943
+        "process": {
+          "peak_rss_bytes": 109051904
+        }
       },
       {
         "case": "reducer-cell-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          14903743,
-          8584781,
-          7718310,
-          9366119,
-          10252367,
-          8790059,
-          7940942,
-          7568446,
-          7871359,
-          7402233,
-          7498715,
-          7355824
+          10048605,
+          7322639,
+          7298514,
+          7293535,
+          7856853,
+          7298882,
+          7320676,
+          7286817,
+          7602570,
+          7291431,
+          7291813,
+          7286876
         ],
-        "pid": 686165
+        "process": {
+          "peak_rss_bytes": 109051904
+        }
       },
       {
         "case": "reducer-cell-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          15349176,
-          8668640,
-          8865533,
-          9224031,
-          10893963,
-          8831909,
-          8128969,
-          8949430,
-          9038650,
-          8460566,
-          7452908,
-          8846402
+          9961824,
+          7296029,
+          7292975,
+          7291432,
+          7846086,
+          7299464,
+          7299464,
+          7312694,
+          7597993,
+          7292184,
+          7281558,
+          7293095
         ],
-        "pid": 688647
+        "process": {
+          "peak_rss_bytes": 109051904
+        }
       },
       {
         "case": "reducer-cell-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          13890705,
-          7230187,
-          7187546,
-          7763917,
-          8687886,
-          7778465,
-          8787826,
-          9020184,
-          11136551,
-          10886448,
-          11055623,
-          13281586
+          9974883,
+          7299984,
+          7305033,
+          7299355,
+          7866816,
+          7320917,
+          7301597,
+          7294507,
+          7621318,
+          7291954,
+          7314888,
+          7282669
         ],
-        "pid": 689079
+        "process": {
+          "peak_rss_bytes": 109051904
+        }
       },
       {
         "case": "reducer-cell-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          16549609,
-          9036591,
-          7091093,
-          7100101,
-          7831646,
-          7214631,
-          7287466,
-          7128384,
-          7558128,
-          7674858,
-          8058522,
-          7329054
+          9720391,
+          7324763,
+          7292103,
+          7327677,
+          7857192,
+          7299095,
+          7292394,
+          7289501,
+          7693685,
+          7285654,
+          7314317,
+          7306806
         ],
-        "pid": 690507
+        "process": {
+          "peak_rss_bytes": 109051904
+        }
       }
     ],
     "reducer-cell-worker": [
       {
         "case": "reducer-cell-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          15709767,
-          8042192,
-          8450603,
-          8997392,
-          9683656,
-          7675059,
-          8918500,
-          9435271,
-          9815581,
-          9115315,
-          8906093,
-          8831178
+          9909044,
+          7368518,
+          7432555,
+          7313336,
+          7881077,
+          7501447,
+          7386656,
+          7360156,
+          7734037,
+          7313315,
+          7343360,
+          7317141
         ],
-        "pid": 685961
+        "process": {
+          "peak_rss_bytes": 108789760
+        }
       },
       {
         "case": "reducer-cell-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          15690289,
-          9594212,
-          9152391,
-          8519161,
-          8896074,
-          7289870,
-          7628175,
-          7683415,
-          13081673,
-          10015483,
-          9835954,
-          9738986
+          10425400,
+          7392815,
+          7440406,
+          7317181,
+          7896671,
+          7330741,
+          7348298,
+          7392695,
+          7668529,
+          7458173,
+          7352093,
+          7341838
         ],
-        "pid": 686131
+        "process": {
+          "peak_rss_bytes": 108789760
+        }
       },
       {
         "case": "reducer-cell-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          12101463,
-          7387154,
-          7149234,
-          7246587,
-          8234868,
-          7328353,
-          7120038,
-          7971280,
-          9092197,
-          7251016,
-          7233563,
-          7193166
+          10228084,
+          7323089,
+          7380166,
+          7354908,
+          7924684,
+          7316358,
+          7431563,
+          7478594,
+          7898906,
+          7339475,
+          7392874,
+          7349430
         ],
-        "pid": 688903
+        "process": {
+          "peak_rss_bytes": 108658688
+        }
       },
       {
         "case": "reducer-cell-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          13489335,
-          8715599,
-          8987844,
-          9063758,
-          10161135,
-          8766064,
-          13048962,
-          7783314,
-          8575934,
-          7222261,
-          7227621,
-          7409456
+          10016286,
+          7367737,
+          7339815,
+          7303791,
+          7988971,
+          7338913,
+          7324291,
+          7339885,
+          7693886,
+          7352644,
+          7313946,
+          7331642
         ],
-        "pid": 689049
+        "process": {
+          "peak_rss_bytes": 108789760
+        }
       },
       {
         "case": "reducer-cell-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          13555100,
-          8983996,
-          8549815,
-          7241818,
-          9055331,
-          7196062,
-          7172366,
-          7103747,
-          7686571,
-          7226020,
-          8721894,
-          9224842
+          9867161,
+          7341206,
+          7319293,
+          7353535,
+          7963792,
+          7430212,
+          7354337,
+          7352413,
+          7743291,
+          7457642,
+          7333135,
+          7334497
         ],
-        "pid": 690547
+        "process": {
+          "peak_rss_bytes": 108658688
+        }
       }
     ],
     "reducer-nfi-caller": [
       {
         "case": "reducer-nfi-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          17466674,
-          16484485,
-          18353191,
-          15481156,
-          17952013,
-          17947694,
-          19569104,
-          20981737,
-          18608636,
-          20040885,
-          17448109,
-          18919122
+          10633212,
+          10623687,
+          11134846,
+          10661685,
+          10964872,
+          10601644,
+          10589597,
+          10903167,
+          10619221,
+          10599934,
+          10895415,
+          10781715
         ],
-        "pid": 686010
+        "process": {
+          "peak_rss_bytes": 115081216
+        }
       },
       {
         "case": "reducer-nfi-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          17288103,
-          12856946,
-          17931554,
-          16474850,
-          17007916,
-          17476788,
-          18127924,
-          18694008,
-          18083410,
-          17977752,
-          18867214,
-          14961541
+          10644590,
+          10634904,
+          11118331,
+          10599241,
+          10906151,
+          10616547,
+          10624348,
+          10895115,
+          10599422,
+          10603427,
+          10898381,
+          10608624
         ],
-        "pid": 686086
+        "process": {
+          "peak_rss_bytes": 115081216
+        }
       },
       {
         "case": "reducer-nfi-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          12304803,
-          14243503,
-          16723999,
-          13658925,
-          12605292,
-          11530337,
-          11823151,
-          12336853,
-          12533095,
-          12656098,
-          11524907,
-          11797362
+          10605963,
+          10622816,
+          11145623,
+          10617288,
+          10920183,
+          10624188,
+          10619983,
+          10960162,
+          10615284,
+          10607434,
+          10960354,
+          10616988
         ],
-        "pid": 688929
+        "process": {
+          "peak_rss_bytes": 114950144
+        }
       },
       {
         "case": "reducer-nfi-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          15485344,
-          17601850,
-          14348772,
-          11381745,
-          11922629,
-          12385436,
-          11739112,
-          12448805,
-          13174930,
-          14285041,
-          12177421,
-          12062855
+          10607644,
+          10597288,
+          11107414,
+          10618851,
+          10910138,
+          10596266,
+          10610017,
+          10990329,
+          10663207,
+          10611119,
+          10977069,
+          10595084
         ],
-        "pid": 689039
+        "process": {
+          "peak_rss_bytes": 115081216
+        }
       },
       {
         "case": "reducer-nfi-caller",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          11540025,
-          12664474,
-          13292442,
-          11738280,
-          12066181,
-          11736838,
-          11747366,
-          12050652,
-          11558611,
-          11723944,
-          12831180,
-          11600638
+          10824879,
+          10782125,
+          11318641,
+          10811270,
+          11089939,
+          10794814,
+          10779222,
+          11077100,
+          10765991,
+          10736017,
+          11105021,
+          10791280
         ],
-        "pid": 690638
+        "process": {
+          "peak_rss_bytes": 115081216
+        }
       }
     ],
     "reducer-nfi-worker": [
       {
         "case": "reducer-nfi-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          17480024,
-          17920085,
-          20185311,
-          14409547,
-          13105802,
-          12611569,
-          16807636,
-          15498847,
-          15842435,
-          14754980,
-          18502537,
-          17019409
+          10851348,
+          10872281,
+          11242026,
+          10665460,
+          11021335,
+          10778530,
+          10617577,
+          11063048,
+          10771479,
+          10651529,
+          11074054,
+          10643728
         ],
-        "pid": 686027
+        "process": {
+          "peak_rss_bytes": 115081216
+        }
       },
       {
         "case": "reducer-nfi-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          16907507,
-          17922856,
-          19463759,
-          16544724,
-          18911203,
-          17708958,
-          13785393,
-          15983091,
-          16885499,
-          13796776,
-          16590044,
-          16704711
+          10675156,
+          10641754,
+          11225630,
+          10789998,
+          11620816,
+          11076238,
+          11217751,
+          11708237,
+          11262768,
+          11015828,
+          11603389,
+          11315667
         ],
-        "pid": 686061
+        "process": {
+          "peak_rss_bytes": 115081216
+        }
       },
       {
         "case": "reducer-nfi-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          11578403,
-          11217780,
-          15148095,
-          11116363,
-          12071622,
-          11590150,
-          11336310,
-          13087724,
-          11903533,
-          11787353,
-          11750384,
-          15148096
+          10791060,
+          10637608,
+          11222678,
+          10839943,
+          11050389,
+          10677249,
+          10685550,
+          11198972,
+          10745269,
+          11087836,
+          11258863,
+          10649878
         ],
-        "pid": 688963
+        "process": {
+          "peak_rss_bytes": 114950144
+        }
       },
       {
         "case": "reducer-nfi-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          11383549,
-          11849791,
-          13341165,
-          11345788,
-          11998192,
-          11301133,
-          11334737,
-          13066415,
-          12072002,
-          11652037,
-          11836296,
-          11200372
+          10714003,
+          10677099,
+          11438171,
+          10717940,
+          11296439,
+          10869547,
+          10812422,
+          11007193,
+          10790618,
+          10791309,
+          11073744,
+          10649877
         ],
-        "pid": 688987
+        "process": {
+          "peak_rss_bytes": 115081216
+        }
       },
       {
         "case": "reducer-nfi-worker",
-        "campaign": "c9382530c3bd42c1931ede3b5a47d447",
+        "campaign": "173e53649677454abcc03539298d3a5a",
         "iterations": 262144,
         "warmup_iters": 786432,
         "samples_ns": [
-          11443632,
-          12700635,
-          12180522,
-          11273591,
-          13136458,
-          17552057,
-          12098701,
-          11724254,
-          11160697,
-          11435698,
-          11668423,
-          11191154
+          10783147,
+          10657228,
+          11301817,
+          11062146,
+          11188355,
+          10681336,
+          10698371,
+          11025751,
+          10872080,
+          10679341,
+          11546445,
+          10656907
         ],
-        "pid": 690649
+        "process": {
+          "peak_rss_bytes": 114950144
+        }
       }
     ]
   }

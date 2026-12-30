@@ -30,16 +30,24 @@ def parse_time(output, darwin):
 
 def parse_perf(output):
     metrics = {}
+    scopes = set()
     for line in output.splitlines():
         if not line or line.startswith("#"):
             continue
         value, _, event, _, percent, *_ = line.split(";")
-        if event in ("instructions", "cycles"):
+        # perf can restrict a request to user space and append :u to both events.
+        name = event.removesuffix(":u")
+        if name in ("instructions", "cycles"):
+            scopes.add(event != name)
             if float(percent) < 99.9:
                 raise ValueError(f"Multiplexed counter: {line}")
-            metrics[event] = int(value)
+            metrics[name] = int(value)
     if len(metrics) != 2 or min(metrics.values()) <= 0:
         raise ValueError(f"Missing hardware counters: {output}")
+    if len(scopes) != 1:
+        raise ValueError("Mismatched perf event scopes")
+    if True in scopes:
+        metrics["counter_scope"] = "linux-user-process"
     return metrics
 
 

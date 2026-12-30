@@ -20,6 +20,20 @@ first. Java 25 applications can call the same library through the Foreign Functi
 
 [Quick start](#quick-start) · [Examples](#examples-and-guides) · [Java API](https://elide-dev.github.io/myna/) · [Performance](#performance) · [Build from source](#build-from-source) · [Releases](https://github.com/elide-dev/myna/releases)
 
+<!-- native-highlights:start -->
+
+**[Native Image results · 0.31.0](#performance)**
+
+| Myna path | Compared with | Linux AMD64 | macOS ARM64 |
+|---|---|---:|---:|
+| [Loader handle](#critical-ffm-calls) | Runtime-bound JDK handle | **1,644× faster** | **2,005× faster** |
+| [Static FFM leaf](#critical-ffm-calls) | Prebuilt unbound JDK adapter | **1.55× faster** | **2.10× faster** |
+| [Receiver-bound callback](#native-callbacks-into-java) | Myna generic callback | **164× faster** | **359× faster** |
+| [Generated Truffle cell](#truffle-calls-into-c) | Truffle NFI leaf | **27.31× faster** | **22.10× faster** |
+| [Direct C leaf](#direct-c-calls) | Handwritten no-transition leaf | **1.95× faster** | **2.07× faster** |
+
+<!-- native-highlights:end -->
+
 ## Quick start
 
 This example binds a C function that adds one to a signed 64-bit integer.
@@ -205,76 +219,118 @@ v4 adds object hash directories, aliases, and per-node metadata.
 
 ## Performance
 
-In the [Linux x86-64 identity loop](benchmarks/comparison/baselines/default-leaf-2026-11-10-linux-x86_64.md),
-the generated Native Image leaf took **0.792 ns/call** and handwritten
-`@CFunction(transition = NO_TRANSITION)` took **1.482 ns/call**. Both paths
-used the same image build and native kernel. The compiler emitted a call to
-the linked symbol without a separate generated leaf stub.
+These are **Myna 0.31.0 Native Image** results on a Threadripper PRO 9965WX
+(Linux AMD64) and an Apple M5 Ultra (macOS ARM64). Each bar shows the
+median of five fresh process medians. Whiskers span those five medians.
+Read each panel separately. Ratios compare its first and last rows.
 
-![Identity loop on a Threadripper PRO 9965WX. Myna 0.792 ns, handwritten leaf 1.482 ns, C function pointer 0.740 ns per call.](docs/charts/default-leaf.svg)
+[All timings, instructions, heap allocation and peak RSS](docs/charts/measurements.md) · [Raw samples](benchmarks/charts/0.31.0/) · [Method and reproduction](docs/benchmarking.md#performance-charts)
 
-These are historical measurements from November 10, 2026. Each bar shows
-the median of five process medians. Whiskers span those medians. Each process
-ran ten warmups and ten measured samples. Timings include loop and callee
-costs. The C reference loop uses four-call unrolling. Compare paths on the
-same host and keep normal transitions separate from native leaves.
+### Critical FFM calls
 
-[Raw samples](benchmarks/comparison/baselines/default-leaf-2026-11-10-linux-x86_64.json) · [Machine code and build details](benchmarks/comparison/evidence/readme-2026-11-10/README.md) · [Apple silicon results](benchmarks/comparison/baselines/default-leaf-2026-11-07-macos-arm64.md) · [Rerun the benchmark](benchmarks/floor/README.md)
+The biggest gap comes from **how the handle is prepared**. For a symbol
+available through the class loader, Myna's `LoaderHandles.leaf()` exposes
+a constant handle to generated code. The address still resolves at runtime.
+The JDK runtime-bound handle is also created once and reused throughout
+the loop. It allocated about **3,464 Java heap bytes per call** on both
+hosts. The Myna loader handle measured **0**.
+
+The lower panels use a faster handwritten control. It prepares an unbound
+adapter at image build time and passes the address on every call. This path
+also measured zero Java heap allocation. Both comparisons use the same
+critical leaf. [Compare the loops](benchmarks/comparison/Jvm.java).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/ffm-dark.svg">
+  <img src="docs/charts/ffm-light.svg" alt="Critical FFM. Myna loader handles versus runtime-bound JDK handles, then generated static calls versus optimized unbound JDK handles.">
+</picture>
+
+### Native callbacks into Java
+
+The default Myna factory binds the receiver once when registering the
+callback. The generic Myna adapter uses `createGeneric`. The C loop calls
+the same Java reducer on the caller thread or on one native worker.
+Registration is separate from the timed calls.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/callbacks-dark.svg">
+  <img src="docs/charts/callbacks-light.svg" alt="Myna receiver-bound and generic FFM callbacks on the calling thread and a native worker.">
+</picture>
+
+### Truffle calls into C
+
+Each [compiled Truffle root](benchmarks/cells/README.md) calls one C
+function through a Myna binding or Truffle NFI. The scalar loop feeds
+each result into the next call. The text loop includes string conversion.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/truffle-dark.svg">
+  <img src="docs/charts/truffle-light.svg" alt="Generated Truffle cells and NFI calling the same C leaf and passing the same ASCII string.">
+</picture>
+
+### Direct C calls
+
+The identity loop took **0.843 ns/call** on Linux and **0.436 ns/call**
+on macOS. The handwritten Java control uses
+`@CFunction(transition = NO_TRANSITION)`. The separate C reference
+unrolls four calls per loop. Timings include the caller loop and callee.
+[Inspect the native call benchmark](benchmarks/floor/README.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/identity-dark.svg">
+  <img src="docs/charts/identity-light.svg" alt="Myna identity calls, a four-way unrolled C function pointer loop and handwritten Native Image leaves.">
+</picture>
+
+### Borrowed regions
+
+A typed cell passes two bounded ranges of one slab directly. The generic
+path borrows them separately, copying twice for the smaller inputs and
+pinning twice for the larger ones.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/regions-dark.svg">
+  <img src="docs/charts/regions-light.svg" alt="Typed ranges versus separate borrows for two 32-byte and two 256-byte inputs.">
+</picture>
+
+### Generated and handwritten calls
+
+The scalar loop below uses arithmetic instead of an identity function.
+Static JNI timings overlap on both machines. Linux normal transitions
+also overlap. The Mac normal-transition timings varied across processes.
+Use the transition contract required by the native function.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/bindings-dark.svg">
+  <img src="docs/charts/bindings-light.svg" alt="Matched generated and handwritten direct leaves, normal transitions, static JNI and normal AOT FFM calls.">
+</picture>
 
 <details>
-<summary>Normal transitions, static JNI, and AOT FFM</summary>
+<summary>More callback measurements, including registration and Truffle NFI</summary>
 
-Each pair uses the same native function and transition contract. In this
-separate scalar workload, generated and handwritten normal transitions
-both measured 4.81 ns/call.
-
-![Generated and handwritten SVM calls, in ns per call. Normal transitions 4.81 vs 4.81, leaves 0.841 vs 1.590, static JNI 17.45 vs 17.45, AOT FFM 4.82 vs 5.56, critical FFM 0.964 vs 1.392.](docs/charts/svm-boundaries.svg)
-
-[Analysis](benchmarks/comparison/baselines/scalar-2026-11-10-linux-x86_64.md) · [Raw samples](benchmarks/comparison/baselines/scalar-2026-11-10-linux-x86_64.json) · [Paired performance gates](docs/benchmarking.md#paired-performance-gates)
-
-</details>
-
-<details>
-<summary>Truffle calls into native code</summary>
-
-On the same host, the generated Truffle cell and the direct Java binding
-both measured 1.579 ns/call for a leaf. Calls with a normal transition
-took about 5 ns/call. Every measured sample ran in compiled code.
-
-![Leaf call latency in ns. Myna cell 1.579, interop 1.580, FFM cell 1.599, direct binding 1.579, Truffle NFI 21.80.](docs/charts/truffle-cells.svg)
-
-[Analysis](benchmarks/cells/baselines/unclemax-linux-x86_64-2026-11-10.md) · [Raw samples](benchmarks/cells/baselines/unclemax-linux-x86_64-2026-11-10.json) · [Harness](benchmarks/cells/README.md)
-
-</details>
-
-<details>
-<summary>Native upcalls into Java and Truffle</summary>
-
-These results are from a Ryzen 9 9950X3D2 on Linux x86-64, logical CPU 9,
-using GraalVM 25.5.5-elide.32. Each value is the median of five SVM process
-medians. Each worker serves a full round on one native thread.
+These are from a separate five-process [Linux callback run](https://github.com/elide-dev/myna/actions/runs/52644282833)
+on the same release and Threadripper host.
 
 <!-- upcall-results:start -->
 
 | Upcall path | Calling thread (ns/call) | Native worker (ns/call) |
 |---|---:|---:|
-| Native C control | 1.15 | 1.15 |
-| Static FFM reducer | 12.42 | 13.26 |
-| Generic dynamic FFM reducer | 2,723.59 | 2,454.29 |
-| Receiver-bound FFM reducer | 12.81 | 13.09 |
-| Explicit isolate-thread reducer | 10.26 | — |
-| Static void hook | 16.35 | 16.13 |
-| Generic dynamic void hook | 862.69 | 909.27 |
-| Receiver-bound void hook | 16.88 | 17.16 |
-| Static Truffle callback, enter per call | 78.78 | 73.96 |
-| Receiver-bound Truffle callback, enter per call | 77.33 | 80.98 |
-| Static Truffle callback, enter per batch | 35.97 | 31.60 |
-| Receiver-bound Truffle callback, enter per batch | 35.93 | 35.88 |
-| Receiver-bound Truffle i64 reducer | 30.19 | 30.35 |
-| Generated Truffle i64 upcall cell | 33.78 | 33.34 |
-| Truffle NFI i64 closure | 47.44 | 44.89 |
+| Native C control | 1.19 | 1.19 |
+| Static FFM reducer | 12.50 | 12.58 |
+| Generic dynamic FFM reducer | 2,090.56 | 2,102.71 |
+| Receiver-bound FFM reducer | 12.77 | 12.86 |
+| Explicit isolate-thread reducer | 9.92 | — |
+| Static void hook | 15.97 | 16.22 |
+| Generic dynamic void hook | 690.95 | 698.06 |
+| Receiver-bound void hook | 16.17 | 16.43 |
+| Static Truffle callback, enter per call | 69.89 | 70.77 |
+| Receiver-bound Truffle callback, enter per call | 69.68 | 70.60 |
+| Static Truffle callback, enter per batch | 29.15 | 29.61 |
+| Receiver-bound Truffle callback, enter per batch | 28.93 | 29.41 |
+| Receiver-bound Truffle i64 reducer | 26.68 | 26.87 |
+| Generated Truffle i64 upcall cell | 27.86 | 28.14 |
+| Truffle NFI i64 closure | 40.55 | 41.26 |
 
-Creating stubs and closing their arena cost 7,982 ns per static registration, 6,139 ns per generic dynamic registration, and 10,633 ns per receiver-bound registration.
+Creating stubs and closing their arena cost 4,729 ns per static registration, 3,204 ns per generic dynamic registration, and 5,207 ns per receiver-bound registration.
 
 <!-- upcall-results:end -->
 

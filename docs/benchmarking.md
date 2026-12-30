@@ -367,19 +367,87 @@ comparison and [operations](operations.md) for symbol-sidecar publication.
 
 ## Performance charts
 
-The README charts come from one November 10, 2026 run on a Linux x86-64 workstation; [the evidence record](../benchmarks/comparison/evidence/readme-2026-11-10/README.md) lists their inputs, provenance and the commands for all three. The earlier v0.7.2 hosted ARM comparison, `benchmarks/comparison/baselines/hosted-arm64-0.7.2.json`, stays checked in with its raw process samples and source hashes verified against release commit `7401c446ef9ad80d7bd14a9bf92f360a04956b80`. Source/build identities are retained rather than rewritten to pretend the data came from a later commit.
+The [README](../README.md#performance) compares [v0.31.0](https://github.com/elide-dev/myna/releases/tag/v0.31.0)
+on a Threadripper PRO 9965WX running Linux and an Apple M5 Ultra running macOS.
+The [results table](charts/measurements.md) covers the
+[dedicated survey](https://github.com/elide-dev/myna/actions/runs/52644254142).
+For Linux upcalls the tagged survey parser rejected the `perf` user-space
+suffix. The charts and callback table use the [full upcall run](https://github.com/elide-dev/myna/actions/runs/52644282833)
+at the same tag on the same host, including the two NFI cases.
+Its [raw data](../benchmarks/upcalls/baselines/readme.json) records time and
+peak RSS only. No counters from another run are substituted.
+The [raw files](../benchmarks/charts/0.31.0/) include loop timings, process
+measurements, source and binary hashes, build settings and host information.
+
+Each comparison uses five fresh processes per path. The bar is the median
+of their medians and the whiskers span them. Each process runs ten timed
+rounds for downcalls or twelve for upcalls. The loop and callee are included.
+Read each zero-based panel separately. Each ratio divides the last row's
+median by the first row's median on the same host, with equal iterations.
+A badge requires separated ranges and at least a 1.05× ratio in either
+direction. A process spread above 10% (max/min) or median absolute deviation
+above 2% of the median gets a variability label instead. The ratios describe
+one build. Use paired runs to assess changes across revisions.
+
+The two critical FFM panels distinguish the JDK adapter choices. The runtime-bound
+control creates a handle once with the symbol address and reuses it. The
+optimized control prepares an unbound adapter at image build time and passes
+the address on each invocation. Both call the same symbol with
+`Linker.Option.critical(false)`. Myna's loader handle targets a generated
+static method. The process address resolves at runtime. The separate lookup
+factory accepts a caller-supplied `SymbolLookup`. See the [measured loops](../benchmarks/comparison/Jvm.java).
+
+The compressed disassembly excerpts cover the [AMD64](../benchmarks/charts/0.31.0/amd64-ffm.asm.gz)
+and [ARM64](../benchmarks/charts/0.31.0/arm64-ffm.asm.gz) critical FFM
+loops. In `GeneratedLoaderCriticalFfm_run`, the loop calls through a register
+(`callq *%r10` on AMD64, `blr x30` on ARM64). In `ManualBoundCriticalFfm_run`,
+it calls `MethodHandle_invokeBasic`. The prebuilt unbound control also calls
+through a register. The collector verifies the full assembly hash before
+extracting these functions. The two `*-callsite.asm.gz` files retain the
+identity and scalar loops and their C controls. Their companion JSON files
+identify the binaries and original disassembly.
+
+### Reproduce the cards
+
+Rendering uses the retained samples and vendored fonts. From the repository root, run
 
 ```sh
-python3 -m venv build/charts-venv
-build/charts-venv/bin/pip install --require-hashes -r benchmarks/comparison/requirements.txt
-build/charts-venv/bin/python benchmarks/comparison/chart.py benchmarks/comparison/baselines/scalar-2026-11-10-linux-x86_64.json \
-  --host 'Threadripper PRO 9965WX · Linux x86-64' --date 2026-11-10
+python3 -m venv build/cards-venv
+build/cards-venv/bin/pip install --require-hashes -r benchmarks/charts/requirements.txt
+build/cards-venv/bin/python benchmarks/charts/test_cards.py
+build/cards-venv/bin/python benchmarks/charts/render.py --update-readme
 python3 scripts/check-hygiene.py
 ```
 
-The plot separates normal transitions, native leaves, and AOT FFM. Bars show medians of process medians on a shared linear axis starting at zero; whiskers show process min–max. The runtime-bound FFM diagnostic and JVM comparisons remain in the full results table rather than the README chart. Shared-host measurements remain advisory. SVG and PNG exports plus a manifest of input/output hashes live under `docs/charts/`; changing a baseline, chart script, or dependency lock requires regenerating them. CI verifies the manifest and renders fresh artifacts without inventing a performance threshold.
+To repeat collection, run the [survey workflow](../.github/workflows/benchmark.survey.yml)
+against a tag. For this snapshot, download the survey and the
+[full callback workflow](../.github/workflows/benchmark.upcalls.yml)
+into separate artifact directories. The collector combines the individual
+Mac upcall process files from one campaign. Other suites retain the original
+JSON byte for byte after decompression.
 
-To update the baseline, run the complete comparison workflow, verify workload correctness and hardware/toolchain provenance, retain its JSON, and regenerate its table and charts in the same PR. `compare.py` rejects mismatched profiles and incomplete CPU identities. Refresh `requirements.txt` from `requirements.in` with `uv pip compile --generate-hashes --output-file benchmarks/comparison/requirements.txt benchmarks/comparison/requirements.in` when upgrading plotting dependencies.
+```sh
+gh run download 52644254142 --dir build/survey
+gh run download 52644282833 --name svm-upcall-baseline --dir build/survey/svm-upcall-baseline
+python3 benchmarks/charts/evidence.py build/survey
+python3 benchmarks/upcalls/report.py update-readme
+```
+
+For a new release, check the tag, suite sizes, benchmark definitions, toolchain
+and hardware in the artifacts before updating the pins in
+[the collector](../benchmarks/charts/evidence.py). Keep each release's
+evidence separate. Regenerate both themes and the measurements table in
+the same PR. CI verifies the input and output hashes and independently
+rerenders both themes. Refresh the plotting lock with
+`uv pip compile --no-emit-index-url --generate-hashes --output-file benchmarks/charts/requirements.txt benchmarks/charts/requirements.in`.
+
+### Historical plots
+
+The [November 10, 2026 evidence record](../benchmarks/comparison/evidence/readme-2026-11-10/README.md)
+lists the inputs, provenance and commands for the original Linux charts.
+The historical Matplotlib renderers use their own hash-locked environment
+from [benchmarks/comparison/requirements.txt](../benchmarks/comparison/requirements.txt).
+Their SVGs, PNGs and manifests remain reproducible independently.
 
 ## Truffle cell costs
 
@@ -401,12 +469,10 @@ Run `mise run bench:floor-build` and `mise run bench:floor` for matched native/S
 
 The checked-in Linux and Mac default-leaf baselines are separate experiments, not cross-host speedup comparisons. Use five or more processes and the default 16,777,216 calls/sample when refreshing them. Keep the slower cases, including nonmonotonic batch sizes, in the full report.
 
-The README's leaf chart compares binding ABI 2 defaults with handwritten SVM leaves and native function-pointer callers explicitly unrolled four times. Custom pointers and explicitly unrolled SVM variants remain in the full table. Regenerate it with:
-
-```sh
-build/charts-venv/bin/python benchmarks/comparison/abi2-chart.py
-python3 scripts/check-hygiene.py
-```
+The README compares binding ABI 2 defaults with handwritten SVM leaves.
+The native C pointer reference unrolls four calls per loop. The
+[full table](charts/measurements.md) includes custom pointers and explicitly
+unrolled SVM variants. Use the [card renderer](#reproduce-the-cards) to refresh it.
 
 `benchmarks/comparison/inspect-floor.py ARTIFACT_DIRECTORY OUTPUT_PREFIX` extracts the ordinary leaf stubs, native baselines and SVM loops from the full workflow assembly, preserving hashes and build metadata. It fails if a standalone custom pointer adapter remains or a binding ABI 2 build retains generated leaf wrappers/invoke stubs. Historical prototype data and its `floor-chart.py` renderer remain separate. All chart renderers are covered by input/output manifests and rerendered in the hygiene workflow. Do not silently replace an identity result with an arithmetic result or subtract independently timed controls to claim pure crossing cost.
 
