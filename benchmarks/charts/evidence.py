@@ -8,6 +8,7 @@ import gzip
 import hashlib
 import json
 from pathlib import Path
+import re
 from statistics import median
 import sys
 
@@ -19,6 +20,7 @@ import survey
 VERSION = "0.31.0"
 REVISION = "15825ae24ffb5473bd7a80965a678f6b5da6fa97"
 DATA = HERE / VERSION
+FULL_UPCALLS = HERE.parent / "upcalls/baselines/readme.json"
 HOSTS = {"amd64": "x86_64", "arm64": "arm64"}
 # Numbers of cases in the tagged, unfiltered survey (excluding the JVM).
 SUITES = {"cells": 124, "comparison": 21, "floor": 42, "upcalls": 30}
@@ -89,7 +91,9 @@ def validate(data, arch, suite):
     groups = defaultdict(list)
     for row in data["results"]:
         groups[row.get("mode", ""), row["case"]].append(row)
-    if len(groups) != SUITES[suite]:
+    # The dedicated Linux upcall run also includes two NFI closure controls.
+    expected_count = 32 if (arch, suite) == ("amd64", "upcalls") else SUITES[suite]
+    if len(groups) != expected_count:
         raise ValueError(f"Incomplete {suite} survey, got {len(groups)} cases")
     if suite == "upcalls":
         if (set(build["cases"]) != {case for _, case in groups}
@@ -98,18 +102,54 @@ def validate(data, arch, suite):
     return {key: measure(rows, suite) for key, rows in groups.items()}
 
 
+def upcalls_data(build, rows):
+    return dict(build=build, host=dict(machine=build["machine"], cpu=build["cpu"]),
+                forks=build["forks"], smoke=False, results=rows)
+
+
+def full_upcalls(payload):
+    report = json.loads(payload)
+    rows = []
+    for case, records in report["samples"].items():
+        for fork, row in enumerate(records):
+            if case != row["case"]:
+                raise ValueError("Mismatched upcall case")
+            rows.append(dict(row, fork=fork))
+    return upcalls_data(report["metadata"], rows)
+
+
+def read(arch, suite):
+    if (arch, suite) == ("amd64", "upcalls"):
+        return FULL_UPCALLS, full_upcalls(FULL_UPCALLS.read_bytes())
+    source = DATA / f"{arch}-{suite}.json.gz"
+    return source, json.loads(gzip.decompress(source.read_bytes()))
+
+
 def collect(directory, arch, suite):
     source = directory / f"survey-{arch}-{suite}"
+    if (arch, suite) == ("amd64", "upcalls"):
+        payload = (directory / "svm-upcall-baseline/baseline.json").read_bytes()
+        validate(full_upcalls(payload), arch, suite)
+        FULL_UPCALLS.write_bytes(payload)
+        return
     if suite == "upcalls":
-        _, machine, forks, rows = survey.load(source)
+        _, _, _, rows = survey.load(source)
         build = json.loads((source / "results/metadata.json").read_text())
-        payload = json.dumps(dict(build=build, host=dict(machine=machine, cpu=build["cpu"]),
-                                  forks=forks, smoke=len(build["cases"]) != SUITES[suite], results=rows)).encode()
+        payload = json.dumps(upcalls_data(build, rows)).encode()
     else:
         payload = (source / "results.json").read_bytes()
     data = json.loads(payload)
     validate(data, arch, suite)
     DATA.mkdir(exist_ok=True)
+    if suite == "comparison":
+        # Keep the seven executable loop bodies, including their cold paths.
+        asm = (source / "ffm-aot.asm").read_bytes()
+        if hashlib.sha256(asm).hexdigest() != data["build"]["assembly"]["build/comparison/ffm-aot.asm"]:
+            raise ValueError("FFM disassembly does not match this build")
+        loops = re.findall(rb"^[0-9a-f]+ <_?Jvm\$\w*CriticalFfm_run_\w+>:\n.*?(?=\n\n)", asm, re.M | re.S)
+        if len(loops) != 7:
+            raise ValueError("Missing critical FFM loops")
+        (DATA / f"{arch}-ffm.asm.gz").write_bytes(gzip.compress(b"\n\n".join(loops), compresslevel=9, mtime=0))
     if suite == "floor":
         metadata = (source / "callsite-evidence.json").read_bytes()
         asm = (source / "callsite-evidence.asm").read_bytes()

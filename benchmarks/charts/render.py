@@ -2,13 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 """Render one release's Native Image cards and full results from retained measurements."""
 import argparse
-import gzip
 import hashlib
 import json
 from pathlib import Path
 import sys
 
-from evidence import DATA, HERE, HOSTS, REVISION, ROOT, SUITES, VERSION, validate
+from evidence import DATA, HERE, HOSTS, REVISION, ROOT, SUITES, VERSION, read, validate
 
 RENDERER = ROOT / "third-party/truffledata-cards"
 sys.path.insert(0, str(RENDERER))
@@ -126,17 +125,18 @@ def build(out, update_readme):
     out.mkdir(exist_ok=True, parents=True)
     inputs = [HERE / name for name in ("render.py", "evidence.py", "requirements.in", "requirements.txt")]
     inputs += [RENDERER / "cards.py", *(RENDERER / "fonts").glob("*.woff2")]
+    for arch in HOSTS:
+        inputs.extend(DATA / f"{arch}-{name}" for name in ("callsite.json", "callsite.asm.gz", "ffm.asm.gz"))
     results = {}
     summary = [f"# Myna {VERSION} Native Image measurements", "",
                "Times include the loop and callee. Each result is the median of five process medians. The range spans those medians. "
                "Peak RSS is the median high-water mark of the full processes, including startup. "
                "Loop instructions cover the measuring thread in user space on Linux and the process on macOS. "
-               "Heap is the maximum current-thread Java allocation per operation across all samples. A dash indicates an unavailable metric. Upcall process totals remain in the raw samples.", ""]
+               "Heap is the maximum current-thread Java allocation per operation across all samples. A dash indicates an unavailable metric. Mac upcall process totals are in the raw samples. The full Linux callback run collected time and RSS only.", ""]
     for arch in HOSTS:
         for suite in SUITES:
-            source = DATA / f"{arch}-{suite}.json.gz"
+            source, data = read(arch, suite)
             inputs.append(source)
-            data = json.loads(gzip.decompress(source.read_bytes()))
             group = results[arch, suite] = validate(data, arch, suite)
             summary += [f"## {PLATFORMS[arch]} · {suite}", "",
                         "| Mode | Case | ns/op | Range | Instructions/op | Heap B/op | Peak RSS (MiB) |",
