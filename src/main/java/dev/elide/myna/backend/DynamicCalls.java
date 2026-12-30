@@ -38,7 +38,7 @@ public final class DynamicCalls {
         || !simple(name)
         || !simple(api)
         || api.matches(
-            "Math|java|com|record|yield|var|sealed|permits|RecordPlan|RecordCallNode|SymbolLookup|Plan|Adapter|RawCallback|CallbackContext|Callback|CallbackLimitException|Arena|AutoCloseable|OutOfMemoryError|Site[0-9]+|SuppressWarnings|Object|Long|Integer|Double|Float|String|System|Node|Arrays|DynCallNode|CFunctionPointer|CFunction|InvokeCFunctionPointer|WordFactory|ImageInfo|MethodHandle|Linker|MemorySegment|MemoryLayout|ValueLayout|FunctionDescriptor|IllegalArgumentException|IllegalStateException|UnsupportedOperationException|Throwable|RuntimeException|Error|AssertionError"))
+            "Math|java|com|record|yield|var|sealed|permits|RecordPlan|RecordCallNode|SymbolLookup|Plan|Scalar|Shape|Adapter|RawCallback|CallbackContext|Callback|CallbackLimitException|Arena|AutoCloseable|OutOfMemoryError|Site[0-9]+|SuppressWarnings|Object|Long|Integer|Double|Float|String|System|Node|Arrays|DynCallNode|CFunctionPointer|CFunction|InvokeCFunctionPointer|WordFactory|ImageInfo|MethodHandle|Linker|MemorySegment|MemoryLayout|ValueLayout|FunctionDescriptor|IllegalArgumentException|IllegalStateException|UnsupportedOperationException|Throwable|RuntimeException|Error|AssertionError"))
       throw new IllegalArgumentException("invalid dyncall name, java_package or java_class");
     if (!Set.of("true", "false").contains(options.getOrDefault("truffle_cells", "false"))
         || !options.getOrDefault("abi", "1").equals("1")
@@ -622,6 +622,37 @@ public final class DynamicCalls {
 
   private static final String PLAN =
       """
+        /** MDC1 scalar types. VOID is valid only as a result. */
+        public enum Scalar {
+          /** No return value. */
+          VOID(0),
+          /** Signed 8-bit integer. */
+          I8(1),
+          /** Unsigned 8-bit integer. */
+          U8(2),
+          /** Signed 16-bit integer. */
+          I16(3),
+          /** Unsigned 16-bit integer. */
+          U16(4),
+          /** Signed 32-bit integer. */
+          I32(5),
+          /** Unsigned 32-bit integer. */
+          U32(6),
+          /** Signed 64-bit integer. */
+          I64(7),
+          /** Unsigned 64-bit integer. */
+          U64(8),
+          /** Native pointer carried as a raw address. */
+          POINTER(9),
+          /** IEEE 754 binary32. */
+          F32(10),
+          /** IEEE 754 binary64. */
+          F64(11);
+
+          private final byte code;
+          Scalar(int code) { this.code=(byte)code; }
+        }
+
         /** A trusted native signature, validated once. Values are raw bits in declaration order. */
         public static final class Plan {
           private static final int GP = ABI == 0 ? 6 : ABI == 3 ? 4 : 8;
@@ -631,6 +662,41 @@ public final class DynamicCalls {
           private final int gpUsed, fpUsed, stackUsed;
           private final MethodHandle jvm;
           private final boolean callbackEligible, variadicFP;
+
+          /** Encodes a fixed scalar signature for this module's target.
+           * @param result return type, including VOID
+           * @param arguments parameter types in declaration order
+           * @return a new address-free MDC1 descriptor for decode or boundedLeaf
+           * @throws IllegalArgumentException for invalid signatures or insufficient stack capacity
+           */
+          @BOUNDARY@
+          public static byte[] encode(Scalar result, Scalar... arguments) {
+            return descriptor(result,255,arguments);
+          }
+
+          /** Encodes a variadic signature, including calls with an empty tail.
+           * @param result return type, including VOID
+           * @param namedCount number of named parameters, from one through 254
+           * @param arguments all parameter types, with C default promotions applied to the tail
+           * @return a new address-free MDC1 descriptor for decode or boundedLeaf
+           * @throws IllegalArgumentException for invalid signatures or insufficient stack capacity
+           */
+          @BOUNDARY@
+          public static byte[] encodeVariadic(Scalar result, int namedCount, Scalar... arguments) {
+            if(namedCount<=0 || namedCount>=255 || namedCount>arguments.length)
+              throw new IllegalArgumentException("invalid variadic named count");
+            return descriptor(result,namedCount,arguments);
+          }
+
+          private static byte[] descriptor(Scalar result, int fixed, Scalar[] arguments) {
+            if(arguments.length>255) throw new IllegalArgumentException("MDC1 allows at most 255 arguments");
+            byte[] bytes=new byte[12+4*arguments.length];
+            bytes[0]='M'; bytes[1]='D'; bytes[2]='C'; bytes[3]=1; bytes[4]=ABI;
+            bytes[8]=(byte)fixed; bytes[9]=(byte)arguments.length; bytes[10]=result.code;
+            for(int i=0;i<arguments.length;i++) bytes[12+4*i]=arguments[i].code;
+            classify(bytes,null);
+            return bytes;
+          }
 
           /** Use a normal native transition, including for calls which can block or call Java.
            * @param descriptor the encoded MDC1 plan bytes
@@ -653,11 +719,33 @@ public final class DynamicCalls {
             result = bytes[10];
             if (bytes.length != 12 + 4*count || result < 0 || result > 11 ||
                 fixed == 0 || (fixed != 255 && fixed > count) || (leaf && k!=0)) throw invalid();
-            switch (k) { case @SIZES@ -> {} default -> throw invalid(); }
-            int gp=0, fp=0, stack=0, mask=0;
-            boolean direct=true;
             arity=count;
             moves=new int[count];
+            var shape=classify(bytes,moves);
+            boolean direct=shape.direct;
+            int mask=bytes[6];
+            variadicFP=bytes[7]!=0;
+            @REJECT_DUPLICATE@
+            host();
+            // The frame check in call guarantees exactly count raw arguments.
+            boolean exact=direct && k==(count<=GP?0:8) && fixed==255 && result>=7 && result<=9;
+            site=(exact ? 4096+2*count : (mask*33+k)*4+(result>=10?2:0))+(leaf?1:0);
+            words=direct?0:REGISTERS+k;
+            gpUsed=ABI==3?Math.min(count,4):shape.gp;
+            fpUsed=shape.fp;
+            stackUsed=(shape.stack+7)>>>3;
+            callbackEligible=!leaf && fixed==255;
+            jvm=ImageInfo.inImageCode()?null:handle(fixed);
+          }
+
+          private record Shape(int gp, int fp, int stack, boolean direct) {}
+
+          // One ABI classifier: encode locations into a fresh descriptor or verify every
+          // location while decoding an untrusted descriptor into precomputed frame moves.
+          private static Shape classify(byte[] bytes, int[] moves) {
+            int fixed=bytes[8]&255, count=bytes[9]&255;
+            int gp=0, fp=0, stack=0, mask=0;
+            boolean direct=true;
             for(int i=0;i<count;i++) {
               int j=12+i*4, t=bytes[j], size=width(t);
               boolean tail=i>=fixed, floating=t>=10;
@@ -680,26 +768,28 @@ public final class DynamicCalls {
                 shift=(stack&7)*8;
                 stack+=alignment;
               }
-              if (bytes[j+1]!=bank || (bytes[j+2]&255)!=index) throw invalid();
+              if (moves==null) {
+                bytes[j+1]=(byte)bank;
+                bytes[j+2]=(byte)index;
+              } else {
+                if(bytes[j+1]!=bank || (bytes[j+2]&255)!=index) throw invalid();
+                moves[i]=t | destination<<8 | shift<<16;
+              }
               // Word-sized GP arguments already occupy their final order in the input array.
               // Apple variadic tails may leave a gap between the last GP argument and the stack.
               direct &= t>=7 && t<=9 && destination==(i<GP ? i : REGISTERS+i-GP);
-              moves[i]=t | destination<<8 | shift<<16;
             }
-            if(stack>256 || (stack==0?0:stack<=64?8:32)!=k || mask!=bytes[6]
-                || bytes[7]!=(fixed==255?0:mask)) throw invalid();
-            variadicFP=bytes[7]!=0;
-            @REJECT_DUPLICATE@
-            host();
-            // The frame check in call guarantees exactly count raw arguments.
-            boolean exact=direct && k<=8 && fixed==255 && result>=7 && result<=9;
-            site=(exact ? 4096+2*count : (mask*33+k)*4+(result>=10?2:0))+(leaf?1:0);
-            words=direct?0:REGISTERS+k;
-            gpUsed=ABI==3?Math.min(count,4):gp;
-            fpUsed=fp;
-            stackUsed=(stack+7)>>>3;
-            callbackEligible=!leaf && fixed==255;
-            jvm=ImageInfo.inImageCode()?null:handle(fixed);
+            for(int k:new int[]{@SIZES@}) {
+              if(stack>8*k) continue;
+              int duplicate=fixed==255 ? 0:mask;
+              if(moves==null) {
+                bytes[5]=(byte)k;
+                bytes[6]=(byte)mask;
+                bytes[7]=(byte)duplicate;
+              } else if(bytes[5]!=k || bytes[6]!=mask || bytes[7]!=duplicate) throw invalid();
+              return new Shape(gp,fp,stack,direct);
+            }
+            throw new IllegalArgumentException("no declared stack_words capacity fits the signature");
           }
 
           private static void host() {

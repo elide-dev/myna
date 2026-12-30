@@ -223,6 +223,8 @@ class DynamicCallsTest {
             SOURCE.replace("dc ", "0dc "),
             SOURCE.replace("fixture", "int"),
             SOURCE.replace("DynCall", "Plan"),
+            SOURCE.replace("DynCall", "Scalar"),
+            SOURCE.replace("DynCall", "Shape"),
             SOURCE.replace("DynCall", "CallbackContext"),
             SOURCE.replace("DynCall", "RawCallback"),
             SOURCE.replace("DynCall", "yield!"),

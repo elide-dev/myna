@@ -117,7 +117,7 @@ def site(abi, mask, k, floating, leaf):
 
 
 def generate(abi, count, out):
-    rows, frames = [], []
+    rows, frames, descriptors = [], [], []
     signatures = list(cases(count))
     register_probe = None
     for index, (sig, (plan, words)) in enumerate(zip(
@@ -126,6 +126,7 @@ def generate(abi, count, out):
         floating = plan[10] == 11
         if floating != bool(index % 2):
             raise ValueError("result class changed")
+        descriptors.append(f"{'d' if floating else 'l'} {sig} {plan.hex()}")
         rows.append(callee(index, sig, floating, mask, duplicate, k))
         for leaf in range(2 if not k else 1):
             key = ((mask * 33 + k) * 2 + floating) * 2 + leaf
@@ -151,6 +152,7 @@ static int64_t probe_copy(double first, double second, int64_t third, double fou
 uintptr_t probe_address(int i) {{ switch (i) {{ {addresses} default: return 0; }} }}
 double probe_expected(int i) {{ switch (i) {{ {refs} default: return 0; }} }}
 """)
+    (out / "descriptors").write_text("\n".join(descriptors) + "\n")
     (out / "frames").write_text("\n".join(frames) + "\n")
     sites = [site(abi, m, k, f, leaf) for m in range(16 if abi == "win" else 1)
              for k in (0, 8, 32) for f in (0, 1) for leaf in range(2 if not k else 1)]
@@ -181,6 +183,10 @@ def main():
     (WORK / "records.seam").write_text((HERE / "sites/sites.seam").read_text().replace("truffle_cells=true truffle_coercion=strict", ""))
     run(home / "bin/java", "-cp", "compiler", "dev.elide.myna.cli.Main", "generate",
         "records.seam", "--target", target, "--out", "generated")
+    (WORK / "sparse.seam").write_text(
+        f"module sparse kind=dyncall target={target} java_package=fixture java_class=Sparse abi=1\nstack_words 8\nend\n")
+    run(home / "bin/java", "-cp", "compiler", "dev.elide.myna.cli.Main", "generate",
+        "sparse.seam", "--out", "sparse")
     records.generate(("sysv", "aapcs", "apple", "win").index(abi), WORK, args.count)
     helpers = ["records.c", "references.c", "generated/DynCall-helpers.c"]
     win = abi == "win"
@@ -192,7 +198,9 @@ def main():
     else:
         run(os.environ.get("CC", "cc"), "-fPIC", "-Werror", "-c", "targets.c", "-o", obj)
         run(os.environ.get("CC", "cc"), "-std=c11", "-O2", "-fPIC", "-Werror", "-c", *helpers)
-    run(home / "bin/javac", "-cp", home / "lib/svm/svm-shared.jar", "-d", ".", "Probe.java", HERE / "sites/Records.java", "generated/DynCall.java")
+    run(home / "bin/javac", "-cp", home / "lib/svm/svm-shared.jar", "-d", ".", "Probe.java",
+        HERE / "Encoder.java", HERE / "sites/Records.java", "generated/DynCall.java", "sparse/Sparse.java")
+    run(home / "bin/java", "--enable-native-access=ALL-UNNAMED", "-cp", ".", "Encoder")
     helper_objects = [(WORK / Path(name).stem).with_suffix(obj.suffix) for name in helpers]
     run(home / ("bin/native-image.cmd" if win else "bin/native-image"), "-Ob",
         *(["--static", "--libc=musl", "-H:CCompilerPath=/usr/bin/musl-gcc"] if args.musl else []),
