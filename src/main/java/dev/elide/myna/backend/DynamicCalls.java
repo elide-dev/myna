@@ -38,7 +38,7 @@ public final class DynamicCalls {
         || !simple(name)
         || !simple(api)
         || api.matches(
-            "Math|java|com|record|yield|var|sealed|permits|RecordPlan|RecordCallNode|SymbolLookup|Plan|Scalar|Shape|Adapter|RawCallback|CallbackContext|Callback|CallbackLimitException|Arena|AutoCloseable|OutOfMemoryError|Site[0-9]+|Native[0-9]+|JvmState|SuppressWarnings|Object|Long|Integer|Double|Float|String|System|Node|Arrays|DynCallNode|CFunctionPointer|CFunction|InvokeCFunctionPointer|WordFactory|ImageInfo|MethodHandle|Linker|MemorySegment|MemoryLayout|ValueLayout|FunctionDescriptor|IllegalArgumentException|IllegalStateException|UnsupportedOperationException|Throwable|RuntimeException|Error|AssertionError"))
+            "Math|java|com|record|yield|var|sealed|permits|RecordPlan|RecordCallNode|SymbolLookup|Plan|Scalar|Shape|Adapter|RawCallback|CallbackContext|Callback|CallbackLimitException|Arena|AutoCloseable|OutOfMemoryError|Site[0-9]+|Native[0-9]+|JvmState|ErrnoCache|SuppressWarnings|Object|Long|Integer|Double|Float|String|System|Node|Arrays|DynCallNode|CFunctionPointer|CFunction|InvokeCFunctionPointer|WordFactory|ImageInfo|MethodHandle|Linker|MemorySegment|MemoryLayout|ValueLayout|FunctionDescriptor|IllegalArgumentException|IllegalStateException|UnsupportedOperationException|Throwable|RuntimeException|Error|AssertionError"))
       throw new IllegalArgumentException("invalid dyncall name, java_package or java_class");
     if (!Set.of("true", "false").contains(options.getOrDefault("truffle_cells", "false"))
         || !options.getOrDefault("abi", "1").equals("1")
@@ -223,6 +223,7 @@ public final class DynamicCalls {
     }
     String qualified = pkg + "." + api;
     String init = qualified + "$Plan$Adapter";
+    if (capturing && abi != 3) init += "," + qualified + "$Plan$ErrnoCache";
     if (truffle) init += "," + qualified + "," + qualified + "$Plan," + qualified + "$DynCallNode";
     // Runtime compilation can reach the inlined leaf interfaces. They contain no fields
     // or native addresses and are safe to initialize in the image.
@@ -364,11 +365,12 @@ public final class DynamicCalls {
           + ") WordFactory.pointer(address)).call("
           + args
           + ")";
-    String method =
-        abi == 3
-            ? "captureWindowsWords(" + leaf + ","
-            : (leaf ? "inside" : "transition") + key + "(";
-    return method + "address,errorAddress,restore" + (args.length() == 0 ? "" : "," + args) + ")";
+    if (abi != 3) return DynamicCapture.invocation(key, leaf, args.toString());
+    return "captureWindowsWords("
+        + leaf
+        + ",address,errorAddress,restore"
+        + (args.length() == 0 ? "" : "," + args)
+        + ")";
   }
 
   private String wordCall() {
