@@ -74,21 +74,27 @@ public final class Sites {
 
   static volatile Object allocationCanary;
 
-  static void allocated(DynCall.Plan plan, long address) {
-    var target = new GuestRoot(plan).getCallTarget();
-    Object[] guest = {-1, 255, -2, 65535, -3, 4294967295L, 1.25d, 2.5f};
-    long[] raw = new long[plan.arity()], scratch = new long[plan.scratchWords()];
+  static com.sun.management.ThreadMXBean allocationCounter() {
     var bean =
         (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
     if (!bean.isThreadAllocatedMemorySupported())
       throw new AssertionError("missing allocation counter");
     bean.setThreadAllocatedMemoryEnabled(true);
     long thread = Thread.currentThread().threadId();
-    for (int i = 0; i < 32; i++) target.call(address, guest, raw, scratch);
     long start = bean.getThreadAllocatedBytes(thread);
     allocationCanary = new byte[4096];
     if (start < 0 || bean.getThreadAllocatedBytes(thread) - start < 4096)
       throw new AssertionError("invalid allocation counter");
+    return bean;
+  }
+
+  static void allocated(DynCall.Plan plan, long address) {
+    var target = new GuestRoot(plan).getCallTarget();
+    Object[] guest = {-1, 255, -2, 65535, -3, 4294967295L, 1.25d, 2.5f};
+    long[] raw = new long[plan.arity()], scratch = new long[plan.scratchWords()];
+    var bean = allocationCounter();
+    long thread = Thread.currentThread().threadId();
+    for (int i = 0; i < 32; i++) target.call(address, guest, raw, scratch);
     long before = bean.getThreadAllocatedBytes(thread);
     Object correct = target.call(address, guest, raw, scratch);
     long bytes = bean.getThreadAllocatedBytes(thread) - before;
@@ -176,6 +182,7 @@ public final class Sites {
 
       long[] raw = {seed + 2}, scratch = new long[plan.scratchWords()];
       for (int i = 0; i < 64; i++) {
+        if (Thread.currentThread().isVirtual()) Thread.yield();
         cell.set(ValueLayout.JAVA_INT, 4, seed + i);
         if (plan.callCaptured(target, error, true, raw, scratch) != seed + i
             || cell.get(ValueLayout.JAVA_INT, 4) != raw[0])
@@ -209,9 +216,33 @@ public final class Sites {
 
   static void captureThreads(DynCall.Plan plan, long target) throws Exception {
     var other = new FutureTask<Void>(() -> captureWords(plan, target, 0x1234567), null);
+    var virtual = new FutureTask<Void>(() -> captureWords(plan, target, 0x2345678), null);
     Thread.ofPlatform().start(other);
+    Thread.ofVirtual().start(virtual);
     captureWords(plan, target, 0x7654321);
     other.get();
+    virtual.get();
+    if (!ImageInfo.inImageCode()) return;
+    // Separate setup and validation from the steady-state calls.
+    var bean = allocationCounter();
+    long thread = Thread.currentThread().threadId();
+    try (var arena = Arena.ofConfined()) {
+      var cell = arena.allocateFrom(ValueLayout.JAVA_INT, 0);
+      long error = cell.address();
+      long[] raw = {0}, scratch = new long[plan.scratchWords()];
+      // Materialize the caller's arrays before the allocation counter starts.
+      long mismatch = plan.callCaptured(target, error, true, raw, scratch);
+      long before = bean.getThreadAllocatedBytes(thread);
+      for (int i = 0; i < 4096; i++) {
+        raw[0] = 2 * i + 1;
+        mismatch |= plan.callCaptured(target, error, true, raw, scratch) ^ (2 * i);
+        mismatch |= plan.callWordsCaptured(target, error, true, 2 * i + 2) ^ raw[0];
+      }
+      long bytes = bean.getThreadAllocatedBytes(thread) - before;
+      if (mismatch != 0 || cell.get(ValueLayout.JAVA_INT, 0) != 8192 || bytes != 0)
+        throw new AssertionError("errno capture failed or allocated " + bytes);
+      System.out.println("8192 scalar captures with zero allocated bytes");
+    }
   }
 
   static void captureMixed(DynCall.Plan plan, long target, long[] raw) {

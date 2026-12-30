@@ -9,7 +9,8 @@ import java.util.StringJoiner;
 record DynamicCapture(int abi, List<Integer> sizes, String capture, int gp) {
   static final String BUILDER_EXPORT =
       "JavaArgs ="
-          + " --add-exports=org.graalvm.nativeimage.builder/com.oracle.svm.core.nodes=ALL-UNNAMED\n";
+          + " --add-exports=org.graalvm.nativeimage.builder/com.oracle.svm.core.nodes=ALL-UNNAMED"
+          + " --add-exports=org.graalvm.nativeimage.guest.staging/com.oracle.svm.guest.staging.core.threadlocal=ALL-UNNAMED\n";
 
   String methods() {
     var code = new StringBuilder();
@@ -32,6 +33,7 @@ record DynamicCapture(int abi, List<Integer> sizes, String capture, int gp) {
 
   private static final String API =
       """
+          @com.oracle.svm.shared.AlwaysInline("Validate the error cell before dispatch")
           private static void checkError(long address) {
             if(address==0 || (address&3)!=0) throw new IllegalArgumentException("bad error address");
           }
@@ -80,6 +82,10 @@ record DynamicCapture(int abi, List<Integer> sizes, String capture, int gp) {
     }
     code.append(
         """
+            return capturedFrame(address,errorAddress,restore,raw,scratch);
+          }
+
+          private long capturedFrame(long address,long errorAddress,boolean restore,long[] raw,long[] scratch) {
             if(words!=0) pack(raw,scratch);
             long[] a=words==0?raw:scratch;
             long bits=switch(site) {
@@ -116,6 +122,25 @@ record DynamicCapture(int abi, List<Integer> sizes, String capture, int gp) {
 
           @CFunction(value="@ERRNO@", transition=CFunction.Transition.NO_TRANSITION)
           private static native org.graalvm.nativeimage.c.type.CIntPointer errnoLocation();
+
+          // Only the slot descriptor is created at build time. An IsolateThread belongs
+          // to a platform thread, so a remounted virtual thread uses its current carrier.
+          private static final class ErrnoCache {
+            static final com.oracle.svm.guest.staging.core.threadlocal.FastThreadLocalWord<
+                org.graalvm.nativeimage.c.type.CIntPointer> SLOT =
+                com.oracle.svm.guest.staging.core.threadlocal.FastThreadLocalFactory.createWord("Myna errno");
+          }
+
+          @com.oracle.svm.shared.AlwaysInline("Load the current carrier's errno address")
+          @com.oracle.svm.shared.Uninterruptible(reason="Called inside native interval", callerMustBe=true)
+          private static org.graalvm.nativeimage.c.type.CIntPointer localError() {
+            var local=ErrnoCache.SLOT.get();
+            if(local.isNull()) {
+              local=errnoLocation();
+              ErrnoCache.SLOT.set(local);
+            }
+            return local;
+          }
         """
             .replace("@ERRNO@", errno));
     return code.append(stubs).toString();
@@ -130,14 +155,22 @@ record DynamicCapture(int abi, List<Integer> sizes, String capture, int gp) {
   private static void dispatch(
       StringBuilder code, int key, boolean fp, String args, boolean hasLeaf) {
     for (int i = 0; i <= (hasLeaf ? 1 : 0); i++) {
-      String call =
-          (i == 0 ? "transition" : "inside") + key + "(address,errorAddress,restore" + args + ")";
+      String call = invocation(key, i == 1, args.isEmpty() ? args : args.substring(1));
       code.append("        case ")
           .append(key + i)
           .append(" -> ")
           .append(fp ? "Double.doubleToRawLongBits(" + call + ")" : call)
           .append(";\n");
     }
+  }
+
+  // Keep native arguments first, in their ABI registers across the transition.
+  static String invocation(int key, boolean leaf, String args) {
+    return (leaf ? "inside" : "transition")
+        + key
+        + "("
+        + (args.isEmpty() ? "" : args + ",")
+        + "address,errorAddress,restore)";
   }
 
   // Match SVM NFI's transition shape. No managed references, array loads, boxing,
@@ -169,10 +202,10 @@ record DynamicCapture(int abi, List<Integer> sizes, String capture, int gp) {
 
           @BOUNDARY@
           @com.oracle.svm.shared.NeverInline("Keep exception handlers outside the native transition")
-          private static @TYPE@ transition@KEY@(long target,long error,boolean restore@SEP@@FORMALS@) {
+          private static @TYPE@ transition@KEY@(@FORMALS@@SEP@long target,long error,boolean restore) {
             com.oracle.svm.core.nodes.CFunctionPrologueNode.cFunctionPrologue(
                 com.oracle.svm.core.thread.VMThreads.StatusSupport.STATUS_IN_NATIVE);
-            @TYPE@ value=inside@KEY@(target,error,restore@SEP@@ARGS@);
+            @TYPE@ value=inside@KEY@(@ARGS@@SEP@target,error,restore);
             com.oracle.svm.core.nodes.CFunctionEpilogueNode.cFunctionEpilogue(
                 com.oracle.svm.core.thread.VMThreads.StatusSupport.STATUS_IN_NATIVE);
             return value;
@@ -180,9 +213,9 @@ record DynamicCapture(int abi, List<Integer> sizes, String capture, int gp) {
 
           @com.oracle.svm.shared.NeverInline("SVM requires exactly one invoke inside a native transition")
           @com.oracle.svm.shared.Uninterruptible(reason="Preserve errno across the call without a safepoint")
-          private static @TYPE@ inside@KEY@(long target,long error,boolean restore@SEP@@FORMALS@) {
+          private static @TYPE@ inside@KEY@(@FORMALS@@SEP@long target,long error,boolean restore) {
             org.graalvm.nativeimage.c.type.CIntPointer cell=WordFactory.pointer(error);
-            var local=errnoLocation();
+            var local=localError();
             if(restore) local.write(cell.read());
             @TYPE@ value=((Native@KEY@)WordFactory.pointer(target)).call(@ARGS@);
             cell.write(local.read());

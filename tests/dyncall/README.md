@@ -176,8 +176,10 @@ with [the binding compiler](../../scripts/compile-native-bindings.py) and
 retain the generated Native Image properties. With the pinned GraalVM,
 the compiler adds the builder jar and compiler node types at compile time.
 The image uses SVM's NFI transition intrinsics. The errno location is
-resolved on the calling thread, and restoration, call and copy-out run
-without a safepoint inside one normal transition or an explicit bounded leaf.
+resolved at runtime and cached in one word per native carrier thread.
+Virtual threads use their current carrier's slot. The error value belongs
+to the caller's cell. Restoration, call and copy-out run without a safepoint
+inside one normal transition or an explicit bounded leaf.
 On Windows link the generated helper for `errno`, `last_error` or `wsa`.
 Use the same CRT as the target for `errno`.
 
