@@ -250,31 +250,30 @@ took about 5 ns/call. Every measured sample ran in compiled code.
 <details>
 <summary>Native upcalls into Java and Truffle</summary>
 
-These results are from a Ryzen 9 9950X3D2 on Linux x86-64, logical CPU 9,
-using GraalVM 25.5.5-elide.32. Each value is the median of five SVM process
-medians. Each worker serves a full round on one native thread.
+These are from a separate five-process [Linux callback run](https://github.com/elide-dev/myna/actions/runs/52644282833)
+on the same release and Threadripper host.
 
 <!-- upcall-results:start -->
 
 | Upcall path | Calling thread (ns/call) | Native worker (ns/call) |
 |---|---:|---:|
-| Native C control | 1.15 | 1.15 |
-| Static FFM reducer | 12.42 | 13.26 |
-| Generic dynamic FFM reducer | 2,723.59 | 2,454.29 |
-| Receiver-bound FFM reducer | 12.81 | 13.09 |
-| Explicit isolate-thread reducer | 10.26 | — |
-| Static void hook | 16.35 | 16.13 |
-| Generic dynamic void hook | 862.69 | 909.27 |
-| Receiver-bound void hook | 16.88 | 17.16 |
-| Static Truffle callback, enter per call | 78.78 | 73.96 |
-| Receiver-bound Truffle callback, enter per call | 77.33 | 80.98 |
-| Static Truffle callback, enter per batch | 35.97 | 31.60 |
-| Receiver-bound Truffle callback, enter per batch | 35.93 | 35.88 |
-| Receiver-bound Truffle i64 reducer | 30.19 | 30.35 |
-| Generated Truffle i64 upcall cell | 33.78 | 33.34 |
-| Truffle NFI i64 closure | 47.44 | 44.89 |
+| Native C control | 1.19 | 1.19 |
+| Static FFM reducer | 12.50 | 12.58 |
+| Generic dynamic FFM reducer | 2,090.56 | 2,102.71 |
+| Receiver-bound FFM reducer | 12.77 | 12.86 |
+| Explicit isolate-thread reducer | 9.92 | — |
+| Static void hook | 15.97 | 16.22 |
+| Generic dynamic void hook | 690.95 | 698.06 |
+| Receiver-bound void hook | 16.17 | 16.43 |
+| Static Truffle callback, enter per call | 69.89 | 70.77 |
+| Receiver-bound Truffle callback, enter per call | 69.68 | 70.60 |
+| Static Truffle callback, enter per batch | 29.15 | 29.61 |
+| Receiver-bound Truffle callback, enter per batch | 28.93 | 29.41 |
+| Receiver-bound Truffle i64 reducer | 26.68 | 26.87 |
+| Generated Truffle i64 upcall cell | 27.86 | 28.14 |
+| Truffle NFI i64 closure | 40.55 | 41.26 |
 
-Creating stubs and closing their arena cost 7,982 ns per static registration, 6,139 ns per generic dynamic registration, and 10,633 ns per receiver-bound registration.
+Creating stubs and closing their arena cost 4,729 ns per static registration, 3,204 ns per generic dynamic registration, and 5,207 ns per receiver-bound registration.
 
 <!-- upcall-results:end -->
 
