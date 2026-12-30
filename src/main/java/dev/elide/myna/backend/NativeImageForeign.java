@@ -16,7 +16,6 @@ public final class NativeImageForeign implements Backend {
 
   public String generate(Module module) {
     String pkg = module.javaPackageName(), ffm = module.ffmClass();
-    String downcall = "        RuntimeForeignAccess.registerForDowncall(" + ffm + '.';
     String buildTime =
         "        RuntimeClassInitialization.initializeAtBuildTime(\"" + pkg + '.' + ffm + '$';
     String runTime =
@@ -49,43 +48,116 @@ public final class NativeImageForeign implements Backend {
                     + "    public "
                     + module.foreignFeatureClass()
                     + "() {}\n"
-                    + "    /** Registers FFM downcalls, upcalls and initialization rules.\n"
-                    + "     * @param access the hosted setup access\n"
-                    + "     */\n"
-                    + "    @Override public void duringSetup(DuringSetupAccess access) {\n")
-            // The outer class holds only descriptors, layouts and the fingerprint. Initializing it
-            // at build time removes a class-initialization check from every static entry call.
+                    + """
+                        // Resolve the hosted API by capability so this source also compiles against older SDKs.
+                        private boolean registered;
+
+                        /** Registers unconditional FFM calls while ForeignAccess is available.
+                         * @param access the hosted registration access
+                         */
+                        @Override public void afterRegistration(AfterRegistrationAccess access) {
+                            final java.lang.reflect.Method getter;
+                            try {
+                                getter = AfterRegistrationAccess.class.getMethod("getForeignAccess");
+                            } catch (NoSuchMethodException legacySdk) {
+                                return;
+                            }
+                            try {
+                                var foreign = getter.invoke(access);
+                                var api = getter.getReturnType();
+                                var condition = Class.forName("org.graalvm.nativeimage.dynamicaccess.AccessCondition");
+                                var always = condition.getMethod("unconditional").invoke(null);
+                                var noOptions = new Object[0];
+                    """);
+    if (!module.functions().isEmpty())
+      out.append(
+          """
+                      var downcall = api.getMethod("registerForDowncall", condition, Object.class, Object[].class);
+          """);
+    if (!module.callbacks().isEmpty())
+      out.append(
+          """
+                      var upcall = api.getMethod("registerForUpcall", condition, Object.class, Object[].class);
+          """);
+    if (module.callbacks().stream().anyMatch(callback -> callback.ffmTarget() != null))
+      out.append(
+          """
+                      var direct = api.getMethod("registerForDirectUpcall", condition, java.lang.invoke.MethodHandle.class, Object.class, Object[].class);
+          """);
+
+    var legacy = new StringBuilder();
+    var initialization =
+        new StringBuilder()
             .append("        RuntimeClassInitialization.initializeAtBuildTime(\"")
             .append(pkg)
             .append('.')
             .append(ffm)
             .append("\");\n");
     for (Function function : module.functions()) {
-      out.append(downcall).append(function.name()).append("_DESCRIPTOR);\n");
+      String descriptor = ffm + '.' + function.name() + "_DESCRIPTOR";
+      out.append("            downcall.invoke(foreign, always, ")
+          .append(descriptor)
+          .append(", noOptions);\n");
+      legacy
+          .append("        RuntimeForeignAccess.registerForDowncall(")
+          .append(descriptor)
+          .append(");\n");
       if (Seam.nativeLeaf(function)) {
-        out.append(downcall)
-            .append(function.name())
-            .append("_DESCRIPTOR, java.lang.foreign.Linker.Option.critical(false));\n");
-        out.append(buildTime).append(function.name()).append("_CriticalDowncall\");\n");
+        String option = "java.lang.foreign.Linker.Option.critical(false)";
+        out.append("            downcall.invoke(foreign, always, ")
+            .append(descriptor)
+            .append(", new Object[]{")
+            .append(option)
+            .append("});\n");
+        legacy
+            .append("        RuntimeForeignAccess.registerForDowncall(")
+            .append(descriptor)
+            .append(", ")
+            .append(option)
+            .append(");\n");
+        initialization.append(buildTime).append(function.name()).append("_CriticalDowncall\");\n");
       }
-      out.append(buildTime).append(function.name()).append("_Downcall\");\n");
-      out.append(runTime).append(function.name()).append("_Binding\");\n");
+      initialization.append(buildTime).append(function.name()).append("_Downcall\");\n");
+      initialization.append(runTime).append(function.name()).append("_Binding\");\n");
     }
     for (var callback : module.callbacks()) {
       String prefix = ffm + '.' + callback.name();
       String descriptor = prefix + "_CALLBACK_DESCRIPTOR";
-      out.append(buildTime).append(callback.name()).append("Upcalls\");\n");
-      out.append("        RuntimeForeignAccess.registerForUpcall(")
+      initialization.append(buildTime).append(callback.name()).append("Upcalls\");\n");
+      out.append("            upcall.invoke(foreign, always, ")
+          .append(descriptor)
+          .append(", noOptions);\n");
+      legacy
+          .append("        RuntimeForeignAccess.registerForUpcall(")
           .append(descriptor)
           .append(");\n");
-      if (callback.ffmTarget() != null)
-        out.append("        RuntimeForeignAccess.registerForDirectUpcall(")
-            .append(prefix)
-            .append("Upcalls.STATIC_HANDLE, ")
-            .append(descriptor)
+      if (callback.ffmTarget() != null) {
+        String target = prefix + "Upcalls.STATIC_HANDLE, " + descriptor;
+        out.append("            direct.invoke(foreign, always, ")
+            .append(target)
+            .append(", noOptions);\n");
+        legacy
+            .append("        RuntimeForeignAccess.registerForDirectUpcall(")
+            .append(target)
             .append(");\n");
+      }
     }
-    out.append("    }\n");
+    out.append(
+            """
+                        registered = true;
+                    } catch (ReflectiveOperationException failure) {
+                        throw new IllegalStateException("Cannot register Native Image foreign calls", failure);
+                    }
+                }
+                /** Configures class initialization and registers FFM calls on legacy SDKs.
+                 * @param access the hosted setup access
+                 */
+                @Override public void duringSetup(DuringSetupAccess access) {
+            """)
+        .append(initialization)
+        .append("        if (registered) return;\n")
+        .append(legacy)
+        .append("    }\n");
     if (!module.callbacks().isEmpty()) {
       out.append(
               "    /** Registers reachability handlers for receiver-bound direct upcalls.\n"
