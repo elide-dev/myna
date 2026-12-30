@@ -45,7 +45,7 @@ runner name, CPU model and core count. Use stable runner names and start a fresh
 after hardware changes. Compare only within the same series.
 
 The allowlist in `benchmarks/hardware.py` covers generated direct, JNI and FFM bindings,
-dynamic calls, batches, compiled Truffle cells and caller-thread upcalls. Generator JMH,
+dynamic calls including scalar `errno` capture, batches, compiled Truffle cells and caller-thread upcalls. Generator JMH,
 standalone C++ simulations, registration, worker scheduling and cross-library controls
 stay outside automated regression reports. Use the standalone suites for those investigations.
 For a local run with the pinned tools and hardware counter access, use
@@ -466,6 +466,17 @@ zero allocation, not assembly.
 ## Native call floor
 
 Run `mise run bench:floor-build` and `mise run bench:floor` for matched native/SVM identity and arithmetic workloads. The [harness contract](../benchmarks/floor/README.md) specifies the exact calls, controls, unrolling, bounded batches, independent checksum oracle, and concurrent-GC test. The dedicated Native call floor workflow retains build commands, source/binary hashes, CPU identity, full assembly, sample logs and summaries. It is also manually dispatchable; the same controlled ARM runner variable applies.
+
+For scalar `errno`, compare each of `dyncall-errno`, `words-errno`, `dyncall-errno-leaf` and
+`words-errno-leaf` with its own `-control` series. All eight cases call the same C target
+with a normal transition or an explicit bounded leaf. The captured cases restore the
+previous error on each call and verify the final value outside the timing and counter
+intervals. Both dedicated hosts track these cases. After the floor build, run just that
+suite locally with
+
+```sh
+CODSPEED_PROFILER_ENABLED=false mise exec -- codspeed run -m walltime -- python3 benchmarks/hardware.py floor
+```
 
 The checked-in Linux and Mac default-leaf baselines are separate experiments, not cross-host speedup comparisons. Use five or more processes and the default 16,777,216 calls/sample when refreshing them. Keep the slower cases, including nonmonotonic batch sizes, in the full report.
 

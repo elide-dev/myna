@@ -13,6 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "benchmarks"))
+from floor.cases import ERRNO_CASES, ERRNO_PAIRS
 from gate import fork_order
 from process_metrics import measure_process
 SOURCE = Path(__file__).resolve().parent
@@ -49,13 +50,11 @@ def build():
     for source, output in ((counters,'counters.o'),(ROOT/'benchmarks/comparison/kernel.c','kernel.o'),(SOURCE/'batch.c','batch.o'),(generated/'dynamic/Dynamic-helpers.c','helpers.o'),(SOURCE/'native.c','caller.o')):
         execute(cc,*flags,'-c',source,'-o',WORK/output)
     execute(cc,WORK/'caller.o',WORK/'kernel.o',WORK/'batch.o','-o',WORK/'native')
-    # Generator names its direct binding according to java_class, not the filename suffix.
-    java_sources=[generated/'dynamic/Dynamic.java',SOURCE/'Floor.java',SOURCE/'FloorMeasure.java',ROOT/'benchmarks/comparison/Measure.java',generated/'boundary/Generated.java',generated/'batch/Batch.java',generated/'identity/Identity.java',generated/'leaf-pointer/LeafBindings.java',generated/'boundary/GeneratedDirectives.java',generated/'batch/BatchDirectives.java',generated/'identity/IdentityDirectives.java',generated/'leaf-pointer/LeafBindingsDirectives.java',ROOT/'examples/leaf-pointer/LongLeaf.java']
-    sdk = [home/'lib/svm'/name for name in ('svm-shared.jar','svm-guest-staging.jar','svm-guest.jar')]
-    execute('javac','-cp',os.pathsep.join(map(str,sdk)),'-d',classes,*java_sources)
-    for directory in generated.iterdir():
-        if directory.name=='dynamic': continue
-        shutil.copytree(directory/'META-INF',classes/'META-INF',dirs_exist_ok=True)
+    # Compile generated adapters with their Graal SDK dependencies and retain all image metadata.
+    compiler=ROOT/'scripts/compile-native-bindings.py'
+    modules=[arg for path in sorted(generated.iterdir()) if path.is_dir() for arg in ('--generated',path)]
+    execute(sys.executable,compiler,'--out',classes,*modules,SOURCE/'Floor.java',SOURCE/'FloorMeasure.java',
+            ROOT/'benchmarks/comparison/Measure.java',ROOT/'examples/leaf-pointer/LongLeaf.java')
     args=['-O3','-march=compatibility','--initialize-at-build-time=bench.Generated','-cp',str(classes),
           '-H:+UnlockExperimentalVMOptions','-H:-DeleteLocalSymbols',
           f'-H:NativeLinkerOption={WORK / "counters.o"}',f'-H:NativeLinkerOption={WORK / "kernel.o"}',f'-H:NativeLinkerOption={WORK / "batch.o"}',f'-H:NativeLinkerOption={WORK / "helpers.o"}',
@@ -70,7 +69,7 @@ def build():
         (WORK/f'{binary}.asm').write_text(disassembly.stdout)
     stress=execute(WORK/'svm','stress')
     (WORK/'stress.log').write_text(stress.stdout+stress.stderr)
-    files=[counters,*SOURCE.glob('*'),*sorted((ROOT/'examples/leaf-pointer').glob('*')),ROOT/'benchmarks/comparison/kernel.c',ROOT/'benchmarks/comparison/Measure.java',
+    files=[compiler,counters,*SOURCE.glob('*'),*sorted((ROOT/'examples/leaf-pointer').glob('*')),ROOT/'benchmarks/comparison/kernel.c',ROOT/'benchmarks/comparison/Measure.java',
            ROOT/'benchmarks/comparison/boundary.seam',ROOT/'benchmarks/comparison/run.py',ROOT/'tests/support.py',
            ROOT/'mise.lock',ROOT/'tools/graalvm.json',ROOT / 'benchmarks/gate.py', ROOT / 'benchmarks/process_metrics.py', *generator_sources]
     versions={name:execute(*command).stdout for name,command in {
@@ -90,7 +89,7 @@ def measure(args):
             if digest(ROOT/name)!=expected: raise RuntimeError('Changed since build: '+name)
     batches=['batch-'+str(n) for n in (4,16,64,256)]
     cases={'native':['control','direct','indirect','identity-direct','identity-indirect','identity-direct-unrolled4','identity-indirect-unrolled4',*batches],
-           'svm':['control','generated-normal','manual-normal','dyncall-k0','dyncall-k0-leaf','manual-spill','dyncall-k8','words-k0','words-k0-leaf','words-k8','manual-struct16','dyncall-struct16','words-struct16','generated-leaf','manual-leaf','inline-pointer','inline-pointer-u4','inline-pointer-u16','identity-inline-pointer-u4','identity-inline-pointer-u16','identity-generated','identity-manual','identity-inline-pointer',*batches,*['java-'+b for b in batches]]}
+           'svm':['control','generated-normal','manual-normal','dyncall-k0','dyncall-k0-leaf','manual-spill','dyncall-k8','words-k0','words-k0-leaf','words-k8',*ERRNO_CASES,'manual-struct16','dyncall-struct16','words-struct16','generated-leaf','manual-leaf','inline-pointer','inline-pointer-u4','inline-pointer-u16','identity-inline-pointer-u4','identity-inline-pointer-u16','identity-generated','identity-manual','identity-inline-pointer',*batches,*['java-'+b for b in batches]]}
     results=[];schedule=[(mode,name) for mode,names in cases.items() for name in names]
     if args.svm_cases:
         schedule = [('svm', name) for name in args.svm_cases.split(',')]
@@ -98,7 +97,7 @@ def measure(args):
             raise ValueError('Unknown Native Image floor case')
     logs=args.output.parent/(args.output.stem+'-logs');logs.mkdir(parents=True,exist_ok=True)
     for fork in range(args.forks):
-        for mode,name in fork_order('floor', schedule, args.seed, fork):
+        for mode,name in fork_order('floor', schedule, args.seed, fork, ERRNO_PAIRS):
             path=(logs/f'{fork}-{mode}-{name}.jsonl').resolve();path.unlink(missing_ok=True)
             command=([WORK/'svm',f'-Dmyna.bench.results={path}',name,args.iterations] if mode=='svm'
                      else [WORK/'native',name,args.iterations,path])

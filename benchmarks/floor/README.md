@@ -28,13 +28,21 @@ Each runtime executes the **same separately compiled kernel object**, without LT
 - `svm/dyncall-k0` and `svm/dyncall-k0-leaf` use a runtime scalar plan for the same kernel as `svm/manual-normal` and `svm/manual-leaf`, respectively. Compare within each transition policy.
 - `svm/dyncall-k8` and `svm/manual-spill` call the same nine-argument function with a normal transition. The dependent value travels on the stack. K counts reserved words, including padding. Scalar dynamic rows use the contiguous word path with reused argument arrays and no scratch copy. Plan decoding and address lookup occur before timing.
 - `svm/words-k0`, `svm/words-k0-leaf` and `svm/words-k8` use the same runtime plans and addresses as the corresponding `dyncall-` cases. They call [`Plan.callWords`](../../tests/dyncall/README.md) with fixed-arity Java arguments. The nine-word case passes eight zeros followed by the dependent value, as in `manual-spill`. Compare each with its matching transition and arity.
+- `svm/dyncall-errno` and `svm/words-errno` restore and capture `errno` on every scalar call via `Plan.callCaptured` and `Plan.callWordsCaptured`. Both use normal transitions. The `-leaf` variants use explicit bounded leaves. Append `-control` to each case for the ordinary call to the identical C function, with the same transition and argument convention.
 - `svm/dyncall-struct16` and `svm/manual-struct16` pass and return the same pair of 64-bit words through the same function pointer with a normal transition. Both adapters write into caller-owned native storage. The input and checksum depend on both returned words.
 - `svm/words-struct16` uses the same plan, target, result storage and checksum as `dyncall-struct16`, passing the two words directly to `RecordPlan.callPair`.
 - `batch-N`: one crossing into a fixed native batch of N scalar calls. The native caller invokes exactly the same batch function as SVM. Every scalar call remains; this is not an algebraically fused recurrence.
 - `svm/java-batch-N`: a fixed Java batch annotated with Graal's internal `@Uninterruptible`. It receives a pre-resolved generated pointer and only calls short native leaves on primitive carriers, has no allocation or callbacks, and contains at most 256 iterations. The outer measurement loop remains interruptible. This is an opt-in compiler experiment, not a change to generated bindings or their dependencies.
 
+The errno target advances the scalar recurrence and increments the incoming error modulo
+2³¹. Each captured sample seeds a caller-owned, aligned native `int` before reading the
+counters and checks the final error after both counters stop. This exercises propagation
+across the whole chain while keeping allocation, plan preparation and validation outside
+the timed loop. Each control also pays for the target's thread-local access. The pairs
+alternate process order and report separate timings without a parity gate.
+
 The pinned Graal compiler rejects `@AlwaysInline` on a no-transition native method because its implicit uninterruptible annotation disallows inlining into interruptible callers. Explicit `@Uninterruptible(mayBeInlined=true)` on that native declaration is also rejected. Those checks must remain enabled. Bounded uninterruptible callers allow investigation of safe stub inlining without modifying the compiler or disabling checks.
 
-The Graal SDK annotation and symbol jars are used only for javac; it must not be copied into the application or placed on the image-build classpath. Graal resolves its own hosted annotations. Any downstream use must pin and test the Graal version and enforce the **whole batch's** bounded latency, including all native callees. An ordinary nonblocking API name alone is not enough to establish that contract.
+The binding compiler uses the Graal SDK and builder jars only for javac. Keep them out of the application and off the image-build classpath. Graal resolves its own hosted annotations. Any downstream use must pin and test the Graal version and enforce the **whole batch's** bounded latency, including all native callees. An ordinary nonblocking API name alone is not enough to establish that contract.
 
 The default is 16,777,216 calls per sample to reduce timer and CPU-ramp effects. The build also runs allocation/GC stress and requires observed collections; the calling loop remains active until the collector thread finishes. No safety checks are disabled.

@@ -1,5 +1,6 @@
 // Copyright the Myna contributors.
 // SPDX-License-Identifier: Apache-2.0 OR MIT
+#include <errno.h>
 #include <stdint.h>
 extern int64_t myna_bench_leaf(int64_t);
 // Fixed bounded batches preserve every noinline scalar call. No algebraic fusion.
@@ -15,6 +16,15 @@ BATCH(256)
 int64_t (*myna_leaf_address(void))(int64_t) { return myna_bench_leaf; }
 __attribute__((noinline,visibility("default"))) int64_t myna_bench_identity(int64_t x) { return x; }
 int64_t (*myna_bench_identity_address(void))(int64_t) { return myna_bench_identity; }
+
+// Both capture and control call this function. Keep the error recurrence defined even
+// when a control enters with an arbitrary thread-local errno.
+__attribute__((noinline,visibility("default")))
+int64_t myna_bench_errno(int64_t x) {
+  errno = (int)(((uint32_t)errno + 1u) & INT32_MAX);
+  return (int64_t)((uint64_t)x * UINT64_C(1664525) + UINT64_C(1013904223));
+}
+uintptr_t myna_bench_errno_address(void) { return (uintptr_t)&myna_bench_errno; }
 
 // Nine integer parameters force at least one real stack argument on every floor target.
 __attribute__((noinline,visibility("default")))
