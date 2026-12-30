@@ -72,6 +72,13 @@ run = ["scripts/python.sh tests/llvm_integration.py", "scripts/python.sh tests/h
 [tasks."test:native-image"]
 run = "scripts/python.sh tests/native_image_integration.py"
 
+[tasks."test:dyncall-hardened"]
+description = "Cross-check scalar and record ABIs, mutate descriptors and sanitize generated C helpers"
+run = """
+python3 tests/dyncall/probe.py
+python3 tests/dyncall/sanitize.py
+"""
+
 [tasks."test:dyncall"]
 description = "Exercise scalar plans on the JVM, Native Image and runtime-compiled Truffle"
 run = "python3 tests/dyncall/sites.py"

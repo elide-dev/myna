@@ -45,7 +45,7 @@ def argument(i, kind):
     return -1 - i
 
 
-def plans(abi, signatures):
+def plans(abi, signatures, out):
     inputs = []
     for sig in signatures:
         bits = []
@@ -54,6 +54,7 @@ def plans(abi, signatures):
             bits.append(str(int.from_bytes(raw, "little")))
         for ret in ("l", "d"):
             inputs.append(" ".join([ret, sig or "void", *bits]))
+    (out / "inputs").write_text("\n".join(inputs) + "\n")
     result = subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "myna-dyncall", "--example", "frames", "--", abi],
                             cwd=HERE.parents[1], input="\n".join(inputs) + "\n", check=True, text=True, stdout=subprocess.PIPE)
     for line in result.stdout.splitlines():
@@ -92,6 +93,7 @@ def callee(index, sig, floating, mask, duplicate, k):
             value = f"UINT64_C({value})"
         values.append(f"({TYPES[t]}){value}")
         body.append(f"if (a{i} != {value}) return -{i+1};")
+    body.append(f"errno = {index+1};")
     body.append("return 42.75;" if floating else "return INT64_C(4294967337);")
     name = f"target{index}"
     ret = "double" if floating else "int64_t"
@@ -121,7 +123,7 @@ def generate(abi, count, out):
     signatures = list(cases(count))
     register_probe = None
     for index, (sig, (plan, words)) in enumerate(zip(
-            (s for s in signatures for _ in range(2)), plans(abi, signatures), strict=True)):
+            (s for s in signatures for _ in range(2)), plans(abi, signatures, out), strict=True)):
         k, mask, duplicate = plan[5:8]
         floating = plan[10] == 11
         if floating != bool(index % 2):
@@ -147,6 +149,7 @@ static int64_t probe_copy(double first, double second, int64_t third, double fou
 """
     (out / "targets.c").write_text(f"""#include <stdint.h>
 #include <stdarg.h>
+#include <errno.h>
 #include <string.h>
 {funcs}
 uintptr_t probe_address(int i) {{ switch (i) {{ {addresses} default: return 0; }} }}
@@ -200,7 +203,8 @@ def main():
         run(os.environ.get("CC", "cc"), "-std=c11", "-O2", "-fPIC", "-Werror", "-c", *helpers)
     os.environ["PATH"] = str(home / "bin") + os.pathsep + os.environ["PATH"]
     compile_native(WORK, WORK / "generated", WORK / "Probe.java", HERE / "Encoder.java",
-                   HERE / "sites/Records.java", WORK / "generated/DynCall.java", WORK / "sparse/Sparse.java")
+                   HERE / "sites/Records.java", HERE / "fuzz/DescriptorFuzz.java",
+                   WORK / "generated/DynCall.java", WORK / "sparse/Sparse.java")
     run(home / "bin/java", "--enable-native-access=ALL-UNNAMED", "-cp", ".", "Encoder")
     helper_objects = [(WORK / Path(name).stem).with_suffix(obj.suffix) for name in helpers]
     run(home / ("bin/native-image.cmd" if win else "bin/native-image"), "-Ob",

@@ -5,6 +5,15 @@ Run `mise exec -- python3 tests/dyncall/probe.py` on a supported host. The
 Artifacts in `build/dyncall` include the generated C callees, Java interfaces,
 runtime frames and executable. Pass `--count 0` for just the fixed cases.
 
+Run `mise run test:dyncall-hardened` on macOS or glibc Linux for the full
+probe plus ASan and UBSan. The probe also runs deterministic descriptor
+mutations inside the image. It compares scalar and record acceptance,
+canonical re-encoding and leaf eligibility. Only the original typed corpus
+reaches native code. The sanitizer job checks its expected-failure canaries
+then replays that corpus through the instrumented record helpers, typed
+reference callers and exact-size result buffers. Windows and musl run the
+ABI and descriptor tests without this sanitizer replay.
+
 Each scalar callee checks every argument and returns the negative one-based position
 of the first mismatch. A typed C call supplies the reference. The
 [Rust planner](../../crates/myna-dyncall/README.md) supplies the descriptor
@@ -15,6 +24,8 @@ through a module with only the eight-word stack capacity. The harness
 selects a maximal Native Image
 prototype by register mask, stack capacity, result class and transition
 policy. Zero-stack cases exercise both transitions and native leaves.
+Each original signature also runs through `Plan.callCaptured` with a distinct
+error code and the same reference result.
 
 The corpus uses `b`, `h`, `i` and `l` for signed 8-, 16-, 32- and 64-bit
 integers. Uppercase denotes unsigned. Floating types use `f` and `d`. A
