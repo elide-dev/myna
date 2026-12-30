@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.32.0](https://github.com/elide-dev/myna/compare/v0.31.0...v0.32.0) (2026-12-30)
+
+
+### Features
+
+* **dyncall:** capture scalar errno within the native transition or bounded leaf ([1384db8](https://github.com/elide-dev/myna/commit/1384db8c928cbd6cd841d3dde939f7c27bbf06d2))
+* **dyncall:** encode scalar MDC1 signatures directly in generated Java ([26d11be](https://github.com/elide-dev/myna/commit/26d11beb6342cd4e4bc69b3990930d970b728d9b)), refs [#323](https://github.com/elide-dev/myna/issues/323)
+
+
+### Bug Fixes
+
+* **dyncall:** give each module a distinct errno slot and test helper-free capture ([a9b7b46](https://github.com/elide-dev/myna/commit/a9b7b46ea3a29e22356185b7455e6bd10503cbf0))
+* **ffm:** register unconditional calls through hosted ForeignAccess ([2fda435](https://github.com/elide-dev/myna/commit/2fda435dc2ca595738e79310f87095f9f4b8ffa4)), refs [#331](https://github.com/elide-dev/myna/issues/331) [#332](https://github.com/elide-dev/myna/issues/332)
+
+
+### Performance Improvements
+
+* **dyncall:** cache errno per carrier and keep capture arguments in ABI order ([36fd2a7](https://github.com/elide-dev/myna/commit/36fd2a7de8ae0a61d5e3c18b08b406907bc51cb4))
+* **dyncall:** dispatch captured word arrays by validated length ([92c8ec3](https://github.com/elide-dev/myna/commit/92c8ec3d657efb53886afba99bee3e31f702579d))
+
 ## [0.31.0](https://github.com/elide-dev/myna/compare/v0.30.0...v0.31.0) (2026-12-29)
 
 
