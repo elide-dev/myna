@@ -13,6 +13,15 @@ normal transitions and transition-free leaves independently. AOT FFM is an
 additional SVM adapter; improving it does not substitute for direct C API parity.
 JVM FFM and JNI measurements are secondary diagnostics.
 
+Start each optimization with a CPU profile of the final binary running the
+affected case. Sample the matched control separately. Use a CodSpeed flamegraph
+when available, or collect a local profile with `perf record` on Linux and
+`sample` on macOS. Attribute hot samples to the generated method and inspect
+the nearby instructions. Hardware sampling can report a later instruction
+than the one that stalled. Keep the binary hash, case, host and profile for both
+versions. Repeat the profile after the change and collect the comparison
+timings in separate runs with profiling disabled.
+
 Do not declare parity from overlapping noisy intervals alone. Retain repeated
 controlled measurements and inspect generated call sites for extra instructions,
 indirection, allocations or transitions. Investigate a reproducible regression
