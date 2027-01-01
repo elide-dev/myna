@@ -7,27 +7,27 @@ workflows:
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
-        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        - 'jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7'
     '.github/workflows/benchmark.comparison.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
-        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        - 'jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7'
     '.github/workflows/benchmark.floor.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
-        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        - 'jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7'
     '.github/workflows/benchmark.survey.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
-        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        - 'jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7'
     '.github/workflows/benchmark.upcalls.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
-        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        - 'jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7'
     '.github/workflows/check.changes.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
     '.github/workflows/check.hardening.yml':
@@ -55,7 +55,7 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         - 'codspeedhq/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16'
-        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        - 'jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7'
     '.github/workflows/dependency-review.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec'
@@ -71,7 +71,7 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         - 'hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387'
-        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        - 'jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7'
     '.github/workflows/job.container.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc'
@@ -223,9 +223,9 @@ dependencies:
         commit: 'sha1-409a78585f16b1cb5a75497118d8054c35839b01'
         owner_id: 216188
         repo_id: 738284564
-    'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d':
-        ref: 'v5.7.1'
-        commit: 'sha1-a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+    'jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7':
+        ref: 'v5.8.0'
+        commit: 'sha1-52c224d3fd1306f28093070a2459b5ad26d3fcf7'
         owner_id: 216188
         repo_id: 738284564
     'ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5':
